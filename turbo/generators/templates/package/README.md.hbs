@@ -32,8 +32,6 @@ Returns the public package name `@sgx4u/{{packageName}}`. The stub exists so the
 
 Owner: `@{{ownerHandle}}`
 {{else}}
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -71,8 +69,6 @@ lists every export. This package starts with that folder for
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -85,8 +81,6 @@ yarn add @sgx4u/{{packageName}}       # yarn
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="usage">💡 Usage</h2>
@@ -97,23 +91,17 @@ import { packageIdentifier } from "@sgx4u/{{packageName}}";
 packageIdentifier(); // "@sgx4u/{{packageName}}"
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
 - [`packageIdentifier`](./src/package-identifier/package-identifier.md) returns the public package name `@sgx4u/{{packageName}}`. The stub exists so the new package typechecks, tests, and packs. Replace it before the first release.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `{{runtimeName}}`. Universal code uses web standards and runs in browsers, workers, and Node. Edge code may use web standards and the Workers `nodejs_compat` modules that have an implementation. Node code may use Node built-ins.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -123,13 +111,9 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@{{ownerHandle}}`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 {{/if}}

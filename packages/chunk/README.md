@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -31,8 +29,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -44,8 +40,6 @@ yarn add @sgx4u/chunk       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -84,8 +78,6 @@ const chunker = createChunker({ maxTokens: 400, overlapTokens: 40 });
 chunker.chunkText({ text: "hello" });
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="chunking">✂️ Chunking</h2>
@@ -97,8 +89,6 @@ chunker.chunkText({ text: "hello" });
 `preset: "openai"` selects 800 and 400, the OpenAI file search `auto` pair. `"default"` is 800 and 120. An explicit size on the same call replaces the preset number. On a chunker, the token budget is `maxTokens` on the call, then a `maxTokens` stored at creation, then the call's `preset`, then the stored `preset`, then 800. `overlapTokens` uses the same order, so a later `preset` does not replace a size that was set explicitly.
 
 `estimateTokenCount` is `Math.ceil(asciiCharacters / 4 + nonAsciiCodePoints)`. It counts code points, not UTF-16 units, and it is at least 1 for any non-empty string. It over-estimates English and source code so the ceiling stays safe, including for Hindi and Bengali on older tokenizers. It is an estimate. Pass `countTokens` when you have a real tokenizer.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -121,8 +111,6 @@ chunker.chunkText({ text: "hello" });
 
 - [`createChunker`](./src/create-chunker/create-chunker.md) returns those functions with the caller's defaults bound in. See [Configuration](#configuration).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
@@ -138,8 +126,6 @@ These functions throw. The message names the argument and the value received.
 | `chunkText`, `chunkMarkdown`, `createChunker` | `RangeError` | `maxTokens` is not a positive integer, `overlapTokens` is negative, not an integer, or greater than or equal to `maxTokens`, `locale` is not a tag `Intl.Segmenter` accepts, `countTokens` returns a negative or non-finite number, or one grapheme is above `maxTokens`. |
 | `truncateMarkdownToTokens`                    | `TypeError`  | The options value is not an object, `markdown` is not a string, `countTokens` is not a function, `locale` is not a string, `marker` is not a function or `null`, or `marker` returns a non-string.                                                                        |
 | `truncateMarkdownToTokens`                    | `RangeError` | `maxTokens` or `minimumCodeLines` is not a positive integer, `locale` is not a tag `Intl.Segmenter` accepts, `countTokens` returns a negative or non-finite number, or the marker cannot fit in `maxTokens`.                                                              |
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -169,15 +155,11 @@ A longer text must never count fewer tokens than a text it starts with. Packing 
 
 - **Default:** `"default"`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `Intl.Segmenter` and has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -187,12 +169,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

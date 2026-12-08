@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -31,8 +29,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -44,8 +40,6 @@ yarn add @sgx4u/india       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). The only runtime dependency is `@sgx4u/string`, and only the PIN helpers import it.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -74,8 +68,6 @@ aadhaarSchema["~standard"].validate("2341 2341 2346");
 // { value: "234123412346" }
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="identifiers">🪪 Identifiers</h2>
@@ -99,8 +91,6 @@ Every input is trimmed. PAN, GSTIN, and IFSC accept either letter case and retur
 `maskAadhaar` returns `XXXX XXXX` and the last four digits. `maskPan` returns `XXXXXX` and the last four characters. An invalid input returns `undefined`, so a mask never hides a wrong value.
 
 There is no `createIndia` factory. Nothing is configured once.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -135,15 +125,11 @@ Import these from `@sgx4u/india/schema`.
 - [`PinCodeSchema`](./src/pin-code-schema/pin-code-schema.md) validates an Indian PIN code.
 - [`indianMobileNumberSchema`](./src/indian-mobile-number-schema/indian-mobile-number-schema.md) validates an Indian mobile number.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
 
 Invalid input returns `undefined`, or `false` for an `is*` check. A schema returns `{ issues: [{ message }] }`. No export throws for a value of the wrong type, a bad checksum, or an unknown state code.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -151,15 +137,11 @@ Invalid input returns `undefined`, or `false` for an `is*` check. A schema retur
 
 v0 does not format currency or spell numbers. It does not ship IFSC branch rows, a PIN-to-office directory, or bank names. It does not check voter ID, passport, driving licence, vehicle registration, CIN, LLPIN, TAN, or ABHA, and it does not call a government API.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses string checks and has no Node built-ins. `isPinCode`, `getPinCodeRegion`, and `PinCodeSchema` import `isPostalCode` from `@sgx4u/string/validators/locale`. The other exports do not.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -169,12 +151,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

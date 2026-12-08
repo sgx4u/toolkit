@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -37,8 +35,6 @@ The full signature table is in [FUNCTIONS.md](./FUNCTIONS.md). Each function als
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -50,8 +46,6 @@ yarn add @sgx4u/array       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -74,8 +68,6 @@ sortBy({
 });
 // ["item2", "item10"]
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -132,8 +124,6 @@ const arrays = createArray({
 
 `createAsyncArray` from `@sgx4u/array/async` binds `concurrency`. `createCombinatorics` from `@sgx4u/array/combinatorics` validates the same config and does not read it. Invalid config throws at creation: a `concurrency` of `0` is a `RangeError`, and a `random` that is not a function is a `TypeError`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="subpaths">📦 Subpaths</h2>
@@ -149,8 +139,6 @@ The root entry does not import the subpaths. Import `@sgx4u/array/async` or `@sg
 Async helpers preserve output order and limit in-flight work with `concurrency` (minimum 1, default `Infinity`). They reject, instead of resolving `undefined`, when `array` is not an array. `stopOnError` defaults to `true`: the first rejection rejects the promise. Already started work is not cancelled unless `signal` aborts. With `stopOnError: false`, failures are collected and the promise rejects with `AggregateError`. `mapAsyncSettled` returns settled results and does not reject for a mapper failure. `reduceAsync` is sequential and does not take `concurrency`.
 
 Combinators return a new array. They do not generate lazily. Permutations of `n` items are `n!`. A large `n` does not throw. The caller chooses the input size.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -212,8 +200,6 @@ An empty array makes `getSum` return `0` and `getProduct` return `1`. The other 
 
 [`mapAsync`](./src/map-async/map-async.md), [`filterAsync`](./src/filter-async/filter-async.md), [`flatMapAsync`](./src/flat-map-async/flat-map-async.md), [`reduceAsync`](./src/reduce-async/reduce-async.md), [`forEachAsync`](./src/for-each-async/for-each-async.md), [`findAsync`](./src/find-async/find-async.md), [`someAsync`](./src/some-async/some-async.md), [`everyAsync`](./src/every-async/every-async.md), [`mapAsyncSettled`](./src/map-async-settled/map-async-settled.md), [`createAsyncArray`](./src/create-async-array/create-async-array.md), [`getCartesianProduct`](./src/get-cartesian-product/get-cartesian-product.md), [`getCombinations`](./src/get-combinations/get-combinations.md), [`getPermutations`](./src/get-permutations/get-permutations.md), [`getPowerSet`](./src/get-power-set/get-power-set.md), [`getPairs`](./src/get-pairs/get-pairs.md), [`createCombinatorics`](./src/create-combinatorics/create-combinatorics.md)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="throws">⚠️ Functions that throw</h2>
@@ -260,15 +246,11 @@ An empty array makes `getSum` return `0` and `getProduct` return `1`. The other 
 | `mapAsync`, `filterAsync`, `flatMapAsync`, `forEachAsync`, `findAsync`, `someAsync`, `everyAsync`, `mapAsyncSettled`, `reduceAsync`    | `TypeError` or `RangeError` | `array` is not an array, the worker is not a function, or `concurrency` is not a positive integer or `Infinity`. An aborted `signal` rejects with `signal.reason`            |
 | `createArray`, `createAsyncArray`, `createCombinatorics`                                                                               | `TypeError` or `RangeError` | `config` is not an object, or a field has the wrong type or an unusable value                                                                                                |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in current browsers, workers, and Node. It uses `Intl.Collator` for locale-aware and natural sort, and the platform's copy methods (`toSorted`, `toSpliced`, `toReversed`, `with`). There are no runtime dependencies and no polyfills.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -278,12 +260,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

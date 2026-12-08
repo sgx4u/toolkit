@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -33,8 +31,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -46,8 +42,6 @@ yarn add @sgx4u/to-markdown       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). Its runtime dependencies are `@sgx4u/string` and `@sgx4u/chunk`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -84,8 +78,6 @@ toPrompt.toMarkdown("<nav>Menu</nav><p>Hi</p>");
 // "Hi"
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
@@ -93,23 +85,17 @@ toPrompt.toMarkdown("<nav>Menu</nav><p>Hi</p>");
 - [`toMarkdown`](./src/to-markdown/to-markdown.md) converts HTML to Markdown without a DOM. It handles headings, paragraphs, line breaks, rules, bold, italic, strikethrough, inline code, links, images, lists, blockquotes, fenced code, definition lists, and GFM tables, and it always removes scripts, styles, embedded documents, and comments. The `llm` preset also removes page chrome, hidden content, empty links, and tracking images, and `maxTokens` cuts the result to a token budget at a block, row, or sentence boundary.
 - [`createMarkdownConverter`](./src/create-markdown-converter/create-markdown-converter.md) returns `toMarkdown` with defaults for every option bound in, for a pipeline that converts many pages the same way.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="conventions">📐 API conventions</h2>
 
 `toMarkdown` takes the HTML string directly, or one flat options object with an `html` field. It never throws for any HTML, including malformed HTML. It throws a built-in error only for a programming mistake, such as a first argument that is not a string or an object, a `baseUrl` that is not an absolute URL, or a `maxTokens` that is not a positive integer. The same applies to the options in `createMarkdownConverter`, with paths such as `config.maxTokens`. The message names the argument and the received value. An option set to `undefined` uses its default.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. Universal code uses web standards and runs in browsers, workers, and Node. Edge code may use web standards and the Workers `nodejs_compat` modules that have an implementation. Node code may use Node built-ins.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -119,12 +105,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

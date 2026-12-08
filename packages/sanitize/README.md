@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 > **Not yet audited. Do not use it to protect production systems until an outside security audit is complete.** The audit must also cover [`@sgx4u/string/html-parser`](../string/src/parse-html-fragment/parse-html-fragment.md), because the parser decides what is a tag, an attribute, and a URL. This package is marked `"private": true`, so promoting `develop` will not publish it. Changesets start with the first public release.
 
 <div align="center">
@@ -35,8 +33,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -44,8 +40,6 @@ The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 The package is private and is not on npm. Import it from this workspace after an outside audit, when a later pull request marks it public. Changesets start with the first public release.
 
 Requires Node `>=22.12`. It ships ESM (`import`) and CommonJS (`require`). Its one runtime dependency is `@sgx4u/string`, for `parseHTMLFragment`, `escapeHTML`, and `getHTMLAttributeURLScheme`. The parser is most of the bundle size.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -92,8 +86,6 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 // true
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
@@ -101,8 +93,6 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 - [`sanitizeHTML`](./src/sanitize-html/sanitize-html.md) Returns HTML with everything outside the default allowlist removed.
 - [`createSanitizer`](./src/create-sanitizer/create-sanitizer.md) Returns a sanitizer that holds a validated, frozen policy and a `sanitizeHTML` method that applies it.
 - `defaultSanitizerConfig` The frozen default allowlist. Spread it and replace a field; `createSanitizer` still validates the result.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -122,15 +112,11 @@ Elements nested deeper than 512 levels are dropped, including their text, as `pa
 
 `sanitizeHTML` throws `TypeError` when `html` is not a string. `createSanitizer` throws `TypeError` when `config` is not an object, a field has the wrong type, or a key is unknown. It throws `RangeError` when a name is malformed, a forbidden element, attribute, or scheme is requested, or two fields conflict.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. Universal code uses web standards and runs in browsers, workers, and Node.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -140,12 +126,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

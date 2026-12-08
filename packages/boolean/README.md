@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -29,8 +27,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -42,8 +38,6 @@ yarn add @sgx4u/boolean       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -62,8 +56,6 @@ const french = createBoolean({ locale: "fr", formatStyle: "yes-no" });
 french.parseBoolean("oui"); // true
 french.formatBoolean({ value: false }); // "non"
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -87,8 +79,6 @@ french.formatBoolean({ value: false }); // "non"
 `xor` is parity: true when an odd number of entries are `true`. For two values that is "different". For three or more it is not "exactly one". `exactlyOne` is that question.
 
 `xnor` is even parity. For two values that is also equivalence. For three or more it is not "all equal": `xnor` of three `true` values is `false`. `areEqual` is that question.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -128,8 +118,6 @@ french.formatBoolean({ value: false }); // "non"
 
 - [`createBoolean`](./src/create-boolean/create-boolean.md) binds defaults for the functions above. See [Configuration](#configuration).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
@@ -153,8 +141,6 @@ These functions throw. The message names the argument and the value received.
 | `createBoolean`                                                                                             | `RangeError` | The configured word lists overlap. Thrown at creation.                                                                                          |
 
 `isBoolean`, `isTruthy`, `isFalsy`, `listBooleanLocales`, `not`, and `toggle` do not throw. A predicate that throws does so on its own. The combinator does not catch it.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -202,15 +188,11 @@ These functions throw. The message names the argument and the value received.
 
 - **Default:** `"lower"`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `String` case conversion and has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -220,12 +202,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

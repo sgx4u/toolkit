@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -33,8 +31,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md). Unicode data is under the Unicode License v3. See [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -46,8 +42,6 @@ yarn add @sgx4u/unicode-guard       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies. Script, letter, mark, and emoji classes come from the engine's own Unicode property escapes. On an engine older than Unicode 17.0, such as Node 22.12 with Unicode 16, characters from scripts added since are unassigned to the engine and have no script. The generated tables (confusables, joining types, emoji sequences, ideographic variation) are Unicode 17.0.0 on every engine.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -65,8 +59,6 @@ revealHiddenText("\u{E0068}\u{E0069}"); // "hi"
 
 areConfusable({ first: "a", second: "\u0430" }); // true
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -106,8 +98,6 @@ Kept by default:
 | `directionalMarksInRightToLeftText` | `true`  | Keep LRM, RLM, and ALM in right-to-left text. |
 | `bidiControls`                      | `false` | Keep the bidi controls.                       |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="confusables">🔎 Confusables</h2>
@@ -125,8 +115,6 @@ import {
 
 `getScripts` returns the resolved script set from `Script_Extensions`, ignoring characters whose extensions are only Common or Inherited. Names are the Unicode Script long names, sorted. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets: Latin with Han, Hiragana, and Katakana; Latin with Han and Bopomofo; Latin with Han and Hangul. Whole-script confusable detection is not in this version.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="ideographic-variation">🈷️ Ideographic variation</h2>
@@ -142,8 +130,6 @@ stripUnregisteredIdeographicVariations("\u4E00\u{E0120}\u3402\u{E0100}");
 ```
 
 The root guard keeps VS17..VS256 after any ideograph. This subpath checks each pair against the Ideographic Variation Database of 2026-08-03 and removes the selectors that are not registered for the character before them. It carries that database, about 17 kB brotli, so import it only when the exact rule matters.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -173,8 +159,6 @@ The root guard keeps VS17..VS256 after any ideograph. This subpath checks each p
 - [`isRegisteredIdeographicVariation`](./src/ideographic-variation/is-registered-ideographic-variation/is-registered-ideographic-variation.md) reports whether `sequence` is one registered ideographic variation sequence.
 - [`stripUnregisteredIdeographicVariations`](./src/ideographic-variation/strip-unregistered-ideographic-variations/strip-unregistered-ideographic-variations.md) returns `text` without ideographic variation selectors that do not form a registered sequence with the character before them.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
@@ -188,15 +172,11 @@ A string never throws, including a lone surrogate. A value that is not a string,
 | `guardText`, `findHiddenCharacters`, `stripHiddenCharacters`, `hasHiddenCharacters`, `createUnicodeGuard`      | `TypeError` | `options` or `keep` is not an object, `mode` is not `"strip"`, `"detect"`, or `"escape"`, `normalize` is not `"NFC"`, `"NFKC"`, or `false`, or a keep field is not a boolean. |
 | `areConfusable`                                                                                                | `TypeError` | The argument is not an object, or `first` or `second` is not a string.                                                                                                        |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses Unicode property escapes, `String.prototype.normalize`, and `atob`. It does not use Node built-ins. The confusable table and the ideographic variation table are parsed on first use, and only their subpaths import them.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -208,8 +188,6 @@ Regenerate the Unicode tables with `node packages/unicode-guard/scripts/generate
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
@@ -217,5 +195,3 @@ Owner: `@sgx4u`
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
 
 Unicode data in this package is under the [Unicode License v3](./THIRD-PARTY-NOTICES.md).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

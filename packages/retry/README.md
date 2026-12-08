@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -29,8 +27,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -42,8 +38,6 @@ yarn add @sgx4u/retry       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). The runtime dependency is `@sgx4u/date-time`, used to read HTTP dates and provider reset durations. Provider header parsing lives on `@sgx4u/retry/rate-limit-headers`, so a caller of `retry` alone does not load the timestamp and duration parsers.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -80,8 +74,6 @@ await client.retry({
 });
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="retrying">🔁 Retrying</h2>
@@ -96,8 +88,6 @@ A thrown `TypeError` is retried. That is the error `fetch` uses when the network
 
 Aborting the caller `signal` rejects at once with `signal.reason`, cancels the wait, and aborts the attempt signal. That rejection is never retried.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="backoff">📈 Backoff and Retry-After</h2>
@@ -110,8 +100,6 @@ When `respectRetryAfter` is true (the default), a `Retry-After` or `getRetryDela
 
 `getRetryAfter` reads `retry-after-ms` as milliseconds, then `Retry-After` as delta-seconds or an HTTP date. A negative number or a date in the past is 0. Malformed text is `undefined`. A string argument is the `Retry-After` value itself, so `"2"` is 2 seconds, not 2 milliseconds.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="timeouts">⏱️ Timeouts and the time budget</h2>
@@ -122,8 +110,6 @@ When `respectRetryAfter` is true (the default), a `Retry-After` or `getRetryDela
 
 When `run` returns a `Response` that is retried, `retry` cancels that response's body as the next attempt starts, so a stalled connection is freed. The response `retry` returns is never cancelled.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="limiter">🎚️ Limiter</h2>
@@ -131,8 +117,6 @@ When `run` returns a `Response` that is retried, `retry` cancels that response's
 `createLimiter` is a concurrency cap plus a rolling interval. It is not a token bucket and it has no priority queue. At most `concurrency` tasks run at once, and at most `maximumCallsPerInterval` tasks start in any window of `interval` milliseconds. The queue is first in, first out.
 
 Aborting a queued task removes it and rejects with the signal's reason. A running task gets that abort on the signal passed to it. A full queue rejects with `RangeError`. `pendingCount` and `activeCount` are getters. The timer that wakes a waiting queue is created only while something is waiting, and it is cleared when the queue is idle.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -162,8 +146,6 @@ import {
 
 `createLLMRetry` is `createRetry` with `preset: "llm"` and a delay that is the longest of `Retry-After`, `getRateLimitReset`, a Gemini delay, and the caller's `getRetryDelay`. Pass `readBody` to enable the Gemini body and the Anthropic spend-cap check. It reads failed responses only, and a reader that throws counts as no body. A 429 with no header and a spend-cap error, in an object or a string body, is not retried. Without `readBody`, a headerless 429 is still retried, because the status alone cannot tell those cases apart.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
@@ -183,8 +165,6 @@ import {
 - [`getRateLimitReset`](./src/get-rate-limit-reset/get-rate-limit-reset.md) returns the longest wait a recognized header asks for.
 - [`getGeminiRetryDelay`](./src/get-gemini-retry-delay/get-gemini-retry-delay.md) reads a Gemini retry delay from a JSON body.
 - [`createLLMRetry`](./src/create-llm-retry/create-llm-retry.md) binds the `llm` preset and those provider delays.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -206,8 +186,6 @@ These functions throw. The message names the argument and the value received.
 | `limiter.schedule`                       | `RangeError`              | The queue is already full. The promise rejects.                                                                                                                               |
 
 A caller abort rejects with `signal.reason`. A timeout rejects with a `TimeoutError` `DOMException`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -245,23 +223,17 @@ A caller abort rejects with `signal.reason`. A timeout rejects with a `TimeoutEr
 
 - **Default:** `"default"` for `createRetry`. `createLLMRetry` uses `"llm"`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, Deno, Bun, and Node. It uses `setTimeout`, `clearTimeout`, `AbortController`, `AbortSignal`, the `Response` and `Headers` shapes, and `Date`. It does not import Node built-ins.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="later">🧭 Possible later subpaths</h2>
 
 Not in this version: a token bucket, a budget mode that paces calls from remaining-token headers, a priority queue, a circuit breaker, a bulkhead, hedged requests, a distributed or persisted limiter, decorators, and a `fetch` wrapper that owns the request. Callers pass `run`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -271,12 +243,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

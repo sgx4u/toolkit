@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -31,8 +29,6 @@ The full parameter list is in [FUNCTIONS.md](./FUNCTIONS.md). Each function also
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -44,8 +40,6 @@ yarn add @sgx4u/object       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -70,8 +64,6 @@ mergeDeep({
 });
 // { tags: ["a", "b"] }
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -143,8 +135,6 @@ object.mergeDeep({ objects: [{ tags: ["a"] }, { tags: ["b"] }] });
 
 `freezeDeep`, `sealDeep`, and `preventExtensionsDeep` lock the value you pass and return that same reference. Clone first when you need a locked copy.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
@@ -174,8 +164,6 @@ Subpaths:
 
 The root entry does not load those modules.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">⚠️ Functions that throw</h2>
@@ -200,8 +188,6 @@ Every other function returns `undefined` or `false` for input it cannot use.
 
 `isEqual` and `isShallowEqual` never throw. They always tolerate cycles.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
@@ -209,8 +195,6 @@ Every other function returns `undefined` or `false` for input it cannot use.
 Runtime: `universal`. The same source runs in current browsers and in Node `>=22.12`. It has no runtime dependencies. `hashObject({ algorithm: "sha256" })` uses `crypto.subtle` and returns a `Promise`. `fnv1a64` is synchronous and is not a cryptographic hash.
 
 A true cross-realm object was not constructed in the tests. The universal package does not import `node:vm`. `isPlainObject` accepts a null prototype and a prototype whose own constructor is named `Object`, which is the shape of another realm's `Object.prototype`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -220,12 +204,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
