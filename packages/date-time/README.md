@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -27,8 +25,6 @@
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -41,8 +37,6 @@ yarn add @sgx4u/date-time       # yarn
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="usage">💡 Usage</h2>
@@ -53,8 +47,6 @@ import { isValidDate } from "@sgx4u/date-time";
 isValidDate("2024-02-29"); // true
 isValidDate("2024-02-30"); // false
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -142,15 +134,11 @@ export const dateTime = createDateTime({
 
 Recurrence, cron, English phrases, astronomy, and country holidays stay on subpath imports. The root entry does not load them.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
 The [function reference](./FUNCTIONS.md) lists every export with its subpath, parameters, return type, and a one-line description. Each name below links to that function's guide.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -531,15 +519,11 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `toExcelSerialDate` — RangeError When the date is before the epoch, `dateSystem` is not 1900 or 1904, or `timeZone` is invalid.
 - `toTemporalInstant` — TypeError When `Temporal` is not on the global object.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `Date` and has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -549,12 +533,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

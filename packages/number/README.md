@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -31,8 +29,6 @@ The parameter and return reference is in [FUNCTIONS.md](./FUNCTIONS.md). Each fu
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -44,8 +40,6 @@ yarn add @sgx4u/number       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -69,8 +63,6 @@ numbers.formatCurrency({ value: 100000 });
 toWords({ value: 100000 }); // "one lakh"
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="arguments">Arguments</h2>
@@ -82,8 +74,6 @@ A function that takes several values takes one flat object. Options are fields o
 The same names are used throughout: `value`, `values`, `first` / `second`, `lower` / `upper`, `start` / `end`, `locale`, `currency`, `roundingMode`, `precision`, and `iteratee`.
 
 Public math and formatting functions take `number` or, when the name says so, `bigint`. They do not coerce strings. Parse first with `parseNumber` or `parseLocaleNumber`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -113,8 +103,6 @@ These functions throw. The message names the argument and the value received.
 | `interpolateAngle`                                                                                                        | `unit` is not `"radians"` or `"degrees"`.                                                                                               |
 | `createNumber`                                                                                                            | A config field is invalid. `random` must be a function, which throws `TypeError`. Other invalid fields throw `RangeError`.              |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="precise-arithmetic">Precise arithmetic</h2>
@@ -127,8 +115,6 @@ These helpers are for everyday decimal values, such as money to a few places or 
 
 `stripImpreciseRemainder` rewrites one just-computed artifact, such as `0.30000000000000004`, to the nearby short decimal. A value that is already the intended representation is left alone.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="rounding">Rounding modes</h2>
@@ -140,8 +126,6 @@ These helpers are for everyday decimal values, such as money to a few places or 
 The default is `"halfExpand"` (ties away from zero). `"halfEven"` is available for financial display and statistics.
 
 `precision` is the number of digits after the decimal point. A negative precision rounds to tens, hundreds, and so on: `roundNumber({ value: 1234, precision: -2 })` is `1200`. The decision uses the exact value of the double. A decimal literal that is not exact can sit just below a halfway boundary.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -223,8 +207,6 @@ Word functions are not on the instance. Import a locale subpath for those. There
 
 When the config includes `currency`, `formatCurrency` and `getCurrencySymbol` no longer require `currency` on each call.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="randomness">Randomness</h2>
@@ -234,8 +216,6 @@ When the config includes `currency`, `formatCurrency` and `getCurrencySymbol` no
 `randomInteger` includes `upper` by default. `randomNumber` excludes `upper` by default. A `randomInteger` span wider than 2^52 is drawn so every integer in the span can appear, and that draw may read `random` more than once. A narrower span still uses one sample.
 
 `randomIntegerSecure` and `randomNumberSecure` use `crypto.getRandomValues`. They throw when that function is missing.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -252,8 +232,6 @@ Do not import a `@sgx4u/number/words` barrel. That entry does not exist, so a ca
 `USD`, `EUR`, `GBP`, and `INR` have major and minor names. Any other three-letter code uses the code as the major name and `"minor"` for the hundredth. Cheque style is opt-in (`style: "cheque"`) and looks like `"Rupees One Lakh Only"`.
 
 Ordinal text in the root formatter is first-class for English (`st`, `nd`, `rd`, `th`), French (`er`, `e`), and German (a trailing period). Other locales, including Japanese and Arabic, return the formatted integer.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -432,15 +410,11 @@ Import a locale subpath. There is no `@sgx4u/number/words` barrel.
 - [`toCurrencyWords`](./src/words/en/to-currency-words/to-currency-words.md) on `@sgx4u/number/words/en` and [`toCurrencyWords`](./src/words/en-IN/to-currency-words/to-currency-words.md) on `@sgx4u/number/words/en-IN`.
 - [`fromWords`](./src/words/en/from-words/from-words.md) on `@sgx4u/number/words/en` and [`fromWords`](./src/words/en-IN/from-words/from-words.md) on `@sgx4u/number/words/en-IN`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `Intl`, `Math`, and `crypto.getRandomValues` when a secure helper is called. It has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -450,12 +424,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -33,8 +31,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -46,8 +42,6 @@ yarn add @sgx4u/redact       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). Its runtime dependencies are the toolkit's own `@sgx4u/string` and `@sgx4u/india`, for the validators and masks.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -94,8 +88,6 @@ const restoredReply = replyStream.pipeThrough(
 
 The redaction stream holds back only as much text as a value split across chunks needs, and never more than `maximumHeldLength` (32 768 characters by default). Its collision check keeps only text that could be a placeholder, so memory stays bounded however long the stream runs.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="detectors">🔎 Detectors</h2>
@@ -130,8 +122,6 @@ redact({ text: "See TKT-12345678", detectors: [ticketDetector] }).text;
 // "See <TICKET_ID_1>"
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="vault">🔐 The vault</h2>
@@ -141,8 +131,6 @@ redact({ text: "See TKT-12345678", detectors: [ticketDetector] }).text;
 The vault holds the original personal data and secrets. Store it, expire it, and delete it with the same care as the values themselves, and never send it to the model. `findings` carry positions and placeholders but no original values, so they are safe to log.
 
 `style: "mask"` records nothing in the vault and cannot be reversed.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -155,15 +143,11 @@ The vault holds the original personal data and secrets. Store it, expire it, and
 - [`createRestorationStream`](./src/create-restoration-stream/create-restoration-stream.md) returns a `TransformStream` that restores placeholders in model output, including placeholders split across chunks.
 - Detectors: [email](./src/email-detector/email-detector.md), [card](./src/credit-card-detector/credit-card-detector.md), [IP address](./src/ip-address-detector/ip-address-detector.md), [Aadhaar](./src/aadhaar-detector/aadhaar-detector.md), [PAN](./src/pan-detector/pan-detector.md), [UPI ID](./src/upi-id-detector/upi-id-detector.md), [phone numbers](./src/phone-number-detectors/phone-number-detectors.md), and [secrets](./src/secret-detectors/secret-detectors.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
 
 No function throws because of what a string contains. A programming mistake throws a `TypeError` (wrong type, malformed vault) or a `RangeError` (unknown detector name or style, a custom detector range outside the text, a `formatPlaceholder` that repeats itself), with a message that names the function, the argument, and the received value in plain words, such as `redact: expected "detectors" to be an array, but received an object.` A stream errors with `TypeError` when a chunk is not a string.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -171,15 +155,11 @@ No function throws because of what a string contains. A programming mistake thro
 
 v0 has no ML or dictionary-based name and address detection, no non-Indian national IDs such as SSN or NI numbers (add them with a custom detector), no gitleaks `generic-api-key` rule (too many false positives), and no secretlint or GitHub secret-scanning prefixes yet. It does not redact object paths (use `maskValues` from `@sgx4u/object`), read file formats such as PDF, DOCX, or images, encrypt values in a format-preserving way, or build hashed or keyed placeholders.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, Deno, Bun, edge runtimes, and Node. It uses no Node built-ins; the stream subpath uses the web-standard `TransformStream`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -189,12 +169,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh. Secret rules from gitleaks, MIT © 2019 Zachary Rice; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

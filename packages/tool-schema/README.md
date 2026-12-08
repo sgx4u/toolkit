@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -31,8 +29,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -53,8 +49,6 @@ import { toAnthropicToolSchema } from "@sgx4u/tool-schema/anthropic";
 import { toGeminiToolSchema } from "@sgx4u/tool-schema/gemini";
 import { toMCPToolSchema } from "@sgx4u/tool-schema/mcp";
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -96,8 +90,6 @@ anthropic.toToolSchema({
 });
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="compatibility">🔎 Compatibility</h2>
@@ -113,8 +105,6 @@ Verified against the Standard JSON Schema docs on 30 Nov 2026 ([standardschema.d
 | Valibot 1.2+               | only after `toStandardJsonSchema()` from `@valibot/to-json-schema` 1.5+ |
 
 A hand-written JSON Schema object does not need a library. Pass the object as `schema`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -148,8 +138,6 @@ Google does not publish a numeric depth. Nesting past 10 levels warns and asks y
 
 [Tools, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools). `inputSchema` and `outputSchema` are JSON Schema objects. The dialect defaults to 2020-12 when `$schema` is absent. A root whose `type` is not `"object"` is copied unchanged and reported. `io: "output"` puts the copy on `outputSchema`. Names SHOULD be 1 to 128 characters of letters, digits, underscores, hyphens, or dots. This package treats a name outside that set as invalid.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="lossy">📉 Lossy changes</h2>
@@ -169,8 +157,6 @@ A pure annotation (`$schema`, `$id`, `$comment`, `$anchor`, `$vocabulary`, `exam
 A limit warning uses action `"warned"` and leaves the schema in place.
 
 A schema whose objects and arrays nest more than 500 levels deep is not converted: `jsonSchema` is `undefined` and one warning says why. The conversion recurses once per level, and a schema a couple of thousand levels deep would otherwise overflow the stack. No provider accepts anything near that depth.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -207,8 +193,6 @@ A schema whose objects and arrays nest more than 500 levels deep is not converte
 - [`toMCPTool`](./src/to-mcp-tool/to-mcp-tool.md)
 - [`checkMCPToolSchema`](./src/check-mcp-tool-schema/check-mcp-tool-schema.md)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
@@ -224,8 +208,6 @@ These throws are programming mistakes. The message names the argument and the re
 | `toTool`                                                                | `TypeError` | `format` is set for a provider other than OpenAI.                                                                 |
 | `checkToolSchema`                                                       | `TypeError` | `schemas` is present and is not an array.                                                                         |
 | `createToolSchema`                                                      | `TypeError` | `options` is not an object, or a bound option has the wrong type. Thrown at creation.                             |
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -249,15 +231,11 @@ These throws are programming mistakes. The message names the argument and the re
 
 - **Default:** `false`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, Deno, Bun, and Node. It uses JSON objects and `@sgx4u/object`. It does not use Node built-ins, the network, or a provider API.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -267,12 +245,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -33,8 +31,6 @@ The complete parameter table is [FUNCTIONS.md](./FUNCTIONS.md). Each option type
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -46,8 +42,6 @@ yarn add @sgx4u/string       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -75,8 +69,6 @@ escapeHTMLEntities("<a>"); // "&lt;a&gt;"
 parseHTMLFragment("<p>a<p>b").children.length; // 2
 isPostalCode({ value: "560001", country: "IN" }); // true
 ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -159,8 +151,6 @@ isPostalCode({ value: "560001", country: "IN" }); // true
 - **Default:** `"curly"`
 
 An unknown key throws `RangeError`. An empty locale throws `RangeError`. A locale `Intl` does not recognize is kept, and `Intl` falls back.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -459,8 +449,6 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`listPostalCodeCountries`](./src/list-postal-code-countries/list-postal-code-countries.md) Lists the countries `isPostalCode` knows.
 - [`listVATCountries`](./src/list-vat-countries/list-vat-countries.md) Lists the VAT prefixes `isVAT` knows.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="limits">🚧 What this package does not do</h2>
@@ -478,8 +466,6 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 `interpolate` and `formatSprintf` never evaluate the template as JavaScript. `formatSprintf` accepts `%%`, `%s`, `%d`, `%i`, `%f`, `%j`, and numbered forms such as `%1$s`. Any other specifier throws `RangeError`.
 
 Dates belong in `@sgx4u/date-time`. Object-key case will live in `@sgx4u/object`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -618,8 +604,6 @@ A bad option throws. A bad value returns `undefined` or `false`.
 - `isPostalCode` throws TypeError when `country` is present and is not a string; RangeError when `country` is missing, empty, or not in the pattern table.
 - `isVAT` throws TypeError when `country` is present and is not a string; RangeError when `country` is not a known VAT prefix.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
@@ -627,8 +611,6 @@ A bad option throws. A bad value returns `undefined` or `false`.
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `Intl.Segmenter`, `Intl.Collator`, `Intl.PluralRules`, `Intl.ListFormat`, `Intl.NumberFormat`, `String.prototype.normalize`, `String.prototype.isWellFormed`, `String.prototype.toWellFormed`, `URL.canParse`, `TextEncoder`, and `TextDecoder`. Each `Intl` constructor is cached per locale on first use.
 
 `RegExp.escape` exists only on newer engines. This package calls it when it is present and otherwise uses the ES2025 escape algorithm. Base64 and hex are implemented in the package. There are no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -638,12 +620,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

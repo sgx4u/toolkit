@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -29,8 +27,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -42,8 +38,6 @@ yarn add @sgx4u/llm-json       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -78,8 +72,6 @@ for await (const item of parseNdjsonStream({ source: lineStream })) {
 }
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="partial-values">🔎 Partial values</h2>
@@ -98,15 +90,11 @@ for await (const item of parseNdjsonStream({ source: lineStream })) {
 
 `repairJson` also strips a code fence and the surrounding prose, trailing commas, missing commas, single quotes, unquoted keys, `//` and `/* */` comments, and the literals `True`, `False`, `None`, `undefined`, `NaN`, and `Infinity`. A string that ends in a lone backslash is closed. A bare word is read only as a key: `[todo]` is prose, not `["todo"]`, so `extractJson` skips it and `repairJson("[hello]")` returns `undefined`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="keys">🔑 Keys</h2>
 
 `__proto__`, `constructor`, and `prototype` are kept as own data properties, the same way `JSON.parse` keeps them. They do not change `Object.prototype`. Callers who want those keys removed should pass the value to `sanitizeObject` from `@sgx4u/object`. This package does not offer that as an option.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -128,8 +116,6 @@ for await (const item of parseNdjsonStream({ source: lineStream })) {
 - [`createJsonStream`](./src/create-json-stream/create-json-stream.md) parses one value from a stream of chunks.
 - [`parseNdjsonStream`](./src/parse-ndjson-stream/parse-ndjson-stream.md) parses JSON Lines, including a last incomplete line.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="errors">🚧 Errors</h2>
@@ -146,8 +132,6 @@ Invalid model text returns `undefined`, or a partial value when the text is only
 | `parseNdjsonStream`                                                                          | `TypeError`  | `source` is not a stream or an async iterable.                                                        |
 
 A Standard Schema `validate` function that throws does so on its own. The parser does not catch it.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -173,15 +157,11 @@ A Standard Schema `validate` function that throws does so on its own. The parser
 
 `createJsonStream` uses the same `schema` and `maximumDepth` defaults. Its `emit` default is `"changes"`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `JSON.parse`, `TextDecoder`, and web streams. It has no runtime dependencies. The scan is a single pass with an explicit stack. Nesting past `maximumDepth` returns `undefined` instead of growing the call stack.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -191,12 +171,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>

@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
         <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -33,8 +31,6 @@ Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -46,8 +42,6 @@ yarn add @sgx4u/contrast       # yarn
 ```
 
 Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -72,8 +66,6 @@ meetsWcagContrast({
 getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="colors">🎨 Colors</h2>
@@ -83,8 +75,6 @@ getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
 Whitespace means the five CSS whitespace characters. A string with U+00A0 or another Unicode space is not a color. Anything else returns `undefined`, including `currentcolor`, system colors, `hwb()`, `lab()`, `lch()`, `oklch()`, and `color()`. The keyword `none` is not accepted.
 
 A component outside the sRGB range is clamped to the color CSS displays. Hue wraps. In comma syntax, the three `rgb()` channels must all be numbers or all be percentages. Space syntax may mix them. Legacy `hsl()` requires percentages for saturation and lightness. Space syntax also accepts a number on the same 0 to 100 scale, so `50` and `50%` match.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -106,8 +96,6 @@ Large text is at least 18pt, or at least 14pt and bold. The caller passes `usage
 
 `getNearestPassingColor` returns a lowercase `#rrggbb`. When the foreground already passes, that is the normalized color. Otherwise it binary-searches OKLCH lightness toward black or white, keeping the hue, and reduces chroma until the color is inside sRGB. If neither black nor white can reach the threshold, the result is `undefined` and the background has to change.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="functions">📘 Functions</h2>
@@ -126,8 +114,6 @@ Large text is at least 18pt, or at least 14pt and bold. The caller passes `usage
 - [`meetsWcagContrast`](./src/meets-wcag-contrast/meets-wcag-contrast.md) reports whether the pair meets a threshold.
 - [`getWcagContrastLevel`](./src/get-wcag-contrast-level/get-wcag-contrast-level.md) returns the strongest level the pair meets.
 - [`getNearestPassingColor`](./src/get-nearest-passing-color/get-nearest-passing-color.md) returns the nearest foreground that passes.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -148,15 +134,11 @@ These functions throw. The message names the argument and the value received.
 
 A string never throws. A channel outside 0 to 255, or an alpha outside 0 to 1, on a color object returns `undefined` rather than throwing. CSS strings outside that range are clamped.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
 Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses arithmetic and `Math` only, and has no runtime dependencies.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -166,12 +148,8 @@ Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](../../LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
