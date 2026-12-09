@@ -39,12 +39,13 @@
 All file and folder names are lowercase kebab-case, with no spaces.
 
 - **Manual chapter** — file name `<nn>-<title>.md`; `id` none; example `project/03-architecture.md`
-- **Plan** — file name `<nnn>-<title>.md`; `id` `P-<nnn>`; example `plans/001-save-and-organise-bookmarks.md` → `P-001`
-- **Decision** — file name `<nnn>-<title>.md`; `id` `D-<nnn>`; example `decisions/003-tags-are-normalised.md` → `D-003`
-- **Task** — file name `<nnn>-<title>.md`; `id` `T-<nnn>`; example `tasks/005-search-by-text-and-tag.md` → `T-005`
+- **Plan** — file name `<nnn>-<title>.md`; `id` `P-<nnn>` at the root, `<PKG>-P-<nnn>` in a package folder; example `packages/codemap/plans/001-codemap-package.md` → `CM-P-001`
+- **Decision** — file name `<nnn>-<title>.md`; `id` `D-<nnn>` at the root, `<PKG>-D-<nnn>` in a package folder; example `decisions/006-one-map-per-repo-with-required-notes.md` → `D-006`
+- **Task** — file name `<nnn>-<title>.md`; `id` `T-<nnn>` at the root, `<PKG>-T-<nnn>` in a package folder; example `packages/codemap/tasks/005-facts-files-and-update.md` → `CM-T-005`
 - **Brain area** — file name `<area>.md`; `id` `area:<area>`; example `brain/areas/bookmarks.md` → `area:bookmarks`
 - **Graph node** — file name (inside YAML); `id` `<path>#<Decl.path>`; example `src/bookmarks/bookmarks.service.ts#BookmarksService.create`
 
+- `<PKG>` is the package's short upper-case prefix; codemap uses `CM`.
 - The number is the order the file was added in its folder. The next file takes the next number, and numbers are never reused, even when a file is cancelled or superseded.
 - For tasks, the number is also the **build order**: when two tasks are both ready, the lower number goes first.
 - Chapter numbers are the **reading order**. Inserting a chapter renumbers the ones after it and updates the reading list in `project/README.md`.
@@ -61,18 +62,18 @@ Plans, decisions, tasks and brain area notes start with YAML frontmatter. README
 
 ```yaml
 ---
-id: T-005
+id: CM-T-005
 title: Search bookmarks by text and tag
 type: task
 status: todo # todo | done | cancelled
-plan: P-001
-depends_on: [T-003, T-004]
+plan: CM-P-001
+depends_on: [CM-T-003, CM-T-004]
 links:
     - decisions/003-tags-are-normalised.md
     - brain/areas/tags-and-search.md
 graph:
     - src/search/search.service.ts#SearchService.search
-branch: null # set when work starts, e.g. task/T-005-search
+branch: null # set when work starts, e.g. task/CM-T-005-search
 pr: null # set when the pull request is opened
 created: 2026-12-02
 updated: 2026-12-02
@@ -86,11 +87,11 @@ updated: 2026-12-02
 
 ```yaml
 ---
-id: P-001
+id: CM-P-001
 title: Save and organise bookmarks
 type: plan
 status: agreed # proposed | agreed | done | superseded | cancelled
-tasks: [T-001, T-002, T-003, T-004, T-005, T-006]
+tasks: [CM-T-001, CM-T-002, CM-T-003, CM-T-004, CM-T-005, CM-T-006]
 links:
     - decisions/001-api-keys-instead-of-sessions.md
 superseded_by: null
@@ -106,12 +107,12 @@ updated: 2026-12-04
 
 ```yaml
 ---
-id: D-003
+id: CM-D-003
 title: Tags are normalised to lowercase kebab-case
 type: decision
 status: accepted # proposed | accepted | superseded
 decided: 2026-11-28
-supersedes: [D-002]
+supersedes: [CM-D-002]
 superseded_by: null
 links:
     - plans/001-save-and-organise-bookmarks.md
@@ -128,9 +129,9 @@ links:
 id: area:bookmarks
 type: area
 code: [src/bookmarks/]
-plans: [P-001]
-decisions: [D-001]
-tasks: [T-003, T-004]
+plans: [CM-P-001]
+decisions: [CM-D-001]
+tasks: [CM-T-003, CM-T-004]
 updated: 2026-12-04
 ---
 ```
@@ -152,7 +153,7 @@ updated: 2026-12-04
 
 - `cancelled` — will not be built. The task's progress log says why.
 
-On `develop` a task is only ever `todo`, `done` or `cancelled`. **In progress** and **in review** are not written into the file: a `task/T-xxx-…` branch with no pull request means in progress, and an open pull request means in review.
+On `develop` a task is only ever `todo`, `done` or `cancelled`. **In progress** and **in review** are not written into the file: a `task/CM-T-xxx-…` branch with no pull request means in progress, and an open pull request means in review.
 
 **Plans.** `proposed` → `agreed` → `done`, plus `superseded` when a newer plan replaces it and `cancelled` when the Owner drops it. Plans have no `in-progress`: how far a plan has got shows from its tasks. The agent whose task completes a plan sets it to `done` in that task's own pull request.
 
@@ -164,9 +165,9 @@ On `develop` a task is only ever `todo`, `done` or `cancelled`. **In progress** 
 
 <h2 id="link-dont-copy">🔗 Link, don't copy</h2>
 
-A fact lives in one file. A rule's reason lives in its decision, a feature's intent in its plan, the build steps in its task, and a word's meaning in the [glossary](./glossary.md). Everything else links there. Copying a paragraph into a second file is how docs go stale.
+A fact lives in one file. A rule's reason lives in its decision, a feature's intent in its plan, the build steps in its task, and a word's meaning in the [glossary](glossary.md). Everything else links there. Copying a paragraph into a second file is how docs go stale.
 
-Code is never copied into docs. Link to the file (and line, if it helps) instead; signatures and types live in the generated [graph facts](./plans/001-codemap-package.md#data-contract).
+Code is never copied into docs. Link to the file (and line, if it helps) instead; signatures and types live in the generated [graph facts](packages/codemap/plans/001-codemap-package.md#data-contract).
 
 <br />
 
@@ -187,13 +188,16 @@ Every file opens with a centred header, after the frontmatter if there is one:
 
 ```html
 <div align="center">
-	<h1 align="center">🧭 Title 🧭</h1>
+    <h1 align="center">🧭 Title 🧭</h1>
 
-	<h3 align="center">One-line tagline.</h3>
+    <h3 align="center">One-line tagline.</h3>
 
-	<p align="center">
-		<img src="https://img.shields.io/badge/WORD-2563eb?style=for-the-badge&labelColor=353535" alt="Word" />
-	</p>
+    <p align="center">
+        <img
+            src="https://img.shields.io/badge/WORD-2563eb?style=for-the-badge&labelColor=353535"
+            alt="Word"
+        />
+    </p>
 </div>
 
 <br />
@@ -213,7 +217,7 @@ Badges use the shields style:
 https://img.shields.io/badge/<TEXT>-<hex>?style=for-the-badge&labelColor=353535
 ```
 
-- Upper-case text, spaces as `_`, and a literal hyphen as `--`, so `T--005` reads T-005.
+- Upper-case text, spaces as `_`, and a literal hyphen as `--`, so `CM--T--005` reads CM-T-005.
 - A single hyphen splits a badge into a grey label and a coloured message: `STATUS_-_DONE` shows **STATUS** on grey next to **DONE** in the status colour. Status and "next" badges use this form.
 - In one file, no two badges share a word, and none only repeats the title.
 - In one file, any two coloured badges are at least 30° apart in hue. At most one grey badge per file.
@@ -261,7 +265,7 @@ Use these symbols for these meanings everywhere in `docs/`.
 
 <h3 id="formatting">🧹 Formatting</h3>
 
-- Every file in `docs/` is formatted with Prettier using [`docs/.prettierrc`](./.prettierrc), not the toolkit's root Prettier preset, which has different rules for code: tabs, tab width 4, print width 120, single quotes in YAML and JSON, trailing commas.
-- Markdown tables are padded so every column lines up in the source. Prettier does this when the table fits in 120 characters.
+- Every file in `docs/` is formatted with the toolkit's root Prettier preset (`@sgx4u/prettier-config`): width 80, double quotes, trailing commas. `docs/` has no Prettier or EditorConfig file of its own.
+- Markdown tables are padded so every column lines up in the source. Prettier does this when the table fits in 80 characters.
 - In the brain, a long list of rows with many fields may be a bullet list in the form `**item** — field value; field value`, as in the brain's Areas section.
-- YAML files indent with tabs and quote strings with single quotes.
+- YAML files indent with spaces and quote strings with double quotes when quoting is needed.

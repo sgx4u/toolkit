@@ -7,10 +7,10 @@ decided: null
 supersedes: []
 superseded_by: null
 links:
-    - decisions/003-notes-are-yaml-keyed-by-id-with-hashes.md
-    - plans/001-codemap-package.md
-    - tasks/002-config-file.md
-    - tasks/013-graph-model.md
+    - packages/codemap/decisions/003-notes-are-yaml-keyed-by-id-with-hashes.md
+    - packages/codemap/plans/001-codemap-package.md
+    - packages/codemap/tasks/002-config-file.md
+    - packages/codemap/tasks/013-graph-model.md
 ---
 
 <div align="center">
