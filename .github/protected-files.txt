@@ -1,0 +1,65 @@
+# Protected core files and exempt pull request authors.
+#
+# .github/workflows/protected-files.yml reads this file from the base
+# repository's default branch (develop) and fails when a pull request from
+# anyone outside the [exempt-authors] list changes a file that matches a
+# [protected] pattern. To change the list, edit this file on develop.
+#
+# Pattern syntax, one pattern per line:
+#   path/to/file     that exact file, from the repository root
+#   folder/**        that folder and everything under it
+#   packages/*/file  * matches one path segment, so packages/array/file
+#                    matches but packages/config/eslint-config/file does not
+# Blank lines and lines that start with # are ignored.
+
+[exempt-authors]
+sgx4u
+dependabot[bot]
+# The release GitHub App opens the "Version Packages" pull request and the
+# changeset cleanup pull request (release.yml, RELEASE_APP_ID). Its bot login
+# (<app-slug>[bot]) is not recorded in this repository yet. Add it here, for
+# example "my-release-app[bot]", once a pull request it opened shows it.
+
+[protected]
+# Root build and workspace setup
+turbo.json
+tsconfig.json
+pnpm-workspace.yaml
+package.json
+eslint.config.js
+turbo/**
+.vscode/**
+
+# Automation, dependencies, registry, and releases
+.github/**
+pnpm-lock.yaml
+.npmrc
+.nvmrc
+.changeset/config.json
+
+# Hooks, commit rules, and formatting
+lefthook.yml
+commitlint.config.js
+.editorconfig
+.prettierignore
+.gitattributes
+scripts/**
+
+# Agent rules, product definition, and legal files
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+docs/brain/product.md
+LICENSE
+SECURITY.md
+
+# Shared config presets
+packages/config/**
+
+# Build and setup files of every package
+packages/*/package.json
+packages/*/tsconfig.json
+packages/*/tsdown.config.ts
+packages/*/turbo.json
+packages/*/eslint.config.js
+packages/*/vitest.config.ts
