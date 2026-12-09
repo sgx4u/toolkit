@@ -56,7 +56,7 @@ Mark a done item `- [✔]` and an open one `- [ ]`.
 
 - [ ] Status set to `done` in this task's own pull request, with every proven acceptance box ticked
 - [ ] Board row and brain state
-- [ ] Graph notes for every id `pnpm codemap:update` lists
+- [ ] Graph notes for every id `pnpm codemap` lists
 - [ ] Manual chapters whose story changed (name them)
 - [ ] Glossary, plans or decisions, if this task touched them
 

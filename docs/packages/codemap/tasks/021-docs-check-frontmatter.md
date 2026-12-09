@@ -8,6 +8,7 @@ depends_on: [CM-T-002]
 links:
     - packages/codemap/decisions/005-docs-check-lives-in-the-codemap-package.md
     - brain/areas/codemap.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
 graph: []
 branch: null
 pr: null
@@ -42,6 +43,7 @@ updated: 2026-12-10
     - File name `<nnn>-<slug>.md` with a lowercase kebab-case slug; the number matches the id (`CM-P-001`, `CM-D-001`, `CM-T-001`, area id `area:<file name>`); ids unique per kind.
     - Frontmatter keys, types and allowed values for each kind: task statuses `todo | done | cancelled`, plan statuses `proposed | agreed | done | superseded | cancelled`, decision statuses `proposed | accepted | superseded`; dates are `YYYY-MM-DD`; `decided` may be `null` only while a decision is `proposed`; a `done` task has a `pr`.
     - `--docs <folder>` (default `docs`), the same exit codes as the other commands, and findings as `path: message`.
+    - `docs-check` is a subcommand only. It runs as the last step of `pnpm codemap` and as the middle step of `pnpm codemap:ci`; there is no `docs:check` script ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)).
 - **Out:** Cross-file references and badges (CM-T-022), the board and indexes (CM-T-023), links and the brain map (CM-T-024).
 
 <br />
@@ -77,7 +79,7 @@ Tick each box only when a test or check proves it.
 - [ ] Package README: `docs-check`
 - [ ] `docs/brain/areas/codemap.md`
 - [ ] Glossary: Docs check
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

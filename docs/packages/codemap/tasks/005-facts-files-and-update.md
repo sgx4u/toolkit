@@ -8,6 +8,7 @@ depends_on: [CM-T-004]
 links:
     - packages/codemap/decisions/002-facts-come-from-ts-morph.md
     - packages/codemap/decisions/003-notes-are-yaml-keyed-by-id-with-hashes.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
 graph: []
 branch: null
 pr: null
@@ -40,7 +41,7 @@ updated: 2026-12-10
 - **In:**
     - `factsHash` (signature: parameters, props, return type, decorators, dependencies, generics), `bodyHash` (declaration tokens without comments and whitespace) and `fileHash` (all tokens of the file); each is the first 12 hex characters of SHA-256.
     - A facts writer: keys sorted, tab indented, a final newline, no timestamps, no absolute paths, and line endings normalised before hashing.
-    - The `update` command, registered in the command registry, honouring `--config`.
+    - The `update` command, registered in the command registry, honouring `--config`. It is a subcommand only and the first step of `pnpm codemap`; there is no `codemap:update` script ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)).
 - **Out:** Edges (CM-T-006), framework kinds (CM-T-007, CM-T-008) and notes (CM-T-009).
 
 <br />
@@ -73,7 +74,7 @@ Tick each box only when a test or check proves it.
 - [ ] Board row and brain state
 - [ ] Package README: `update`
 - [ ] Glossary: Facts hash, Body hash
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

@@ -63,9 +63,9 @@ in flight   none (no open task PR, no task/CM-T-xxx branch)
 next        none ready: CM-P-001 is proposed. When the Owner agrees it, CM-T-001 package-skeleton
 then        CM-T-002 config-file → CM-T-003 fixture-and-discovery → CM-T-004 … (build order = id order)
 plans       CM-P-001 proposed (0/29 tasks done)
-decisions   CM-D-001 to CM-D-005 and D-006 proposed
+decisions   CM-D-001 to CM-D-006 and D-006 proposed
 open Qs     none open; Q-001 to Q-005 answered 2026-12-10, defaults accepted (open-questions.md)
-blockers    the Owner must agree CM-P-001 and accept CM-D-001 to CM-D-005 and D-006
+blockers    the Owner must agree CM-P-001 and accept CM-D-001 to CM-D-006 and D-006
 ```
 
 <br />
@@ -78,7 +78,7 @@ blockers    the Owner must agree CM-P-001 and accept CM-D-001 to CM-D-005 and D-
 
 <h2 id="areas">🗺️ Areas</h2>
 
-- **[codemap](areas/codemap.md)** — code `packages/codemap/` (planned); plans CM-P-001; decisions CM-D-001 CM-D-002 CM-D-003 CM-D-004 CM-D-005 D-006; tasks CM-T-001 to CM-T-029; graph entry none yet
+- **[codemap](areas/codemap.md)** — code `packages/codemap/` (planned); plans CM-P-001; decisions CM-D-001 CM-D-002 CM-D-003 CM-D-004 CM-D-005 CM-D-006 D-006; tasks CM-T-001 to CM-T-029; graph entry none yet
 
 Edges between every doc: [`map.md`](map.md). Rules that must never break: [`invariants.md`](invariants.md). Questions waiting on the Owner: [`open-questions.md`](open-questions.md).
 

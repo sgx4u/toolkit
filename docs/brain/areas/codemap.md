@@ -3,7 +3,7 @@ id: area:codemap
 type: area
 code: [packages/codemap/]
 plans: [CM-P-001]
-decisions: [CM-D-001, CM-D-002, CM-D-003, CM-D-004, CM-D-005, D-006]
+decisions: [CM-D-001, CM-D-002, CM-D-003, CM-D-004, CM-D-005, CM-D-006, D-006]
 tasks:
     - CM-T-001
     - CM-T-002
@@ -84,6 +84,8 @@ packages/codemap/test/fixtures/  shelf, shelf-notes, config, workspace, docs-ok,
 
 - Facts and the view are generated; only `update` and `build` write them (I-3).
 - Notes carry meaning only; the tool never writes prose (I-10).
+- Commands: two pnpm scripts only. `pnpm codemap` (local, writes) = `update && ack --all-edited && build && check && docs-check`. `pnpm codemap:ci` (CI, read-only) = `check --strict && docs-check && build --check`. Subcommands are advanced, via `pnpm exec codemap <subcommand>` (CM-D-006).
+- Agent loop: run `pnpm codemap`, write or fix the listed notes, rerun until green.
 - Dependencies: `ts-morph` (pinned), `yaml`, `zod`, `cytoscape` and `cytoscape-fcose`. A new dependency goes in the `catalog:` and needs a reason in the pull request.
 
 **Docs check (`packages/codemap/src/docs/`)**

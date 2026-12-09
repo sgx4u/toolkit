@@ -56,4 +56,4 @@ A change to a signature is an error; a change to a body only is a warning, and a
 - CI can prove that a note exists and was reviewed against the current code. It cannot prove the note is true; the final review of a module does that.
 - A lazy `ack` is the weak point. Stamping from the git diff and printing `acknowledged without edit` for named ids keeps it visible in review.
 - A rename shows up as one missing id and one orphan, and `check` suggests the pair by identical body hash.
-- Agents get a fixed loop at the end of every task: `update`, edit the listed notes, `ack --all-edited`, `check`, `build`.
+- Agents get a fixed loop at the end of every task: run `pnpm codemap`, write or fix the notes it lists, and run `pnpm codemap` again until it is green ([CM-D-006](006-two-pnpm-scripts-chain-the-subcommands.md)).

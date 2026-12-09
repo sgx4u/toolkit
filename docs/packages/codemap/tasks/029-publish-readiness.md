@@ -38,7 +38,7 @@ updated: 2026-12-10
 <h2 id="scope">📦 Scope</h2>
 
 - **In:**
-    - The package README: what it is, install, the five commands and their options, the config reference, the note format and prose rules, the CI job, the agent loop to paste into `AGENTS.md`, and a screenshot of the viewer.
+    - The package README: what it is, install, the two pnpm scripts `codemap` and `codemap:ci` with the steps each runs, the advanced subcommands and their options, the config reference, the note format and prose rules, the CI job, the agent loop to paste into `AGENTS.md`, and a screenshot of the viewer.
     - Function guides and `FUNCTIONS.md` for the public programmatic API, following the toolkit's conventions.
     - A script that packs the package, installs the tarball into a temporary project outside the repository, and runs `codemap init`, `update`, `check`, `build` and `docs-check` there.
     - `publint` and `attw` clean, the pack list reviewed (`dist`, `schema`, licences, README), and `engines`, `repository`, `homepage` and `bugs` set like the other packages.
@@ -76,7 +76,7 @@ Tick each box only when a test or check proves it.
 - [ ] Board row and brain state, plan set to `done` in this pull request if every other task is `done`
 - [ ] Package README and the root `README.md`
 - [ ] Follow-up note for the templates repository: update its `docs/graph/README.md` and `brain/map.md` notes to match what shipped
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

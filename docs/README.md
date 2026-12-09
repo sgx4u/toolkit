@@ -73,7 +73,7 @@ glossary    the words every file above uses
 
 <h2 id="checks">🧪 Checks</h2>
 
-`pnpm docs:check` is the second command of the package this folder plans, so it does not exist yet; it arrives in [CM-T-021](packages/codemap/tasks/021-docs-check-frontmatter.md) to [CM-T-024](packages/codemap/tasks/024-docs-check-links-and-map.md) and is wired into CI in [CM-T-027](packages/codemap/tasks/027-dogfood-wiring.md). Until then the checks are:
+The docs check is the `docs-check` subcommand of the package this folder plans, run through `pnpm codemap` (local) or `pnpm codemap:ci` (CI), so it does not exist yet; it arrives in [CM-T-021](packages/codemap/tasks/021-docs-check-frontmatter.md) to [CM-T-024](packages/codemap/tasks/024-docs-check-links-and-map.md) and is wired into CI in [CM-T-027](packages/codemap/tasks/027-dogfood-wiring.md). Until then the checks are:
 
 - `pnpm exec prettier --check docs AGENTS.md CLAUDE.md GEMINI.md` — formatting, with the toolkit's root Prettier preset;
 - a read-through of every link and every id you touched, because nothing checks them yet.
@@ -98,7 +98,7 @@ docs/
 └── packages/
     └── codemap/
         ├── README.md         the package's docs home
-        ├── decisions/        package-only: README.md, _template.md, 001-… to 005-…
+        ├── decisions/        package-only: README.md, _template.md, 001-… to 006-…
         ├── plans/            README.md, _template.md, 001-codemap-package.md
         └── tasks/            README.md (the board), _template.md, 001-… to 029-…
 ```

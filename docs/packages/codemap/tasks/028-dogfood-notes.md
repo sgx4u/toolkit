@@ -58,11 +58,11 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [ ] `pnpm codemap:check` passes with `exported` required and no warnings left unexplained.
+- [ ] `pnpm codemap` is green with `exported` required and no warnings left unexplained.
 - [ ] Opening `docs/graph/view/index.html`, the Owner can go from the project to the `check` command's function and read its summary, inputs, outputs and rules.
 - [ ] The loop was run as written in `AGENTS.md` (update, edit, ack, check, build), and the Handoff lists the steps that were slow or unclear.
 - [ ] No note contains code, and the prose rules pass.
-- [ ] `pnpm codemap:build` output is committed and `check` reports no view finding.
+- [ ] The `view/` written by `pnpm codemap` is committed, and `pnpm codemap:ci` reports no view finding.
 - [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
 
 <br />
@@ -72,7 +72,7 @@ Tick each box only when a test or check proves it.
 - [ ] Status set to `done` in this task's own pull request, with every proven acceptance box ticked
 - [ ] Board row and brain state
 - [ ] Handoff with the lessons, and follow-up tasks if any
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

@@ -34,7 +34,7 @@ The permanent docs standard needs a checker: frontmatter and ids, references bet
 
 <h2 id="decision">✅ Decision</h2>
 
-Ship the checker as `codemap docs-check` inside `@sgx4u/codemap`, run in a project as `pnpm docs:check`. It shares the config location, the YAML and frontmatter parsing and the graph ids with the code graph commands, and it loads neither ts-morph nor Cytoscape, so checking a docs-only folder stays fast. If it grows a different release rhythm, a later decision can split it into its own package.
+Ship the checker as `codemap docs-check` inside `@sgx4u/codemap`, reached in a project through the two pnpm scripts `codemap` and `codemap:ci` (see [CM-D-006](006-two-pnpm-scripts-chain-the-subcommands.md)). It shares the config location, the YAML and frontmatter parsing and the graph ids with the code graph commands, and it loads neither ts-morph nor Cytoscape, so checking a docs-only folder stays fast. If it grows a different release rhythm, a later decision can split it into its own package.
 
 <br />
 

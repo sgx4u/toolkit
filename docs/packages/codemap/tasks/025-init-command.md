@@ -8,6 +8,7 @@ depends_on: [CM-T-012, CM-T-024]
 links:
     - decisions/006-one-map-per-repo-with-required-notes.md
     - brain/areas/codemap.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
 graph: []
 branch: null
 pr: null
@@ -40,7 +41,7 @@ updated: 2026-12-10
 - **In:**
     - Detect the packages: `pnpm-workspace.yaml` `packages` globs, else `package.json` `workspaces`, else one package at the root; a package needs a `package.json` and a `tsconfig.json`.
     - Write `docs/graph/codemap.config.json` with those packages (id `pkg:<name>`), default `include` for `src/**` and `app/**` `.ts` and `.tsx`, the default `exclude`, `require`, `staleness`, `prose` and `layout`, and `$schema`.
-    - Print the `package.json` scripts to add (`codemap:update`, `codemap:ack`, `codemap:check`, `codemap:build`, `docs:check`); with `--write-scripts` add them.
+    - Print the two `package.json` scripts to add, each a visible chain of subcommands ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)): `"codemap": "codemap update && codemap ack --all-edited && codemap build && codemap check && codemap docs-check"` and `"codemap:ci": "codemap check --strict && codemap docs-check && codemap build --check"`; with `--write-scripts` add them.
     - Refuse to overwrite an existing config unless `--force`; `--docs <folder>` changes the docs folder.
 - **Out:** Creating the rest of the docs folder; that comes from the docs template.
 
@@ -63,7 +64,7 @@ Tick each box only when a test or check proves it.
 - [ ] On the monorepo fixture, `init` writes a config listing each package once and the config passes `loadConfig`.
 - [ ] On a single-package fixture it writes one package at `.`.
 - [ ] A second run refuses with exit `2` and leaves the file untouched; `--force` overwrites it.
-- [ ] `--write-scripts` adds the five scripts without touching other scripts and keeps the file's indentation.
+- [ ] `--write-scripts` adds exactly the two scripts `codemap` and `codemap:ci` without touching other scripts and keeps the file's indentation.
 - [ ] After `init`, `update` and `check` run on the fixture without a configuration error.
 - [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
 
@@ -74,7 +75,7 @@ Tick each box only when a test or check proves it.
 - [ ] Status set to `done` in this task's own pull request, with every proven acceptance box ticked
 - [ ] Board row and brain state
 - [ ] Package README: getting started
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

@@ -7,6 +7,7 @@ plan: CM-P-001
 depends_on: [CM-T-014]
 links:
     - packages/codemap/decisions/004-static-cytoscape-viewer-with-precomputed-layout.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
 graph: []
 branch: null
 pr: null
@@ -38,8 +39,10 @@ updated: 2026-12-10
 
 - **In:**
     - `graph.json`: `{ schema: 1, inputsHash, generatedBy, project, layers }` with sorted keys and tabs, no timestamps.
-    - `build` runs the same steps as `update` for facts in memory (it never edits notes) and refuses to build when `check` would report errors other than a stale view, so a broken map is never published. `--force` builds anyway.
+    - `build` runs the same steps as `update` for facts in memory (it never edits notes) and writes the view even when notes are missing or stale, so the local chain `pnpm codemap` always reaches `check`, which reports those notes. `build` still stops on a bad config.
     - `check` gains the **view** finding: `graph.json` missing, or its `inputsHash` differs from the current inputs.
+    - `build --check`: read-only. It computes the view in memory, writes nothing, and exits `1` when the committed `view/` differs from it. It is the last step of `pnpm codemap:ci`.
+    - In the local chain `pnpm codemap`, `build` runs before `check`. There it still writes the view when notes are missing or stale, so the chain reaches `check` and ends with the list of notes to write or fix. A bad config still stops it ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)).
 - **Out:** `index.html` (CM-T-016).
 
 <br />
@@ -58,8 +61,10 @@ Expected files and folders. Names may change inside the source layout settled in
 Tick each box only when a test or check proves it.
 
 - [ ] `build` on a clean fixture writes `view/graph.json` and `check` then exits `0`; editing one note makes `check` report the view as out of date until `build` runs again.
-- [ ] `build` on a fixture with a missing note exits `1` and writes nothing, and `--force` writes it.
+- [ ] `build` on a fixture with a missing note writes `view/graph.json`, and the following `check` lists the missing note.
 - [ ] Two builds produce identical bytes.
+- [ ] `build --check` on a current view exits `0`; after editing one note and running `update`, it exits `1` and leaves `view/` byte-identical.
+- [ ] In the chain `update && ack --all-edited && build && check && docs-check`, a fixture with a missing note still gets a fresh `view/`, and `check` lists the missing note.
 - [ ] `graph.json` contains no source code: the same no-code assertion as CM-T-004 passes over it.
 - [ ] `graph.json` for the fixture is under 500 KB.
 - [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
@@ -71,7 +76,7 @@ Tick each box only when a test or check proves it.
 - [ ] Status set to `done` in this task's own pull request, with every proven acceptance box ticked
 - [ ] Board row and brain state
 - [ ] Package README: `build`
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

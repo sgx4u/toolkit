@@ -51,7 +51,7 @@ When the Owner says "do the next task", "continue", "pick up the next ticket" or
 6. **Build** exactly the task's scope. Write the tests first where you can. Anything outside scope becomes a new `todo` task file (next free id, added to the board), not extra code.
 7. **Prove it.** Tick each acceptance box only when a test or check proves it. Add a progress line per meaningful step.
 8. **Update the docs** listed in the next section.
-9. **Check.** The full checks must pass (see [Commands](#commands)). From CM-T-027 on that includes `pnpm codemap:check` and `pnpm docs:check`; before then, run `pnpm exec prettier --check docs AGENTS.md CLAUDE.md GEMINI.md` and read every link and id you touched.
+9. **Check.** The full checks must pass (see [Commands](#commands)). From CM-T-027 on that includes `pnpm codemap`, which ends with the checks; before then, run `pnpm exec prettier --check docs AGENTS.md CLAUDE.md GEMINI.md` and read every link and id you touched.
 10. **Hand back.** Before you open the pull request, set `status: done` and tick every proven acceptance box, then fill `pr`, update the board row and brain **State**, set the plan to `done` if this task completes it, meaning every task in the plan is now `done`, and push. Then open a ready-for-review pull request, so the task is `done` on `develop` exactly when it merges. Then stop and report: the task id, the PR link, and whether checks passed.
 
 Work one task per session unless the Owner asks for more.
@@ -85,7 +85,7 @@ Every task's pull request carries its own doc updates. Skip an item only when th
 
 - **Task file:** status, `pr`, ticked acceptance boxes, progress lines, a **Handoff** note for anything surprising, and `graph` ids for the nodes it created or changed.
 - **Board and brain:** the board row, the brain **State**, and the area note's **Code** and **State** if entry points or status moved. Add new edges to [`docs/brain/map.md`](docs/brain/map.md).
-- **Graph notes (from CM-T-027 on; skip before then):** run `pnpm codemap:update`, edit only the missing, stale and orphan ids it lists, then `pnpm codemap:ack --all-edited`, `pnpm codemap:check` and `pnpm codemap:build`. Never edit `docs/graph/facts/` or `docs/graph/view/`. The rules are in the plan's [data contract](docs/packages/codemap/plans/001-codemap-package.md#data-contract), and in `docs/graph/README.md` once CM-T-027 creates it.
+- **Graph notes (from CM-T-027 on; skip before then):** run `pnpm codemap`, write or fix only the notes it lists at the end, then run `pnpm codemap` again until it is green. Never edit `docs/graph/facts/` or `docs/graph/view/`. The rules are in the plan's [data contract](docs/packages/codemap/plans/001-codemap-package.md#data-contract), and in `docs/graph/README.md` once CM-T-027 creates it.
 - **Manual:** if a reader of `docs/project/` would now be misled (a flow, a rule, a command, a config value, the architecture), update that chapter in its friendly voice.
 - **Glossary:** add any new term.
 - **Plans:** agents may write a new plan only as `proposed`. Never change an agreed plan's behaviour on your own. If building shows it is wrong, raise an open question.
@@ -124,7 +124,7 @@ All markdown follows [`docs/GUIDE.md`](docs/GUIDE.md): the centred header with i
 - Docs follow [`docs/GUIDE.md`](docs/GUIDE.md). Every file is formatted with the toolkit's root Prettier preset (`@sgx4u/prettier-config`: width 80, double quotes). `docs/` has no Prettier or EditorConfig file of its own. Run Prettier on the files you touch before every commit.
 - A monorepo keeps one root `docs/`. Repo-wide parts (README home, Guide, glossary, brain, repo-wide decisions, graph) live at the root of `docs/`; each package has `docs/packages/<pkg>/` with its own README, plans, tasks and board, and its own decisions. Ids of a package carry its prefix, `CM-` for codemap.
 - The plan's [data contract](docs/packages/codemap/plans/001-codemap-package.md#data-contract) is the format of facts, notes, ids, hashes and `graph.json`. Do not invent a second format; if it is wrong, raise an open question.
-- Do not start any task until [CM-P-001](docs/packages/codemap/plans/001-codemap-package.md) is `agreed`. Decisions CM-D-001 to CM-D-005 and D-006 are accepted together with it, by the Owner.
+- Do not start any task until [CM-P-001](docs/packages/codemap/plans/001-codemap-package.md) is `agreed`. Decisions CM-D-001 to CM-D-006 and D-006 are accepted together with it, by the Owner.
 
 **Codemap package (`packages/codemap`)**
 
@@ -148,23 +148,17 @@ All markdown follows [`docs/GUIDE.md`](docs/GUIDE.md): the centred header with i
 
 Run from the repository root. They work in PowerShell, cmd and bash.
 
-| Command                                           | Use                                                                                             |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `pnpm install`                                    | Install dependencies                                                                            |
-| `pnpm --filter @sgx4u/codemap test`               | The package's tests with coverage                                                               |
-| `pnpm --filter @sgx4u/codemap typecheck`          | The package's type check                                                                        |
-| `pnpm --filter @sgx4u/codemap lint`               | The package's lint                                                                              |
-| `pnpm lint`                                       | Package lint tasks, then root ESLint                                                            |
-| `pnpm typecheck`                                  | Package type checks, then the generator                                                         |
-| `pnpm test`                                       | Every package's tests, then the script tests                                                    |
-| `pnpm build`                                      | Build every package                                                                             |
-| `pnpm check`                                      | Boundaries, sherif, link check, type checks, `check:package` (publint, attw) and the pack check |
-| `pnpm exec turbo gen package`                     | The package generator (used once, by CM-T-001)                                                  |
-| `pnpm exec prettier --check <paths>`              | Formatting; `pnpm format:check` runs it on the whole repository                                 |
-| `pnpm codemap:update` _(from CM-T-027)_           | Regenerate graph facts and list the notes to write                                              |
-| `pnpm codemap:ack --all-edited` _(from CM-T-027)_ | Stamp the notes you edited as reviewed                                                          |
-| `pnpm codemap:check` _(from CM-T-027)_            | Fail on drift and on missing, stale or orphan notes                                             |
-| `pnpm codemap:build` _(from CM-T-027)_            | Regenerate `docs/graph/view/`                                                                   |
-| `pnpm docs:check` _(from CM-T-027)_               | Validate the docs folder                                                                        |
+| Command                              | Use                                                                                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                       | Install dependencies                                                                                                                                     |
+| `pnpm lint`                          | Package lint tasks, then root ESLint                                                                                                                     |
+| `pnpm typecheck`                     | Package type checks, then the generator                                                                                                                  |
+| `pnpm test`                          | Every package's tests, then the script tests                                                                                                             |
+| `pnpm build`                         | Build every package                                                                                                                                      |
+| `pnpm check`                         | Boundaries, sherif, link check, type checks, `check:package` (publint, attw) and the pack check                                                          |
+| `pnpm exec turbo gen package`        | The package generator (used once, by CM-T-001)                                                                                                           |
+| `pnpm exec prettier --check <paths>` | Formatting; `pnpm format:check` runs it on the whole repository                                                                                          |
+| `pnpm codemap` _(from CM-T-027)_     | Local, writes: runs `update`, `ack --all-edited`, `build`, `check`, then `docs-check`, in that order. Ends with the notes still to write or fix          |
+| `pnpm codemap:ci` _(from CM-T-027)_  | CI, read-only: runs `check --strict`, `docs-check`, then `build --check`. Fails on drift, missing, stale or orphan notes, a stale view or a docs failure |
 
-**The full checks** are `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm check`. A task's acceptance line "full checks pass" means all five, plus the two docs commands from CM-T-027 on.
+**The full checks** are `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm check`. A task's acceptance line "full checks pass" means all five, plus `pnpm codemap` from CM-T-027 on. The root `pnpm lint`, `pnpm typecheck` and `pnpm test` already cover the codemap package's own lint, type check and tests.

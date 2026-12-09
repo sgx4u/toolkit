@@ -23,6 +23,7 @@
 - [Frontmatter](#frontmatter)
 - [Statuses](#statuses)
 - [Link, don't copy](#link-dont-copy)
+- [Public-safe](#public-safe)
 - [Writing voice](#writing-voice)
 - [Look and feel](#look-and-feel)
     - [Header](#header)
@@ -168,6 +169,12 @@ On `develop` a task is only ever `todo`, `done` or `cancelled`. **In progress** 
 A fact lives in one file. A rule's reason lives in its decision, a feature's intent in its plan, the build steps in its task, and a word's meaning in the [glossary](glossary.md). Everything else links there. Copying a paragraph into a second file is how docs go stale.
 
 Code is never copied into docs. Link to the file (and line, if it helps) instead; signatures and types live in the generated [graph facts](packages/codemap/plans/001-codemap-package.md#data-contract).
+
+<br />
+
+<h2 id="public-safe">🔓 Public-safe</h2>
+
+`docs/` and the root agent files are committed, in public repositories too. Nothing in them may be a secret or sensitive: no keys, tokens, passwords, connection strings, private URLs or hostnames, email addresses, phone numbers, local paths or user names. Write "your local clone" instead of a path on one machine. Check the files you changed before every commit that touches docs.
 
 <br />
 

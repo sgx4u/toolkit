@@ -39,6 +39,7 @@ links:
     - packages/codemap/decisions/003-notes-are-yaml-keyed-by-id-with-hashes.md
     - packages/codemap/decisions/004-static-cytoscape-viewer-with-precomputed-layout.md
     - packages/codemap/decisions/005-docs-check-lives-in-the-codemap-package.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
     - decisions/006-one-map-per-repo-with-required-notes.md
     - brain/areas/codemap.md
 superseded_by: null
@@ -116,11 +117,12 @@ Numbered so that tasks can cite them. Every statement is something a person coul
 18. **Docs check, structure.** `codemap docs-check` validates the frontmatter, ids, statuses, references and header badges of plans, decisions, tasks and area notes.
 19. **Docs check, mirrors.** It also checks that the task board, the plan and decision indexes and the manual's reading list say what the files say.
 20. **Docs check, links and map.** It fails on a broken relative link or anchor, and generates the brain's map of edges between docs (`--write`), failing when the committed map is out of date.
-21. **Init.** `codemap init` detects the packages of a repository and writes the config and the scripts to add.
+21. **Init.** `codemap init` detects the packages of a repository and writes the config and the two scripts `codemap` and `codemap:ci` to add.
 22. **Browser.** The page works in a real browser from `file://`, which an end-to-end test proves.
 23. **Dogfood.** This repository maps `packages/codemap` and checks its own `docs/` folder in CI, with notes for every exported declaration.
 24. **Packaging.** The package can be packed, installed in an empty project and used by following only its README.
 25. **Exit codes.** Every command exits `0` on success, `1` when it found problems in the project, and `2` when it was called wrongly or its config is bad.
+26. **Two scripts.** Agents and CI use only `pnpm codemap` (local, writes) and `pnpm codemap:ci` (CI, read-only). Each is a chain of the focused subcommands, visible in `package.json` ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)).
 
 <br />
 
@@ -134,16 +136,26 @@ notes/*.yml  (written by agents, one per source file, folder, project) ───
 docs/**/*.md ──► docs-check ─► CI           (and `--write` regenerates brain/map.md)
 ```
 
-**Commands.** One binary, `codemap`, with subcommands. In a repository they run as scripts:
+**Commands.** One binary, `codemap`, keeps focused subcommands: `update`, `ack`, `check`, `build`, `docs-check` and `init`. A repository gives agents only two pnpm scripts, and each script chains those subcommands, so reading `package.json` shows what it runs ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)):
 
-| Script                | Command                               | Writes                                                   |
-| --------------------- | ------------------------------------- | -------------------------------------------------------- |
-| `pnpm codemap:update` | `codemap update`                      | `facts/`, stubs in `notes/` (never deletes or edits)     |
-| `pnpm codemap:ack`    | `codemap ack --all-edited` or `<id>…` | only the `reviewed` values of edited entries             |
-| `pnpm codemap:check`  | `codemap check`                       | nothing                                                  |
-| `pnpm codemap:build`  | `codemap build`                       | `view/graph.json`, `view/index.html`                     |
-| `pnpm docs:check`     | `codemap docs-check [--write]`        | nothing, or the generated blocks of `brain/map.md`       |
-| (once per repository) | `codemap init`                        | `docs/graph/codemap.config.json`, optionally the scripts |
+```json
+"codemap": "codemap update && codemap ack --all-edited && codemap build && codemap check && codemap docs-check",
+"codemap:ci": "codemap check --strict && codemap docs-check && codemap build --check"
+```
+
+| Script            | Runs, in order                                                   | Writes                                              | Use                                                                                |
+| ----------------- | ---------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm codemap`    | `update` → `ack --all-edited` → `build` → `check` → `docs-check` | `facts/`, stubs and `reviewed` in `notes/`, `view/` | Local. Ends with the notes still to write or fix                                   |
+| `pnpm codemap:ci` | `check --strict` → `docs-check` → `build --check`                | nothing                                             | CI. Fails on drift, missing, stale or orphan notes, a stale view or a docs failure |
+
+- **Agent loop:** run `pnpm codemap`, write or fix the notes it lists, and run it again until it is green. With `&&`, the chain stops at the first step that fails and exits with that step's code.
+- **`ack` runs before `check`,** so a note the agent just edited is stamped in the same run and is not reported as stale.
+- **The brain map:** neither script regenerates `brain/map.md`. When `docs-check` reports the generated blocks out of date, run the advanced `pnpm exec codemap docs-check --write`, which writes only those blocks, then run `pnpm codemap` again.
+- **`build` never blocks the local chain for notes.** `build` writes the view even when notes are missing or stale, so the chain reaches `check` and ends with the list of notes to write or fix. `build` still stops on a bad config ([CM-T-015](../tasks/015-build-graph-json.md)).
+- **`build --check`** is the read-only form of `build`: it computes the view in memory and fails when the committed `view/` differs, without writing.
+- **Order in CI:** `check` runs before `build --check`, so when facts are out of date the report names the drift first.
+- **Advanced use:** the subcommands stay available through `pnpm exec codemap <subcommand>` for debugging, including `codemap ack <id>…` to stamp one specific note. They are not pnpm scripts and do not appear in the agent-facing tables. `codemap init` is run once per repository.
+- **Windows:** `&&` works in cmd, PowerShell 7 and bash. If a supported Windows shell cannot chain with `&&`, the wiring task ([CM-T-027](../tasks/027-dogfood-wiring.md)) uses a small Node wrapper that runs the same steps in the same order and stops at the first failure.
 
 **Where the code goes.** `packages/codemap` is a regular, published `@sgx4u` library with runtime `node`, built by tsdown (ESM and CommonJS, plus one browser bundle for the viewer), tested by Vitest and checked by the toolkit's usual `publint`, `attw` and pack review. Its source follows the toolkit's conventions (see [AGENTS.md](../../../../AGENTS.md#project-rules) and [Q-001](../../../brain/open-questions.md#answered)), grouped by area:
 
@@ -345,7 +357,7 @@ Each layer is keyed by the id of the node that opens it. Nodes carry label, grou
 <h2 id="success">🏁 Done when</h2>
 
 - Every behaviour above has a test that passes in CI, and the full checks pass on every task's pull request.
-- The toolkit runs `codemap check` and `docs-check` on its own `packages/codemap` and `docs/` in CI, with a note for every exported declaration.
+- The toolkit runs `pnpm codemap:ci` on its own `packages/codemap` and `docs/` in CI, with a note for every exported declaration.
 - The Owner opens `docs/graph/view/index.html` from disk and can go from the project to a function, then read its summary, inputs, outputs and rules.
 - The package is ready for the Owner's first publish: the packed tarball installs in an empty project and works by following the README.
 

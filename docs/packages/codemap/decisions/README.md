@@ -27,6 +27,8 @@
 | [CM-D-003](003-notes-are-yaml-keyed-by-id-with-hashes.md)          | Notes are YAML keyed by node id, stamped with hashes and gated in CI            | ⬜ proposed | —       |
 | [CM-D-004](004-static-cytoscape-viewer-with-precomputed-layout.md) | The viewer is a static Cytoscape.js page with precomputed layout and no network | ⬜ proposed | —       |
 | [CM-D-005](005-docs-check-lives-in-the-codemap-package.md)         | docs-check lives in the same package as codemap                                 | ⬜ proposed | —       |
+| [CM-D-006](006-two-pnpm-scripts-chain-the-subcommands.md)          | Two pnpm scripts, `codemap` and `codemap:ci`, chain the codemap subcommands     | ⬜ proposed | —       |
+| [CM-D-006](006-two-pnpm-scripts-chain-the-subcommands.md)          | Two pnpm scripts, `codemap` and `codemap:ci`, chain the codemap subcommands     | ⬜ proposed | —       |
 
 <br />
 

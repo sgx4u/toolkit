@@ -8,6 +8,7 @@ depends_on: [CM-T-009]
 links:
     - packages/codemap/decisions/003-notes-are-yaml-keyed-by-id-with-hashes.md
     - brain/open-questions.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
 graph: []
 branch: null
 pr: null
@@ -41,7 +42,7 @@ updated: 2026-12-10
     - **Drift:** a facts file that differs from freshly generated facts, or is missing, or has no source file.
     - **Missing, stale, orphan:** from `classifyNotes`. A stale entry whose signature (`factsHash`) changed is an error; one whose `bodyHash` changed is a warning; both follow `staleness.facts` and `staleness.body` from the config. A stale file note uses the `staleness.body` setting (see [Q-004](../../../brain/open-questions.md#answered)).
     - Rename hints: a missing id and an orphan id with the same `bodyHash` are reported as a likely rename.
-    - `--format text` (default) and `--format markdown` (a table, also appended to the file named by `GITHUB_STEP_SUMMARY` when that variable is set), and `--strict` to turn warnings into errors.
+    - `--format text` (default) and `--format markdown` (a table, also appended to the file named by `GITHUB_STEP_SUMMARY` when that variable is set), and `--strict` to turn warnings into errors. `check` is a subcommand only: agents reach it through `pnpm codemap` (local) and CI through `pnpm codemap:ci`, which runs `check --strict` first; there is no `codemap:check` script ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)).
 - **Out:** Prose rules (CM-T-011) and the stale `graph.json` finding (CM-T-015).
 
 <br />
@@ -74,7 +75,7 @@ Tick each box only when a test or check proves it.
 - [ ] Board row and brain state
 - [ ] Package README: `check` and the CI job it feeds
 - [ ] Glossary: Drift
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

@@ -75,7 +75,7 @@ Tick each box only when a test or check proves it.
 - [ ] Board row and brain state, and `docs/brain/map.md` regenerated
 - [ ] Package README: the full `docs-check` reference
 - [ ] `docs/brain/areas/codemap.md`
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />

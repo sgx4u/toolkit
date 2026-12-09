@@ -42,7 +42,7 @@ None open right now.
 
 **Q-003 — One `codemap` command with subcommands, or two commands?**
 
-- Default, accepted: one `codemap` bin with subcommands `update`, `ack`, `check`, `build`, `init` and `docs-check`; the `docs:check` script calls `codemap docs-check`.
+- Default, accepted: one `codemap` bin with subcommands `update`, `ack`, `check`, `build`, `init` and `docs-check`; the `docs:check` script calls `codemap docs-check`. Later refined by [CM-D-006](../packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md) (proposed): the subcommands stay, and the pnpm scripts become two chains, `codemap` and `codemap:ci`.
 - Raised by: the plan, 2026-12-10
 - Answer (Owner, 2026-12-10): yes; one `codemap` command with subcommands. The Owner agreed to the default on toolkit PR #216.
 - Affects: [CM-T-001](../packages/codemap/tasks/001-package-skeleton.md), [CM-T-021](../packages/codemap/tasks/021-docs-check-frontmatter.md)

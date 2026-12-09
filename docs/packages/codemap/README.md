@@ -24,7 +24,7 @@
 
 - 🗺️ [`plans/`](plans/README.md) — [CM-P-001 The codemap package](plans/001-codemap-package.md): goal, behaviours, architecture, data contract and task list. Status `proposed`.
 - ✅ [`tasks/`](tasks/README.md) — the task board, CM-T-001 to CM-T-029, in build order.
-- ⚖️ [`decisions/`](decisions/README.md) — CM-D-001 to CM-D-005, all `proposed`.
+- ⚖️ [`decisions/`](decisions/README.md) — CM-D-001 to CM-D-006, all `proposed`.
 
 <br />
 

@@ -7,6 +7,7 @@ plan: CM-P-001
 depends_on: [CM-T-010]
 links:
     - packages/codemap/decisions/003-notes-are-yaml-keyed-by-id-with-hashes.md
+    - packages/codemap/decisions/006-two-pnpm-scripts-chain-the-subcommands.md
 graph: []
 branch: null
 pr: null
@@ -41,6 +42,7 @@ updated: 2026-12-10
     - `codemap ack <id> …`: stamp the named ids even when unedited, and print `acknowledged without edit` for each, so a reviewer sees it.
     - Refusal: an entry with an empty `summary` is never stamped; unknown ids exit `2`.
     - Outside a git repository, `--all-edited` exits `2` with a clear message.
+    - `ack` is a subcommand only. `pnpm codemap` runs `ack --all-edited` as its second step, after `update` and before `build` and `check`. `ack <id> …` stays an advanced call through `pnpm exec codemap ack <id>`. There is no `codemap:ack` script ([CM-D-006](../decisions/006-two-pnpm-scripts-chain-the-subcommands.md)).
 - **Out:** Deciding whether a note is true.
 
 <br />
@@ -72,7 +74,7 @@ Tick each box only when a test or check proves it.
 - [ ] Status set to `done` in this task's own pull request, with every proven acceptance box ticked
 - [ ] Board row and brain state
 - [ ] Package README: the update, edit, ack, check loop
-- [ ] Graph notes for every id `pnpm codemap:update` lists (from CM-T-027 on; skip before then)
+- [ ] Graph notes for every id `pnpm codemap` lists (from CM-T-027 on; skip before then)
 - [ ] Glossary, plans or decisions, if this task touched them
 
 <br />
