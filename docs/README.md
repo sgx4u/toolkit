@@ -1,14 +1,14 @@
 <div align="center">
-    <a href="README.md">
-        <img src="../logo.svg" width="75" alt="Project Docs" />
+    <a href="./README.md">
+        <img src="../logo.svg" width="75" alt="Toolkit Docs" />
     </a>
 
 <h1 align="center">🌿 Toolkit Docs 🌿</h1>
 
-<h3 align="center">The permanent docs of the toolkit, with one folder per package. Today only the codemap work lives here.</h3>
+<h3 align="center">The permanent home of the toolkit's knowledge: a manual for people, a map for agents, and a graph of the code.</h3>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/PLAN_CM--P--001-2563eb?style=for-the-badge&labelColor=353535" alt="Plan CM-P-001" />
+    <img src="https://img.shields.io/badge/MANUAL-2563eb?style=for-the-badge&labelColor=353535" alt="Manual" />
     <img src="https://img.shields.io/badge/2ND_BRAIN-16a34a?style=for-the-badge&labelColor=353535" alt="2nd Brain" />
     <img src="https://img.shields.io/badge/CODE_GRAPH-ea580c?style=for-the-badge&labelColor=353535" alt="Code Graph" />
 </p>
@@ -17,12 +17,13 @@
 <br />
 
 > [!IMPORTANT]
-> **Scope.** This folder follows the permanent docs standard from the [templates repository](https://github.com/sgx4u/templates/tree/develop/docs), in the monorepo layout the Owner chose on 2026-12-10: one root `docs/`, with repo-wide parts at the root and one folder per package under `packages/`. Today only the `@sgx4u/codemap` work ([CM-P-001](packages/codemap/plans/001-codemap-package.md)) lives here. The rest of the toolkit is still documented in the package READMEs and [CONTRIBUTING.md](../CONTRIBUTING.md); moving it into this layout is a later plan. There is no `project/` manual and no `graph/` folder yet: the first belongs to that later migration, the second is created by the codemap tool itself in [CM-T-027](packages/codemap/tasks/027-dogfood-wiring.md).
+> **Scope.** This folder follows the permanent docs standard from the [templates repository](https://github.com/sgx4u/templates/tree/develop/docs), in its monorepo layout: one root `docs/`, with every package a top-level module of the brain and its own manual under `project/<pkg>/`. So far only the `@sgx4u/codemap` package lives here, as the module [`codemap`](./brain/modules/codemap/README.md) with six sub-modules. The other packages are still documented in their READMEs and in [CONTRIBUTING.md](../CONTRIBUTING.md); moving each one into this layout is a later migration. The `graph/` folder does not exist yet: the codemap tool creates it in [codemap/T-001](./brain/modules/codemap/T-001-dogfood-wiring.md).
 
 <br />
 
 <h2 id="table-of-contents">📑 Table of contents</h2>
 
+- [Public-safe docs](#public-safe-docs)
 - [Where to start](#where-to-start)
 - [Folders](#folders)
 - [How the parts fit together](#how-the-parts-fit-together)
@@ -31,11 +32,17 @@
 
 <br />
 
+<h2 id="public-safe-docs">🛡️ Public-safe docs</h2>
+
+`docs/` and the agent files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) are always committed, in this public repository too, so no doc may contain secrets or sensitive information. The [Guide](./GUIDE.md#public-safe-docs) lists what that means. The layout choice (monorepo, with each package a top-level module) is explained in [Which layout?](./GUIDE.md#which-layout).
+
+<br />
+
 <h2 id="where-to-start">🚪 Where to start</h2>
 
-- 🧑‍💻 **You are the Owner** and want to review the proposal: open the [codemap docs](packages/codemap/README.md), read [the plan](packages/codemap/plans/001-codemap-package.md), then the [codemap decisions](packages/codemap/decisions/README.md) and the repo-wide [decisions](decisions/README.md), and skim the [task board](packages/codemap/tasks/README.md). Agree the plan and accept the decisions to unblock the first task. The five [open questions](brain/open-questions.md#answered) were answered on 2026-12-10; each default was accepted.
-- 🤖 **You are an AI agent** (Claude Code, Codex, Gemini, Cursor or anything else): read [`AGENTS.md`](../AGENTS.md) at the repo root, then [`brain/README.md`](brain/README.md). Do not read the whole codebase.
-- ✍️ **You are writing or changing a doc**: follow the [Guide](GUIDE.md). It holds the naming, frontmatter, statuses, colours and badges every file uses.
+- 🧑‍💻 **You are a person** who wants to understand a package: open [`project/README.md`](./project/README.md) and follow it to the package's manual. The codemap manual, [`project/codemap/`](./project/codemap/README.md), has no chapters yet; the first ones are written by [codemap/T-003](./brain/modules/codemap/T-003-publish-readiness.md).
+- 🤖 **You are an AI agent** (Claude Code, Codex, Gemini, Cursor or anything else): read [`AGENTS.md`](../AGENTS.md) at the repo root, then [`brain/README.md`](./brain/README.md). It lists the next task. Do not read the whole codebase.
+- ✍️ **You are writing or changing a doc**: follow the [Guide](./GUIDE.md). It holds the naming, frontmatter, statuses, colours and badges every file uses.
 
 <br />
 
@@ -43,11 +50,15 @@
 
 Folder — Reader — What lives there
 
-- 🧠 [`brain/`](brain/README.md) — Agents — The second brain: overview, current state, next task, invariants, open questions and one area note per package.
-- ⚖️ [`decisions/`](decisions/README.md) — Both — Repo-wide decisions: choices that shape more than one package.
-- 📦 [`packages/`](packages/codemap/README.md) — Both — One folder per package, with its own README, plans, task board and package-only decisions. Today: [`packages/codemap/`](packages/codemap/README.md).
-- 📖 [`glossary.md`](glossary.md) — Both — The project's words and exactly what they mean.
-- 💡 [`GUIDE.md`](GUIDE.md) — Both — How every doc is named, shaped and styled, including the package-prefixed ids.
+- 📘 [`project/`](./project/README.md) — People — The manuals, as numbered chapters read in order. Each package's manual is a series in `project/<pkg>/`. Explains what a package is, how it works and why, and links to code instead of copying it.
+- 🧠 [`brain/`](./brain/README.md) — Agents — The second brain, in three parts:
+    - [`brain/README.md`](./brain/README.md) is the agent guide: where everything is, the reading order, the rules, and the generated **Next up** list.
+    - [`brain/product.md`](./brain/product.md) is the product in one place: what it is, the invariants, the main flows, and the repo-wide decisions and questions.
+    - [`brain/modules/`](./brain/modules/codemap/README.md) holds one folder per module, each with a README (goal, code, rules, decisions, open questions, a generated task table) and one small task file per piece of work. Modules nest into sub-modules.
+- 🕸️ `graph/` — Both — The drill-down code graph: generated facts, agent-written notes and the static page that draws them. Created by [codemap/T-001](./brain/modules/codemap/T-001-dogfood-wiring.md).
+- 📖 [`glossary.md`](./glossary.md) — Both — The project's words and exactly what they mean.
+
+There are no separate folders for plans, decisions or tasks. A module's task list is its plan, its README holds its decisions, and a task is one file in the module's folder.
 
 <br />
 
@@ -56,27 +67,37 @@ Folder — Reader — What lives there
 A fact lives in exactly one place and every other file links to it.
 
 ```text
-packages/<pkg>/plans/      what to build and why ──────────┐
-packages/<pkg>/decisions/  package-only choices ───────────┤
-decisions/                 repo-wide choices ──────────────┤
-                                                           ▼
-packages/<pkg>/tasks/      the slices agents build, one by one ──► code ──► graph/ notes (from CM-T-027)
-                                                           │
-brain/      state + one area note per package link all of the above for agents
-glossary    the words every file above uses
+brain/product.md        what the product is, invariants, repo-wide decisions ─┐
+brain/modules/<m>/      goal, rules, decisions of one module                  ├─► linked from tasks
+brain/modules/<m>/T-…   one task: goal, files, dependencies, acceptance ──────┘
+                                │
+                                └──► code ──► graph/ notes
+brain/README.md         reading order, rules, and the generated Next up list
+project/                the human story of the finished result, linking to the same files
+glossary                the words every file above uses
 ```
 
-- A **plan** is split into **tasks**. A task links back to its plan and to the **decisions** it relies on.
-- When an agent finishes a task, it updates the task, the [board](packages/codemap/tasks/README.md), the [brain](brain/README.md) and any doc that changed. The rules are in [`AGENTS.md`](../AGENTS.md).
+- A **module's** Goal says what to build and why; its **tasks** are the slices, each sized for one session of a medium agent. A task lists its dependencies and the decisions it relies on.
+- When an agent finishes a task, it sets the task to `done`, updates the module README if its goal, rules or decisions changed, refreshes the generated blocks, updates the graph notes, and updates the manual chapter that changed. The rules are in [`AGENTS.md`](../AGENTS.md).
+- The manual explains the project as it is today. The task files keep the history of how it got there.
 
 <br />
 
 <h2 id="checks">🧪 Checks</h2>
 
-The docs check is the `docs-check` subcommand of the package this folder plans, run through `pnpm codemap` (local) or `pnpm codemap:ci` (CI), so it does not exist yet; it arrives in [CM-T-021](packages/codemap/tasks/021-docs-check-frontmatter.md) to [CM-T-024](packages/codemap/tasks/024-docs-check-links-and-map.md) and is wired into CI in [CM-T-027](packages/codemap/tasks/027-dogfood-wiring.md). Until then the checks are:
+The docs checks are built by the codemap module itself, in [`codemap/docs`](./brain/modules/codemap/docs/README.md), and wired into CI by [codemap/T-001](./brain/modules/codemap/T-001-dogfood-wiring.md). Until then the checks are Prettier with the root preset, and a careful read of every link and id you touch.
 
-- `pnpm exec prettier --check docs AGENTS.md CLAUDE.md GEMINI.md` — formatting, with the toolkit's root Prettier preset;
-- a read-through of every link and every id you touched, because nothing checks them yet.
+Once built, `pnpm codemap` regenerates the generated blocks and runs the docs check with the rest of the chain, and `pnpm codemap:ci` is the read-only form that CI runs. The docs check fails when:
+
+- a task or module has missing or invalid frontmatter, or a status outside the lists in the [Guide](./GUIDE.md);
+- two files share an `id`, or a task's `id` does not match its module path and file name;
+- a `depends_on` or `links` entry points at something that does not exist, or the dependencies form a cycle;
+- a decision section has no status badge, or its badge differs from its status line;
+- a generated block (the **Next up** list or a module's task table) differs from what the task files say;
+- a module folder is missing from **Modules** in [`brain/README.md`](./brain/README.md), or a sub-module from its parent's README;
+- a header status badge does not match the frontmatter `status`;
+- the numbered chapters in [`project/`](./project/README.md) skip a number or are missing from its reading list;
+- a relative link anywhere in `docs/` is broken.
 
 <br />
 
@@ -84,21 +105,31 @@ The docs check is the `docs-check` subcommand of the package this folder plans, 
 
 ```text
 docs/
-├── README.md                 you are here
-├── GUIDE.md                  how every doc is named, shaped and styled
+├── README.md                     you are here
+├── GUIDE.md                      how every doc is named, shaped and styled
 ├── glossary.md
-├── brain/                    the agent map
-│   ├── README.md             overview, state, next
-│   ├── map.md                every link between docs, as edges
-│   ├── invariants.md
-│   ├── open-questions.md
-│   └── areas/
-│       └── codemap.md        one area per package
-├── decisions/                repo-wide: README.md, _template.md, 006-…
-└── packages/
-    └── codemap/
-        ├── README.md         the package's docs home
-        ├── decisions/        package-only: README.md, _template.md, 001-… to 006-…
-        ├── plans/            README.md, _template.md, 001-codemap-package.md
-        └── tasks/            README.md (the board), _template.md, 001-… to 029-…
+├── project/                      the manuals, read in order
+│   ├── README.md                 the list of package manuals
+│   └── codemap/                  the codemap manual (no chapters yet)
+│       └── README.md
+├── brain/                        the agent guide and second brain
+│   ├── README.md                 reading order, rules, generated Next up
+│   ├── product.md                product, invariants, flows, repo-wide decisions
+│   └── modules/
+│       ├── _template/            README.md and T-000 task, to copy
+│       └── codemap/              a package is a top-level module
+│           ├── README.md
+│           ├── T-001-….md · T-002-….md · T-003-….md
+│           ├── cli/              a sub-module: README.md, T-001-….md …
+│           ├── extract/
+│           ├── notes/
+│           ├── graph/
+│           ├── viewer/
+│           └── docs/
+└── graph/                        created by codemap/T-001
+    ├── README.md
+    ├── codemap.config.json
+    ├── facts/                    generated, one JSON per source file
+    ├── notes/                    agent-written, one YAML per source file
+    └── view/                     generated page: index.html + graph.json
 ```

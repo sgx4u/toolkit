@@ -7,7 +7,7 @@ updated: 2026-12-10
 <div align="center">
 <h1 align="center">🧠 Brain 🧠</h1>
 
-<h3 align="center">Agent entry point: overview, live state, where the next task comes from, and links to zoom in.</h3>
+<h3 align="center">The agent guide: where everything is, what to read in which order, the rules, and the next task.</h3>
 
 <p align="center">
     <img src="https://img.shields.io/badge/AGENTS-16a34a?style=for-the-badge&labelColor=353535" alt="Agents" />
@@ -18,80 +18,122 @@ updated: 2026-12-10
 <br />
 
 > [!NOTE]
-> **Scope.** This docs folder covers one piece of work, the codemap package ([CM-P-001](../packages/codemap/plans/001-codemap-package.md)). The rest of the toolkit keeps its READMEs and [CONTRIBUTING.md](../../CONTRIBUTING.md) until its own migration to this layout.
+> **How to use this file:** read at the start of every agent session, so keep it short and keep every section. Rewrite **Modules** when a module is added, and nothing else by hand: **Next up** is generated.
 
 <br />
 
-<h2 id="load-protocol">🔎 Load protocol</h2>
+<h2 id="table-of-contents">📑 Table of contents</h2>
+
+- [Reading order](#reading-order)
+- [Next up](#next-up)
+- [Where everything is](#where-everything-is)
+- [Modules](#modules)
+- [Rules](#rules)
+
+<br />
+
+<h2 id="reading-order">🔎 Reading order</h2>
 
 Read in this order and stop as soon as you have enough. Never read the whole repo.
 
 1. This file.
-2. [`../tasks/README.md`](../packages/codemap/tasks/README.md) → check open PRs and `task/CM-T-xxx` branches for work in flight, pick the task.
-3. The task file → its `links` (plan, decisions, area note), one hop only.
-4. [`invariants.md`](invariants.md) — always, it is short.
-5. Graph notes for the task's `graph` ids, once they exist (from CM-T-027 on): `../graph/notes/<path>.yml`. Facts in `../graph/facts/<path>.json`.
-6. Only now open source files, and only those the task and notes point at.
-7. Words: [`../glossary.md`](../glossary.md) when a term is unclear.
+2. [`product.md`](./product.md) — what the toolkit is, the invariants that must never break, the main flows, and the repo-wide decisions.
+3. The README of the module you are working in: its goal, code, rules, decisions and task table.
+4. The task file, and only the files its `links` and `graph` point at.
+5. Graph notes for the task's `graph` ids: `../graph/notes/<path>.yml`. Facts (types, callers) are in `../graph/facts/<path>.json`.
+6. Only now open source files, and only those the notes point at.
+7. Words: [`../glossary.md`](../glossary.md) when a capitalised term is unclear.
 
-Never load for a coding task: superseded decisions, done tasks (unless a link points there), and the other packages of the toolkit.
+Never load for a coding task: `../project/` (the human manual, which retells this), `cancelled` tasks, and superseded decisions unless a link points there.
 
 <br />
 
-<h2 id="project">📦 Project</h2>
+<h2 id="next-up">🎯 Next up</h2>
+
+<!-- BEGIN GENERATED next-up: do not edit by hand, run `pnpm codemap` -->
+
+> 🤖 Generated from the task files by `pnpm codemap`. Do not edit by hand.
+
+`done 0 · todo 30 · cancelled 0 · ready 1`
+
+| Order | Task                                                                 | Title                                    | Depends on | Status              |
+| ----- | -------------------------------------------------------------------- | ---------------------------------------- | ---------- | ------------------- |
+| 1     | [codemap/cli/T-001](./modules/codemap/cli/T-001-package-skeleton.md) | Package skeleton and the codemap command | —          | 🟢 ready · **next** |
+
+<!-- END GENERATED next-up -->
+
+<br />
+
+<h2 id="where-everything-is">🗺️ Where everything is</h2>
 
 ```text
-name        @sgx4u/codemap — a CLI that maps a TypeScript repo into a drill-down graph and checks its docs
-stack       Node >=22.12 · TS 6 · ts-morph 28 (exact pin) · Cytoscape.js 3 + fcose · yaml · zod 4 · Vitest · tsdown · pnpm 11 · Turborepo
-layout      packages/codemap/src/<area>/<function>/…  (area folders, settled in Q-001) · bin "codemap" · fixtures in packages/codemap/test/fixtures/
-commands    pnpm lint · typecheck · test · build · check   (the "full checks"; codemap and docs scripts arrive with CM-T-027)
-branches    develop (default, PR only, squash) → production (release) · work on task/CM-T-xxx-<slug>
-publish     the Owner publishes 0.1.0 from a laptop; no changeset until then (toolkit rule)
-plan        CM-P-001, 29 tasks, behaviours 1 to 25
+brain/
+├── README.md        this file
+├── product.md       the product, invariants, main flows, repo-wide decisions and questions
+└── modules/
+    └── <module>/
+        ├── README.md          goal, sub-modules, code, rules, decisions, open questions, generated task table
+        ├── T-001-<slug>.md    one small task per file
+        └── <sub-module>/      the same shape, nested
+../project/          the human manual, as numbered chapters
+../graph/            the code graph: generated facts, agent-written notes, the viewer
+../glossary.md       the project's words
+```
+
+```text
+what the toolkit is, why a rule exists    product.md, and each module README's Decisions
+what a module should do             the module README's Goal
+the work to do, its status          T-nnn files (the task file is the source of truth)
+the next task, the task tables      generated from the task files, never written by hand
+types, signatures, call edges       ../graph/facts/**.json   (generated, never edit)
+business meaning of code            ../graph/notes/**.yml    (agent-written)
+the human story                     ../project/              (update when behaviour a reader sees changes)
 ```
 
 <br />
 
-<h2 id="state">📍 State</h2>
+<h2 id="modules">📦 Modules</h2>
 
-Updated by the coding agent in each task's PR, before the PR is opened. Source of truth is task frontmatter; this is a cache.
+In the order the next-task rule searches them. A module's own tasks come before its sub-modules, which its README lists in order. In this monorepo each package is a top-level module here; only `codemap` is documented so far, and the other packages follow as later migrations.
 
-```text
-as of       2026-12-10
-done        none
-in flight   none (no open task PR, no task/CM-T-xxx branch)
-next        none ready: CM-P-001 is proposed. When the Owner agrees it, CM-T-001 package-skeleton
-then        CM-T-002 config-file → CM-T-003 fixture-and-discovery → CM-T-004 … (build order = id order)
-plans       CM-P-001 proposed (0/29 tasks done)
-decisions   CM-D-001 to CM-D-006 and D-006 proposed
-open Qs     none open; Q-001 to Q-005 answered 2026-12-10, defaults accepted (open-questions.md)
-blockers    the Owner must agree CM-P-001 and accept CM-D-001 to CM-D-006 and D-006
-```
+1. [`codemap`](./modules/codemap/README.md) — the `@sgx4u/codemap` package, with the sub-modules [`codemap/cli`](./modules/codemap/cli/README.md), [`codemap/extract`](./modules/codemap/extract/README.md), [`codemap/notes`](./modules/codemap/notes/README.md), [`codemap/graph`](./modules/codemap/graph/README.md), [`codemap/viewer`](./modules/codemap/viewer/README.md) and [`codemap/docs`](./modules/codemap/docs/README.md).
 
 <br />
 
-<h2 id="next">🎯 Where "next" comes from</h2>
+<h2 id="rules">📏 Rules</h2>
 
-`next` = lowest-id task that is `todo` on develop, whose `depends_on` are all `done` on develop and whose plan is `agreed`, skipping tasks with an open PR or a `task/CM-T-xxx` branch. A task's own PR sets it `done`, so no later step flips it. Full algorithm and status flow: [`../tasks/README.md#picking-the-next-task`](../packages/codemap/tasks/README.md#picking-the-next-task). The Owner may name a task instead. Binding rules: [`AGENTS.md`](../../AGENTS.md) at the repo root.
+The workflow around these rules is in [`AGENTS.md`](../../AGENTS.md). How each file is written is in the [Guide](../GUIDE.md).
 
-<br />
+<h3 id="statuses">🚦 Statuses</h3>
 
-<h2 id="areas">🗺️ Areas</h2>
+- **Tasks:** `todo`, `done` or `cancelled`, and nothing else on `develop`. A task is set to `done` inside its own implementing pull request, so it turns `done` exactly when that pull request merges. In progress and in review are not written anywhere: a `task/<module>-T-nnn` branch with no pull request means in progress, and an open pull request means in review. Only the Owner cancels a task.
+- **Decisions:** `proposed` → `accepted`, or `superseded` when a newer decision replaces it, or `cancelled` when the Owner drops it. An accepted decision is never rewritten; a new decision supersedes it.
+- **Open questions:** open until the Owner answers, then answered, with the answer recorded.
 
-- **[codemap](areas/codemap.md)** — code `packages/codemap/` (planned); plans CM-P-001; decisions CM-D-001 CM-D-002 CM-D-003 CM-D-004 CM-D-005 CM-D-006 D-006; tasks CM-T-001 to CM-T-029; graph entry none yet
+<h3 id="next-task-rule">🎯 The next-task rule</h3>
 
-Edges between every doc: [`map.md`](map.md). Rules that must never break: [`invariants.md`](invariants.md). Questions waiting on the Owner: [`open-questions.md`](open-questions.md).
+The next task is the lowest-numbered `todo` task whose `depends_on` tasks are all `done` on `develop`, skipping any task with an open pull request or a `task/<module>-T-nnn` branch.
 
-<br />
+- Search modules in the order listed under [Modules](#modules). Inside a module, its own tasks go first by number, then its sub-modules in the order its README lists them.
+- If the Owner names a module, search only that module and its sub-modules. If the Owner names a task, take it only if it is ready.
+- Nothing ready? Stop and report what blocks each `todo` task.
+- The **Next up** list above shows the result, but check open pull requests and branches yourself before you start: the list reads files on `develop`, not work in flight.
 
-<h2 id="sources-of-truth">🧾 Sources of truth</h2>
+<h3 id="ids-and-branches">🏷️ Ids and branches</h3>
 
-```text
-task status / deps / checklist   tasks/<nnn>-*.md frontmatter + body   (board + State mirror it)
-feature intent                   plans/<nnn>-*.md
-why a rule exists                decisions/<nnn>-*.md   (accepted only; proposed = not yet binding)
-term meaning                     glossary.md
-formats of facts, notes, graph   plans/001-codemap-package.md#data-contract
-types, signatures, call edges    graph/facts/**.json    (generated, never edit; from CM-T-027 on)
-business meaning of code         graph/notes/**.yml     (agent-written; from CM-T-027 on)
-```
+- Ids are scoped to their module path: task `bookmarks/tags/T-001`, decision `bookmarks/tags/D-002`, question `bookmarks/tags/Q-001`. Numbers count per module and are never reused.
+- Repo-wide decisions, questions and invariants live in [`product.md`](./product.md) with bare ids: `D-001`, `Q-001`, `I-1`.
+- Inside its own module a file may write the short id; anywhere else write the full id.
+- A task's branch is `task/<module path with - for />-T-nnn`: `task/bookmarks-tags-T-001`.
+
+<h3 id="who-decides">⚖️ Who decides</h3>
+
+Agents only propose. An agent may write a decision as `proposed` and an open question with a safe default. Only the Owner moves a decision to `accepted` or `cancelled`, and answers a question. Never accept or agree one yourself, even when the Owner seems to imply it; ask.
+
+<h3 id="generated-blocks">🤖 Generated blocks</h3>
+
+The **Next up** list and every module's task table sit between `BEGIN GENERATED` and `END GENERATED` markers and are written by `pnpm codemap` from the task files. Never edit one by hand, and never keep a board by hand. If the project has no generator yet, leave the blocks as they are and say so in the pull request.
+
+<h3 id="public-safe">🛡️ Public-safe docs</h3>
+
+`docs/` and the root `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` are committed in every repo, public ones included, so no doc may hold a secret or anything sensitive. Check every changed line against the [list in the Guide](../GUIDE.md#public-safe-docs) before every commit that touches docs.
