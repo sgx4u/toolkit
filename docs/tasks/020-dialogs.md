@@ -1,0 +1,82 @@
+---
+id: T-020
+title: 'Dialogs: callers, props and why a note is stale'
+type: task
+status: todo
+plan: P-001
+depends_on: [T-019]
+links:
+    - decisions/004-static-cytoscape-viewer-with-precomputed-layout.md
+graph: []
+branch: null
+pr: null
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+<div align="center">
+<h1 align="center">🪟 Dialogs: Callers, Props and Why a Note Is Stale 🪟</h1>
+
+<h3 align="center">Long lists and explanations open in a dialog you can read, search and close with the keyboard.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/T--020-0d9488?style=for-the-badge&labelColor=353535" alt="T-020" />
+    <img src="https://img.shields.io/badge/PLAN_P--001-db2777?style=for-the-badge&labelColor=353535" alt="Plan P-001" />
+    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+</p>
+</div>
+
+<br />
+
+<h2 id="goal">🎯 Goal</h2>
+
+[P-001 behaviour](../plans/001-codemap-package.md#behaviour) 17. Add three dialogs, and the small modal component they share.
+
+<br />
+
+<h2 id="scope">📦 Scope</h2>
+
+- **In:**
+    - **All callers:** every declaration that calls the selected node, each with its summary, opened from the `used by` list.
+    - **Full props table:** every prop or parameter with type, `optional`, default and constraint, when there are more than a few.
+    - **Why this note is stale:** which hash changed (signature, body or file), the old and new short hashes, and the next command to run.
+    - The modal: focus moves in and is restored on close, Escape closes, Tab stays inside, and it has `role="dialog"` with a label.
+- **Out:** A browser test of the dialogs (T-026).
+
+<br />
+
+<h2 id="files">📂 Files</h2>
+
+Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+
+- `packages/codemap/src/viewer/` (`modal`, `callers-dialog`, `props-dialog`, `stale-dialog`) with tests (view models pure; the modal tested with a DOM test environment)
+- `packages/codemap/package.json` (a DOM test environment as a dev dependency only, if needed)
+
+<br />
+
+<h2 id="acceptance">☑️ Acceptance</h2>
+
+Tick each box only when a test or check proves it.
+
+- [ ] The callers view model for a fixture service method lists every caller with its summary.
+- [ ] The stale dialog for a body-only change names `bodyHash`, shows both short hashes and the commands `update`, `ack` and `check`.
+- [ ] The modal returns focus to the element that opened it, closes on Escape and traps Tab (DOM test).
+- [ ] Dialog text is set as text, never as markup.
+- [ ] No dependency was added to the shipped bundle other than Cytoscape.
+- [ ] Full checks pass ([definition](../../AGENTS.md#commands)).
+
+<br />
+
+<h2 id="docs-to-update">📝 Docs to update</h2>
+
+- [ ] Status set to `done` in this task's own pull request, with every proven acceptance box ticked
+- [ ] Board row and brain state
+- [ ] Package README: dialogs
+- [ ] Graph notes for every id `pnpm codemap:update` lists (from T-027 on; skip before then)
+- [ ] Glossary, plans or decisions, if this task touched them
+
+<br />
+
+<h2 id="progress">📈 Progress</h2>
+
+Not started yet.
