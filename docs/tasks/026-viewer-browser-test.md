@@ -31,7 +31,7 @@ updated: 2026-12-10
 
 <h2 id="goal">🎯 Goal</h2>
 
-[P-001 behaviour](../plans/001-codemap-package.md#behaviour) 22. Unit tests prove the pieces; this proves they work together in a browser, from `file://`. See [Q-002](../brain/open-questions.md#open) for the tool choice; the default applies.
+[P-001 behaviour](../plans/001-codemap-package.md#behaviour) 22. Unit tests prove the pieces; this proves they work together in a browser, from `file://`. The tool is Playwright, settled in [Q-002](../brain/open-questions.md#answered).
 
 <br />
 
@@ -48,7 +48,7 @@ updated: 2026-12-10
 
 <h2 id="files">📂 Files</h2>
 
-Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+Expected files and folders. Names may change inside the source layout settled in [Q-001](../brain/open-questions.md#answered); the scope may not.
 
 - `packages/codemap/e2e/` (the Playwright test and its helper), `packages/codemap/playwright.config.ts`
 - `packages/codemap/package.json` (a dev dependency and the `test:e2e` script), `.github/workflows/ci.yml` (the optional job), `pnpm-workspace.yaml`, `pnpm-lock.yaml`

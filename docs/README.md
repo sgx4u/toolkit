@@ -33,7 +33,7 @@
 
 <h2 id="where-to-start">🚪 Where to start</h2>
 
-- 🧑‍💻 **You are the Owner** and want to review the proposal: read [the plan](./plans/001-codemap-package.md), then the six [decisions](./decisions/README.md), then skim the [task board](./tasks/README.md). Agree the plan and accept the decisions to unblock the first task; answers to the [open questions](./brain/open-questions.md) are welcome but have defaults.
+- 🧑‍💻 **You are the Owner** and want to review the proposal: read [the plan](./plans/001-codemap-package.md), then the six [decisions](./decisions/README.md), then skim the [task board](./tasks/README.md). Agree the plan and accept the decisions to unblock the first task. The five [open questions](./brain/open-questions.md#answered) were answered on 2026-12-10; each default was accepted.
 - 🤖 **You are an AI agent** (Claude Code, Codex, Gemini, Cursor or anything else): read [`AGENTS.md`](../AGENTS.md) at the repo root, then [`brain/README.md`](./brain/README.md). Do not read the whole codebase.
 - ✍️ **You are writing or changing a doc**: follow the [Guide](./GUIDE.md). It holds the naming, frontmatter, statuses, colours and badges every file uses.
 

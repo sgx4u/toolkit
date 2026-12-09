@@ -39,7 +39,7 @@ updated: 2026-12-10
 
 - **In:**
     - **Drift:** a facts file that differs from freshly generated facts, or is missing, or has no source file.
-    - **Missing, stale, orphan:** from `classifyNotes`. A stale entry whose signature (`factsHash`) changed is an error; one whose `bodyHash` changed is a warning; both follow `staleness.facts` and `staleness.body` from the config. A stale file note uses the `staleness.body` setting (see [Q-004](../brain/open-questions.md#open)).
+    - **Missing, stale, orphan:** from `classifyNotes`. A stale entry whose signature (`factsHash`) changed is an error; one whose `bodyHash` changed is a warning; both follow `staleness.facts` and `staleness.body` from the config. A stale file note uses the `staleness.body` setting (see [Q-004](../brain/open-questions.md#answered)).
     - Rename hints: a missing id and an orphan id with the same `bodyHash` are reported as a likely rename.
     - `--format text` (default) and `--format markdown` (a table, also appended to the file named by `GITHUB_STEP_SUMMARY` when that variable is set), and `--strict` to turn warnings into errors.
 - **Out:** Prose rules (T-011) and the stale `graph.json` finding (T-015).
@@ -48,7 +48,7 @@ updated: 2026-12-10
 
 <h2 id="files">📂 Files</h2>
 
-Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+Expected files and folders. Names may change inside the source layout settled in [Q-001](../brain/open-questions.md#answered); the scope may not.
 
 - `packages/codemap/src/check/` (`check-map`, `find-drift`, `suggest-renames`, `format-findings`) with tests
 - `packages/codemap/src/cli/` (`check-command`)

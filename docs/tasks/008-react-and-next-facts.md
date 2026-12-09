@@ -48,7 +48,7 @@ updated: 2026-12-10
 
 <h2 id="files">📂 Files</h2>
 
-Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+Expected files and folders. Names may change inside the source layout settled in [Q-001](../brain/open-questions.md#answered); the scope may not.
 
 - `packages/codemap/src/extract/react/` and `packages/codemap/src/extract/next/` (`detect-component`, `read-props`, `derive-route`) with tests
 - `packages/codemap/test/fixtures/shelf/` (extend with a hook and a layout if missing)

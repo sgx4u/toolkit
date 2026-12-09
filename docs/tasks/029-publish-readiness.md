@@ -49,7 +49,7 @@ updated: 2026-12-10
 
 <h2 id="files">📂 Files</h2>
 
-Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+Expected files and folders. Names may change inside the source layout settled in [Q-001](../brain/open-questions.md#answered); the scope may not.
 
 - `packages/codemap/README.md`, `FUNCTIONS.md`, public function guides under `packages/codemap/src/`
 - `packages/codemap/scripts/smoke-pack.mjs`, `packages/codemap/package.json`, `scripts/check-pack.mjs` (only if the pack check needs the new files)

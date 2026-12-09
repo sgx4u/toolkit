@@ -43,7 +43,7 @@ Create `packages/codemap` with the toolkit generator, so the package exists, bui
     - The package from `pnpm exec turbo gen package` (name `codemap`, kind `regular`, runtime `node`, owner `sgx4u`), and the `runtime:node` boundary tag.
     - A `bin` entry named `codemap`, built by tsdown with a shebang, and a small public `runCli` function that the bin calls with injected `argv` and output streams.
     - A command registry: a command is a name, a one-line description and a function. `--help` lists the registered commands and `--version` prints the package version.
-    - The source layout from [Q-001](../brain/open-questions.md#open), applying the default if the Owner has not answered.
+    - The source layout settled in [Q-001](../brain/open-questions.md#answered).
     - A short package README that says the package is under construction, and one line in the root `README.md` package list.
 - **Out:** Every real command (T-005 and later) and the config file (T-002).
 
@@ -51,7 +51,7 @@ Create `packages/codemap` with the toolkit generator, so the package exists, bui
 
 <h2 id="files">📂 Files</h2>
 
-Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+Expected files and folders. Names may change inside the source layout settled in [Q-001](../brain/open-questions.md#answered); the scope may not.
 
 - `packages/codemap/package.json`, `tsconfig.json`, `tsdown.config.ts`, `vitest.config.ts`, `eslint.config.js`, `turbo.json`, `size-limit.config.js` (adapted for a command line package)
 - `packages/codemap/README.md`

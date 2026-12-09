@@ -43,7 +43,7 @@ Never load for a coding task: superseded decisions, done tasks (unless a link po
 ```text
 name        @sgx4u/codemap — a CLI that maps a TypeScript repo into a drill-down graph and checks its docs
 stack       Node >=22.12 · TS 6 · ts-morph 28 (exact pin) · Cytoscape.js 3 + fcose · yaml · zod 4 · Vitest · tsdown · pnpm 11 · Turborepo
-layout      packages/codemap/src/<area>/<function>/…  (area folders, Q-001) · bin "codemap" · fixtures in packages/codemap/test/fixtures/
+layout      packages/codemap/src/<area>/<function>/…  (area folders, settled in Q-001) · bin "codemap" · fixtures in packages/codemap/test/fixtures/
 commands    pnpm lint · typecheck · test · build · check   (the "full checks"; codemap and docs scripts arrive with T-027)
 branches    develop (default, PR only, squash) → production (release) · work on task/T-xxx-<slug>
 publish     the Owner publishes 0.1.0 from a laptop; no changeset until then (toolkit rule)
@@ -64,7 +64,7 @@ next        none ready: P-001 is proposed. When the Owner agrees it, T-001 packa
 then        T-002 config-file → T-003 fixture-and-discovery → T-004 … (build order = id order)
 plans       P-001 proposed (0/29 tasks done)
 decisions   D-001 to D-006 proposed
-open Qs     Q-001 to Q-005 open, defaults applied (open-questions.md)
+open Qs     none open; Q-001 to Q-005 answered 2026-12-10, defaults accepted (open-questions.md)
 blockers    the Owner must agree P-001 and accept D-001 to D-006
 ```
 

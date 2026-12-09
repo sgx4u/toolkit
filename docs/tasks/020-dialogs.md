@@ -47,7 +47,7 @@ updated: 2026-12-10
 
 <h2 id="files">📂 Files</h2>
 
-Expected files and folders. Names may change inside the layout from [Q-001](../brain/open-questions.md#open); the scope may not.
+Expected files and folders. Names may change inside the source layout settled in [Q-001](../brain/open-questions.md#answered); the scope may not.
 
 - `packages/codemap/src/viewer/` (`modal`, `callers-dialog`, `props-dialog`, `stale-dialog`) with tests (view models pure; the modal tested with a DOM test environment)
 - `packages/codemap/package.json` (a DOM test environment as a dev dependency only, if needed)

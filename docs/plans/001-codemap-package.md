@@ -62,7 +62,7 @@ updated: 2026-12-10
 <br />
 
 > [!NOTE]
-> **For the Owner.** This plan is `proposed`. Say "agree P-001" (and accept D-001 to D-006) and an agent can start with [T-001](../tasks/001-package-skeleton.md). Until then no task may start. Five questions are waiting in [open questions](../brain/open-questions.md); each has a default that the tasks apply.
+> **For the Owner.** This plan is `proposed`. Say "agree P-001" (and accept D-001 to D-006) and an agent can start with [T-001](../tasks/001-package-skeleton.md). Until then no task may start. The Owner answered all five [open questions](../brain/open-questions.md#answered) on 2026-12-10 by accepting each default.
 
 <br />
 
@@ -146,7 +146,7 @@ docs/**/*.md ──► docs-check ─► CI           (and `--write` regenerates
 | `pnpm docs:check`     | `codemap docs-check [--write]`        | nothing, or the generated blocks of `brain/map.md`       |
 | (once per repository) | `codemap init`                        | `docs/graph/codemap.config.json`, optionally the scripts |
 
-**Where the code goes.** `packages/codemap` is a regular, published `@sgx4u` library with runtime `node`, built by tsdown (ESM and CommonJS, plus one browser bundle for the viewer), tested by Vitest and checked by the toolkit's usual `publint`, `attw` and pack review. Its source follows the toolkit's conventions (see [AGENTS.md](../../AGENTS.md#project-rules) and [Q-001](../brain/open-questions.md#open)), grouped by area:
+**Where the code goes.** `packages/codemap` is a regular, published `@sgx4u` library with runtime `node`, built by tsdown (ESM and CommonJS, plus one browser bundle for the viewer), tested by Vitest and checked by the toolkit's usual `publint`, `attw` and pack review. Its source follows the toolkit's conventions (see [AGENTS.md](../../AGENTS.md#project-rules) and [Q-001](../brain/open-questions.md#answered)), grouped by area:
 
 ```text
 packages/codemap/src/
