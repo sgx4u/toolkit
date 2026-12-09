@@ -21,6 +21,7 @@
 - [Docs layout and public-safe docs](#docs-layout-and-public-safe-docs)
 - [Start here](#start-here)
 - [Doing the next task](#doing-the-next-task)
+- [Skills](#skills)
 - [Task status](#task-status)
 - [Docs that travel with every task](#docs-that-travel-with-every-task)
 - [When you are unsure](#when-you-are-unsure)
@@ -68,6 +69,12 @@ When the Owner says "do the next task", "continue", "pick up the next ticket" or
 10. **Hand back.** Before you open the pull request, set `status: done` and tick every proven acceptance box, fill `pr`, update the module README if its goal, rules or decisions changed, refresh the generated blocks with `pnpm codemap` (from codemap/T-001 on; before then leave them and say so in the pull request), and push. Then open a ready-for-review pull request, so the task is `done` on `develop` exactly when it merges. Then stop and report: the task id, the PR link, and whether checks passed.
 
 Work one task per session unless the Owner asks for more.
+
+<br />
+
+<h2 id="skills">🧰 Skills</h2>
+
+You have many skills; check them before each step and use every one that fits. Always use implementing-a-spec to work a brain task, and run reviewing-code before opening the PR.
 
 <br />
 
