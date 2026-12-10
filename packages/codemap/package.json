@@ -45,11 +45,13 @@
     },
     "dependencies": {
         "ts-morph": "catalog:",
+        "yaml": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/prettier-config": "workspace:*",
         "@sgx4u/tsconfig": "workspace:*",
         "@sgx4u/tsdown-config": "workspace:*",
         "@sgx4u/vitest-config": "workspace:*",
@@ -58,6 +60,7 @@
         "@types/react": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
+        "prettier": "catalog:",
         "publint": "catalog:",
         "size-limit": "catalog:",
         "tsdown": "catalog:",
