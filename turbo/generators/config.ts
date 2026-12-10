@@ -3,7 +3,9 @@
  *
  * Run it with `pnpm exec turbo gen package`. Turbo loads this file as the
  * root generator. The prompts ask for a kebab-case name, a package kind, a
- * runtime for a published library, and a GitHub handle.
+ * runtime, and a GitHub handle. Every prompt is unconditional, so a script can
+ * answer all four in order:
+ * `pnpm exec turbo gen package --args <name> <kind> <runtime> <owner>`.
  */
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -68,23 +70,6 @@ function assertPackageName(value: string): true | string {
     }
 
     return true;
-}
-
-/**
- * Whether the runtime prompt should be shown.
- *
- * A config preset always uses Node, so that prompt is skipped and the
- * runtime is filled in later.
- *
- * @param answers - Partial prompt answers. Plop may pass an incomplete object.
- * @returns `true` when the package kind is `"regular"`.
- */
-function isRegularPackage(answers: unknown): boolean {
-    return (
-        typeof answers === "object" &&
-        answers !== null &&
-        (answers as { packageKind?: unknown }).packageKind === "regular"
-    );
 }
 
 function isPackagePromptAnswers(value: object): value is PackagePromptAnswers {
@@ -236,8 +221,10 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
             {
                 type: "list",
                 name: "runtimeName",
-                message: "Runtime",
-                when: isRegularPackage,
+                // Always asked, so every answer can be passed on the command
+                // line. Plop refuses to bypass a prompt with a `when`. A config
+                // preset ignores the answer and uses node.
+                message: "Runtime (a config package always uses node)",
                 choices: ["universal", "edge", "node"],
             },
             {
