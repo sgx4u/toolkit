@@ -21,10 +21,23 @@ const NEST_MODULE_SPECIFIER = "@nestjs/common";
 export function readNestDecoratorName(
     decorator: Decorator,
 ): string | undefined {
-    let expression = decorator.getExpression();
-    if (Node.isCallExpression(expression)) {
-        expression = expression.getExpression();
-    }
+    const expression = decorator.getExpression();
+    return readNestImportName(
+        Node.isCallExpression(expression)
+            ? expression.getExpression()
+            : expression,
+    );
+}
+
+/**
+ * The `@nestjs/common` export an expression names, such as `forwardRef`
+ * for `forwardRef` or `nest.forwardRef`, when it is imported from there;
+ * otherwise `undefined`. A renamed import gives the original name.
+ *
+ * @param expression - An identifier or a property access, such as a callee.
+ * @returns The `@nestjs/common` export name, or `undefined`.
+ */
+export function readNestImportName(expression: Node): string | undefined {
     if (Node.isIdentifier(expression)) {
         const declaration = expression.getSymbol()?.getDeclarations()[0];
         return Node.isImportSpecifier(declaration) &&

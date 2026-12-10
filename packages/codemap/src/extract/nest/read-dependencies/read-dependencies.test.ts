@@ -11,7 +11,7 @@ function dependenciesOf(
             "export interface Clock { now(): number; }",
         ].join("\n"),
         "/repo/src/subject.ts": [
-            'import { Inject, Injectable } from "@nestjs/common";',
+            'import { Inject, Injectable, forwardRef } from "@nestjs/common";',
             'import { PartsService } from "./parts";',
             'import type { Clock } from "./parts";',
             "@Injectable()",
@@ -19,6 +19,8 @@ function dependenciesOf(
             "    constructor(",
             "        private readonly parts: PartsService,",
             '        @Inject("CLOCK") private readonly clock: Clock,',
+            "        @Inject(forwardRef(() => PartsService)) private readonly cyclic: Clock,",
+            "        @Inject(forwardRef(() => { return PartsService; })) private readonly blocked: Clock,",
             "    ) {}",
             "}",
         ].join("\n"),
@@ -33,7 +35,7 @@ function dependenciesOf(
 }
 
 describe("readDependencies", () => {
-    it("lists each injected type, with the id of a class on the map", () => {
+    it("lists each injected type, with the id of a class on the map, through a Nest forwardRef too", () => {
         expect(dependenciesOf()).toEqual([
             {
                 name: "parts",
@@ -41,6 +43,12 @@ describe("readDependencies", () => {
                 from: "src/parts.ts#PartsService",
             },
             { name: "clock", type: "Clock" },
+            {
+                name: "cyclic",
+                type: "Clock",
+                from: "src/parts.ts#PartsService",
+            },
+            { name: "blocked", type: "Clock" },
         ]);
     });
 
@@ -48,6 +56,8 @@ describe("readDependencies", () => {
         expect(dependenciesOf(new Set(["src/subject.ts"]))).toEqual([
             { name: "parts", type: "PartsService" },
             { name: "clock", type: "Clock" },
+            { name: "cyclic", type: "Clock" },
+            { name: "blocked", type: "Clock" },
         ]);
     });
 });

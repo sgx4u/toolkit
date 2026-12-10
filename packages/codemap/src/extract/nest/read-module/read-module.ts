@@ -5,6 +5,7 @@ import type {
     ModuleFactType,
 } from "../../extract-file-facts/extract-file-facts.type.js";
 import { formatWithoutFunctions } from "../../format-without-functions/format-without-functions.js";
+import { readForwardRefTarget } from "../read-forward-ref-target/read-forward-ref-target.js";
 import { readNestDecoratorName } from "../read-nest-decorator/read-nest-decorator.js";
 import { resolveClassId } from "../resolve-class-id/resolve-class-id.js";
 
@@ -18,7 +19,8 @@ const MODULE_LISTS = [
 
 /**
  * The lists a `@Module()` decorator declares, each entry as the id of the
- * class it names when that class is on the map, otherwise as its text with
+ * class it names when that class is on the map (directly or through
+ * `forwardRef(() => SomeModule)`), otherwise as its text with
  * `unresolved: true` (a provider object, `forRoot()`, `forwardRef()`, or a
  * class from a package), with any function in it replaced by `(…) => …`.
  *
@@ -59,7 +61,11 @@ export function readModule(options: {
                           symbol: element.getSymbol(),
                           sourcePaths,
                       })
-                    : undefined;
+                    : readForwardRefTarget({
+                          root,
+                          expression: element,
+                          sourcePaths,
+                      });
                 return id === undefined
                     ? {
                           text: formatWithoutFunctions(element),
