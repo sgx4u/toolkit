@@ -31,7 +31,10 @@ export function getMedian(input: unknown): number | undefined {
 
     const lower = sorted[middle - 1] as number;
     const upper = sorted[middle] as number;
-    return (lower + upper) / 2;
+    // Two values near the largest number overflow when added, so halve each
+    // one instead. The sum stays the first choice: it is exact for tiny values.
+    const sum = lower + upper;
+    return Number.isFinite(sum) ? sum / 2 : lower / 2 + upper / 2;
 }
 
 /**
