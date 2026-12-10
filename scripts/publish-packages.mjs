@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { distributionTagForBranch } from "./distribution-tag.mjs";
+import { runPnpmSync } from "./pnpm-process.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -228,8 +229,7 @@ function main() {
         console.log(
             `Publishing ${packageInfo.name}@${packageInfo.version} with dist-tag ${distributionTag}.`,
         );
-        const result = spawnSync(
-            "pnpm",
+        const result = runPnpmSync(
             publishArguments(packageInfo.name, distributionTag),
             {
                 cwd: repositoryRoot,
