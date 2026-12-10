@@ -12,7 +12,7 @@
 <br />
 
 > [!NOTE]
-> **Scope.** These rules apply to every task under [`docs/brain/modules/`](docs/brain/modules/codemap/README.md), which today means the `codemap` module. Work on other toolkit packages follows [`CONTRIBUTING.md`](CONTRIBUTING.md) and the package READMEs until each package is migrated to the docs layout.
+> **Scope.** These rules apply to every task under [`docs/brain/modules/`](docs/brain/modules/codemap/README.md): the `codemap` module, the [`verification`](docs/brain/modules/verification/README.md) module, and the verify task of each package module. A package task follows its module's Rules, [`CONTRIBUTING.md`](CONTRIBUTING.md) and the `sgx4u-package-development` skill; the "Codemap package" rules below apply to `packages/codemap` only.
 
 <br />
 
