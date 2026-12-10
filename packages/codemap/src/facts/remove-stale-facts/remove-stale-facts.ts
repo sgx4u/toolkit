@@ -1,6 +1,6 @@
-import { readdir, readFile, rmdir, unlink } from "node:fs/promises";
+import { readdir, rmdir, unlink } from "node:fs/promises";
 import path from "node:path";
-import { FACTS_GENERATED_BY } from "../../constants/facts.constants.js";
+import { isFactsFile } from "../list-facts-files/list-facts-files.js";
 
 /**
  * Removes every facts file under the facts folder that is not in `keep`,
@@ -60,18 +60,4 @@ async function removeInDirectory(
         }
     }
     return removed;
-}
-
-async function isFactsFile(filePath: string): Promise<boolean> {
-    try {
-        const content: unknown = JSON.parse(await readFile(filePath, "utf8"));
-        return (
-            typeof content === "object" &&
-            content !== null &&
-            (content as { generatedBy?: unknown }).generatedBy ===
-                FACTS_GENERATED_BY
-        );
-    } catch {
-        return false;
-    }
 }

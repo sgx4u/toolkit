@@ -1,13 +1,8 @@
 import { loadConfig } from "../../config/load-config/load-config.js";
-import { createProject } from "../../extract/create-project/create-project.js";
-import { extractFileFacts } from "../../extract/extract-file-facts/extract-file-facts.js";
-import { findNestDtoIds } from "../../extract/nest/find-nest-dto-ids/find-nest-dto-ids.js";
-import { listSourceFiles } from "../../extract/list-source-files/list-source-files.js";
-import type { SourceFileEntryType } from "../../extract/list-source-files/list-source-files.js";
+import { extractProjectFacts } from "../../extract/extract-project-facts/extract-project-facts.js";
 import { removeStaleFacts } from "../../facts/remove-stale-facts/remove-stale-facts.js";
 import { toFactsFilePath } from "../../facts/to-facts-file-path/to-facts-file-path.js";
 import { writeFactsFile } from "../../facts/write-facts-file/write-facts-file.js";
-import type { FileFactsType } from "../../extract/extract-file-facts/extract-file-facts.type.js";
 import type { NoteIssueType } from "../../notes/classify-notes/classify-notes.type.js";
 import { updateNotes } from "../../notes/update-notes/update-notes.js";
 import type { CliCommandContextType } from "../command-registry/command-registry.js";
@@ -40,40 +35,12 @@ export async function runUpdateCommand(
     }
     const config = await loadConfig({ configPath });
     const factsDirectory = config.out.facts;
-    // List every package first, so edges can point only at listed files.
-    const entries = new Map<string, SourceFileEntryType>();
-    for (const sourcePackage of config.packages) {
-        const project = createProject({ config, sourcePackage });
-        for (const entry of listSourceFiles({
-            config,
-            sourcePackage,
-            project,
-        })) {
-            if (!entries.has(entry.path)) {
-                entries.set(entry.path, entry);
-            }
-        }
-    }
-    const sourcePaths: ReadonlySet<string> = new Set(entries.keys());
-    // A DTO is known only from the controllers that use it, in any file.
-    const nestDtoIds = findNestDtoIds({
-        root: config.root,
-        sourceFiles: [...entries.values()].map((entry) => entry.sourceFile),
-        sourcePaths,
-    });
+    const allFacts = extractProjectFacts(config);
     const written = new Set<string>();
     const counts = { written: 0, kept: 0 };
-    const allFacts: FileFactsType[] = [];
-    for (const entry of entries.values()) {
-        written.add(toFactsFilePath({ factsDirectory, file: entry.path }));
-        const facts = extractFileFacts({
-            root: config.root,
-            entry,
-            sourcePaths,
-            nestDtoIds,
-        });
+    for (const facts of allFacts) {
+        written.add(toFactsFilePath({ factsDirectory, file: facts.file }));
         counts[await writeFactsFile({ factsDirectory, facts })] += 1;
-        allFacts.push(facts);
     }
     const removed = await removeStaleFacts({ factsDirectory, keep: written });
     stdout.write(

@@ -108,6 +108,34 @@ The lists do not change the exit code. The command takes no arguments besides `-
 
 <br />
 
+<h3 id="check">🚦 codemap check</h3>
+
+```sh
+pnpm exec codemap check
+# codemap check: 2 errors, 1 warning.
+#     error    drift    src/cart.ts (facts file differs)
+#     error    rename   src/price.ts#addTax (likely renamed from src/price.ts#withTax)
+#     warning  stale    src/search.ts#rankBy (body changed)
+```
+
+Checks the committed map against the code and writes nothing. It extracts the facts in memory, reads the notes, and reports each finding with a severity, a kind, an id and a reason:
+
+- **drift** (error): a facts file is missing, holds other bytes than `update` would write, or has no source file. Run `codemap update`.
+- **missing** and **orphan** (errors): as `update` lists them.
+- **stale**: a signature change (`facts changed`) follows `staleness.facts`, an error by default. A body change, or for a file note a file change, follows `staleness.body`, a warning by default.
+- **rename** (error): a missing note and an orphan whose `reviewed` hash matches the missing node's current hash, reported as one likely rename instead of two findings. Move the note to the new id. A hash shared by several nodes, such as an empty body, gives no hint.
+
+It exits `1` when an error remains and `0` otherwise, so warnings alone pass. `--strict` turns warnings into errors. `--format markdown` prints the findings as a table and, when the `GITHUB_STEP_SUMMARY` environment variable names a file, appends the table to it, so a GitHub Actions job shows it on its summary page:
+
+```yaml
+- name: Check the code map
+  run: pnpm exec codemap check --strict --format markdown
+```
+
+It exits `2` for an unknown argument, a bad config or tsconfig, or a notes file that is not a notes file.
+
+<br />
+
 <h2 id="config">⚙️ Config</h2>
 
 A repository describes what to map in one `codemap.config.json`, by default in `docs/graph/`. Point `$schema` at the published JSON Schema and editors check the file as you type:
