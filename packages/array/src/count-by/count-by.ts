@@ -18,7 +18,7 @@ import { assignOwnProperty } from "../utils/record.util.js";
  * Integer-like keys are enumerated in numeric order by JavaScript. Every
  * other string key stays in first-seen order.
  *
- * @returns A record of counts, or `undefined` when `array` is not an array.
+ * @returns A null-prototype record of counts, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is not a property key or a function.
  */
 export function countBy<Item>(
@@ -61,7 +61,7 @@ function countKeys<Item>({
         counts.set(key, (counts.get(key) ?? 0) + 1);
     }
 
-    const result: Record<string, number> = {};
+    const result = Object.create(null) as Record<string, number>;
     for (const [key, count] of counts) {
         assignOwnProperty({ target: result, key, value: count });
     }

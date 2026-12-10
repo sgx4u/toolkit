@@ -25,7 +25,7 @@ describe("indexBy", () => {
             by: (item: string) => item,
         });
 
-        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(Object.getPrototypeOf(result)).toBeNull();
         expect(
             Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
         ).toBe("__proto__");
@@ -153,5 +153,17 @@ describe("indexBy with a symbol key", () => {
         expect(indexBy({ array: [1, 2], by: () => Symbol("tag") })).toEqual({
             "Symbol(tag)": 2,
         });
+    });
+
+    it("returns a null-prototype record that stores __proto__ as an own key", () => {
+        const index = indexBy({
+            array: [{ id: "__proto__" }, { id: "a" }],
+            by: "id",
+        });
+
+        expect(Object.getPrototypeOf(index)).toBeNull();
+        expect(Object.keys(index ?? {})).toEqual(["__proto__", "a"]);
+        expect(index?.["__proto__"]).toEqual({ id: "__proto__" });
+        expect(index?.["toString"]).toBeUndefined();
     });
 });

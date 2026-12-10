@@ -20,7 +20,7 @@ const conflictNames = ["first", "last", "throw"] as const;
  * `"throw"` throws when a key is repeated. Unknown `onConflict` names throw
  * before the array is read.
  *
- * @returns A record of one item per key, or `undefined` when `array` is not an array.
+ * @returns A null-prototype record of one item per key, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is not a property key or a function.
  * @throws {@link RangeError} When `onConflict` is not `"first"`, `"last"`, or `"throw"`, or when it is `"throw"` and a key is repeated.
  */
@@ -66,7 +66,7 @@ function indexItems<Item>({
     read: (item: Item, index: number, array: readonly Item[]) => unknown;
     onConflict: "first" | "last" | "throw";
 }): Record<string, Item> {
-    const result: Record<string, Item> = {};
+    const result = Object.create(null) as Record<string, Item>;
     const seen = new Set<string>();
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;

@@ -58,4 +58,4 @@ Distinct objects share the record key `"[object Object]"`. A `Map` keeps those o
 
 Groups items by a key and keeps the first-seen group order. `asMap: true` returns a `Map` whose keys are the original `by` results. The default is a record whose keys are `String(key)`.
 
-A non-object returns `undefined`. A non-array `array` returns `undefined` when `by` is valid. An invalid `by` throws `TypeError` before the array is checked. An empty array returns `{}` or an empty `Map`. Holes are read as `undefined`. The input is not mutated. Each bucket is a new array. The key `__proto__` is stored as an own property. It does not replace the object's prototype.
+A non-object returns `undefined`. A non-array `array` returns `undefined` when `by` is valid. An invalid `by` throws `TypeError` before the array is checked. An empty array returns `{}` or an empty `Map`. Holes are read as `undefined`. The input is not mutated. Each bucket is a new array. The record has a `null` prototype, like `Object.groupBy`, so a key that is not in it, such as `"constructor"`, reads as `undefined`, and `__proto__` is stored as an own key.

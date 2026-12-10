@@ -25,7 +25,7 @@ describe("groupByKeys", () => {
             keys: ["kind"],
         });
 
-        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(Object.getPrototypeOf(result)).toBeNull();
         expect(
             Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
         ).toEqual([{ kind: "__proto__" }]);
@@ -135,5 +135,19 @@ describe("groupByKeys with a symbol key", () => {
         expect(
             groupByKeys({ array: [1, 2], keys: [() => Symbol("tag")] }),
         ).toEqual({ "Symbol(tag)": [1, 2] });
+    });
+
+    it("returns null-prototype records that store __proto__ as an own key", () => {
+        const groups = groupByKeys({
+            array: [{ first: "__proto__", second: "constructor" }],
+            keys: ["first", "second"],
+        }) as Record<string, Record<string, unknown[]>>;
+
+        expect(Object.getPrototypeOf(groups)).toBeNull();
+        expect(Object.keys(groups)).toEqual(["__proto__"]);
+        const inner = groups["__proto__"] as Record<string, unknown[]>;
+        expect(Object.getPrototypeOf(inner)).toBeNull();
+        expect(Object.keys(inner)).toEqual(["constructor"]);
+        expect(groups["valueOf"]).toBeUndefined();
     });
 });

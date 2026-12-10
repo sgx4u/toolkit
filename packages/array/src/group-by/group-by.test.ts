@@ -20,7 +20,7 @@ describe("groupBy", () => {
             by: (item: string) => item,
         });
 
-        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(Object.getPrototypeOf(result)).toBeNull();
         expect(
             Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
         ).toEqual(["__proto__"]);
@@ -138,5 +138,18 @@ describe("groupBy with a symbol key", () => {
         expect(groupBy({ array: [1, 2], by: () => Symbol("tag") })).toEqual({
             "Symbol(tag)": [1, 2],
         });
+    });
+
+    it("throws TypeError when asMap is present and is not a boolean", () => {
+        expect(() =>
+            groupBy({ array: [1, 2], by: (value) => value, asMap: 1 as never }),
+        ).toThrow('groupBy: expected "asMap" to be a boolean, but received 1.');
+    });
+
+    it("returns a null-prototype record, so a missing key reads as undefined", () => {
+        const groups = groupBy({ array: ["a"], by: (value) => value });
+
+        expect(Object.getPrototypeOf(groups)).toBeNull();
+        expect(groups?.["constructor"]).toBeUndefined();
     });
 });
