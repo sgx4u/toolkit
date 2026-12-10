@@ -56,6 +56,18 @@ Pull requests into `develop`, `beta`, `production`, and `release/**` run [`.gith
 
 `scripts/check-links.mjs` requires every `link:` and `file:` dependency to resolve inside this repository. See [Local linking](#local-linking). Keep package names and imports on the public `@sgx4u` scope.
 
+### Protected core files
+
+Pull requests into `develop` and `production` also run [`protected-files`](./.github/workflows/protected-files.yml). You can freely change package source (`packages/<name>/src/`), package `README.md` files, and `FUNCTIONS.md` to fix bugs or add features. The files that hold the system together are protected, and a pull request from an outside contributor that changes one of them fails this check until the owner reviews it. The protected files are:
+
+- root build and workspace setup: `turbo.json`, `tsconfig.json`, `pnpm-workspace.yaml`, `package.json`, `eslint.config.js`, `turbo/`, and `.vscode/`
+- automation, dependencies, and releases: `.github/`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc`, and `.changeset/config.json`
+- hooks, commit rules, and formatting: `lefthook.yml`, `commitlint.config.js`, `.editorconfig`, `.prettierignore`, `.gitattributes`, and `scripts/`
+- agent rules, the product definition, and legal files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/brain/product.md`, `LICENSE`, and `SECURITY.md`
+- the shared config presets in `packages/config/`, and in every package its `package.json`, `tsconfig.json`, `tsdown.config.ts`, `turbo.json`, `eslint.config.js`, and `vitest.config.ts`
+
+The full list, with the exempt authors, is in [`.github/protected-files.txt`](./.github/protected-files.txt). If your change needs one of these files, say why in the pull request description.
+
 Optional checks, once the repository requires them: `ci / test-node-22`, `ci / dependency-review`, `ci / pkg-pr-new`, `security / analyze`, `security / secrets`. `test-node-22` runs affected package tests on Node 22. The `security` workflow is CodeQL and gitleaks, including a weekly run.
 
 ## Packages
