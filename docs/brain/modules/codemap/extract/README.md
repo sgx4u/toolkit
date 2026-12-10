@@ -40,7 +40,13 @@ Everything structural comes from the code. Agents never type a type; they only w
 packages/codemap/src/extract/to-repo-path/       any path to a repo-relative / path, or undefined outside the root  extract/T-001
 packages/codemap/src/extract/create-project/     a ts-morph project from a package's tsconfig                       extract/T-001
 packages/codemap/src/extract/list-source-files/  the sorted source files a package contributes                      extract/T-001
-packages/codemap/src/extract/                    declarations, hashes, edges, nest/, react/, next/                  extract/T-002 to extract/T-006
+packages/codemap/src/extract/extract-file-facts/ one file's facts: a file node, then one node per declaration     extract/T-002
+packages/codemap/src/extract/build-node-id/      the <path>#<Decl.path> id of a declaration, #default included      extract/T-002
+packages/codemap/src/extract/read-type-text/     readable type text, flagged when it resolved to any                extract/T-002
+packages/codemap/src/extract/format-type-text/   type text without import(), cut at 160 characters                 extract/T-002
+packages/codemap/src/extract/read-parameters/    parameter names, types and optional or rest flags                  extract/T-002
+packages/codemap/src/utils/                      helpers two areas share, such as the code-unit sort                extract/T-002
+packages/codemap/src/extract/                    hashes, edges, nest/, react/, next/                                extract/T-003 to extract/T-006
 packages/codemap/src/facts/    read and write facts files                                    extract/T-003
 packages/codemap/test/fixtures/shelf/            the fixture project the extractor is tested on                    extract/T-001
 ```
@@ -53,7 +59,8 @@ packages/codemap/test/fixtures/shelf/            the fixture project the extract
 - Facts, notes, `graph.json` and the page never hold source code: only names, type text, hashes and one-line sentences (I-2).
 - Output is deterministic: sorted keys, no timestamps, no absolute paths, line endings normalised before hashing (I-4).
 - ts-morph is pinned to an exact version (I-7).
-- ⚠️ Type text has known pitfalls (`import("…")` prefixes, huge inferred types, `any` when dependencies are not installed); [extract/T-002](./T-002-declaration-facts.md) handles them.
+- Type text drops `import("…")` prefixes, is cut at 160 characters ending in `…`, and an `any` that was not written as `any` is flagged `unresolved` (or `returnsUnresolved`, `typeUnresolved`) with the written annotation kept. Only a top-level `any` is flagged; `Promise<any>` from a missing package is not.
+- A node's `line` is the line of its name; an overloaded function or method is one node at its implementation's line, with the first overload's signature and an `overloads` count.
 - Invariants that apply here: I-2, I-3, I-4, I-7 → [product](../../../product.md#invariants).
 
 <br />
