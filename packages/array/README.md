@@ -79,22 +79,22 @@ sortBy({
 ### `locale`
 
 - **Default:** the runtime locale
-- **Used by:** `sortBy`, `sortNatural`, `createComparator`, and sorted search
+- **Used by:** `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`)
 
 ### `numeric`
 
 - **Default:** `false`
-- **Used by:** the same sort helpers. `true` orders `"item2"` before `"item10"`
+- **Used by:** the same functions as `locale`. `true` orders `"item2"` before `"item10"`
 
 ### `sensitivity`
 
 - **Default:** `"variant"`
-- **Used by:** collator sensitivity for those sorts
+- **Used by:** collator sensitivity for `sortBy`, `sortNatural`, `createComparator`, and `isSorted`
 
 ### `nulls`
 
 - **Default:** `"last"`
-- **Used by:** where `null`, `undefined`, and `NaN` sort keys go. Direction does not flip this
+- **Used by:** where `null`, `undefined`, and `NaN` sort keys go in `sortBy`, `sortNatural`, `createComparator`, and `isSorted`. Direction does not flip this. The sorted-search functions always assume `"last"`
 
 ### `random`
 

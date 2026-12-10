@@ -1,11 +1,13 @@
 import type { BinarySearchArgumentsType } from "./binary-search.type.js";
 import { bisectLeft, readSortedSearch } from "../utils/sorted-search.util.js";
 import { compareSortKeys } from "../utils/sort.util.js";
+import { sameValueZero } from "../utils/equality.util.js";
 
 /**
  * Returns the leftmost index of `value` in a sorted array.
  *
- * The search is a bisect-left, then an equality check. A missing value
+ * The search is a bisect-left, then a walk over the keys that sort as
+ * equal to `value`'s key until one is SameValueZero to it. A missing value
  * returns `undefined`, including when `array` is not an array. Duplicate
  * matches prefer the leftmost index. The array is assumed sorted ascending,
  * with nullish keys and `NaN` last. A function `by` is called with the
@@ -29,18 +31,21 @@ export function binarySearch(
     );
     if (plan === undefined) return undefined;
 
-    const index = bisectLeft(plan);
-    if (index >= plan.array.length) return undefined;
-
-    const item = plan.array[index] as unknown;
-    const comparison = compareSortKeys({
-        left: plan.read(item),
-        right: plan.target,
-        direction: plan.direction,
-        nulls: plan.nulls,
-        collator: plan.collator,
-    });
-    if (comparison === 0) return index;
+    // Keys that sort as equal are not always equal: null, undefined and NaN
+    // share one place, and a numeric collator puts "01" beside "1". Walk the
+    // run of sort-equal keys and return the first SameValueZero match.
+    for (let index = bisectLeft(plan); index < plan.array.length; index += 1) {
+        const key = plan.read(plan.array[index] as unknown);
+        const comparison = compareSortKeys({
+            left: key,
+            right: plan.target,
+            direction: plan.direction,
+            nulls: plan.nulls,
+            collator: plan.collator,
+        });
+        if (comparison !== 0) return undefined;
+        if (sameValueZero({ left: key, right: plan.target })) return index;
+    }
 
     return undefined;
 }

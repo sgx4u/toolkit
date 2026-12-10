@@ -177,4 +177,39 @@ describe("createArray config", () => {
     ])("throws when $scenario", ({ config, errorClass }) => {
         expect(() => createArray(config as never)).toThrow(errorClass);
     });
+
+    it("applies bound sort options to the sort and sorted-search functions", () => {
+        const arrays = createArray({
+            numeric: true,
+            nulls: "first",
+            locale: "en",
+        });
+        expect(
+            arrays.sortBy({
+                array: ["item10", null, "item2"],
+                keys: [(value) => value],
+            }),
+        ).toEqual([null, "item2", "item10"]);
+        expect(arrays.isSorted({ array: [null, "item2", "item10"] })).toBe(
+            true,
+        );
+        expect(
+            arrays.insertSorted({ array: ["item2", "item10"], value: "item3" }),
+        ).toEqual(["item2", "item3", "item10"]);
+        expect(
+            arrays.getSortedInsertIndex({
+                array: ["item2", "item10", null],
+                value: "item3",
+            }),
+        ).toBe(1);
+        expect(
+            arrays.binarySearch({
+                array: ["item2", "item10"],
+                value: "item10",
+            }),
+        ).toBe(1);
+        expect(
+            arrays.mergeSorted({ first: ["item2", null], second: ["item10"] }),
+        ).toEqual(["item2", "item10", null]);
+    });
 });

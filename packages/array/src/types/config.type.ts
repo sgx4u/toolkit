@@ -14,24 +14,27 @@ export type ArrayConfigType = {
      */
     equals?: EqualsType<unknown>;
     /**
-     * BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and
-     * `createComparator`.
+     * BCP 47 language tag or list, used by the sort functions and the
+     * sorted-search functions (`binarySearch`, `insertSorted`, ...).
      * @defaultValue the runtime locale
      */
     locale?: string | readonly string[];
     /**
      * When true, string keys that contain numbers are compared as numbers
-     * (`"item2"` before `"item10"`).
+     * (`"item2"` before `"item10"`). Used by the same functions as `locale`.
      * @defaultValue false
      */
     numeric?: boolean;
     /**
-     * Collator sensitivity for locale-aware sorts.
+     * Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`,
+     * and `isSorted`.
      * @defaultValue "variant"
      */
     sensitivity?: "base" | "accent" | "case" | "variant";
     /**
-     * Where nullish sort keys, and `NaN` keys, go.
+     * Where nullish sort keys, and `NaN` keys, go in `sortBy`,
+     * `sortNatural`, `createComparator`, and `isSorted`. The sorted-search
+     * functions always assume `"last"`.
      * @defaultValue "last"
      */
     nulls?: "first" | "last";

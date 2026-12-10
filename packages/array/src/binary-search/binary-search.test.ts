@@ -106,4 +106,25 @@ describe("binarySearch", () => {
             }),
         ).toThrow(TypeError);
     });
+
+    it("matches only a key that is SameValueZero to the value", () => {
+        expect(
+            binarySearch({ array: [1, 2, null, undefined], value: undefined }),
+        ).toBe(3);
+        expect(
+            binarySearch({
+                array: [1, 2, null, Number.NaN],
+                value: Number.NaN,
+            }),
+        ).toBe(3);
+        expect(
+            binarySearch({ array: [1, 2, null], value: undefined }),
+        ).toBeUndefined();
+        expect(
+            binarySearch({ array: [1, 2, 3], value: "2" as never }),
+        ).toBeUndefined();
+        expect(
+            binarySearch({ array: ["01", "1"], value: "1", numeric: true }),
+        ).toBe(1);
+    });
 });
