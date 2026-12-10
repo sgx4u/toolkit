@@ -1,0 +1,47 @@
+{
+    "$schema": "https://unpkg.com/@sgx4u/codemap/schema/config.json",
+    "schema": 1,
+    "root": "../..",
+    "tsconfig": "tsconfig.json",
+    "packages": [
+        {
+            "id": "shelf",
+            "name": "shelf",
+            "path": "."
+        }
+    ],
+    "include": ["src/**/*.ts", "src/**/*.tsx"],
+    "exclude": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "**/*.stories.tsx",
+        "**/generated/**"
+    ],
+    "out": {
+        "facts": "facts",
+        "notes": "notes",
+        "view": "view"
+    },
+    "require": {
+        "summary": [
+            "exported",
+            "nest-route",
+            "react-component",
+            "next-page",
+            "file",
+            "folder"
+        ],
+        "optional": ["internal-function", "const", "type"]
+    },
+    "staleness": {
+        "facts": "error",
+        "body": "warning"
+    },
+    "prose": {
+        "maxSentenceLength": 140,
+        "forbid": ["`", "=>", ";", "{", "}", "if ("]
+    },
+    "layout": {
+        "maxNodesPerLayer": 300
+    }
+}

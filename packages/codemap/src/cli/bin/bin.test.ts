@@ -22,6 +22,7 @@ describe("codemap bin", () => {
                 argv: ["check", "--strict"],
                 stdout: process.stdout,
                 stderr: process.stderr,
+                cwd: process.cwd(),
             });
 
             runCli.mockResolvedValueOnce(0 as never);

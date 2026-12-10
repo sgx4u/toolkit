@@ -43,7 +43,11 @@ One binary, `codemap`, with focused subcommands, and a repository that uses only
 packages/codemap/src/cli/run-cli/           runCli: help, version, dispatch, exit codes            cli/T-001
 packages/codemap/src/cli/command-registry/  the command registry; each command is added here       cli/T-001, extract/T-003, notes/T-002, notes/T-004, graph/T-003, docs/T-001, docs/T-003, cli/T-003
 packages/codemap/src/cli/bin/               the `codemap` bin entry, built as dist/cli.js          cli/T-001
-packages/codemap/src/config/                loadConfig, the Zod schema, schema/config.json         cli/T-002
+packages/codemap/src/config/load-config/    loadConfig: read, check, fill defaults, resolve paths  cli/T-002
+packages/codemap/src/config/config-schema/  the Zod schema and the JSON Schema text                cli/T-002
+packages/codemap/src/config/codemap-config-error/  the error a bad config throws (exit 2)    cli/T-002
+packages/codemap/scripts/build-schema.mjs   writes schema/config.json after tsdown                 cli/T-002
+packages/codemap/schema/config.json         the published JSON Schema (generated, committed)       cli/T-002
 packages/codemap/src/init/                  init                                                   cli/T-003
 packages/codemap/package.json               the `codemap` bin, exports, scripts                    cli/T-001
 ```
@@ -53,6 +57,7 @@ packages/codemap/package.json               the `codemap` bin, exports, scripts 
 <h2 id="rules">📏 Rules</h2>
 
 - Subcommands are `update`, `ack`, `tasks`, `check`, `build`, `docs-check` and `init`. Only `pnpm codemap` and `pnpm codemap:ci` are scripts in a repository; the rest are advanced, through `pnpm exec codemap <subcommand>`.
+- **Config paths:** `root` and `out.*` are relative to the config file's folder, each package's `path` is relative to `root` and must stay inside it, and `tsconfig`, `include` and `exclude` are relative to each package folder. `--config <path>` is relative to the working folder and may come before or after the command name. A command that needs the config calls `loadConfig` with the path it is given; a `CodemapConfigError` makes `runCli` exit `2`.
 - Dependencies: `ts-morph` (pinned), `yaml`, `zod`, `cytoscape` and `cytoscape-fcose`. A new dependency goes in the `catalog:` and needs a reason in the pull request.
 - The scripts, in order ([D-001](#d-001)):
 

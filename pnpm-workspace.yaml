@@ -35,6 +35,7 @@ catalog:
     typescript: ~6.0.3
     typescript-eslint: ^8.74.0
     vitest: ^5.1.2
+    zod: ^4.6.7
 
 # This catalog pin is newer than pnpm's release-age window. The exclusion is
 # this exact version, so the next pin waits out the window again.

@@ -15,6 +15,7 @@ export async function runBin(): Promise<void> {
         argv: process.argv.slice(2),
         stdout: process.stdout,
         stderr: process.stderr,
+        cwd: process.cwd(),
     });
 }
 
