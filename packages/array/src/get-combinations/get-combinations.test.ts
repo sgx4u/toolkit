@@ -75,4 +75,28 @@ describe("getCombinations with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getCombinations(input as never)).toBeUndefined();
     });
+
+    it("does not walk branches that cannot reach size items", () => {
+        let reads = 0;
+        const values = new Proxy(
+            Array.from({ length: 20 }, (_, index) => index),
+            {
+                get(target, property, receiver) {
+                    if (
+                        typeof property === "string" &&
+                        /^\d+$/.test(property)
+                    ) {
+                        reads += 1;
+                    }
+                    return Reflect.get(target, property, receiver) as unknown;
+                },
+            },
+        );
+        const combinations = getCombinations({ array: values, size: 19 });
+        expect(combinations).toHaveLength(20);
+        expect(combinations?.[0]).toEqual(
+            Array.from({ length: 19 }, (_, index) => index),
+        );
+        expect(reads).toBeLessThan(1000);
+    });
 });

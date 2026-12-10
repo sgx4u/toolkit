@@ -80,7 +80,10 @@ function walkCombinations({
         return;
     }
 
-    for (let index = start; index < array.length; index += 1) {
+    // Stop once too few items remain to fill the combination; without this
+    // bound the walk visits every subset, not only those of length `size`.
+    const lastStart = array.length - (size - chosen.length);
+    for (let index = start; index <= lastStart; index += 1) {
         chosen.push(array[index] as unknown);
         walkCombinations({ array, size, start: index + 1, chosen, result });
         chosen.pop();
