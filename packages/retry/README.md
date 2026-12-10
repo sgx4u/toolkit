@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/retry 🌟</h1>
 
 <h3 align="center">Retries async work with backoff, honors Retry-After, and limits call rate.</h3>

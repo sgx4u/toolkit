@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/date-time 🌟</h1>
 
 <h3 align="center">Dates, durations, intervals, calendars, and time zones.</h3>

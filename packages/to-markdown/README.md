@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/to-markdown 🌟</h1>
 
 <h3 align="center">Converts HTML to clean Markdown for LLM prompts and RAG, synchronously, without a DOM, on every runtime.</h3>

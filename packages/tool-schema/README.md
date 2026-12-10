@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/tool-schema 🌟</h1>
 
 <h3 align="center">Turns a Standard JSON Schema or a plain JSON Schema into a provider-correct schema for OpenAI, Anthropic, Gemini, and MCP, and reports every lossy change.</h3>
