@@ -183,4 +183,17 @@ describe("isSorted option handling", () => {
             } as never),
         ).toThrow(boom);
     });
+
+    it("reads chronologically ordered Date keys as sorted", () => {
+        expect(
+            isSorted({
+                array: [
+                    new Date("2023-06-05T00:00:00Z"),
+                    new Date("2024-01-01T00:00:00Z"),
+                    new Date("2024-01-02T00:00:00Z"),
+                ],
+                keys: [(date) => date],
+            }),
+        ).toBe(true);
+    });
 });

@@ -406,23 +406,28 @@ function resolveKeyLocale({
 /**
  * Whether a sort key has no order of its own.
  *
- * `null`, `undefined`, and `NaN` use the `nulls` placement. `NaN` is
- * included because it does not compare as less than or greater than any
- * number.
+ * `null`, `undefined`, `NaN`, and an invalid `Date` use the `nulls`
+ * placement. `NaN` and an invalid date are included because they do not
+ * compare as less than or greater than any other value.
  */
 function isUnorderedKey(value: unknown): boolean {
     return (
         value === null ||
         value === undefined ||
-        (typeof value === "number" && Number.isNaN(value))
+        (typeof value === "number" && Number.isNaN(value)) ||
+        (value instanceof Date && Number.isNaN(value.getTime()))
     );
 }
 
 /**
  * Compares two keys that are already known to be ordered.
  *
- * Numbers and bigints use numeric order. Booleans use `false` then `true`.
- * Everything else is compared as text through `collator`.
+ * Keys of different kinds order by kind first: numbers and bigints, then
+ * dates, then booleans, then everything else. Without that step a number
+ * and a string would compare as text while two numbers compare by value,
+ * and three such keys could form a cycle. Numbers and bigints compare by
+ * value with each other, dates by time, and booleans `false` then
+ * `true`. Everything else is compared as text through `collator`.
  */
 function compareOrdered({
     left,
@@ -433,29 +438,47 @@ function compareOrdered({
     right: unknown;
     collator: Intl.Collator;
 }): -1 | 0 | 1 {
-    if (typeof left === "number" && typeof right === "number") {
-        if (left < right) return -1;
-        if (left > right) return 1;
+    const leftKind = keyKind(left);
+    const rightKind = keyKind(right);
+    if (leftKind !== rightKind) return leftKind < rightKind ? -1 : 1;
+
+    if (leftKind === "text") {
+        const result = collator.compare(String(left), String(right));
+        if (result < 0) return -1;
+        if (result > 0) return 1;
 
         return 0;
     }
 
-    if (typeof left === "bigint" && typeof right === "bigint") {
-        if (left < right) return -1;
-        if (left > right) return 1;
-
-        return 0;
-    }
-
-    if (typeof left === "boolean" && typeof right === "boolean") {
-        if (left === right) return 0;
-
-        return left ? 1 : -1;
-    }
-
-    const result = collator.compare(String(left), String(right));
-    if (result < 0) return -1;
-    if (result > 0) return 1;
+    const leftValue = orderedValue(left);
+    const rightValue = orderedValue(right);
+    if (leftValue < rightValue) return -1;
+    if (leftValue > rightValue) return 1;
 
     return 0;
+}
+
+/**
+ * The kind a key is ordered within. The letters sort in kind order.
+ */
+function keyKind(value: unknown): "a-number" | "b-date" | "c-boolean" | "text" {
+    if (typeof value === "number" || typeof value === "bigint") {
+        return "a-number";
+    }
+
+    if (value instanceof Date) return "b-date";
+    if (typeof value === "boolean") return "c-boolean";
+
+    return "text";
+}
+
+/**
+ * The value `<` compares for a number, bigint, date, or boolean key.
+ * A number and a bigint compare by value without conversion.
+ */
+function orderedValue(value: unknown): number | bigint {
+    if (value instanceof Date) return value.getTime();
+    if (typeof value === "boolean") return value ? 1 : 0;
+
+    return value as number | bigint;
 }

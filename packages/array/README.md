@@ -166,7 +166,7 @@ Set results keep the first-seen order, left to right. When both `by` and `equals
 
 [`sortBy`](./src/sort-by/sort-by.md), [`sortNatural`](./src/sort-natural/sort-natural.md), [`createComparator`](./src/create-comparator/create-comparator.md), [`isSorted`](./src/is-sorted/is-sorted.md), [`getSortedInsertIndex`](./src/get-sorted-insert-index/get-sorted-insert-index.md), [`getSortedLastInsertIndex`](./src/get-sorted-last-insert-index/get-sorted-last-insert-index.md), [`binarySearch`](./src/binary-search/binary-search.md), [`insertSorted`](./src/insert-sorted/insert-sorted.md), [`mergeSorted`](./src/merge-sorted/merge-sorted.md), [`getUniqueSorted`](./src/get-unique-sorted/get-unique-sorted.md)
 
-`sortBy` is stable. Later keys break ties. `createComparator` calls a function key with index `0` and a one-element array, because a comparator does not know the source array. `sortBy` passes the real index and the source array.
+`sortBy` is stable. Later keys break ties. Numbers and bigints compare by value, dates by time, booleans `false` before `true`, and every other key as text through the collator. Keys of different kinds order by kind, in that order. `createComparator` calls a function key with index `0` and a one-element array, because a comparator does not know the source array. `sortBy` passes the real index and the source array.
 
 ### Immutable updates
 

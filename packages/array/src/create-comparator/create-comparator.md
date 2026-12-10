@@ -71,7 +71,7 @@ createComparator({ keys: ["name"], locale: "en-US" });
 
 ## Edge cases
 
-`null`, `undefined`, and `NaN` use `nulls`, which defaults to `"last"`. That placement does not flip with direction.
+Numbers and bigints compare by value, dates by time, booleans `false` before `true`, and every other key as text through the collator. Keys of different kinds order by kind, in that order. `null`, `undefined`, `NaN`, and an invalid date use `nulls`, which defaults to `"last"`. That placement does not flip with direction.
 
 A key function is called with the item, index `0`, and a one-element array containing that item. A pairwise comparator has no source array, so the index is not an index into a larger list.
 

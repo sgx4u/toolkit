@@ -81,7 +81,7 @@ sortBy({
 
 ## Edge cases
 
-`null`, `undefined`, and `NaN` use `nulls`, which defaults to `"last"`. That placement does not flip when the direction is descending. An empty `keys` list returns a shallow copy. Each key function is called once, with the item, its original index, and the source array.
+Numbers and bigints compare by value, dates by time, booleans `false` before `true`, and every other key as text through the collator. Keys of different kinds order by kind, in that order. `null`, `undefined`, `NaN`, and an invalid date use `nulls`, which defaults to `"last"`. That placement does not flip when the direction is descending. An empty `keys` list returns a shallow copy. Each key function is called once, with the item, its original index, and the source array.
 
 The sort is stable: equal keys keep their input order. Later keys break ties. A key's direction, locale, numeric mode, sensitivity, and null placement override the call-level defaults.
 
