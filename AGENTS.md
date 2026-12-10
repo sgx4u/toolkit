@@ -44,7 +44,7 @@ Two rules from the [Guide](./docs/GUIDE.md) decide how `docs/` is shaped and wha
 
 <h2 id="start-here">🚪 Start here</h2>
 
-0. **Check the decisions are accepted.** Every task relies on decisions that are `proposed` until the Owner accepts them (listed in the task's `links`, and in [`product.md`](./docs/brain/product.md#decisions) and the module READMEs). Start a task only after the Owner has said to, naming the task or asking for the next one; never accept a decision yourself.
+0. **Check the decisions are accepted.** Every task relies on decisions that are `proposed` until the Owner accepts them (listed in the task's `links`, and in [`product.md`](./docs/brain/product.md#decisions) and the module READMEs). Start a task only after the Owner has said to, naming the task or asking for the next one; never accept a decision yourself. "Do this task" is not acceptance. If a linked decision is still `proposed`, stop before you create the branch, list the decision ids, and ask the Owner to accept them. Change a decision's status only when the Owner names it, or says to accept every decision of that task, and record it in its own commit that quotes the Owner's words; all other decisions stay `proposed`.
 1. Read [`docs/brain/README.md`](./docs/brain/README.md): the reading order, the rules, and the **Next up** list.
 2. Read [`docs/brain/product.md`](./docs/brain/product.md): what the product is, its invariants, the main flows and the repo-wide decisions.
 3. Do not read the whole codebase or the human manual in `docs/project/`. Zoom in only through the links the brain, the module README, the task and the graph notes give you.
@@ -74,7 +74,7 @@ Work one task per session unless the Owner asks for more.
 
 <h2 id="skills">🧰 Skills</h2>
 
-You have many skills; check them before each step and use every one that fits. Always use implementing-a-spec to work a brain task, and run reviewing-code before opening the PR.
+You have many skills; check them before each step and use every one that fits. Always use implementing-a-spec to work a brain task, and run reviewing-code before opening the PR. If a skill named here is not available in your session, tell the Owner before you start, and say in the pull request which steps you did by hand.
 
 <br />
 
