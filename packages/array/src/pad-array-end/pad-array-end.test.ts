@@ -101,4 +101,15 @@ describe("padArrayEnd", () => {
         expect(1 in (result ?? [])).toBe(true);
         expect(1 in array).toBe(false);
     });
+
+    it("throws RangeError when length is longer than an array can be", () => {
+        expect(() =>
+            padArrayEnd({ array: [], length: 2 ** 32, value: 0 }),
+        ).toThrow(
+            'padArrayEnd: expected "length" to be an integer from 0 through 4294967295, but received 4294967296.',
+        );
+        expect(() =>
+            padArrayEnd({ array: "x" as never, length: 2 ** 40, value: 0 }),
+        ).toThrow(RangeError);
+    });
 });
