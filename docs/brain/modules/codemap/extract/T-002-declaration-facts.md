@@ -86,6 +86,7 @@ Newest last.
 - 2026-12-10 — Added `src/search/search.ts` to the Shelf fixture (an enum, arrow and function-expression consts, a generic with a constraint and a default, an overloaded function, an unexported const, and a generic class with a rest constructor, accessors, a static and a protected method) and two lines to the barrel (an aliased re-export and `export *`).
 - 2026-12-10 — `extractFileFacts` and its helpers built test-first; unresolved, `import()` and default-export cases tested on in-memory ts-morph projects, since they would break the fixture's own typecheck. Moved the code-unit sort to `src/utils` now that two functions use it.
 - 2026-12-10 — Full checks pass; status set to `done`.
+- 2026-12-10 — CI timed out on the ts-morph tests under load. In-memory tests now share one project per worker with only the ES2022 lib (`test/in-memory-source-files.ts`), and codemap tests get a 30-second timeout.
 
 <br />
 

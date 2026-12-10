@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Project } from "ts-morph";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadConfig } from "../../index.js";
 import { createProject } from "../create-project/create-project.js";
 import { listSourceFiles } from "../list-source-files/list-source-files.js";
+import {
+    createInMemorySourceFile,
+    createInMemorySourceFiles,
+} from "../../../test/in-memory-source-files.js";
 import { extractFileFacts } from "./extract-file-facts.js";
 import type { FileFactsType, NodeFactType } from "./extract-file-facts.type.js";
 
@@ -38,11 +41,7 @@ function factsOf(file: string): NodeFactType[] {
 }
 
 function extractText(text: string): NodeFactType[] {
-    const project = new Project({
-        useInMemoryFileSystem: true,
-        compilerOptions: { strict: true },
-    });
-    const sourceFile = project.createSourceFile("/repo/src/subject.ts", text);
+    const sourceFile = createInMemorySourceFile(text);
     return extractFileFacts({
         root: "/repo",
         entry: { path: "src/subject.ts", sourceFile },
@@ -541,19 +540,15 @@ describe("extractFileFacts edge cases", () => {
     });
 
     it("leaves re-exports from a dependency out of the file node", () => {
-        const project = new Project({ useInMemoryFileSystem: true });
-        project.createSourceFile(
-            "/repo/node_modules/dep/index.ts",
-            "export function shared() {}",
-        );
-        project.createSourceFile(
-            "/repo/src/local.ts",
-            "export const local = 1;",
-        );
-        const sourceFile = project.createSourceFile(
-            "/repo/src/subject.ts",
-            'export { shared } from "../node_modules/dep/index";\nexport { local } from "./local";',
-        );
+        const [, , sourceFile] = createInMemorySourceFiles({
+            "/repo/node_modules/dep/index.ts": "export function shared() {}",
+            "/repo/src/local.ts": "export const local = 1;",
+            "/repo/src/subject.ts":
+                'export { shared } from "../node_modules/dep/index";\nexport { local } from "./local";',
+        });
+        if (sourceFile === undefined) {
+            throw new Error("Three files were created.");
+        }
         expect(
             extractFileFacts({
                 root: "/repo",
@@ -570,10 +565,9 @@ describe("extractFileFacts edge cases", () => {
     });
 
     it("throws when a declaration has no id", () => {
-        const project = new Project({ useInMemoryFileSystem: true });
-        const sourceFile = project.createSourceFile(
-            "/elsewhere/subject.ts",
+        const sourceFile = createInMemorySourceFile(
             "export function lost() {}",
+            "/elsewhere/subject.ts",
         );
         expect(() =>
             extractFileFacts({

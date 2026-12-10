@@ -1,18 +1,17 @@
-import { Project } from "ts-morph";
 import type { SourceFile } from "ts-morph";
 import { describe, expect, it } from "vitest";
+import { createInMemorySourceFiles } from "../../../test/in-memory-source-files.js";
 import { readTypeText } from "./read-type-text.js";
 
 function createSourceFile(text: string): SourceFile {
-    const project = new Project({
-        useInMemoryFileSystem: true,
-        compilerOptions: { strict: true },
+    const [, subject] = createInMemorySourceFiles({
+        "/repo/src/bookmark.ts": "export type Bookmark = { id: string };",
+        "/repo/src/subject.ts": text,
     });
-    project.createSourceFile(
-        "/repo/src/bookmark.ts",
-        "export type Bookmark = { id: string };",
-    );
-    return project.createSourceFile("/repo/src/subject.ts", text);
+    if (subject === undefined) {
+        throw new Error("Two files were created.");
+    }
+    return subject;
 }
 
 function readParameterType(text: string): {

@@ -1,17 +1,12 @@
-import { Project } from "ts-morph";
 import { describe, expect, it } from "vitest";
+import { createInMemorySourceFile } from "../../../test/in-memory-source-files.js";
 import { readParameters } from "./read-parameters.js";
 
 function readSubjectParameters(
     text: string,
 ): ReturnType<typeof readParameters> {
-    const project = new Project({
-        useInMemoryFileSystem: true,
-        compilerOptions: { strict: true },
-    });
-    const subject = project
-        .createSourceFile("/repo/src/subject.ts", text)
-        .getFunctionOrThrow("subject");
+    const subject =
+        createInMemorySourceFile(text).getFunctionOrThrow("subject");
     return readParameters(subject.getParameters());
 }
 
