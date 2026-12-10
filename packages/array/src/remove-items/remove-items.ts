@@ -2,7 +2,7 @@ import type { EqualsType } from "../types/equals.type.js";
 import type { PredicateType } from "../types/iteratee.type.js";
 import type { RemoveItemsArgumentsType } from "./remove-items.type.js";
 import { typeError } from "../utils/errors.util.js";
-import { resolveEquals } from "../utils/equality.util.js";
+import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
 import {
     readArray,
@@ -89,14 +89,13 @@ function rejectMatches<Item>({
     values: readonly Item[] | undefined;
     equals: EqualsType<Item>;
 }): Item[] {
+    const isListed = listedValueTest({ values, equals });
     const result: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
         const matchesPredicate =
             predicate !== undefined && predicate(item, index, array);
-        const matchesValue =
-            values !== undefined &&
-            values.some((value) => equals({ left: item, right: value }));
+        const matchesValue = isListed !== undefined && isListed(item);
         if (matchesPredicate || matchesValue) {
             continue;
         }
@@ -105,4 +104,31 @@ function rejectMatches<Item>({
     }
 
     return result;
+}
+
+/**
+ * Builds the test for "`item` equals one of `values`".
+ *
+ * SameValueZero is what a native `Set` uses, so the default looks each item
+ * up in one `Set` instead of scanning `values` per item. A custom `equals`
+ * is called as `{ left: item, right: value }`, the order this function has
+ * always used.
+ *
+ * @returns The test, or `undefined` when no `values` were passed.
+ */
+function listedValueTest<Item>({
+    values,
+    equals,
+}: {
+    values: readonly Item[] | undefined;
+    equals: EqualsType<Item>;
+}): ((item: Item) => boolean) | undefined {
+    if (values === undefined) return undefined;
+    if (equals === sameValueZero) {
+        const listed = new Set(values);
+        return (item) => listed.has(item);
+    }
+
+    return (item) =>
+        values.some((value) => equals({ left: item, right: value }));
 }
