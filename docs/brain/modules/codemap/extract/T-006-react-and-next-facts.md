@@ -58,23 +58,23 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] The fixture component lists each prop with name, type, `optional` and a constraint where the component is generic.
-- [x] A component wrapped in `memo` and one wrapped in `forwardRef` are both found; a lower-case function that returns JSX is not a component.
-- [x] The fixture page and layout report their route, and a route handler reports `GET` and `POST` when it exports both.
-- [x] A `(marketing)` route-group folder does not appear in the route.
-- [x] A `.ts` file with PascalCase exports and no JSX produces no component.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] The fixture component lists each prop with name, type, `optional` and a constraint where the component is generic.
+- [✔] A component wrapped in `memo` and one wrapped in `forwardRef` are both found; a lower-case function that returns JSX is not a component.
+- [✔] The fixture page and layout report their route, and a route handler reports `GET` and `POST` when it exports both.
+- [✔] A `(marketing)` route-group folder does not appear in the route.
+- [✔] A `.ts` file with PascalCase exports and no JSX produces no component.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] The module README's **Code** section
-- [x] Glossary: Route (already defined for both NestJS and Next.js; unchanged)
+- [✔] The module README's **Code** section
+- [✔] Glossary: Route (already defined for both NestJS and Next.js; unchanged)
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [x] Glossary, or a decision written as `proposed`, if this task touched them (no decision touched)
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them (no decision touched)
 
 <br />
 
