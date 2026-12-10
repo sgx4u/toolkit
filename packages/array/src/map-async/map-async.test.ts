@@ -314,4 +314,44 @@ describe("mapAsync when stopOnError is false and nothing fails", () => {
             }),
         ).resolves.toEqual([2, 4]);
     });
+
+    it("visits the original length when the mapper shrinks the array", async () => {
+        const values = [1, 2, 3];
+        await expect(
+            mapAsync({
+                array: values,
+                concurrency: 1,
+                mapper: (item, index, array) => {
+                    if (index === 0) (array as number[]).length = 0;
+                    return item;
+                },
+            }),
+        ).resolves.toEqual([1, undefined, undefined]);
+    });
+
+    it("does not visit items the mapper appends", async () => {
+        const values = [1, 2];
+        await expect(
+            mapAsync({
+                array: values,
+                concurrency: 1,
+                mapper: (item, index, array) => {
+                    if (index === 0) (array as number[]).push(10);
+                    return item * 2;
+                },
+            }),
+        ).resolves.toEqual([2, 4]);
+    });
+
+    it("rejects a signal that is not an AbortSignal with the shared TypeError", async () => {
+        await expect(
+            mapAsync({
+                array: [1],
+                mapper: (item) => item,
+                signal: {} as never,
+            }),
+        ).rejects.toThrow(
+            'mapAsync: expected "signal" to be an AbortSignal, but received an object.',
+        );
+    });
 });

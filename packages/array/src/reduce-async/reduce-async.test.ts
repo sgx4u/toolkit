@@ -86,4 +86,89 @@ describe("reduceAsync without an arguments object", () => {
     ])("rejects with a type error for $scenario", async ({ input }) => {
         await expect(reduceAsync(input as never)).rejects.toThrow(TypeError);
     });
+
+    it("rejects with the abort reason while a step is still pending", async () => {
+        const controller = new AbortController();
+        const reason = new Error("stop");
+        const pending = reduceAsync({
+            array: [1, 2],
+            initialValue: 0,
+            reducer: () => new Promise<number>(() => {}),
+            signal: controller.signal,
+        });
+        controller.abort(reason);
+        await expect(pending).rejects.toBe(reason);
+    });
+
+    it("rejects with the reducer's failure", async () => {
+        const failure = new Error("bad step");
+        await expect(
+            reduceAsync({
+                array: [1, 2],
+                initialValue: 0,
+                reducer: async (accumulator, item) => {
+                    if (item === 2) throw failure;
+                    return accumulator + item;
+                },
+            }),
+        ).rejects.toBe(failure);
+    });
+
+    it("runs one step at a time, in order", async () => {
+        const events: string[] = [];
+        await reduceAsync({
+            array: [1, 2, 3],
+            initialValue: 0,
+            reducer: async (accumulator, item) => {
+                events.push(`start ${item}`);
+                await new Promise((resolve) => {
+                    setTimeout(resolve, 1);
+                });
+                events.push(`end ${item}`);
+                return accumulator + item;
+            },
+        });
+        expect(events).toEqual([
+            "start 1",
+            "end 1",
+            "start 2",
+            "end 2",
+            "start 3",
+            "end 3",
+        ]);
+    });
+
+    it("rejects a signal that is not an AbortSignal with the shared TypeError", async () => {
+        await expect(
+            reduceAsync({
+                array: [1],
+                initialValue: 0,
+                reducer: (accumulator: number) => accumulator,
+                signal: "nope" as never,
+            }),
+        ).rejects.toThrow(
+            'reduceAsync: expected "signal" to be an AbortSignal, but received "nope".',
+        );
+    });
+
+    it("keeps the abort reason when the pending step rejects later", async () => {
+        const controller = new AbortController();
+        const reason = new Error("stop");
+        let failStep: (error: Error) => void = () => {};
+        const pending = reduceAsync({
+            array: [1],
+            initialValue: 0,
+            reducer: () =>
+                new Promise<number>((_resolve, reject) => {
+                    failStep = reject;
+                }),
+            signal: controller.signal,
+        });
+        controller.abort(reason);
+        await expect(pending).rejects.toBe(reason);
+        failStep(new Error("late failure"));
+        await new Promise((resolve) => {
+            setTimeout(resolve, 1);
+        });
+    });
 });

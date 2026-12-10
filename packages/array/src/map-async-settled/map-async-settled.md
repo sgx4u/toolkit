@@ -46,7 +46,7 @@ A fulfilled outcome is `{ status: "fulfilled", value }`. A rejected outcome is `
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. An abort still rejects the promise.
+- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. An abort still rejects the promise. A value that is not an `AbortSignal` rejects with `TypeError`.
 
 ### `stopOnError`
 

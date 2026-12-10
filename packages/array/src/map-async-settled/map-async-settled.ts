@@ -12,7 +12,7 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * rejects with `signal.reason`. Work already in flight is not cancelled.
  * Outcomes stay in input order.
  *
- * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @example
  * await mapAsyncSettled({

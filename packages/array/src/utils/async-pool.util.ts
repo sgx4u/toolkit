@@ -22,7 +22,7 @@ export type ResolvedAsyncWorkType = {
  * An already-aborted signal is reported through the returned options. The
  * caller rejects with `signal.reason`.
  *
- * @throws {@link TypeError} When `array` is not an array, the worker is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, the worker is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  */
 export function prepareAsyncWork<Item>({
@@ -74,10 +74,45 @@ export function prepareAsyncWork<Item>({
         items: array as readonly Item[],
         work: {
             concurrency,
-            signal: options.signal,
+            signal: readSignal({ functionName, signal: options.signal }),
             stopOnError: options.stopOnError ?? true,
         },
     };
+}
+
+/**
+ * Checks that a present `signal` can be read and listened to.
+ *
+ * The check reads `aborted` and `addEventListener` instead of using
+ * `instanceof AbortSignal`, so a signal from another realm still passes.
+ *
+ * @returns The signal, or `undefined` when none was passed.
+ * @throws {@link TypeError} When `signal` is present and is not an `AbortSignal`.
+ */
+export function readSignal({
+    functionName,
+    signal,
+}: {
+    functionName: string;
+    signal: unknown;
+}): AbortSignal | undefined {
+    if (signal === undefined) return undefined;
+    if (
+        typeof signal === "object" &&
+        signal !== null &&
+        typeof (signal as { aborted?: unknown }).aborted === "boolean" &&
+        typeof (signal as { addEventListener?: unknown }).addEventListener ===
+            "function"
+    ) {
+        return signal as AbortSignal;
+    }
+
+    throw typeError({
+        functionName: functionName,
+        name: "signal",
+        requirement: "an AbortSignal",
+        received: signal,
+    });
 }
 
 /** Outcome of one item, in input order. */
@@ -93,7 +128,9 @@ export type WorkerOutcomeType<Result> =
  * true. Otherwise rejections are collected and the promise rejects with
  * `AggregateError` after every item settles. An aborted signal rejects with
  * the abort reason and stops starting work. Work that already started is
- * not cancelled.
+ * not cancelled. The length is read once, so a worker that adds or removes
+ * items visits exactly the indexes the array had at the start, like
+ * `Array#map`.
  *
  * @param work - Validated concurrency options.
  */
@@ -116,8 +153,9 @@ export async function runInPool<Item, Result>({
         throw work.signal.reason;
     }
 
-    const outcomes: WorkerOutcomeType<Result>[] = new Array(items.length);
-    if (items.length === 0) return outcomes;
+    const length = items.length;
+    const outcomes: WorkerOutcomeType<Result>[] = new Array(length);
+    if (length === 0) return outcomes;
 
     let nextIndex = 0;
     let inFlight = 0;
@@ -163,7 +201,7 @@ export async function runInPool<Item, Result>({
         };
 
         const launch = (): void => {
-            while (inFlight < work.concurrency && nextIndex < items.length) {
+            while (inFlight < work.concurrency && nextIndex < length) {
                 const index = nextIndex;
                 nextIndex += 1;
                 inFlight += 1;
@@ -189,7 +227,7 @@ export async function runInPool<Item, Result>({
                         inFlight -= 1;
                         settledCount += 1;
                         if (stopped) return;
-                        if (settledCount === items.length) {
+                        if (settledCount === length) {
                             finish();
                             return;
                         }
