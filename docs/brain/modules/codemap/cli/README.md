@@ -75,7 +75,7 @@ Decisions only this module is affected by. A repo-wide decision goes in [`produc
 
 <h3 id="d-001">⌨️ D-001 · Two pnpm scripts chain the codemap subcommands</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner
 
 **Context.** The first design gave a repository five pnpm scripts, one per subcommand: `codemap:update`, `codemap:ack`, `codemap:check`, `codemap:build` and `docs:check`. An agent had to remember their order at the end of every task. On 10 December 2026 the Owner asked for fewer commands, with the steps that always run together grouped, and for the chain to stay visible in `package.json` rather than hidden inside one all-in-one CLI mode.
 
