@@ -233,7 +233,7 @@ On `develop` a task is only ever `todo`, `done` or `cancelled`. **In progress** 
 
 **Modules have no status.** How far a module has got shows from its task table: it is finished when every task in it is `done` or `cancelled`.
 
-**Who decides.** Agents may write decisions only as `proposed`. Only the Owner moves a decision to `accepted` or `cancelled`, and answers an open question; an agent never does, even when asked to "just accept it" without the Owner's word.
+**Who decides.** Only the Owner accepts a decision; an agent never accepts one on its own, and "do this task" is not acceptance. When the Owner already agreed to a decision in the conversation, the agent writes it `accepted`, and its status line carries the date and a short quote of the Owner's words: `decided YYYY-MM-DD, accepted by the Owner: "…"`. Only a choice the Owner has not agreed to is written `proposed`, `waiting for the Owner`. An `accepted` decision is final: build on it without asking again. Only the Owner moves a decision to `cancelled` and answers an open question.
 
 <br />
 
