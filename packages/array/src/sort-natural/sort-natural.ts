@@ -3,6 +3,8 @@ import type { SortByArgumentsType } from "../sort-by/sort-by.type.js";
 import type { SortNaturalArgumentsType } from "./sort-natural.type.js";
 import { sortBy } from "../sort-by/sort-by.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
+import { assertIteratee } from "../utils/iteratee.util.js";
+import { assertSortDefaults } from "../utils/sort.util.js";
 
 /**
  * Sorts a copy with numeric natural order.
@@ -33,6 +35,16 @@ export function sortNatural(
         );
     if (resolved === undefined) return undefined;
 
+    // Validated here under this function's own name. sortBy would report
+    // the same mistakes as "sortBy" and call `by` "keys".
+    if (resolved.by !== undefined) {
+        assertIteratee({
+            functionName: "sortNatural",
+            name: "by",
+            value: resolved.by,
+        });
+    }
+
     const by =
         resolved.by === undefined
             ? (item: unknown) => item
@@ -58,5 +70,22 @@ export function sortNatural(
         forwarded.sensitivity = resolved.sensitivity;
     }
 
+    assertSortDefaults(
+        {
+            ...(forwarded.direction === undefined
+                ? {}
+                : { direction: forwarded.direction }),
+            ...(forwarded.locale === undefined
+                ? {}
+                : { locale: forwarded.locale }),
+            ...(forwarded.nulls === undefined
+                ? {}
+                : { nulls: forwarded.nulls }),
+            ...(forwarded.sensitivity === undefined
+                ? {}
+                : { sensitivity: forwarded.sensitivity }),
+        },
+        "sortNatural",
+    );
     return sortBy(forwarded);
 }

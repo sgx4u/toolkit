@@ -136,4 +136,19 @@ describe("sortNatural", () => {
             }),
         ).toThrow(RangeError);
     });
+
+    it("names sortNatural and by in its errors", () => {
+        expect(() =>
+            sortNatural({ array: [1], direction: "up" as never }),
+        ).toThrow(/^sortNatural: expected "direction" to be "ascending"/);
+        expect(() =>
+            sortNatural({ array: [1], nulls: "middle" as never }),
+        ).toThrow(/^sortNatural: expected "nulls" to be "first"/);
+        expect(() => sortNatural({ array: [1], by: null as never })).toThrow(
+            /^sortNatural: expected "by" to be /,
+        );
+        expect(() => sortNatural({ array: [1], locale: 5 as never })).toThrow(
+            /^sortNatural: expected "locale" to be /,
+        );
+    });
 });
