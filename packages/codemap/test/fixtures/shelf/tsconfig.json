@@ -9,7 +9,10 @@
         "experimentalDecorators": true,
         "skipLibCheck": true,
         "types": [],
-        "noEmit": true
+        "noEmit": true,
+        "paths": {
+            "@nestjs/common": ["./src/common/nest.ts"]
+        }
     },
     "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

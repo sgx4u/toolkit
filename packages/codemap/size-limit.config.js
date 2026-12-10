@@ -4,6 +4,8 @@
 // loadConfig carries zod (about 22 kB brotlied). size-limit also counts chunks loaded
 // with import(), so runCli and the root include the `update` command and the zod it
 // loads, though neither is read until `codemap update` runs.
+// That chunk grows with each extractor (edges, NestJS), so runCli and the root
+// budgets grow with it; loadConfig does not load it.
 const ignored = [
     "node:crypto",
     "node:fs",
@@ -20,7 +22,7 @@ const sizeLimitConfig = [
         path: "dist/index.js",
         import: "{ runCli }",
         ignore: ignored,
-        limit: "28.5 kB",
+        limit: "29.5 kB",
         brotli: true,
     },
     {
@@ -35,7 +37,7 @@ const sizeLimitConfig = [
         name: "root",
         path: "dist/index.js",
         ignore: ignored,
-        limit: "29 kB",
+        limit: "30 kB",
         brotli: true,
     },
 ];

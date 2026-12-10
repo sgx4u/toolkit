@@ -10,15 +10,15 @@ import {
     Patch,
     Post,
     Query,
-} from "../common/nest";
+} from "@nestjs/common";
 import type {
     Bookmark,
     CreateBookmarkBody,
-    ListBookmarksQuery,
     Page,
     UpdateBookmarkBody,
 } from "./bookmark.schema";
 import { BookmarksService } from "./bookmarks.service";
+import { ListBookmarksQueryDto } from "./list-bookmarks-query.dto";
 
 @Controller("bookmarks")
 export class BookmarksController {
@@ -35,9 +35,17 @@ export class BookmarksController {
     @Get()
     list(
         @CurrentAccount() account: Account,
-        @Query() query: ListBookmarksQuery,
+        @Query() query: ListBookmarksQueryDto,
     ): Promise<Page<Bookmark>> {
         return this.bookmarks.list(account, query);
+    }
+
+    @Get(":id")
+    show(
+        @CurrentAccount() account: Account,
+        @Param("id") id: string,
+    ): Promise<Bookmark> {
+        return this.bookmarks.show(account, id);
     }
 
     @Patch(":id")

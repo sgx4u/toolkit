@@ -1,6 +1,7 @@
 import { Node, SyntaxKind } from "ts-morph";
 import type { CallExpression, SourceFile } from "ts-morph";
 import { buildNodeId } from "../build-node-id/build-node-id.js";
+import { isMappedDeclaration } from "../is-mapped-declaration/is-mapped-declaration.js";
 import type { EdgeFactType } from "../extract-file-facts/extract-file-facts.type.js";
 import { toMappedFilePath } from "../to-mapped-file-path/to-mapped-file-path.js";
 
@@ -153,37 +154,4 @@ function isLocalHelper(declaration: Node): boolean {
         Node.isFunctionExpression(declaration) ||
         Node.isMethodDeclaration(declaration)
     );
-}
-
-/** Whether `extractFileFacts` gives this declaration a node. */
-function isMappedDeclaration(declaration: Node): boolean {
-    if (
-        Node.isFunctionDeclaration(declaration) ||
-        Node.isClassDeclaration(declaration) ||
-        Node.isExportAssignment(declaration)
-    ) {
-        return Node.isSourceFile(declaration.getParent());
-    }
-    if (Node.isVariableDeclaration(declaration)) {
-        const statement = declaration.getVariableStatement();
-        return (
-            statement !== undefined &&
-            Node.isSourceFile(statement.getParent()) &&
-            statement.getDeclarationKind() === "const" &&
-            Node.isIdentifier(declaration.getNameNode())
-        );
-    }
-    if (
-        Node.isMethodDeclaration(declaration) ||
-        Node.isConstructorDeclaration(declaration) ||
-        Node.isGetAccessorDeclaration(declaration) ||
-        Node.isSetAccessorDeclaration(declaration)
-    ) {
-        const owner = declaration.getParent();
-        return (
-            Node.isClassDeclaration(owner) &&
-            Node.isSourceFile(owner.getParent())
-        );
-    }
-    return false;
 }

@@ -1,14 +1,17 @@
 import { Node } from "ts-morph";
 import type { ParameterDeclaration } from "ts-morph";
 import type { ParameterFactType } from "../extract-file-facts/extract-file-facts.type.js";
+import { formatDecorator } from "../nest/read-nest-decorator/read-nest-decorator.js";
 import { readTypeText } from "../read-type-text/read-type-text.js";
 
 /**
  * Reads the parameters of a function, method, constructor or setter as facts.
  *
  * Each fact has the name, the readable type text, and flags for optional,
- * rest and unresolved parameters. A destructured parameter is named by its
- * element names only, such as `{ items }`; default values are never read.
+ * rest and unresolved parameters, and `source`, the decorators as written
+ * (such as `@Body()`), when the parameter has any. A destructured
+ * parameter is named by its element names only, such as `{ items }`;
+ * default values are never read.
  *
  * @param parameters - The parameter declarations, in order.
  * @returns One fact per parameter, in order.
@@ -33,6 +36,10 @@ export function readParameters(
         }
         if (unresolved) {
             fact.unresolved = true;
+        }
+        const decorators = parameter.getDecorators();
+        if (decorators.length > 0) {
+            fact.source = decorators.map(formatDecorator).join(" ");
         }
         return fact;
     });

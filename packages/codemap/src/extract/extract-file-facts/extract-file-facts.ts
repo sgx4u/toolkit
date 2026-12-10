@@ -23,6 +23,14 @@ import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { formatTypeText } from "../format-type-text/format-type-text.js";
 import type { SourceFileEntryType } from "../list-source-files/list-source-files.js";
 import { readParameters } from "../read-parameters/read-parameters.js";
+import { detectNestKind } from "../nest/detect-nest-kind/detect-nest-kind.js";
+import { readDependencies } from "../nest/read-dependencies/read-dependencies.js";
+import { readModule } from "../nest/read-module/read-module.js";
+import { formatDecorator } from "../nest/read-nest-decorator/read-nest-decorator.js";
+import {
+    readControllerPrefix,
+    readRoute,
+} from "../nest/read-route/read-route.js";
 import { readTypeText } from "../read-type-text/read-type-text.js";
 import { sortEdges } from "../sort-edges/sort-edges.js";
 import { hashBody } from "../hash-body/hash-body.js";
@@ -52,6 +60,8 @@ type FileContextType = {
     root: string;
     exportedNodes: ReadonlySet<Node>;
     hashSources: Map<DeclarationDraftType, HashSourceType>;
+    sourcePaths: ReadonlySet<string> | undefined;
+    nestDtoIds: ReadonlySet<string> | undefined;
 };
 
 /**
@@ -70,6 +80,10 @@ type FileContextType = {
  * de-duplicated; calls the type checker cannot resolve are counted in
  * `unresolvedCalls`. Pass `sourcePaths` (every listed source path) so
  * edges to files the config excludes are left out.
+ * NestJS declarations get their Nest kind (see `detectNestKind`), routes
+ * their `http` method and path, Nest classes their constructor
+ * `dependencies`, and modules their `module` lists. Pass `nestDtoIds`
+ * from `findNestDtoIds` so DTO classes get the `nest-dto` kind.
  * Nothing is written to disk, and no value holds source code.
  *
  * @param options - The absolute repository root, the file from `listSourceFiles`, and optionally every listed source path.
@@ -79,12 +93,15 @@ export function extractFileFacts(options: {
     root: string;
     entry: SourceFileEntryType;
     sourcePaths?: ReadonlySet<string> | undefined;
+    nestDtoIds?: ReadonlySet<string> | undefined;
 }): FileFactsType {
-    const { root, entry, sourcePaths } = options;
+    const { root, entry, sourcePaths, nestDtoIds } = options;
     const context: FileContextType = {
         root,
         exportedNodes: readExportedNodes(entry.sourceFile),
         hashSources: new Map(),
+        sourcePaths,
+        nestDtoIds,
     };
     const drafts = entry.sourceFile
         .getStatements()
@@ -221,6 +238,20 @@ function readClass(
         },
     });
     addGenerics(classFact, declaration.getTypeParameters());
+    addDecorators(classFact, declaration);
+    const nestKind = detectNestKind({
+        declaration,
+        id: classFact.id,
+        nestDtoIds: context.nestDtoIds,
+    });
+    if (nestKind !== undefined) {
+        classFact.kind = nestKind;
+    }
+    addNestClassFacts(classFact, declaration, context);
+    const prefix =
+        nestKind === "nest-controller"
+            ? readControllerPrefix(declaration)
+            : undefined;
     const members: DeclarationDraftType[] = [];
     // getConstructors() returns the implementation only, not overload signatures.
     for (const constructor of declaration.getConstructors()) {
@@ -253,6 +284,15 @@ function readClass(
             });
             addSignature(fact, member);
             addMemberFlags(fact, member);
+            addDecorators(fact, member);
+            const http =
+                prefix === undefined
+                    ? undefined
+                    : readRoute({ method: member, prefix });
+            if (http !== undefined) {
+                fact.kind = "nest-route";
+                fact.http = http;
+            }
             members.push(fact);
         } else if (
             Node.isGetAccessorDeclaration(member) ||
@@ -262,6 +302,46 @@ function readClass(
         }
     }
     return [classFact, ...members];
+}
+
+/** Adds the constructor dependencies of a Nest module, controller or provider, and a module's lists. */
+function addNestClassFacts(
+    fact: DeclarationDraftType,
+    declaration: ClassDeclaration,
+    context: FileContextType,
+): void {
+    if (
+        fact.kind !== "nest-module" &&
+        fact.kind !== "nest-controller" &&
+        fact.kind !== "nest-provider"
+    ) {
+        return;
+    }
+    const [constructor] = declaration.getConstructors();
+    if (constructor !== undefined && constructor.getParameters().length > 0) {
+        fact.dependencies = readDependencies({
+            root: context.root,
+            constructor,
+            sourcePaths: context.sourcePaths,
+        });
+    }
+    if (fact.kind === "nest-module") {
+        fact.module = readModule({
+            root: context.root,
+            declaration,
+            sourcePaths: context.sourcePaths,
+        });
+    }
+}
+
+function addDecorators(
+    fact: DeclarationDraftType,
+    declaration: ClassDeclaration | MethodDeclaration,
+): void {
+    const decorators = declaration.getDecorators().map(formatDecorator);
+    if (decorators.length > 0) {
+        fact.decorators = decorators;
+    }
 }
 
 function readAccessor(options: {
