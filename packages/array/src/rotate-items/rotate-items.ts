@@ -17,7 +17,7 @@ import {
  * array is read.
  *
  * @returns The rotated array, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `count` is present and is not a number, or when a real array omits `count`.
+ * @throws {@link TypeError} When `count` is missing or is not a number, even when `array` is not an array.
  * @throws {@link RangeError} When `count` is not a finite integer.
  */
 export function rotateItems<Item>(

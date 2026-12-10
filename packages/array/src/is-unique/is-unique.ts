@@ -19,10 +19,10 @@ type ItemComparisonType<Item> =
 /**
  * Reports whether every item is distinct.
  *
- * An empty array is unique. `by` wins over `equals` and uses SameValueZero
- * on the key. The function never throws. A non-array returns `false`. A
- * non-empty array with an invalid `by`, or with an invalid `equals` when
- * `by` is omitted, returns `false`.
+ * An empty array is unique. `by` wins over `equals` and uses SameValueZero on
+ * the key. Bad input never throws. An error thrown by your own `by` or `equals`
+ * propagates. A non-array returns `false`. A non-empty array with an invalid
+ * `by`, or with an invalid `equals` when `by` is omitted, returns `false`.
  */
 export function isUnique<Item>(
     isUniqueArguments: IsUniqueArgumentsType<Item>,

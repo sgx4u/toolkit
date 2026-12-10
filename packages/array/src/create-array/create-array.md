@@ -83,6 +83,6 @@ A per-call value replaces the bound one. A per-call `seed` wins over a bound `ra
 
 Returns a frozen object of every root function, with shared defaults bound in. There is no global default. Two instances do not affect each other or the standalone functions.
 
-`createArray()` uses the built-in defaults. When `createArray({ concurrency: 0 })`, the function throws `RangeError`. When `createArray({ random: 1 })`, the function throws `TypeError`. When `createArray(null)`, the function throws `TypeError`.
+`createArray()` uses the built-in defaults. For `createArray({ concurrency: 0 })`, the function throws `RangeError`. For `createArray({ random: 1 })`, the function throws `TypeError`. For `createArray(null)`, the function throws `TypeError`.
 
 The returned object is frozen. It is not an array, and it does not include `createArray`.

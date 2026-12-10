@@ -19,7 +19,7 @@ import {
  * source array is read. `NaN` matches `NaN` under the default comparison.
  *
  * @returns The kept items, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When neither matcher is available for a real array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
+ * @throws {@link TypeError} When neither `predicate` nor `values` is given, even when `array` is not an array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
  */
 export function removeItems<Item>(
     removeItemsArguments: RemoveItemsArgumentsType<Item>,

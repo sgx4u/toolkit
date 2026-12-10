@@ -58,6 +58,6 @@ The default is the population variance: the mean of the squared distances from t
 
 Returns the variance of the finite numbers in an array.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When one item, population variance, the result is `0`. When fewer than two items, `sample: true`, the result is `undefined`. When `sample` is not a boolean, the function throws `TypeError`. When an item or `by` result is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. For one item, population variance, the result is `0`. For fewer than two items, `sample: true`, the result is `undefined`. When `sample` is not a boolean, the function throws `TypeError`. When an item or `by` result is not a finite number, the function throws `TypeError`.
 
 The input array is not mutated.

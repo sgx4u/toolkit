@@ -49,6 +49,6 @@ getAt({ array: [1, 2, 3], index: 9 });
 
 A negative index counts from the end, as `Array#at` does. A non-integer, or an index outside the array, returns `undefined` and does not throw. The result is the item itself, not a copy of the array. A hole is `undefined`. The array is not mutated.
 
-When index `0` on `[1]`, the result is `1`. When index `-1`, the result is the last item. When index past either end, the result is `undefined`. When a non-integer index, the result is `undefined`. When an empty array, the result is `undefined`. When a hole, the result is `undefined`. When `null`, `{}`, `"text"`, the result is `undefined`. When a typed array, a `Set`, a generator, the result is `undefined`.
+For index `0` on `[1]`, the result is `1`. For index `-1`, the result is the last item. When the index is past either end, the result is `undefined`. For a non-integer index, the result is `undefined`. For an empty array, the result is `undefined`. For a hole, the result is `undefined`. For `null`, `{}`, `"text"`, the result is `undefined`. For a typed array, a `Set`, a generator, the result is `undefined`.
 
 A missing `index` returns `undefined`. The function does not throw for a bad index.

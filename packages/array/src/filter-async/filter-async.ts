@@ -5,6 +5,9 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Keeps the items whose predicate returns true, in input order.
  *
+ * Only a predicate result that is exactly `true` counts as a match. A truthy
+ * value such as `1` or `"yes"` does not, unlike `Array#filter`.
+ *
  * The returned promise rejects when `array` is not an array, when
  * `predicate` is not a function, when `concurrency` is unusable, or when
  * `signal` aborts before every item settles. An abort rejects with

@@ -45,6 +45,6 @@ getMean({ array: [] });
 
 Returns the arithmetic mean of the finite numbers in an array.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When one item, the result is That number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The input array is not mutated.

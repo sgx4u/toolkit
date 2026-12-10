@@ -71,6 +71,6 @@ The returned promise rejects when `array` is not an array, when `visitor` is not
 
 The promise resolves to `undefined`.
 
-When an empty array, the result is Resolves to `undefined`. When `array` is not an array, the result is Rejects with `TypeError`. When `visitor` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a visitor throws, the result is Rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the result is Rejects with `signal.reason`.
+For an empty array, the promise resolves to `undefined`. When `array` is not an array, the promise rejects with `TypeError`. When `visitor` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a visitor throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
 
 The input array is not mutated.

@@ -65,10 +65,10 @@ await filterAsync({
 
 ## Edge cases
 
-The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
+Only a predicate result that is exactly `true` counts as a match. A truthy value such as `1` or `"yes"` does not, unlike `Array#filter`. The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
 
 The predicate may return a promise.
 
-When no item matches, or the array is empty, the result is `[]`. When `array` is not an array, the result is Rejects with `TypeError`. When `predicate` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the result is Rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the result is Rejects with `signal.reason`. When a predicate returns a truthy non-boolean, the result is the item is not kept. Only `true` keeps it.
+When no item matches, or the array is empty, the result is `[]`. When `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. When a predicate returns a truthy value other than `true`, the item is not kept. Only `true` keeps it.
 
 The input is not mutated. The result is a new array.

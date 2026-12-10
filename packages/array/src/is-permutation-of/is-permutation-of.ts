@@ -9,10 +9,10 @@ import {
 /**
  * Reports whether two arrays hold the same items with the same multiplicities.
  *
- * Order does not matter. `[1, 2, 2]` is a permutation of `[2, 1, 2]`, and
- * it is not a permutation of `[1, 2]`. `NaN` equals `NaN` by default. The
- * function never throws. A non-array, or an `equals` that is not a function,
- * returns `false`.
+ * Order does not matter. `[1, 2, 2]` is a permutation of `[2, 1, 2]`, and it is
+ * not a permutation of `[1, 2]`. `NaN` equals `NaN` by default. Bad input never
+ * throws. An error thrown by your own `equals` propagates. A non-array, or an
+ * `equals` that is not a function, returns `false`.
  */
 export function isPermutationOf<Item>(
     isPermutationOfArguments: IsPermutationOfArgumentsType<Item>,

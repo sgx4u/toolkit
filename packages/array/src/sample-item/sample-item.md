@@ -53,6 +53,6 @@ sampleItem([]);
 
 ## Edge cases
 
-When `[]`, the result is `undefined`. When a value that is not an array, the result is `undefined`. When a one-item array, the result is That item. When a sparse hole, the result is the hole is `undefined` and can be drawn. When `seed` that is not finite, the function throws `RangeError`. When `random` that is not a function, the function throws `TypeError`. When `random` that returns a number outside `[0, 1)`, the function throws `RangeError`.
+For `[]`, the result is `undefined`. When the value is not an array, the result is `undefined`. A one-item array returns that item. A sparse hole is `undefined` and can be drawn. When `seed` is not a number, the function throws `TypeError`. When `seed` is a number that is not finite, the function throws `RangeError`. When `random` is not a function, the function throws `TypeError`. When `random` returns a value outside `[0, 1)`, `NaN` included, the function throws `RangeError`.
 
 The input array is not mutated.

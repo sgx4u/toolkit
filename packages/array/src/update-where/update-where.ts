@@ -17,7 +17,7 @@ import {
  * The input is not mutated.
  *
  * @returns The new array, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `predicate` or `updater` is present and is not a function, or when a real array omits either one.
+ * @throws {@link TypeError} When `predicate` or `updater` is missing or is not a function, even when `array` is not an array.
  */
 export function updateWhere<Item>(
     updateWhereArguments: UpdateWhereArgumentsType<Item>,

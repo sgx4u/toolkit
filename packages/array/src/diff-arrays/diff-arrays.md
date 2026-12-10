@@ -54,6 +54,6 @@ diffArrays({ first: [1, 1, 2], second: [1, 3] });
 
 One match consumes one occurrence.
 
-When either side is not an array, the result is `undefined`. When both sides are empty, the result is `{ added: [], removed: [] }`. When `NaN`, the result is `NaN` matches `NaN`. When `equals` is not a function, the function throws `TypeError`. When a sparse hole, the result is the hole is `undefined`.
+When either side is not an array, the result is `undefined`. When both sides are empty, the result is `{ added: [], removed: [] }`. `NaN` matches `NaN`. When `equals` is not a function, the function throws `TypeError`. A sparse hole is `undefined`.
 
 `added` and `removed` are new arrays. The inputs are not mutated.

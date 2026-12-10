@@ -40,6 +40,6 @@ A power set of `n` items has `2^n` subsets. This function does not throw when `n
 
 Subsets are ordered by increasing size, and within a size by lexicographic index order.
 
-When `[]`, the result is `[[]]`. When a non-array, the result is `undefined`. When two items, the result is the empty subset, each item alone, then both items.
+For `[]`, the result is `[[]]`. For a non-array, the result is `undefined`. For two items, the result is the empty subset, each item alone, then both items.
 
 Each subset is a new array. The input is not mutated.

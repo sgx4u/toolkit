@@ -5,6 +5,9 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Returns the first item whose predicate is true, in input order.
  *
+ * Only a predicate result that is exactly `true` counts as a match. A truthy
+ * value such as `1` or `"yes"` does not, unlike `Array#find`.
+ *
  * Later predicates may finish first. The result is still the earliest match.
  * Unlike `Array#find`, a match does not stop the remaining predicates. Every
  * item is visited unless the run is aborted or a predicate fails while

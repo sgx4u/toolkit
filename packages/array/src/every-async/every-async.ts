@@ -5,6 +5,9 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Returns true when every predicate returns true.
  *
+ * Only a predicate result that is exactly `true` counts as a match. A truthy
+ * value such as `1` or `"yes"` does not, unlike `Array#every`.
+ *
  * An empty array resolves to `true`. Unlike `Array#every`, a `false`
  * result does not stop the remaining predicates. Every item is visited
  * unless the run is aborted or a predicate fails while `stopOnError` is

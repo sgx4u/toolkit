@@ -17,12 +17,13 @@ import {
 /**
  * Reports whether each item is less than or equal to the next item.
  *
- * The comparison uses the same rules as {@link sortBy}. An empty array and
- * a one-item array are sorted, even when `keys` or the options would be
- * invalid. A non-array returns `false`. When the array has more than one
- * item and the keys or options are invalid, the result is `false`. This
- * function does not throw for those mistakes. When `keys` is omitted, the
- * items themselves are compared with the call-level direction.
+ * The comparison uses the same rules as {@link sortBy}. An empty array and a
+ * one-item array are sorted, even when `keys` or the options would be invalid.
+ * A non-array returns `false`. When the array has more than one item and the
+ * keys or options are invalid, the result is `false`. This function does not
+ * throw for those mistakes. An error thrown by your own key function
+ * propagates. When `keys` is omitted, the items themselves are compared with
+ * the call-level direction.
  */
 export function isSorted<Item>(
     isSortedArguments: IsSortedArgumentsType<Item>,

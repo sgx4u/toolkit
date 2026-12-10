@@ -66,7 +66,7 @@ removeItems({
 
 ## Edge cases
 
-At least one of `predicate` and `values` is required when `array` is an array.
+At least one of `predicate` and `values` is required, even when `array` is not an array.
 
 The input is not mutated. When both matchers are set, an item is removed when either matches.
 

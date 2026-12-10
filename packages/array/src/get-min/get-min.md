@@ -52,6 +52,6 @@ Ties keep the earlier item. A candidate replaces the champion only when `candida
 
 The result is the item, not the number extracted by `by`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When two items compare equal, the result is the earlier item. When `by` is omitted and an item is not a number, the result is compared with `<`. No throw. When `by` is set and a value is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When two items compare equal, the result is the earlier item. When `by` is omitted and an item is not a number, items are compared with `<`, and nothing throws. When `by` is set and a value is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The input array is not mutated.

@@ -18,7 +18,7 @@ const maximumArrayLength = 4_294_967_295;
  * input is not mutated. Each pad slot stores the same `value` reference.
  *
  * @returns The padded array, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `length` is present and is not a number, or when a real array omits `length`.
+ * @throws {@link TypeError} When `length` is missing or is not a number, even when `array` is not an array.
  * @throws {@link RangeError} When `length` is not a finite integer from 0 through `2^32 - 1`, the longest array allowed.
  */
 export function padArrayStart<Item>(

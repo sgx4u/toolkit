@@ -9,9 +9,10 @@ import {
 /**
  * Reports whether two arrays share no item.
  *
- * Empty arrays are disjoint. The function never throws. A non-array, or an
- * `equals` that is not a function, returns `false`. `NaN` matches `NaN` by
- * default, so `[NaN]` and `[NaN]` are not disjoint.
+ * Empty arrays are disjoint. Bad input never throws. An error thrown by your
+ * own `equals` propagates. A non-array, or an `equals` that is not a function,
+ * returns `false`. `NaN` matches `NaN` by default, so `[NaN]` and `[NaN]` are
+ * not disjoint.
  */
 export function isDisjoint<Item>(
     isDisjointArguments: IsDisjointArgumentsType<Item>,

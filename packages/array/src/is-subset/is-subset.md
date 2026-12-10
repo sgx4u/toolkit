@@ -48,6 +48,6 @@ isSubset({ array: [1, 1], of: [1, 2] });
 
 ## Edge cases
 
-An empty array is a subset of any array, including an empty one. Multiplicity is ignored, so `[1, 1]` is a subset of `[1]`. The function never throws.
+An empty array is a subset of any array, including an empty one. Multiplicity is ignored, so `[1, 1]` is a subset of `[1]`. Bad input never throws. An error thrown by your own `equals` propagates.
 
 `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. Either side not being an array returns `false`. A non-function `equals` returns `false`. `NaN` matches `NaN`, and `-0` matches `0`. Holes are `undefined`. The inputs are not mutated.

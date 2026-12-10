@@ -48,6 +48,6 @@ isDisjoint({ first: [1, 2], second: [3, 4] });
 
 ## Edge cases
 
-Empty arrays are disjoint. `[NaN]` and `[NaN]` are not disjoint, because `NaN` matches `NaN`. The function never throws.
+Empty arrays are disjoint. `[NaN]` and `[NaN]` are not disjoint, because `NaN` matches `NaN`. Bad input never throws. An error thrown by your own `equals` propagates.
 
 `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. Either side not being an array returns `false`. A non-function `equals` returns `false`. `-0` and `0` count as the same item. Holes are `undefined`. The inputs are not mutated.

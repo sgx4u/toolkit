@@ -65,10 +65,10 @@ await findAsync({
 
 ## Edge cases
 
-The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
+Only a predicate result that is exactly `true` counts as a match. A truthy value such as `1` or `"yes"` does not, unlike `Array#find`. The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
 
 A later predicate may finish first. The result is still the earliest match. Unlike `Array#find`, a match does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
 
-When nothing matches, or the array is empty, the result is `undefined`. When a later match finishes first, the result is the earlier input item is still returned. When `array` is not an array, the result is Rejects with `TypeError`. When `predicate` is not a function, the result is Rejects with `TypeError`. When `stopOnError: true` and a predicate throws, the result is Rejects with that error. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the result is Rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the result is Rejects with `signal.reason`.
+When nothing matches, or the array is empty, the result is `undefined`. When a later match finishes first, the earlier input item is still returned. When `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `stopOnError: true` and a predicate throws, the promise rejects with that error. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
 
 Only a predicate result of `true` is a match. The input is not mutated.

@@ -54,4 +54,4 @@ insertItems({ array: [1], index: 1, items: [] });
 
 The source array and the inserted array are not mutated.
 
-`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. A non-integer index, or an index outside `0..length`, returns `undefined`. `items` that is present and is not an array throws `TypeError`, even when `array` is also invalid. A valid `array` with `items` omitted throws `TypeError`. A valid `items` array with a non-array `array` returns `undefined`. A frozen array is not mutated. The result is a new array. Holes in either array become `undefined` elements.
+`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. A non-integer index, or an index outside `0..length`, returns `undefined`. `items` that is present and is not an array throws `TypeError`, even when `array` is also invalid. A missing `items` also throws `TypeError`, even when `array` is invalid. A valid `items` array with a non-array `array` returns `undefined`. A frozen array is not mutated. The result is a new array. Holes in either array become `undefined` elements.

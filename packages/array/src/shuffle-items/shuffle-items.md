@@ -55,6 +55,6 @@ Two calls with the same array and the same seed return the same permutation.
 
 The shuffle is Fisher–Yates on a copy, so the input is left unchanged.
 
-When `[]`, the result is `[]`. When a value that is not an array, or `{ array }` that is not an array, the result is `undefined`. When a sparse hole, the result is the hole is `undefined` in the result. When `seed` that is not finite, the function throws `RangeError`. When `random` that is not a function, the function throws `TypeError`. When `random` that returns a number outside `[0, 1)`, the function throws `RangeError`.
+For `[]`, the result is `[]`. When the value, or its `array`, is not an array, the result is `undefined`. A sparse hole is `undefined` in the result. When `seed` is not a number, the function throws `TypeError`. When `seed` is a number that is not finite, the function throws `RangeError`. When `random` is not a function, the function throws `TypeError`. When `random` returns a value outside `[0, 1)`, `NaN` included, the function throws `RangeError`.
 
 The result is a new array. A frozen input is not mutated.

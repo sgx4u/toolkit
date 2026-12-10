@@ -14,7 +14,7 @@ import {
  * before the source array is read. The inputs are not mutated.
  *
  * @returns The new array, or `undefined` when `array` is not an array or the index is out of range.
- * @throws {@link TypeError} When `items` is present and is not an array, or when `array` is an array and `items` is missing.
+ * @throws {@link TypeError} When `items` is missing or is not an array, even when `array` is not an array.
  */
 export function insertItems<Item>(
     insertItemsArguments: InsertItemsArgumentsType<Item>,

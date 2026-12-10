@@ -44,6 +44,6 @@ if (isNonEmptyArray(value)) {
 
 Reports whether a value is a real array with at least one item. A `true` result narrows the value to `NonEmptyArrayType<unknown>`. A hole still counts: length `1` is non-empty even when that position reads as `undefined`. The value is not mutated, and the function does not throw.
 
-When `[1]`, `[1, 2]`, the result is `true`. When `[]`, the result is `false`. When an array of length `1` that is a hole, the result is `true`. When `null`, `{}`, `"text"`, the result is `false`. When `new Uint8Array([1])`, `new Set([1])`, the result is `false`. When a generator, the result is `false`.
+For `[1]`, `[1, 2]`, the result is `true`. For `[]`, the result is `false`. When an array of length `1` that is a hole, the result is `true`. For `null`, `{}`, `"text"`, the result is `false`. For `new Uint8Array([1])`, `new Set([1])`, the result is `false`. For a generator, the result is `false`.
 
 The function does not throw.

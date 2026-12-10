@@ -10,11 +10,11 @@ import {
  * Reports whether two arrays have the same length and the same items in order.
  *
  * A hole is equal to `undefined`. `NaN` equals `NaN` by default, and `-0`
- * equals `0`. A different order is not equal. The function never throws. A
- * non-array, or an `equals` that is not a function, returns `false`.
+ * equals `0`. A different order is not equal. Bad input never throws. An error
+ * thrown by your own `equals` propagates. A non-array, or an `equals` that is
+ * not a function, returns `false`.
  *
- * @example
- * isEqualArray({ first: [1, Number.NaN], second: [1, Number.NaN] })
+ * @example isEqualArray({ first: [1, Number.NaN], second: [1, Number.NaN] })
  */
 export function isEqualArray<Item>(
     isEqualArrayArguments: IsEqualArrayArgumentsType<Item>,

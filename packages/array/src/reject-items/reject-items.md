@@ -46,7 +46,7 @@ rejectItems({
 
 An item is kept when `predicate` returns a falsy result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
-When every item matches, the result is a new `[]`. When no item matches, the result is a new copy. When an empty array, the result is a new `[]`. When a hole, when the predicate matches `undefined`, the result is the hole is dropped. When `null`, `"text"`, the result is `undefined`. When `predicate` that is not a function, the function throws `TypeError`.
+When every item matches, the result is a new `[]`. When no item matches, the result is a new copy. For an empty array, the result is a new `[]`. When the predicate matches `undefined` at a hole, the hole is dropped. For `null`, `"text"`, the result is `undefined`. When `predicate` is not a function, the function throws `TypeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `predicate` is missing.
 
