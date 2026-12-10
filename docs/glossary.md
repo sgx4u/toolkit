@@ -40,6 +40,18 @@
 
 <br />
 
+<h2 id="verification-words">✅ Verification words</h2>
+
+- **Baseline** — the file `scripts/verify-baseline.json`, created by [verification/T-002](./brain/modules/verification/T-002-static-rules-check.md): the rule findings that exist today, per package. A check fails on a finding that is not in it, and a verify task empties its own package's entries.
+- **Calibration run** — running `pnpm verify:package` once on each of the six already verified packages, to prove the harness agrees with the hand review. A failure opens a new task; it never reopens a verified one.
+- **Checklist** — the numbered checks V-1 to V-14 in [verification](./brain/modules/verification/README.md#checklist), the same for every package.
+- **Final gate** — the last step of verifying a package, after its pull request has merged: CI on the merge commit, a fresh-checkout re-run, the merged lines reread and a browser run.
+- **Stop rule** — [verification D-003](./brain/modules/verification/README.md#d-003): a package is done when it is stable and good enough, after two or three review passes, not when nothing could change.
+- **Verified** — a package whose `<pkg>/T-001` task is `done`. A verified package is not reviewed again from the start.
+- **Verify task** — the task `<pkg>/T-001`, "Verify @sgx4u/<pkg>", in each package's module.
+
+<br />
+
 <h2 id="docs-words">🧭 Docs and workflow words</h2>
 
 - **Owner** — the person who makes product decisions and merges pull requests. Agents never decide for the Owner.
