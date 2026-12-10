@@ -1,0 +1,212 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"$schema": {
+			"description": "Where editors find this JSON Schema.",
+			"type": "string"
+		},
+		"schema": {
+			"type": "number",
+			"const": 1,
+			"description": "Config format version."
+		},
+		"root": {
+			"type": "string",
+			"minLength": 1,
+			"description": "Repository root, relative to this file."
+		},
+		"tsconfig": {
+			"type": "string",
+			"minLength": 1,
+			"description": "Each package's tsconfig, relative to the package folder."
+		},
+		"packages": {
+			"minItems": 1,
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"minLength": 5,
+						"format": "starts_with",
+						"pattern": "^pkg:.*",
+						"description": "Node id of the package, such as pkg:shelf."
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Package name shown on the map."
+					},
+					"path": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Package folder, relative to root. Use . for a single-package repository."
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"path"
+				],
+				"additionalProperties": false
+			},
+			"description": "The packages to map."
+		},
+		"include": {
+			"minItems": 1,
+			"type": "array",
+			"items": {
+				"type": "string",
+				"minLength": 1
+			},
+			"description": "Source globs, relative to each package folder."
+		},
+		"exclude": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"minLength": 1
+			},
+			"description": "Globs to leave out, relative to each package folder."
+		},
+		"out": {
+			"type": "object",
+			"properties": {
+				"facts": {
+					"type": "string",
+					"minLength": 1
+				},
+				"notes": {
+					"type": "string",
+					"minLength": 1
+				},
+				"view": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"required": [
+				"facts",
+				"notes",
+				"view"
+			],
+			"additionalProperties": false,
+			"description": "Output folders, relative to this file."
+		},
+		"require": {
+			"description": "Which node kinds must have a note, and which may.",
+			"default": {},
+			"type": "object",
+			"properties": {
+				"summary": {
+					"default": [
+						"exported",
+						"nest-route",
+						"react-component",
+						"next-page",
+						"file",
+						"folder"
+					],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"optional": {
+					"default": [
+						"internal-function",
+						"const",
+						"type"
+					],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				}
+			},
+			"additionalProperties": false
+		},
+		"staleness": {
+			"description": "How a stale note is reported.",
+			"default": {},
+			"type": "object",
+			"properties": {
+				"facts": {
+					"default": "error",
+					"type": "string",
+					"enum": [
+						"error",
+						"warning"
+					]
+				},
+				"body": {
+					"default": "warning",
+					"type": "string",
+					"enum": [
+						"error",
+						"warning"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"prose": {
+			"description": "Rules for the sentences in notes.",
+			"default": {},
+			"type": "object",
+			"properties": {
+				"maxSentenceLength": {
+					"default": 140,
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				},
+				"forbid": {
+					"default": [
+						"`",
+						"=>",
+						";",
+						"{",
+						"}",
+						"if ("
+					],
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				}
+			},
+			"additionalProperties": false
+		},
+		"layout": {
+			"description": "Limits for the drawn map.",
+			"default": {},
+			"type": "object",
+			"properties": {
+				"maxNodesPerLayer": {
+					"default": 300,
+					"type": "integer",
+					"exclusiveMinimum": 0,
+					"maximum": 9007199254740991
+				}
+			},
+			"additionalProperties": false
+		}
+	},
+	"required": [
+		"schema",
+		"root",
+		"tsconfig",
+		"packages",
+		"include",
+		"exclude",
+		"out"
+	],
+	"additionalProperties": false,
+	"description": "codemap config: what to map in a repository."
+}

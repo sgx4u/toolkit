@@ -19,7 +19,7 @@
 <h2 id="codemap-words">🕸️ Codemap words</h2>
 
 - **Codemap** — the `@sgx4u/codemap` package and its `codemap` command line. Also the map it makes.
-- **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers.
+- **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers. It lives in `docs/graph/` by default, and the paths in it are relative to its own folder (`root`, `out`), to the root (each package's `path`) or to each package folder (`tsconfig`, `include`, `exclude`).
 - **Docs check** — the `codemap docs-check` command that validates the docs folder.
 - **Drift** — the committed facts differ from what the code now says.
 - **Edge** — a line between two nodes: an import, a re-export, a call or a containment.

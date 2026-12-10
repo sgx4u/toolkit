@@ -10,6 +10,17 @@ export type CliCommandContextType = {
 
     /** Receives the command's problem reports. */
     stderr: CliOutputType;
+
+    /** The folder the command runs in. */
+    cwd: string;
+
+    /**
+     * The config file, absolute: `--config <path>` resolved against `cwd`,
+     * or `docs/graph/codemap.config.json` there. A command that needs the
+     * config passes it to `loadConfig`; a `CodemapConfigError` it throws
+     * makes `runCli` print the message and resolve to `2`.
+     */
+    configPath: string;
 };
 
 /** One `codemap` subcommand: its name, a one-line description and its run function. */

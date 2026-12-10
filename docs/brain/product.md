@@ -96,7 +96,7 @@ Repo-wide decisions. A decision only one module cares about lives in that module
 
 <h3 id="d-001">🗺️ D-001 · One map per repo, with notes required for exports, routes, components, files and folders</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner
 
 **Context.** R&D left two questions open: one map per package or per repository, and whether every function needs a note or only the public surface. The Owner agreed to the defaults below on 2026-12-10, and this record waits for formal acceptance.
 
