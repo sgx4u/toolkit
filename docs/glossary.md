@@ -20,8 +20,10 @@
 
 - **Codemap** — the `@sgx4u/codemap` package and its `codemap` command line. Also the map it makes.
 - **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers. It lives in `docs/graph/` by default, and the paths in it are relative to its own folder (`root`, `out`), to the root (each package's `path`) or to each package folder (`tsconfig`, `include`, `exclude`).
+- **Dependency** — a constructor parameter of a NestJS module, controller or provider: what the class gets injected, with the id of that class when it is on the map.
 - **Docs check** — the `codemap docs-check` command that validates the docs folder.
 - **Drift** — the committed facts differ from what the code now says.
+- **DTO** — a class a NestJS route takes through `@Body()`, `@Query()` or `@Param()`, given the kind `nest-dto`. An interface used the same way is not one.
 - **Confidence** — how sure the tool is of a call edge. Today every call edge is `static`: the type checker resolved it. A call it cannot resolve is never drawn; it is counted as an **Unresolved call** in the file's facts.
 - **Edge** — a line between two nodes: an import, a re-export, a call or a containment.
 - **Fact** — something the code says and the tool reads: a name, a kind, a type, a route, a hash. Facts are generated and never edited.

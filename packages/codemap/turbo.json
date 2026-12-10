@@ -1,4 +1,7 @@
 {
     "extends": ["//"],
-    "tags": ["layout:package", "runtime:node"]
+    "tags": ["layout:package", "runtime:node"],
+    "boundaries": {
+        "implicitDependencies": ["@nestjs/common"]
+    }
 }

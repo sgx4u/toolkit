@@ -1,5 +1,6 @@
 // Stand-ins for the NestJS decorators, so the fixture needs no Nest install.
-// They do nothing at runtime; the extractor reads them by name.
+// They do nothing at runtime. tsconfig.json maps `@nestjs/common` to this
+// file, so the fixture imports them exactly as a Nest app does.
 
 type ClassDecoratorType = (
     target: abstract new (...args: never[]) => unknown,

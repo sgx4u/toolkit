@@ -14,6 +14,9 @@ export type ParameterFactType = {
 
     /** Present when the type resolved to `any` without being written as `any`, such as a type from a package that is not installed. */
     unresolved?: true;
+
+    /** The parameter's decorators as written, such as `@Body()` or `@Param("id")`, when it has any. */
+    source?: string;
 };
 
 /** One generic parameter, as declared: `Item extends Bookmark = Bookmark`. */
@@ -29,7 +32,50 @@ export type GenericFactType = {
 
 /** The kinds this task recognises. Framework kinds come in extract/T-005 and extract/T-006. */
 export type DeclarationKindType =
-    "function" | "class" | "method" | "type" | "const";
+    "function" | "class" | "method" | "type" | "const" | NestKindType;
+
+/** The kinds a NestJS declaration gets instead of `class` or `method`. */
+export type NestKindType =
+    | "nest-module"
+    | "nest-controller"
+    | "nest-provider"
+    | "nest-route"
+    | "nest-dto";
+
+/** The HTTP side of a `nest-route`. */
+export type HttpFactType = {
+    /** `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD` or `ALL`. */
+    method: string;
+
+    /** The controller prefix and the route path joined with one `/`, such as `/bookmarks/:id`. */
+    path: string;
+
+    /** Present when a prefix or path is not a string the tool can read; `path` then holds only the parts it could. */
+    pathUnresolved?: true;
+};
+
+/** One constructor dependency of a Nest class. */
+export type DependencyFactType = {
+    name: string;
+
+    /** Readable type text. */
+    type: string;
+
+    /** The id of the class the type resolves to, when it is on the map. */
+    from?: string;
+};
+
+/** One entry of a `@Module()` list: the id it resolves to, or its text with a flag. */
+export type ModuleEntryFactType =
+    { id: string } | { text: string; unresolved: true };
+
+/** The lists a `@Module()` decorator declares; only the lists it writes are present. */
+export type ModuleFactType = {
+    imports?: ModuleEntryFactType[];
+    controllers?: ModuleEntryFactType[];
+    providers?: ModuleEntryFactType[];
+    exports?: ModuleEntryFactType[];
+};
 
 /** The facts of one declaration. Never holds source code: only names, type text and flags. */
 export type DeclarationNodeFactType = {
@@ -73,6 +119,18 @@ export type DeclarationNodeFactType = {
 
     /** Present for a `private` or `protected` class member. */
     visibility?: "private" | "protected";
+
+    /** The declaration's decorators as written, whitespace collapsed, when it has any. */
+    decorators?: string[];
+
+    /** On a `nest-route`: its HTTP method and full path. */
+    http?: HttpFactType;
+
+    /** On a Nest module, controller or provider: its constructor dependencies. */
+    dependencies?: DependencyFactType[];
+
+    /** On a `nest-module`: the lists its `@Module()` decorator declares. */
+    module?: ModuleFactType;
 
     /** Hash of the signature: these facts without `id` and `line`, and the declaration's tokens outside its body. */
     factsHash: string;

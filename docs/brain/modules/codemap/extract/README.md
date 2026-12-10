@@ -44,7 +44,7 @@ packages/codemap/src/extract/extract-file-facts/ one file's facts: a file node, 
 packages/codemap/src/extract/build-node-id/      the <path>#<Decl.path> id of a declaration, #default included      extract/T-002
 packages/codemap/src/extract/read-type-text/     readable type text, flagged when it resolved to any                extract/T-002
 packages/codemap/src/extract/format-type-text/   type text without import(), cut at 160 characters                 extract/T-002
-packages/codemap/src/extract/read-parameters/    parameter names, types and optional or rest flags                  extract/T-002
+packages/codemap/src/extract/read-parameters/    parameter names, types, optional or rest flags, and decorators     extract/T-002, extract/T-005
 packages/codemap/src/extract/read-tokens/        a node's tokens without comments, whitespace or line-ending noise  extract/T-003
 packages/codemap/src/extract/hash-facts/         factsHash: the facts without id and line, plus signature tokens    extract/T-003
 packages/codemap/src/extract/hash-body/          bodyHash: the tokens of a declaration's body                       extract/T-003
@@ -54,7 +54,9 @@ packages/codemap/src/extract/extract-import-edges/ imports and reexports edges t
 packages/codemap/src/extract/extract-call-edges/ calls edges resolved by the type checker, and unresolvedCalls     extract/T-004
 packages/codemap/src/extract/to-mapped-file-path/ the repo path of a file the map covers, or undefined             extract/T-004
 packages/codemap/src/extract/sort-edges/         edges sorted by from, rel, to and de-duplicated                    extract/T-004
-packages/codemap/src/extract/                    nest/, react/, next/                                               extract/T-005 to extract/T-006
+packages/codemap/src/extract/is-mapped-declaration/ whether a declaration gets a node of its own                     extract/T-005
+packages/codemap/src/extract/nest/               Nest kinds, routes, module lists, dependencies and DTOs            extract/T-005
+packages/codemap/src/extract/                    react/, next/                                                      extract/T-006
 packages/codemap/src/facts/to-facts-file-path/   where a facts file goes; refuses any path outside out.facts         extract/T-003
 packages/codemap/src/facts/write-facts-file/     the facts file bytes, written only when they change                extract/T-003
 packages/codemap/src/facts/remove-stale-facts/   removes facts files whose source file is gone                      extract/T-003
@@ -73,6 +75,7 @@ packages/codemap/test/fixtures/shelf/            the fixture project the extract
 - Type text drops `import("…")` prefixes, is cut at 160 characters ending in `…`, and an `any` that was not written as `any` is flagged `unresolved` (or `returnsUnresolved`, `typeUnresolved`) with the written annotation kept. Only a top-level `any` is flagged; `Promise<any>` from a missing package is not.
 - Hashes are read from tokens, never from text: comments, JSDoc, whitespace, a trailing comma before a closing bracket and CRLF line endings are dropped. `factsHash` covers the facts without `id` and `line` plus the declaration's tokens outside its body (default values, decorators, every overload, a type's whole shape), so moving a declaration changes no hash. `bodyHash` covers the body only: a class's members, a const's value, nothing for a type.
 - Edges point only at files and declarations on the map: never at a package, TypeScript's lib, a `.d.ts` file or a file the config excludes. A call is resolved by the type checker. A call it cannot tie to a mapped declaration (an `any` value, a missing package, an interface method, a callback parameter or prop) is counted in `unresolvedCalls`, never guessed. Calls to off-map code are dropped without counting.
+- NestJS is recognised only by decorators imported from `@nestjs/common`, so a project's own `Controller` never gives a Nest kind. A class with no Nest decorator is a `nest-dto` only when a controller route takes it through `@Body()`, `@Query()` or `@Param()`; `update` finds those over every file first. A route path, module entry or dependency that cannot be read is kept as text with a flag, never guessed.
 - A node's `line` is the line of its name; an overloaded function or method is one node at its implementation's line, with the first overload's signature and an `overloads` count.
 - Invariants that apply here: I-2, I-3, I-4, I-7 → [product](../../../product.md#invariants).
 

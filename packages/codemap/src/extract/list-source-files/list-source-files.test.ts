@@ -44,9 +44,11 @@ describe("listSourceFiles", () => {
             "src/bookmarks/bookmarks.module.ts",
             "src/bookmarks/bookmarks.service.ts",
             "src/bookmarks/index.ts",
+            "src/bookmarks/list-bookmarks-query.dto.ts",
             "src/common/nest.ts",
             "src/components/bookmark-card.tsx",
             "src/search/search.ts",
+            "src/status/status.controller.ts",
         ]);
     });
 
@@ -96,6 +98,7 @@ describe("listSourceFiles", () => {
             "bookmarks.module.ts",
             "bookmarks.service.ts",
             "index.ts",
+            "list-bookmarks-query.dto.ts",
         ]);
     });
 

@@ -52,4 +52,23 @@ describe("readParameters", () => {
             ),
         ).toEqual([{ name: "value", type: "Missing", unresolved: true }]);
     });
+
+    it("records a parameter's decorators as its source, from any package", () => {
+        const method = createInMemorySourceFile(
+            [
+                'import { Body, Param } from "@nestjs/common";',
+                'import { CurrentAccount } from "./account";',
+                "export class Subject {",
+                '    method(@CurrentAccount() account: string, @Param("id") @Body() id: string, plain: number) {}',
+                "}",
+            ].join("\n"),
+        )
+            .getClassOrThrow("Subject")
+            .getMethodOrThrow("method");
+        expect(readParameters(method.getParameters())).toEqual([
+            { name: "account", type: "string", source: "@CurrentAccount()" },
+            { name: "id", type: "string", source: '@Param("id") @Body()' },
+            { name: "plain", type: "number" },
+        ]);
+    });
 });

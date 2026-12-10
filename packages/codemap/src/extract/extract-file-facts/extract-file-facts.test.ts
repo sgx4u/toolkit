@@ -11,6 +11,7 @@ import {
 } from "../../../test/in-memory-source-files.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { shortHash } from "../../utils/short-hash.util.js";
+import { findNestDtoIds } from "../nest/find-nest-dto-ids/find-nest-dto-ids.js";
 import { extractFileFacts } from "./extract-file-facts.js";
 import type {
     EdgeFactType,
@@ -38,12 +39,18 @@ async function extractShelf(
     const project = createProject({ config, sourcePackage });
     const entries = listSourceFiles({ config, sourcePackage, project });
     const sourcePaths = new Set(entries.map((entry) => entry.path));
+    const nestDtoIds = findNestDtoIds({
+        root: config.root,
+        sourceFiles: entries.map((entry) => entry.sourceFile),
+        sourcePaths,
+    });
     const byPath = new Map(entries.map((entry) => [entry.path, entry]));
     return order([...byPath.keys()]).map((filePath) =>
         extractFileFacts({
             root: config.root,
             entry: byPath.get(filePath) as (typeof entries)[number],
             sourcePaths,
+            nestDtoIds,
         }),
     );
 }
@@ -267,7 +274,7 @@ describe("extractFileFacts on the Shelf fixture", () => {
         expect(factsOf("src/bookmarks/bookmarks.service.ts")).toContainEqual({
             id: "src/bookmarks/bookmarks.service.ts#BookmarksService.find",
             kind: "method",
-            line: 64,
+            line: 68,
             exported: true,
             params: [
                 { name: "account", type: "Account" },
@@ -789,6 +796,240 @@ describe("extractFileFacts hashes", () => {
     });
 });
 
+describe("extractFileFacts Nest facts on the Shelf fixture", () => {
+    const controllerFile = "src/bookmarks/bookmarks.controller.ts";
+    const controller = `${controllerFile}#BookmarksController`;
+    const service = "src/bookmarks/bookmarks.service.ts#BookmarksService";
+
+    /** Each node's id and kind, with its route when it has one. */
+    function kindsOf(
+        file: string,
+    ): Array<{ id: string; kind: string; http?: unknown }> {
+        return fileFactsOf(file).nodes.map((node) =>
+            node.kind !== "file" && node.http !== undefined
+                ? { id: node.id, kind: node.kind, http: node.http }
+                : { id: node.id, kind: node.kind },
+        );
+    }
+
+    function nodeOf(file: string, id: string): NodeFactType {
+        const node = factsOf(file).find((candidate) => candidate.id === id);
+        if (node === undefined) {
+            throw new Error(`No node ${id}.`);
+        }
+        return node;
+    }
+
+    it("gives the controller five routes, each with its method and prefixed path", () => {
+        expect(kindsOf(controllerFile)).toEqual([
+            { id: controllerFile, kind: "file" },
+            { id: controller, kind: "nest-controller" },
+            { id: `${controller}.constructor`, kind: "method" },
+            {
+                id: `${controller}.create`,
+                kind: "nest-route",
+                http: { method: "POST", path: "/bookmarks" },
+            },
+            {
+                id: `${controller}.list`,
+                kind: "nest-route",
+                http: { method: "GET", path: "/bookmarks" },
+            },
+            {
+                id: `${controller}.show`,
+                kind: "nest-route",
+                http: { method: "GET", path: "/bookmarks/:id" },
+            },
+            {
+                id: `${controller}.update`,
+                kind: "nest-route",
+                http: { method: "PATCH", path: "/bookmarks/:id" },
+            },
+            {
+                id: `${controller}.remove`,
+                kind: "nest-route",
+                http: { method: "DELETE", path: "/bookmarks/:id" },
+            },
+        ]);
+    });
+
+    it("starts the path of a controller with no prefix at /", () => {
+        expect(kindsOf("src/status/status.controller.ts")).toEqual([
+            { id: "src/status/status.controller.ts", kind: "file" },
+            {
+                id: "src/status/status.controller.ts#StatusController",
+                kind: "nest-controller",
+            },
+            {
+                id: "src/status/status.controller.ts#StatusController.show",
+                kind: "nest-route",
+                http: { method: "GET", path: "/:id" },
+            },
+        ]);
+    });
+
+    it("records the class's decorators and its injected service by id", () => {
+        expect(nodeOf(controllerFile, controller)).toEqual({
+            id: controller,
+            kind: "nest-controller",
+            line: 24,
+            exported: true,
+            decorators: ['@Controller("bookmarks")'],
+            dependencies: [
+                { name: "bookmarks", type: "BookmarksService", from: service },
+            ],
+        });
+    });
+
+    it("records a route's decorators, and each parameter's decorators as its source", () => {
+        expect(nodeOf(controllerFile, `${controller}.remove`)).toEqual({
+            id: `${controller}.remove`,
+            kind: "nest-route",
+            line: 62,
+            exported: true,
+            decorators: ['@Delete(":id")', "@HttpCode(204)"],
+            http: { method: "DELETE", path: "/bookmarks/:id" },
+            params: [
+                {
+                    name: "account",
+                    type: "Account",
+                    source: "@CurrentAccount()",
+                },
+                { name: "id", type: "string", source: '@Param("id")' },
+            ],
+            returns: "Promise<void>",
+        });
+    });
+
+    it("lists the module's controllers and providers by id, and keeps a provider object as flagged text", () => {
+        const module = "src/bookmarks/bookmarks.module.ts#BookmarksModule";
+        expect(nodeOf("src/bookmarks/bookmarks.module.ts", module)).toEqual(
+            expect.objectContaining({
+                kind: "nest-module",
+                module: {
+                    controllers: [{ id: controller }],
+                    providers: [
+                        { id: service },
+                        {
+                            text: '{ provide: "CLOCK", useValue: Date }',
+                            unresolved: true,
+                        },
+                    ],
+                    exports: [{ id: service }],
+                },
+            }),
+        );
+    });
+
+    it("makes the service a provider and the query class a DTO, and leaves the interface it implements a type", () => {
+        expect(nodeOf("src/bookmarks/bookmarks.service.ts", service).kind).toBe(
+            "nest-provider",
+        );
+        expect(kindsOf("src/bookmarks/list-bookmarks-query.dto.ts")[1]).toEqual(
+            {
+                id: "src/bookmarks/list-bookmarks-query.dto.ts#ListBookmarksQueryDto",
+                kind: "nest-dto",
+            },
+        );
+        expect(
+            kindsOf("src/bookmarks/bookmark.schema.ts").find((node) =>
+                node.id.endsWith("#ListBookmarksQuery"),
+            )?.kind,
+        ).toBe("type");
+    });
+
+    it("gives a Nest kind to no other class of the Shelf", () => {
+        const nestIds = shelfFacts
+            .flatMap((fileFacts) => fileFacts.nodes)
+            .filter((node) => node.kind.startsWith("nest-"))
+            .map((node) => node.id.replace(/(#[^.]*)\..*$/u, "$1"))
+            .filter((id, index, ids) => ids.indexOf(id) === index);
+        expect(nestIds).toEqual([
+            "src/bookmarks/bookmarks.controller.ts#BookmarksController",
+            "src/bookmarks/bookmarks.module.ts#BookmarksModule",
+            "src/bookmarks/bookmarks.service.ts#BookmarksService",
+            "src/bookmarks/list-bookmarks-query.dto.ts#ListBookmarksQueryDto",
+            "src/status/status.controller.ts#StatusController",
+        ]);
+    });
+});
+
+describe("extractFileFacts Nest facts edge cases", () => {
+    it("keeps the plain kinds for decorators of the same names from elsewhere, but records them", () => {
+        const sourceFile = createInMemorySourceFile(
+            [
+                "function Controller(): ClassDecorator { return () => undefined; }",
+                "function Get(): MethodDecorator { return () => undefined; }",
+                "@Controller()",
+                "export class Subject {",
+                "    @Get()",
+                "    show(): void {}",
+                "}",
+            ].join("\n"),
+        );
+        const nodes = withoutHashes(
+            extractFileFacts({
+                root: "/repo",
+                entry: { path: "src/subject.ts", sourceFile },
+            }).nodes,
+        );
+        expect(nodes.slice(-2)).toEqual([
+            {
+                id: "src/subject.ts#Subject",
+                kind: "class",
+                line: 4,
+                exported: true,
+                decorators: ["@Controller()"],
+            },
+            {
+                id: "src/subject.ts#Subject.show",
+                kind: "method",
+                line: 6,
+                exported: true,
+                decorators: ["@Get()"],
+                params: [],
+                returns: "void",
+            },
+        ]);
+    });
+
+    it("gives a module with options from a variable an empty module fact, and a provider without a constructor no dependencies", () => {
+        const sourceFile = createInMemorySourceFile(
+            [
+                'import { Injectable, Module } from "@nestjs/common";',
+                "const options = {};",
+                "@Module(options)",
+                "export class SubjectModule {}",
+                "@Injectable()",
+                "export class SubjectService {}",
+            ].join("\n"),
+        );
+        const nodes = withoutHashes(
+            extractFileFacts({
+                root: "/repo",
+                entry: { path: "src/subject.ts", sourceFile },
+            }).nodes,
+        );
+        expect(nodes.slice(-2)).toEqual([
+            {
+                id: "src/subject.ts#SubjectModule",
+                kind: "nest-module",
+                line: 4,
+                exported: true,
+                decorators: ["@Module(options)"],
+                module: {},
+            },
+            {
+                id: "src/subject.ts#SubjectService",
+                kind: "nest-provider",
+                line: 6,
+                exported: true,
+                decorators: ["@Injectable()"],
+            },
+        ]);
+    });
+});
+
 describe("extractFileFacts edges on the Shelf fixture", () => {
     const staticCall = (from: string, to: string): EdgeFactType => ({
         from,
@@ -808,6 +1049,7 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
             staticCall(`${controller}.create`, `${service}.create`),
             staticCall(`${controller}.list`, `${service}.list`),
             staticCall(`${controller}.remove`, `${service}.remove`),
+            staticCall(`${controller}.show`, `${service}.show`),
             staticCall(`${controller}.update`, `${service}.update`),
         ]);
     });
@@ -882,11 +1124,14 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
         expect(reversed.reverse()).toEqual(shelfFacts);
     });
 
-    it("leaves every Shelf hash as extract/T-003 wrote it", () => {
-        // A digest of every fileHash, factsHash and bodyHash of the Shelf,
-        // taken from extract/T-003's output before edges existed. A change
-        // to how anything is hashed makes every note stale, so it must be
-        // deliberate: update this value in the same pull request.
+    it("keeps every Shelf hash unless a pull request changes it on purpose", () => {
+        // A digest of every fileHash, factsHash and bodyHash of the Shelf.
+        // A change to how anything is hashed makes every note stale, so it
+        // must be deliberate: update this value in the same pull request.
+        // extract/T-005 changed it on purpose: it added Nest files and a
+        // route to the fixture, and a Nest kind and decorators now enter
+        // the factsHash of Nest classes and routes. Every node outside the
+        // Nest files kept the hash extract/T-003 wrote.
         const lines = shelfFacts.flatMap((fileFacts) => [
             `${fileFacts.file} ${fileFacts.fileHash}`,
             ...fileFacts.nodes.flatMap((node) =>
@@ -895,9 +1140,9 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
                     : [`${node.id} ${node.factsHash} ${node.bodyHash}`],
             ),
         ]);
-        expect(lines).toHaveLength(72);
+        expect(lines).toHaveLength(79);
         expect(shortHash(lines.sort(compareCodeUnits).join("\n"))).toBe(
-            "4de57be4647b",
+            "286f307eebad",
         );
     });
 

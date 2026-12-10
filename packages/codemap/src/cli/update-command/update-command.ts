@@ -1,6 +1,7 @@
 import { loadConfig } from "../../config/load-config/load-config.js";
 import { createProject } from "../../extract/create-project/create-project.js";
 import { extractFileFacts } from "../../extract/extract-file-facts/extract-file-facts.js";
+import { findNestDtoIds } from "../../extract/nest/find-nest-dto-ids/find-nest-dto-ids.js";
 import { listSourceFiles } from "../../extract/list-source-files/list-source-files.js";
 import type { SourceFileEntryType } from "../../extract/list-source-files/list-source-files.js";
 import { removeStaleFacts } from "../../facts/remove-stale-facts/remove-stale-facts.js";
@@ -49,6 +50,12 @@ export async function runUpdateCommand(
         }
     }
     const sourcePaths: ReadonlySet<string> = new Set(entries.keys());
+    // A DTO is known only from the controllers that use it, in any file.
+    const nestDtoIds = findNestDtoIds({
+        root: config.root,
+        sourceFiles: [...entries.values()].map((entry) => entry.sourceFile),
+        sourcePaths,
+    });
     const written = new Set<string>();
     const counts = { written: 0, kept: 0 };
     for (const entry of entries.values()) {
@@ -57,6 +64,7 @@ export async function runUpdateCommand(
             root: config.root,
             entry,
             sourcePaths,
+            nestDtoIds,
         });
         counts[await writeFactsFile({ factsDirectory, facts })] += 1;
     }
