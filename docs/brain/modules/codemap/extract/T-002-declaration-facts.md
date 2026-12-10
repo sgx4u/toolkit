@@ -58,23 +58,23 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] For each fixture declaration kind there is a test asserting the exact id, kind, line, exported flag, parameter names with types and return type.
-- [x] A generic function records its constraint, a default export gets `#default`, and an aliased re-export is keyed by its definition site.
-- [x] Type text contains no `import(` and is at most 160 characters; an unresolved type is flagged instead of printed as `any` silently.
-- [x] A barrel file yields a file node with its re-exports and no declaration nodes of its own.
-- [x] No facts value contains source code: a test fails if any string value contains a function body (`{` plus a statement) taken from the fixture.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] For each fixture declaration kind there is a test asserting the exact id, kind, line, exported flag, parameter names with types and return type.
+- [✔] A generic function records its constraint, a default export gets `#default`, and an aliased re-export is keyed by its definition site.
+- [✔] Type text contains no `import(` and is at most 160 characters; an unresolved type is flagged instead of printed as `any` silently.
+- [✔] A barrel file yields a file node with its re-exports and no declaration nodes of its own.
+- [✔] No facts value contains source code: a test fails if any string value contains a function body (`{` plus a statement) taken from the fixture.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] The module README's **Code** section
-- [x] Glossary: Fact, Node id (both already defined; no change)
+- [✔] The module README's **Code** section
+- [✔] Glossary: Fact, Node id (both already defined; no change)
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [x] Glossary, or a decision written as `proposed`, if this task touched them (none touched)
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them (none touched)
 
 <br />
 

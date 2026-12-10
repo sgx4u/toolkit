@@ -56,23 +56,23 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] The fixture controller has `calls` edges to the matching service methods, resolved through the injected property's type.
-- [x] A type-only import carries `typeOnly: true`; a barrel produces `reexports` edges and a consumer's import edge points at the barrel.
-- [x] An import of a package from `node_modules` and a call into it produce no edge; a call on an `any` value raises `unresolvedCalls` instead.
-- [x] Edge lists are identical across two runs and across file processing order.
-- [x] Running `update` on the fixture changes only the facts files that gained `edges`; all hashes are unchanged.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] The fixture controller has `calls` edges to the matching service methods, resolved through the injected property's type.
+- [✔] A type-only import carries `typeOnly: true`; a barrel produces `reexports` edges and a consumer's import edge points at the barrel.
+- [✔] An import of a package from `node_modules` and a call into it produce no edge; a call on an `any` value raises `unresolvedCalls` instead.
+- [✔] Edge lists are identical across two runs and across file processing order.
+- [✔] Running `update` on the fixture changes only the facts files that gained `edges`; all hashes are unchanged.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] The module README's **Code** section
-- [x] Glossary: Edge, Confidence (Edge already defined; Confidence and Unresolved call added)
+- [✔] The module README's **Code** section
+- [✔] Glossary: Edge, Confidence (Edge already defined; Confidence and Unresolved call added)
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [x] Glossary, or a decision written as `proposed`, if this task touched them (no decision touched)
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them (no decision touched)
 
 <br />
 
