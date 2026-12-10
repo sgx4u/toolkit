@@ -22,7 +22,7 @@
 <h2 id="about">💫 About</h2>
 
 > [!WARNING]
-> **Under construction.** This package is being built one task at a time and is not published yet. Today the `codemap` command prints its help and version, and `loadConfig` reads the config file; the subcommands `update`, `ack`, `tasks`, `build`, `check`, `docs-check` and `init` arrive in later tasks. The plan lives in [`docs/brain/modules/codemap/`](../../docs/brain/modules/codemap/README.md).
+> **Under construction.** This package is being built one task at a time and is not published yet. Today the `codemap` command prints its help and version, `codemap update` writes the facts files, and `loadConfig` reads the config file; the subcommands `ack`, `tasks`, `build`, `check`, `docs-check` and `init` arrive in later tasks. The plan lives in [`docs/brain/modules/codemap/`](../../docs/brain/modules/codemap/README.md).
 
 `@sgx4u/codemap` reads a repository's TypeScript sources into facts, asks agents to write a short note for every node that needs one, fails CI when a note is missing, stale or orphaned, draws the result as one HTML file that opens from disk, and checks the `docs/` folder against the docs standard. The tool itself never calls a language model and never writes prose.
 
@@ -66,6 +66,25 @@ process.exitCode = await runCli({
     cwd: process.cwd(),
 });
 ```
+
+<br />
+
+<h3 id="update">🔄 codemap update</h3>
+
+```sh
+pnpm exec codemap update
+# codemap update: 12 facts files, 2 written, 10 kept, 1 removed.
+```
+
+Reads every source file the config includes and writes one facts file per source file to `out.facts`, mirroring its path: `src/a.ts` becomes `facts/src/a.ts.json`. A facts file lists the file's declarations with their kind, line, exported flag, parameters, return type and generics, never code. It also holds three hashes, the first 12 hex characters of SHA-256:
+
+- **`fileHash`**: every token of the file.
+- **`factsHash`**: a declaration's signature, which is its facts and its code outside the body.
+- **`bodyHash`**: a declaration's body.
+
+Comments, blank lines, indentation, a formatter's trailing comma and CRLF or LF line endings change none of them. Renaming a local variable changes only `bodyHash`; changing a parameter type changes only `factsHash`.
+
+A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe. The command takes no arguments besides `--config` and exits `2` when the config or a package's tsconfig is bad.
 
 <br />
 

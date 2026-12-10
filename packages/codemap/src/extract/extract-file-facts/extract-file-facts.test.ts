@@ -37,15 +37,49 @@ function factsOf(file: string): NodeFactType[] {
     if (facts === undefined) {
         throw new Error(`No facts for ${file}.`);
     }
-    return facts.nodes;
+    return withoutHashes(facts.nodes);
+}
+
+/** The facts without their hashes, which the hash tests cover on their own. */
+function withoutHashes(nodes: readonly NodeFactType[]): NodeFactType[] {
+    return nodes.map((node) => {
+        if (node.kind === "file") {
+            return node;
+        }
+        const { factsHash: _factsHash, bodyHash: _bodyHash, ...rest } = node;
+        return rest as NodeFactType;
+    });
 }
 
 function extractText(text: string): NodeFactType[] {
     const sourceFile = createInMemorySourceFile(text);
-    return extractFileFacts({
+    return withoutHashes(
+        extractFileFacts({
+            root: "/repo",
+            entry: { path: "src/subject.ts", sourceFile },
+        }).nodes,
+    );
+}
+
+/** The hashes of a declaration, by id, after one file is extracted. */
+function hashesOf(
+    text: string,
+    id: string,
+): { factsHash: string; bodyHash: string; fileHash: string } {
+    const sourceFile = createInMemorySourceFile(text);
+    const facts = extractFileFacts({
         root: "/repo",
         entry: { path: "src/subject.ts", sourceFile },
-    }).nodes;
+    });
+    const node = facts.nodes.find((candidate) => candidate.id === id);
+    if (node === undefined || node.kind === "file") {
+        throw new Error(`No declaration ${id}.`);
+    }
+    return {
+        factsHash: node.factsHash,
+        bodyHash: node.bodyHash,
+        fileHash: facts.fileHash,
+    };
 }
 
 function collectStrings(value: unknown): string[] {
@@ -585,5 +619,148 @@ describe("extractFileFacts edge cases", () => {
             id: "src/subject.ts#helper",
             exported: true,
         });
+    });
+});
+
+describe("extractFileFacts hashes", () => {
+    const base = [
+        "/** Adds tax. */",
+        "export function withTax(price: number, rate = 0.2): number {",
+        "    const total = price * (1 + rate); // gross",
+        "    return total;",
+        "}",
+        "",
+    ].join("\n");
+    const id = "src/subject.ts#withTax";
+
+    it("gives every declaration a 12-hex factsHash and bodyHash, and the file a fileHash", () => {
+        for (const fileFacts of shelfFacts) {
+            expect(fileFacts.fileHash).toMatch(/^[0-9a-f]{12}$/);
+            for (const node of fileFacts.nodes) {
+                if (node.kind !== "file") {
+                    expect(node.factsHash).toMatch(/^[0-9a-f]{12}$/);
+                    expect(node.bodyHash).toMatch(/^[0-9a-f]{12}$/);
+                }
+            }
+        }
+    });
+
+    it("changes none of the three hashes for a comment, blank lines or indentation", () => {
+        const reformatted = [
+            "",
+            "",
+            "/** Adds tax, now with more words. */",
+            "export function withTax(",
+            "        price: number,",
+            "        rate = 0.2,",
+            "): number {",
+            "  // a new comment",
+            "",
+            "        const total = price * (1 + rate);",
+            "  return total; /* done */",
+            "}",
+        ].join("\n");
+        expect(hashesOf(reformatted, id)).toEqual(hashesOf(base, id));
+    });
+
+    it("changes bodyHash only when a local variable in the body is renamed", () => {
+        const renamed = base.replace(/total/g, "gross");
+        const before = hashesOf(base, id);
+        const after = hashesOf(renamed, id);
+        expect(after.bodyHash).not.toBe(before.bodyHash);
+        expect(after.factsHash).toBe(before.factsHash);
+    });
+
+    it("changes factsHash only when a parameter type changes", () => {
+        const retyped = base.replace(
+            "rate = 0.2",
+            "rate: number | bigint = 0.2",
+        );
+        const before = hashesOf(base, id);
+        const after = hashesOf(retyped, id);
+        expect(after.factsHash).not.toBe(before.factsHash);
+        expect(after.bodyHash).toBe(before.bodyHash);
+    });
+
+    it("changes factsHash for a default value, which the facts do not hold", () => {
+        expect(hashesOf(base.replace("0.2", "0.25"), id).factsHash).not.toBe(
+            hashesOf(base, id).factsHash,
+        );
+    });
+
+    it("gives the same hashes for CRLF and LF line endings", () => {
+        expect(hashesOf(base.replace(/\n/g, "\r\n"), id)).toEqual(
+            hashesOf(base, id),
+        );
+    });
+
+    it("changes a type's factsHash when its shape changes, and gives it the empty body hash", () => {
+        const before = hashesOf(
+            "export type Price = { net: number };",
+            "src/subject.ts#Price",
+        );
+        const after = hashesOf(
+            "export type Price = { net: number; gross: number };",
+            "src/subject.ts#Price",
+        );
+        expect(after.factsHash).not.toBe(before.factsHash);
+        expect(after.bodyHash).toBe(before.bodyHash);
+        expect(before.bodyHash).toBe(
+            hashesOf("export interface Other {}", "src/subject.ts#Other")
+                .bodyHash,
+        );
+    });
+
+    it("hashes a class by its members, and a getter-setter pair by both bodies", () => {
+        const store = [
+            "export class Store {",
+            "    #limit = 1;",
+            "    get limit(): number { return this.#limit; }",
+            "    set limit(value: number) { this.#limit = value; }",
+            "}",
+        ].join("\n");
+        const changedSetter = store.replace(
+            "this.#limit = value;",
+            "this.#limit = Math.max(value, 0);",
+        );
+        expect(
+            hashesOf(changedSetter, "src/subject.ts#Store.limit").bodyHash,
+        ).not.toBe(hashesOf(store, "src/subject.ts#Store.limit").bodyHash);
+        expect(
+            hashesOf(changedSetter, "src/subject.ts#Store").bodyHash,
+        ).not.toBe(hashesOf(store, "src/subject.ts#Store").bodyHash);
+        expect(hashesOf(changedSetter, "src/subject.ts#Store").factsHash).toBe(
+            hashesOf(store, "src/subject.ts#Store").factsHash,
+        );
+    });
+
+    it("changes an overloaded function's factsHash when a later overload changes", () => {
+        const overloaded = [
+            "export function pick(value: string): string;",
+            "export function pick(value: number): number;",
+            "export function pick(value: string | number) { return value; }",
+        ].join("\n");
+        expect(
+            hashesOf(
+                overloaded.replace(
+                    "value: number): number",
+                    "value: boolean): boolean",
+                ),
+                "src/subject.ts#pick",
+            ).factsHash,
+        ).not.toBe(hashesOf(overloaded, "src/subject.ts#pick").factsHash);
+    });
+
+    it("hashes a const value as its body and its annotation as its signature", () => {
+        const before = hashesOf(
+            "export const LIMIT: number = 25;",
+            "src/subject.ts#LIMIT",
+        );
+        const changedValue = hashesOf(
+            "export const LIMIT: number = 50;",
+            "src/subject.ts#LIMIT",
+        );
+        expect(changedValue.bodyHash).not.toBe(before.bodyHash);
+        expect(changedValue.factsHash).toBe(before.factsHash);
     });
 });

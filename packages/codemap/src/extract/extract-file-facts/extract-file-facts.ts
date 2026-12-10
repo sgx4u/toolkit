@@ -22,7 +22,11 @@ import { formatTypeText } from "../format-type-text/format-type-text.js";
 import type { SourceFileEntryType } from "../list-source-files/list-source-files.js";
 import { readParameters } from "../read-parameters/read-parameters.js";
 import { readTypeText } from "../read-type-text/read-type-text.js";
+import { hashBody } from "../hash-body/hash-body.js";
+import { hashFacts } from "../hash-facts/hash-facts.js";
+import { hashFile } from "../hash-file/hash-file.js";
 import type {
+    DeclarationDraftType,
     DeclarationNodeFactType,
     FileFactsType,
     FileNodeFactType,
@@ -33,9 +37,18 @@ import type {
 type SignatureNodeType =
     FunctionDeclaration | MethodDeclaration | ConstructorDeclaration;
 
+/** The nodes a declaration's hashes are read from. */
+type HashSourceType = {
+    /** The declaration nodes, overload signatures and both accessors included. */
+    owners: Node[];
+    /** The bodies inside `owners`; `undefined` where there is none. */
+    bodies: (Node | undefined)[];
+};
+
 type FileContextType = {
     root: string;
     exportedNodes: ReadonlySet<Node>;
+    hashSources: Map<DeclarationDraftType, HashSourceType>;
 };
 
 /**
@@ -47,6 +60,8 @@ type FileContextType = {
  * node has its id, kind, line and exported flag; functions and methods add
  * parameters, return type, generics and an overload count. The `file` node
  * lists the declarations it re-exports from other files by their own ids.
+ * Each declaration carries a `factsHash` and a `bodyHash`, and the file a
+ * `fileHash`; comments, whitespace and line endings change none of them.
  * Nothing is written to disk, and no value holds source code.
  *
  * @param options - The absolute repository root and the file from `listSourceFiles`.
@@ -60,14 +75,20 @@ export function extractFileFacts(options: {
     const context: FileContextType = {
         root,
         exportedNodes: readExportedNodes(entry.sourceFile),
+        hashSources: new Map(),
     };
+    const drafts = entry.sourceFile
+        .getStatements()
+        .flatMap((statement) => readStatement(statement, context));
     const nodes: NodeFactType[] = [
         readFileNode({ root, entry }),
-        ...entry.sourceFile
-            .getStatements()
-            .flatMap((statement) => readStatement(statement, context)),
+        ...drafts.map((draft) => addHashes(draft, context)),
     ];
-    return { file: entry.path, nodes };
+    return {
+        file: entry.path,
+        fileHash: hashFile(entry.sourceFile),
+        nodes,
+    };
 }
 
 function readExportedNodes(sourceFile: SourceFile): Set<Node> {
@@ -113,7 +134,7 @@ function readFileNode(options: {
 function readStatement(
     statement: Node,
     context: FileContextType,
-): DeclarationNodeFactType[] {
+): DeclarationDraftType[] {
     if (Node.isFunctionDeclaration(statement)) {
         return isReadSignature(statement)
             ? [readFunction(statement, context)]
@@ -141,12 +162,16 @@ function readStatement(
 function readFunction(
     declaration: FunctionDeclaration,
     context: FileContextType,
-): DeclarationNodeFactType {
+): DeclarationDraftType {
     const fact = createNode({
         node: declaration,
         kind: "function",
         exported: isExported(declaration, context),
         context,
+        hashSource: {
+            owners: [...declaration.getOverloads(), declaration],
+            bodies: [declaration.getBody()],
+        },
     });
     addSignature(fact, declaration);
     return fact;
@@ -155,16 +180,21 @@ function readFunction(
 function readClass(
     declaration: ClassDeclaration,
     context: FileContextType,
-): DeclarationNodeFactType[] {
+): DeclarationDraftType[] {
     const exported = isExported(declaration, context);
     const classFact = createNode({
         node: declaration,
         kind: "class",
         exported,
         context,
+        // The members are the class's body; each member also has its own node.
+        hashSource: {
+            owners: [declaration],
+            bodies: [declaration.getChildSyntaxList()],
+        },
     });
     addGenerics(classFact, declaration.getTypeParameters());
-    const members: DeclarationNodeFactType[] = [];
+    const members: DeclarationDraftType[] = [];
     // getConstructors() returns the implementation only, not overload signatures.
     for (const constructor of declaration.getConstructors()) {
         const fact = createNode({
@@ -172,12 +202,16 @@ function readClass(
             kind: "method",
             exported,
             context,
+            hashSource: {
+                owners: [...constructor.getOverloads(), constructor],
+                bodies: [constructor.getBody()],
+            },
         });
         addSignature(fact, constructor);
         addMemberFlags(fact, constructor);
         members.push(fact);
     }
-    const accessorFacts = new Map<string, DeclarationNodeFactType>();
+    const accessorFacts = new Map<string, DeclarationDraftType>();
     for (const member of declaration.getMembers()) {
         if (Node.isMethodDeclaration(member) && isReadSignature(member)) {
             const fact = createNode({
@@ -185,6 +219,10 @@ function readClass(
                 kind: "method",
                 exported,
                 context,
+                hashSource: {
+                    owners: [...member.getOverloads(), member],
+                    bodies: [member.getBody()],
+                },
             });
             addSignature(fact, member);
             addMemberFlags(fact, member);
@@ -203,18 +241,27 @@ function readAccessor(options: {
     member: GetAccessorDeclaration | SetAccessorDeclaration;
     exported: boolean;
     context: FileContextType;
-    accessorFacts: Map<string, DeclarationNodeFactType>;
-    members: DeclarationNodeFactType[];
+    accessorFacts: Map<string, DeclarationDraftType>;
+    members: DeclarationDraftType[];
 }): void {
     const { member, exported, context, accessorFacts, members } = options;
     const key = `${member.isStatic() ? "static " : ""}${member.getName()}`;
     let fact = accessorFacts.get(key);
     if (fact === undefined) {
-        fact = createNode({ node: member, kind: "method", exported, context });
+        fact = createNode({
+            node: member,
+            kind: "method",
+            exported,
+            context,
+            hashSource: { owners: [], bodies: [] },
+        });
         addMemberFlags(fact, member);
         accessorFacts.set(key, fact);
         members.push(fact);
     }
+    const hashSource = context.hashSources.get(fact) as HashSourceType;
+    hashSource.owners.push(member);
+    hashSource.bodies.push(member.getBody());
     if (Node.isGetAccessorDeclaration(member)) {
         fact.accessor = fact.accessor === "set" ? "get-set" : "get";
         addReturnType(fact, member);
@@ -227,12 +274,14 @@ function readAccessor(options: {
 function readTypeDeclaration(
     declaration: InterfaceDeclaration | TypeAliasDeclaration | EnumDeclaration,
     context: FileContextType,
-): DeclarationNodeFactType[] {
+): DeclarationDraftType[] {
     const fact = createNode({
         node: declaration,
         kind: "type",
         exported: isExported(declaration, context),
         context,
+        // A type has no body: its whole declaration is its signature.
+        hashSource: { owners: [declaration], bodies: [] },
     });
     if (!Node.isEnumDeclaration(declaration)) {
         addGenerics(fact, declaration.getTypeParameters());
@@ -243,11 +292,11 @@ function readTypeDeclaration(
 function readConstants(
     statement: VariableStatement,
     context: FileContextType,
-): DeclarationNodeFactType[] {
+): DeclarationDraftType[] {
     if (statement.getDeclarationKind() !== "const") {
         return [];
     }
-    const facts: DeclarationNodeFactType[] = [];
+    const facts: DeclarationDraftType[] = [];
     for (const declaration of statement.getDeclarations()) {
         if (!Node.isIdentifier(declaration.getNameNode())) {
             continue;
@@ -263,6 +312,10 @@ function readConstants(
                 kind: "function",
                 exported,
                 context,
+                hashSource: {
+                    owners: [declaration],
+                    bodies: [initializer.getBody()],
+                },
             });
             fact.params = readParameters(initializer.getParameters());
             addReturnType(fact, initializer);
@@ -275,6 +328,7 @@ function readConstants(
             kind: "const",
             exported,
             context,
+            hashSource: { owners: [declaration], bodies: [initializer] },
         });
         const type = declaration.getType();
         const { text, unresolved } = readTypeText({
@@ -294,7 +348,7 @@ function readConstants(
 function readDefaultExpression(
     statement: ExportAssignment,
     context: FileContextType,
-): DeclarationNodeFactType[] {
+): DeclarationDraftType[] {
     if (statement.isExportEquals()) {
         return [];
     }
@@ -310,6 +364,7 @@ function readDefaultExpression(
         kind: "function",
         exported: true,
         context,
+        hashSource: { owners: [statement], bodies: [expression.getBody()] },
     });
     fact.params = readParameters(expression.getParameters());
     addReturnType(fact, expression);
@@ -319,18 +374,38 @@ function readDefaultExpression(
 
 function createNode(options: {
     node: Node;
-    kind: DeclarationNodeFactType["kind"];
+    kind: DeclarationDraftType["kind"];
     exported: boolean;
     context: FileContextType;
-}): DeclarationNodeFactType {
-    const { node, kind, exported, context } = options;
+    hashSource: HashSourceType;
+}): DeclarationDraftType {
+    const { node, kind, exported, context, hashSource } = options;
     const id = buildNodeId({ root: context.root, node });
     if (id === undefined) {
         throw new Error(
             `No node id for a ${kind} at line ${node.getStartLineNumber()} of ${node.getSourceFile().getFilePath()}.`,
         );
     }
-    return { id, kind, line: readLine(node), exported };
+    const draft: DeclarationDraftType = {
+        id,
+        kind,
+        line: readLine(node),
+        exported,
+    };
+    context.hashSources.set(draft, hashSource);
+    return draft;
+}
+
+function addHashes(
+    draft: DeclarationDraftType,
+    context: FileContextType,
+): DeclarationNodeFactType {
+    const { owners, bodies } = context.hashSources.get(draft) as HashSourceType;
+    return {
+        ...draft,
+        factsHash: hashFacts({ fact: draft, owners, bodies }),
+        bodyHash: hashBody(bodies),
+    };
 }
 
 function readLine(node: Node): number {
@@ -360,7 +435,7 @@ function isReadSignature(
 }
 
 function addSignature(
-    fact: DeclarationNodeFactType,
+    fact: DeclarationDraftType,
     declaration: SignatureNodeType,
 ): void {
     const overloads = declaration.getOverloads() as SignatureNodeType[];
@@ -378,7 +453,7 @@ function addSignature(
 }
 
 function addReturnType(
-    fact: DeclarationNodeFactType,
+    fact: DeclarationDraftType,
     signature: Node & {
         getReturnType: () => Type;
         getReturnTypeNode: () => TypeNode | undefined;
@@ -396,7 +471,7 @@ function addReturnType(
 }
 
 function addGenerics(
-    fact: DeclarationNodeFactType,
+    fact: DeclarationDraftType,
     typeParameters: readonly TypeParameterDeclaration[],
 ): void {
     if (typeParameters.length === 0) {
@@ -417,7 +492,7 @@ function addGenerics(
 }
 
 function addMemberFlags(
-    fact: DeclarationNodeFactType,
+    fact: DeclarationDraftType,
     member:
         | MethodDeclaration
         | ConstructorDeclaration
