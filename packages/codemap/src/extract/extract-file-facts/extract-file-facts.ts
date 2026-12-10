@@ -31,6 +31,13 @@ import {
     readControllerPrefix,
     readRoute,
 } from "../nest/read-route/read-route.js";
+import { readFileDirectives } from "../next/read-file-directives/read-file-directives.js";
+import { readNextRoute } from "../next/read-next-route/read-next-route.js";
+import type { NextRouteType } from "../next/read-next-route/read-next-route.js";
+import { detectReactKind } from "../react/detect-react-kind/detect-react-kind.js";
+import { readProps } from "../react/read-props/read-props.js";
+import type { FunctionLikeType } from "../react/react.type.js";
+import { unwrapComponent } from "../react/unwrap-component/unwrap-component.js";
 import { readTypeText } from "../read-type-text/read-type-text.js";
 import { sortEdges } from "../sort-edges/sort-edges.js";
 import { hashBody } from "../hash-body/hash-body.js";
@@ -62,7 +69,25 @@ type FileContextType = {
     hashSources: Map<DeclarationDraftType, HashSourceType>;
     sourcePaths: ReadonlySet<string> | undefined;
     nestDtoIds: ReadonlySet<string> | undefined;
+    /** Whether the file is `.tsx` or `.jsx`, so it can hold a React component. */
+    isJsxFile: boolean;
+    /** The App Router role of the file, when it is a page, layout or route handler. */
+    nextRoute: NextRouteType | undefined;
 };
+
+/** The HTTP methods a Next.js route handler can export. */
+const NEXT_HTTP_METHODS = new Set([
+    "GET",
+    "HEAD",
+    "OPTIONS",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+]);
+
+/** Matches a file that can hold JSX. */
+const JSX_FILE = /\.[jt]sx$/u;
 
 /**
  * Reads one source file's declarations as facts: a `file` node, then one node per declaration.
@@ -84,6 +109,10 @@ type FileContextType = {
  * their `http` method and path, Nest classes their constructor
  * `dependencies`, and modules their `module` lists. Pass `nestDtoIds`
  * from `findNestDtoIds` so DTO classes get the `nest-dto` kind.
+ * React components and hooks get their kind, components their `props`;
+ * App Router pages, layouts and route handlers their kind and route, read
+ * from the entry's `packagePath`; and the file node `client` or `server`
+ * when the file begins with that directive.
  * Nothing is written to disk, and no value holds source code.
  *
  * @param options - The absolute repository root, the file from `listSourceFiles`, and optionally every listed source path.
@@ -102,6 +131,11 @@ export function extractFileFacts(options: {
         hashSources: new Map(),
         sourcePaths,
         nestDtoIds,
+        isJsxFile: JSX_FILE.test(entry.path),
+        nextRoute: readNextRoute({
+            filePath: entry.path,
+            packagePath: entry.packagePath,
+        }),
     };
     const drafts = entry.sourceFile
         .getStatements()
@@ -168,6 +202,7 @@ function readFileNode(options: {
         id: entry.path,
         kind: "file",
         line: 1,
+        ...readFileDirectives(entry.sourceFile),
     };
     if (reexports.size > 0) {
         fileNode.reexports = [...reexports].sort(compareCodeUnits);
@@ -218,6 +253,12 @@ function readFunction(
         },
     });
     addSignature(fact, declaration);
+    addFrameworkKind({
+        fact,
+        fn: declaration,
+        name: declaration.getName(),
+        context,
+    });
     return fact;
 }
 
@@ -427,6 +468,40 @@ function readConstants(
             fact.params = readParameters(initializer.getParameters());
             addReturnType(fact, initializer);
             addGenerics(fact, initializer.getTypeParameters());
+            addFrameworkKind({
+                fact,
+                fn: initializer,
+                name: declaration.getName(),
+                context,
+            });
+            facts.push(fact);
+            continue;
+        }
+        const wrapped = unwrapComponent(initializer);
+        if (
+            wrapped !== undefined &&
+            detectReactKind({
+                name: declaration.getName(),
+                fn: wrapped,
+                isJsxFile: context.isJsxFile,
+            }) === "react-component"
+        ) {
+            // memo() or forwardRef(): the component is the function inside.
+            const fact = createNode({
+                node: declaration,
+                kind: "react-component",
+                exported,
+                context,
+                hashSource: { owners: [declaration], bodies: [initializer] },
+            });
+            addReturnType(fact, wrapped);
+            addGenerics(fact, wrapped.getTypeParameters());
+            addFrameworkKind({
+                fact,
+                fn: wrapped,
+                name: declaration.getName(),
+                context,
+            });
             facts.push(fact);
             continue;
         }
@@ -476,7 +551,56 @@ function readDefaultExpression(
     fact.params = readParameters(expression.getParameters());
     addReturnType(fact, expression);
     addGenerics(fact, expression.getTypeParameters());
+    addFrameworkKind({ fact, fn: expression, name: undefined, context });
     return [fact];
+}
+
+/**
+ * Gives a function its React or Next.js kind. A hook or component keeps its
+ * React kind unless the file's App Router role overrides it: the default
+ * export of a page or layout, or an exported HTTP-method function of a route
+ * handler. A component, page or layout lists `props` in place of `params`.
+ */
+function addFrameworkKind(options: {
+    fact: DeclarationDraftType;
+    fn: FunctionLikeType;
+    name: string | undefined;
+    context: FileContextType;
+}): void {
+    const { fact, fn, name, context } = options;
+    const reactKind = detectReactKind({
+        name,
+        fn,
+        isJsxFile: context.isJsxFile,
+    });
+    if (reactKind !== undefined) {
+        fact.kind = reactKind;
+    }
+    const { nextRoute } = context;
+    if (nextRoute?.kind === "next-route-handler") {
+        if (
+            fact.exported &&
+            name !== undefined &&
+            NEXT_HTTP_METHODS.has(name)
+        ) {
+            fact.kind = "next-route-handler";
+            fact.http = { method: name, path: nextRoute.route };
+        }
+    } else if (nextRoute !== undefined && fact.id.endsWith("#default")) {
+        fact.kind = nextRoute.kind;
+        fact.route = nextRoute.route;
+    }
+    if (
+        fact.kind === "react-component" ||
+        fact.kind === "next-page" ||
+        fact.kind === "next-layout"
+    ) {
+        delete fact.params;
+        const props = readProps(fn);
+        if (props !== undefined) {
+            fact.props = props;
+        }
+    }
 }
 
 function createNode(options: {
