@@ -10,7 +10,7 @@ links:
     - brain/modules/codemap/docs/README.md
 graph: []
 branch: task/codemap-cli-T-001
-pr: null
+pr: https://github.com/sgx4u/toolkit/pull/222
 created: 2026-12-10
 updated: 2026-12-10
 ---
