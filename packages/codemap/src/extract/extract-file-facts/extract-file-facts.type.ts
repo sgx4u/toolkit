@@ -73,7 +73,19 @@ export type DeclarationNodeFactType = {
 
     /** Present for a `private` or `protected` class member. */
     visibility?: "private" | "protected";
+
+    /** Hash of the signature: these facts without `id` and `line`, and the declaration's tokens outside its body. */
+    factsHash: string;
+
+    /** Hash of the body's tokens, without comments and whitespace; the hash of no tokens when there is no body. */
+    bodyHash: string;
 };
+
+/** A declaration's facts before its hashes are added. */
+export type DeclarationDraftType = Omit<
+    DeclarationNodeFactType,
+    "factsHash" | "bodyHash"
+>;
 
 /** The `file` node of a source file. */
 export type FileNodeFactType = {
@@ -94,6 +106,9 @@ export type NodeFactType = FileNodeFactType | DeclarationNodeFactType;
 export type FileFactsType = {
     /** The repository-relative path with `/`. */
     file: string;
+
+    /** Hash of every token of the file, after line endings are normalised. */
+    fileHash: string;
 
     /** The `file` node first, then each declaration in source order. */
     nodes: NodeFactType[];

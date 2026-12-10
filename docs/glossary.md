@@ -24,7 +24,7 @@
 - **Drift** — the committed facts differ from what the code now says.
 - **Edge** — a line between two nodes: an import, a re-export, a call or a containment.
 - **Fact** — something the code says and the tool reads: a name, a kind, a type, a route, a hash. Facts are generated and never edited.
-- **Facts hash** and **Body hash** — short fingerprints of a declaration's signature and of its body with comments and whitespace removed. A note is stale when either differs from the one it was written against.
+- **Facts hash** and **Body hash** — short fingerprints of a declaration's signature and of its body with comments and whitespace removed. A note is stale when either differs from the one it was written against. A file's **File hash** covers all of its tokens the same way.
 - **Ghost node** — a stand-in at the border of a layer for a node that lives in another layer, so edges that leave the layer stay visible.
 - **Group** — the colour a node is drawn in: the top-level folder in file layers, the file in symbol layers, or a named layer from the project note.
 - **Layer** — one small web, opened by one node: the project, a package, a folder, a file, or a class or function. Layers nest.
