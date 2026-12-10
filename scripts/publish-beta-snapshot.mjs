@@ -126,6 +126,39 @@ export function packagesWithChangedVersions(versionsBefore, versionsAfter) {
 }
 
 /**
+ * The commands that follow `changeset version --snapshot beta`, in order.
+ *
+ * The build comes first and runs after the versions are written. The build
+ * inlines a package's `version` (the `codemap` command prints it), so building
+ * before the snapshot version exists would publish a package that reports the
+ * version it had before the snapshot. Each changed package is then published
+ * with the `beta` dist-tag.
+ *
+ * @param {{ packageName: string, version: string }[]} changed Packages from {@link packagesWithChangedVersions}.
+ * @returns {{ file: string, args: string[] }[]} The commands to run from the repository root, in order.
+ * @example
+ * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "0.0.0-beta-1" }])
+ */
+export function snapshotPublishCommands(changed) {
+    return [
+        { file: "pnpm", args: ["exec", "turbo", "run", "build"] },
+        ...changed.map(({ packageName }) => ({
+            file: "pnpm",
+            args: [
+                "--filter",
+                packageName,
+                "publish",
+                "--tag",
+                "beta",
+                "--no-git-checks",
+                "--access",
+                "public",
+            ],
+        })),
+    ];
+}
+
+/**
  * @param {string} rootDirectory
  * @param {string} relativePath
  */
@@ -257,20 +290,9 @@ function main() {
             console.log(
                 `Publishing ${packageName}@${version} with dist-tag beta.`,
             );
-            execFileSync(
-                "pnpm",
-                [
-                    "--filter",
-                    packageName,
-                    "publish",
-                    "--tag",
-                    "beta",
-                    "--no-git-checks",
-                    "--access",
-                    "public",
-                ],
-                { cwd: repositoryRoot, stdio: "inherit" },
-            );
+        }
+        for (const { file, args } of snapshotPublishCommands(changed)) {
+            execFileSync(file, args, { cwd: repositoryRoot, stdio: "inherit" });
         }
     } finally {
         discardUncommittedSnapshotEdits(repositoryRoot);

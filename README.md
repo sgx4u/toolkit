@@ -173,7 +173,7 @@ Changesets start with the first public release. Until then, pull requests do not
 
 Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release.yml`](./.github/workflows/release.yml).
 
-- `beta` publishes with `changeset version --snapshot beta`. The version is `0.0.0-beta-<timestamp>` and stays uncommitted. The snapshot job has `contents: read`, and `scripts/publish-beta-snapshot.mjs` restores the checkout. A committed prerelease could ride a graduation onto `develop`, and the rebase into `production` would publish it as `latest`.
+- `beta` publishes with `changeset version --snapshot beta`. The version is `0.0.0-beta-<timestamp>` and stays uncommitted. The snapshot job has `contents: read`, and `scripts/publish-beta-snapshot.mjs` builds after it writes the snapshot versions, so a package that prints its own version reports the snapshot, then restores the checkout. A committed prerelease could ride a graduation onto `develop`, and the rebase into `production` would publish it as `latest`.
 - `production` opens a **Version Packages** pull request through the release GitHub App. Merging it publishes `latest` from the `release` environment with npm trusted publishing and provenance, and creates GitHub releases. The workflow then opens `sync/consumed-changesets-*` into `develop`. Squash-merge that pull request before the next promotion. The branch only deletes changeset files `production` already consumed. A pull request whose head is `production` would list commits already on `develop`, because a squash merge is not an ancestor.
 - `release/**` publishes the `previous` dist-tag.
 

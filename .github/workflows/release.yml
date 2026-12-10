@@ -2,6 +2,7 @@
 # beta publishes Changesets snapshots to dist-tag beta and does not commit those versions.
 #   Versions look like 0.0.0-beta-<timestamp>. Snapshot mode forces commit off, the job
 #   has contents: read, and scripts/publish-beta-snapshot.mjs restores the checkout.
+#   That script also builds, after it writes the snapshot versions and before it publishes.
 #   Pre mode is the wrong tool: changeset pre enter commits .changeset/pre.json and
 #   prerelease versions on beta. A graduation pull request, or a mistaken merge of beta
 #   into develop, would carry that file into develop and then into production, and
@@ -262,12 +263,11 @@ jobs:
               with:
                   cache: "false"
 
-            - name: Build packages
-              run: pnpm exec turbo run build
-
             # contents: read on this job, plus the script restoring the worktree,
             # keeps 0.0.0-beta-<timestamp> versions from being committed.
-            - name: Publish beta snapshots
+            # The script builds after it writes the snapshot versions. A build here,
+            # before the script, would inline the pre-snapshot version into dist.
+            - name: Build and publish beta snapshots
               run: node scripts/publish-beta-snapshot.mjs
               env:
                   LEFTHOOK: "0"

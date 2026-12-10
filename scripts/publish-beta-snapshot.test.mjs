@@ -14,6 +14,7 @@ import {
     assertBetaSnapshotBranch,
     packagesWithChangedVersions,
     readPackageVersions,
+    snapshotPublishCommands,
 } from "./publish-beta-snapshot.mjs";
 
 test("snapshot publish only includes packages whose version changed", () => {
@@ -34,6 +35,23 @@ test("snapshot publish only includes packages whose version changed", () => {
             },
         ],
     );
+});
+
+test("the build runs after the snapshot versions exist, before any publish", () => {
+    const commands = snapshotPublishCommands([
+        { packageName: "@sgx4u/date-time", version: "0.0.0-beta-1" },
+        { packageName: "@sgx4u/codemap", version: "0.0.0-beta-1" },
+    ]);
+
+    assert.deepEqual(commands[0], {
+        file: "pnpm",
+        args: ["exec", "turbo", "run", "build"],
+    });
+    assert.deepEqual(
+        commands.slice(1).map(({ args }) => args[1]),
+        ["@sgx4u/date-time", "@sgx4u/codemap"],
+    );
+    assert.ok(commands.slice(1).every(({ args }) => args.includes("publish")));
 });
 
 test("an empty version list publishes nothing", () => {
