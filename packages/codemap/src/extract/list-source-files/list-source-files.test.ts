@@ -38,13 +38,17 @@ describe("listSourceFiles", () => {
             "src/accounts/account.types.ts",
             "src/app/api/bookmarks/route.ts",
             "src/app/bookmarks/[id]/page.tsx",
+            "src/bookmarks/bookmark-summary.ts",
             "src/bookmarks/bookmark.schema.ts",
             "src/bookmarks/bookmarks.controller.ts",
             "src/bookmarks/bookmarks.module.ts",
             "src/bookmarks/bookmarks.service.ts",
             "src/bookmarks/index.ts",
+            "src/bookmarks/list-bookmarks-query.dto.ts",
             "src/common/nest.ts",
             "src/components/bookmark-card.tsx",
+            "src/search/search.ts",
+            "src/status/status.controller.ts",
         ]);
     });
 
@@ -88,11 +92,13 @@ describe("listSourceFiles", () => {
             root: path.join(shelf, "src", "bookmarks"),
         }));
         expect(paths).toEqual([
+            "bookmark-summary.ts",
             "bookmark.schema.ts",
             "bookmarks.controller.ts",
             "bookmarks.module.ts",
             "bookmarks.service.ts",
             "index.ts",
+            "list-bookmarks-query.dto.ts",
         ]);
     });
 

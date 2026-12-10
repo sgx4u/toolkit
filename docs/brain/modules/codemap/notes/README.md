@@ -58,7 +58,7 @@ Decisions only this module is affected by. A repo-wide decision goes in [`produc
 
 <h3 id="d-001">📒 D-001 · Notes are YAML keyed by node id, stamped with hashes and gated in CI</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner: "Yes, I accept"
 
 **Context.** What a function means for the business cannot be read from its types. It has to be written by an agent, in plain sentences, and it has to stay true when the code changes. A map full of old summaries is worse than no map, so staleness must be detectable by a machine, and the notes must be reviewable in a pull request diff.
 
