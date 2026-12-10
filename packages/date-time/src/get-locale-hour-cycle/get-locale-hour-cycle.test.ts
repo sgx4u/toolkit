@@ -10,7 +10,10 @@ describe("getLocaleHourCycle", () => {
     });
 
     it("uses the runtime locale when the argument is omitted", () => {
-        expect(getLocaleHourCycle()).toBe("h12");
+        const runtimeLocale = new Intl.DateTimeFormat().resolvedOptions()
+            .locale;
+
+        expect(getLocaleHourCycle()).toBe(getLocaleHourCycle(runtimeLocale));
     });
 
     it("throws when the locale tag is invalid", () => {
