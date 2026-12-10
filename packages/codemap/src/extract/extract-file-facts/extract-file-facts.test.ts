@@ -1142,7 +1142,7 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
         ]);
         expect(lines).toHaveLength(79);
         expect(shortHash(lines.sort(compareCodeUnits).join("\n"))).toBe(
-            "e9fb6f243cc4",
+            "286f307eebad",
         );
     });
 

@@ -10,13 +10,14 @@ import type { ViteUserConfig } from "vitest/config";
  *
  * The extractor tests build ts-morph projects and run the TypeScript type
  * checker, which takes up to a second locally and many times that on a CI
- * runner shared with every other package's tests, so tests and hooks get 30
- * seconds instead of Vitest's 5 and 10.
+ * runner shared with every other package's tests: a Shelf test that takes
+ * 1 to 5 seconds in a CI job of its own took over 30 in the shared coverage
+ * job. Tests and hooks get 60 seconds instead of Vitest's 5 and 10.
  */
 const vitestConfig: ViteUserConfig = definePackageVitestConfig({
     test: {
-        testTimeout: 30_000,
-        hookTimeout: 30_000,
+        testTimeout: 60_000,
+        hookTimeout: 60_000,
         coverage: {
             provider: "v8",
             include: ["src/**/*.ts"],

@@ -4,7 +4,7 @@ import { Controller, Get, Param } from "@nestjs/common";
 @Controller()
 export class StatusController {
     @Get(":id")
-    show(@Param("id") id: string): string {
-        return `ok ${id}`;
+    show(@Param("id") id: string): { id: string; status: "ok" } {
+        return { id, status: "ok" };
     }
 }

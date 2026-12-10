@@ -84,6 +84,7 @@ Tick each box only when a test or check proves it.
 - 2026-12-10 — Nest kinds, decorators, routes, dependencies, module lists and DTOs built test-first in `src/extract/nest/`; `update` finds the DTOs over every file before extracting.
 - 2026-12-10 — Compared every Shelf hash with develop's: only the Nest classes, their methods and the fixture files this task edited changed. The digest test now pins the new values.
 - 2026-12-10 — Full checks pass; status set to `done`.
+- 2026-12-10 — CI: CodeQL flagged the fixture's `StatusController.show` for returning the route parameter in text, so it returns an object now. Two Shelf tests passed the 30 s timeout in the shared coverage job, so the package's test and hook timeouts are 60 s.
 
 <br />
 
