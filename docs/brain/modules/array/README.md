@@ -3,7 +3,7 @@ id: array
 type: module
 code: [packages/array/]
 graph: [dir:packages/array]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <div align="center">
@@ -92,9 +92,10 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 ⬜ **Not verified yet.** [T-001](./T-001-verify-array.md) holds the checklist for this package and cannot start before [verification/T-003](../verification/T-003-behaviour-checks.md).
 
-Known gaps from the static scan of 2026-12-10:
+Known gaps from the static scan of 2026-12-10, updated by the review of 2026-12-11 (branch `review/array`):
 
-- coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
+- ~~coverage threshold is lines 90, branches 84~~: the threshold is now 100 on lines, branches, functions and statements, and coverage meets it
+- the rest of the checklist (`pnpm verify:package`, the options contract test, the large fuzz run, the browser smoke) still waits on [verification/T-001](../verification/T-001-verify-package-command.md) and [T-003](../verification/T-003-behaviour-checks.md)
 
 <br />
 
