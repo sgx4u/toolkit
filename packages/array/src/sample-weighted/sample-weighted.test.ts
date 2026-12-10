@@ -181,4 +181,16 @@ describe("sampleWeighted edge cases", () => {
             }),
         ).toEqual(["a"]);
     });
+
+    it("draws in proportion when the weights add up to more than the largest number", () => {
+        const counts = [0, 0];
+        for (let seed = 1; seed <= 200; seed += 1) {
+            const [picked] =
+                sampleWeighted({ array: [0, 1], weight: () => 1e308, seed }) ??
+                [];
+            counts[picked as number] = (counts[picked as number] ?? 0) + 1;
+        }
+        expect(counts[0]).toBeGreaterThan(60);
+        expect(counts[1]).toBeGreaterThan(60);
+    });
 });

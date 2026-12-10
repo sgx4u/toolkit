@@ -181,6 +181,10 @@ function drawWeighted<Item>({
 /**
  * Picks an index with probability proportional to its current weight.
  *
+ * Finite weights can still add up to `Infinity`. The target would then be
+ * `Infinity` and the walk would always fall through to the last item, so in
+ * that case every weight is divided by the largest one first.
+ *
  * @param weights - Finite weights. At least one is greater than 0.
  * @param random - A source of numbers in `[0, 1)`.
  */
@@ -192,15 +196,21 @@ function pickWeightedIndex({
     random: () => number;
 }): number {
     let total = 0;
+    let largest = 0;
     for (const weight of weights) {
         total += weight;
+        if (weight > largest) largest = weight;
     }
+
+    const scale = Number.isFinite(total) ? 1 : 1 / largest;
+    if (scale !== 1)
+        total = weights.reduce((sum, weight) => sum + weight * scale, 0);
 
     const target = random() * total;
     let cumulative = 0;
     let lastPositive = 0;
     for (let index = 0; index < weights.length; index += 1) {
-        const weight = weights[index] as number;
+        const weight = (weights[index] as number) * scale;
         if (weight <= 0) {
             continue;
         }
