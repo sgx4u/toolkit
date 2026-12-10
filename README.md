@@ -67,6 +67,7 @@ Libraries live in `packages/<name>`.
 - [`@sgx4u/array`](./packages/array/README.md) copies, groups, sorts, diffs, and samples arrays without mutating them.
 - [`@sgx4u/boolean`](./packages/boolean/README.md) parses, formats, and combines boolean values.
 - [`@sgx4u/chunk`](./packages/chunk/README.md) splits text and Markdown into token-bounded chunks and trims Markdown to a token budget.
+- [`@sgx4u/codemap`](./packages/codemap/README.md) turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file. Under construction, not published yet.
 - [`@sgx4u/contrast`](./packages/contrast/README.md) computes WCAG 2.2 contrast ratios between two CSS colors, checks them against AA and AAA, and finds the nearest passing color.
 - [`@sgx4u/date-time`](./packages/date-time/README.md) creates, compares, formats, and parses dates, durations, intervals, and calendars.
 - [`@sgx4u/india`](./packages/india/README.md) validates and parses Indian identifiers and formats.

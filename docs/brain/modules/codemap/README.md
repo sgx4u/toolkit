@@ -293,7 +293,7 @@ Decisions only this module is affected by. A repo-wide decision goes in [`produc
 
 <h3 id="d-001">🧱 D-001 · Build our own TypeScript codemap instead of using or forking Graphify</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner
 
 **Context.** The Owner wants a spider-web map of a repository that opens one level at a time (project, packages, folders, files, then functions and components). Each node should show its inputs and outputs, props and types, return type, a summary and its business rules as one-line sentences, never raw code. Agents must keep it in sync, and CI must notice when they do not.
 
