@@ -64,7 +64,7 @@ export function mergeSorted(
 }
 
 /**
- * Copies defined search options. DirectionType stays ascending.
+ * Copies defined search options. Direction stays ascending.
  */
 function sortDefaultsFrom(
     source: MergeSortedArgumentsType<unknown>,

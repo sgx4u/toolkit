@@ -21,7 +21,7 @@
 
 A function that takes one value takes that value directly: `compact(array)`. A function that takes several takes one flat object: `chunk({ array, size })`. There is no nested options bag. Some functions also accept the bare array when the other fields have defaults, such as `getUniqueItems(array)` and `getUniqueItems({ array, keep: "last" })`.
 
-Standard abbreviations stay in ALL CAPS in identifiers. A value that is not an array, where an array is required, returns `undefined`. `is*` and `has*` return `false` and do not throw. The [throw list](#throws) names every function that throws, and why.
+Abbreviations in names are written as ordinary words, such as `Id` and `Url`. A value that is not an array, where an array is required, returns `undefined`. `is*` and `has*` return `false` and do not throw. The [throw list](#throws) names every function that throws, and why.
 
 `by` is a single property key (`"id"` or `0`) or a function `(item, index, array) => ...`. Dotted paths such as `"address.city"` are not paths. They are one property name.
 
@@ -94,7 +94,7 @@ sortBy({
 ### `nulls`
 
 - **Default:** `"last"`
-- **Used by:** where `null`, `undefined`, and `NaN` sort keys go. DirectionType does not flip this
+- **Used by:** where `null`, `undefined`, and `NaN` sort keys go. Direction does not flip this
 
 ### `random`
 

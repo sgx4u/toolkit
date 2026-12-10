@@ -20,7 +20,7 @@ const keepNames = ["first", "last"] as const;
  * later item and still walks left to right, so `[1, 2, 1]` becomes
  * `[2, 1]`. The default equality is SameValueZero.
  *
- * @returns The kept items. A bare array always returns an array. ArgumentRecord return `undefined` when `array` is not an array.
+ * @returns The kept items. A bare array always returns an array. An arguments object returns `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `equals` is present and is not a function.
  * @throws {@link RangeError} When `keep` is not `"first"` or `"last"`.
  */
