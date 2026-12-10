@@ -128,7 +128,7 @@ The next task is the lowest-numbered `todo` task whose `depends_on` tasks are al
 
 <h3 id="who-decides">⚖️ Who decides</h3>
 
-Agents only propose. An agent may write a decision as `proposed` and an open question with a safe default. Only the Owner moves a decision to `accepted` or `cancelled`, and answers a question. Never accept or agree one yourself, even when the Owner seems to imply it; ask.
+Only the Owner accepts a decision; an agent never accepts one on its own, and "do this task" is not acceptance. A decision the Owner already agreed to in the conversation is written `accepted`, with the date and a short quote of the Owner's words on its status line; only a choice the Owner has not agreed to is written `proposed`. An `accepted` decision is final: build on it without asking again. An agent may write an open question with a safe default; only the Owner answers it or cancels a decision.
 
 <h3 id="generated-blocks">🤖 Generated blocks</h3>
 
