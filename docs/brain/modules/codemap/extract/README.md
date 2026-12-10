@@ -37,9 +37,12 @@ Everything structural comes from the code. Agents never type a type; they only w
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/codemap/src/extract/  project, declarations, hashes, edges, nest/, react/, next/   extract/T-001 to extract/T-006
+packages/codemap/src/extract/to-repo-path/       any path to a repo-relative / path, or undefined outside the root  extract/T-001
+packages/codemap/src/extract/create-project/     a ts-morph project from a package's tsconfig                       extract/T-001
+packages/codemap/src/extract/list-source-files/  the sorted source files a package contributes                      extract/T-001
+packages/codemap/src/extract/                    declarations, hashes, edges, nest/, react/, next/                  extract/T-002 to extract/T-006
 packages/codemap/src/facts/    read and write facts files                                    extract/T-003
-packages/codemap/test/fixtures/shelf/  the fixture project the extractor is tested on         extract/T-001
+packages/codemap/test/fixtures/shelf/            the fixture project the extractor is tested on                    extract/T-001
 ```
 
 <br />

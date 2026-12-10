@@ -3,6 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import type * as z from "zod";
 import { DEFAULT_CONFIG_PATH } from "../../constants/config.constants.js";
+import { toRepoPath } from "../../extract/to-repo-path/to-repo-path.js";
 import { CodemapConfigError } from "../codemap-config-error/codemap-config-error.js";
 import type { ConfigIssueType } from "../codemap-config-error/codemap-config-error.type.js";
 import { configSchema } from "../config-schema/config-schema.js";
@@ -162,13 +163,8 @@ function resolvePackage(options: {
     configPath: string;
 }): ResolvedPackageType {
     const { entry, index, root, tsconfig, configPath } = options;
-    const directory = path.resolve(root, toSlashes(entry.path));
-    const relativePath = path.relative(root, directory);
-    const leavesRoot =
-        relativePath === ".." ||
-        relativePath.startsWith(`..${path.sep}`) ||
-        path.isAbsolute(relativePath);
-    if (leavesRoot) {
+    const repoPath = toRepoPath({ root, filePath: entry.path });
+    if (repoPath === undefined) {
         const issues = [
             {
                 path: `packages[${index}].path`,
@@ -183,10 +179,9 @@ function resolvePackage(options: {
     return {
         id: entry.id,
         name: entry.name,
-        path:
-            relativePath === "" ? "." : relativePath.split(path.sep).join("/"),
-        directory,
-        tsconfig: path.resolve(directory, toSlashes(tsconfig)),
+        path: repoPath,
+        directory: path.resolve(root, repoPath),
+        tsconfig: path.resolve(root, repoPath, toSlashes(tsconfig)),
     };
 }
 
