@@ -46,7 +46,7 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0"{{#unless (eq packageKind "config")}},
-        "check:package": "publint && attw --pack . && size-limit"{{/unless}}
+        "check:package": "publint && attw --pack . && size-limit --config ./size-limit.config.js"{{/unless}}
     },
     "devDependencies": {
 {{#unless (eq packageKind "config")}}
@@ -84,20 +84,5 @@
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "engines": {
         "node": ">=22.12"
-    },
-    "size-limit": [
-        {
-            "name": "packageIdentifier",
-            "path": "dist/index.js",
-            "import": "{ packageIdentifier }",
-            "limit": "0.5 kB",
-            "brotli": true
-        },
-        {
-            "name": "root",
-            "path": "dist/index.js",
-            "limit": "0.5 kB",
-            "brotli": true
-        }
-    ]{{/unless}}
+    }{{/unless}}
 }

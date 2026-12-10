@@ -6,3 +6,8 @@ export async function GET(request: Request): Promise<Response> {
     const page: Page<Bookmark> = { items: [], nextCursor: tag };
     return Response.json(page);
 }
+
+/** Echoes a new Bookmark back as JSON. */
+export async function POST(request: Request): Promise<Response> {
+    return Response.json(await request.json(), { status: 201 });
+}

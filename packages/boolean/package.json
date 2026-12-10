@@ -37,8 +37,8 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
-        "size": "size-limit",
-        "check:package": "publint && attw --pack . --profile node16 && size-limit"
+        "size": "size-limit --config ./size-limit.config.js",
+        "check:package": "publint && attw --pack . --profile node16 && size-limit --config ./size-limit.config.js"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
@@ -57,63 +57,6 @@
         "typescript": "catalog:",
         "vitest": "catalog:"
     },
-    "size-limit": [
-        {
-            "name": "isBoolean",
-            "path": "dist/index.js",
-            "import": "{ isBoolean }",
-            "limit": "0.5 kB",
-            "brotli": true
-        },
-        {
-            "name": "not",
-            "path": "dist/index.js",
-            "import": "{ not }",
-            "limit": "0.5 kB",
-            "brotli": true
-        },
-        {
-            "name": "all",
-            "path": "dist/index.js",
-            "import": "{ all }",
-            "limit": "0.75 kB",
-            "brotli": true
-        },
-        {
-            "name": "allPass",
-            "path": "dist/index.js",
-            "import": "{ allPass }",
-            "limit": "0.75 kB",
-            "brotli": true
-        },
-        {
-            "name": "parseBoolean",
-            "path": "dist/index.js",
-            "import": "{ parseBoolean }",
-            "limit": "2.55 kB",
-            "brotli": true
-        },
-        {
-            "name": "formatBoolean",
-            "path": "dist/index.js",
-            "import": "{ formatBoolean }",
-            "limit": "1.85 kB",
-            "brotli": true
-        },
-        {
-            "name": "createBoolean",
-            "path": "dist/index.js",
-            "import": "{ createBoolean }",
-            "limit": "4.28 kB",
-            "brotli": true
-        },
-        {
-            "name": "root",
-            "path": "dist/index.js",
-            "limit": "4.53 kB",
-            "brotli": true
-        }
-    ],
     "publishConfig": {
         "access": "public"
     },

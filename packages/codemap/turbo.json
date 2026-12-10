@@ -2,6 +2,6 @@
     "extends": ["//"],
     "tags": ["layout:package", "runtime:node"],
     "boundaries": {
-        "implicitDependencies": ["@nestjs/common"]
+        "implicitDependencies": ["@nestjs/common", "react"]
     }
 }

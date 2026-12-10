@@ -258,6 +258,17 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                 templateFiles: "templates/package/**",
                 globOptions: { dot: true },
             },
+            {
+                type: "add",
+                path: "{{ turbo.paths.root }}/{{ packageDirectory }}/size-limit.config.js",
+                templateFile: "templates/library/size-limit.config.js.hbs",
+                skip: (answers: unknown) => {
+                    const packageAnswers = preparePackageAnswers(answers);
+                    return packageAnswers.packageKind === "config"
+                        ? "Config packages are private tooling and have no size budget."
+                        : false;
+                },
+            },
             (answers: unknown) => {
                 const packageAnswers = preparePackageAnswers(answers);
                 if (packageAnswers.packageKind === "config") {

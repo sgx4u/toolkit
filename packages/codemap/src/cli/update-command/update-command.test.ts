@@ -181,7 +181,7 @@ describe("codemap update", () => {
         ]);
         expect(result.exitCode).toBe(0);
         expect(result.stdout).toBe(
-            "codemap update: 15 facts files, 15 written, 0 kept, 0 removed.\n",
+            "codemap update: 20 facts files, 20 written, 0 kept, 0 removed.\n",
         );
         const files = await readFactsFiles(factsDirectory);
         expect(Object.keys(files)).toContain(

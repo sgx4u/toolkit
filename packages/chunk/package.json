@@ -37,7 +37,7 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
-        "check:package": "publint && attw --pack . --profile node16 && size-limit"
+        "check:package": "publint && attw --pack . --profile node16 && size-limit --config ./size-limit.config.js"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
@@ -68,48 +68,5 @@
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "engines": {
         "node": ">=22.12"
-    },
-    "size-limit": [
-        {
-            "name": "estimateTokenCount",
-            "path": "dist/index.js",
-            "import": "{ estimateTokenCount }",
-            "limit": "0.55 kB",
-            "brotli": true
-        },
-        {
-            "name": "chunkText",
-            "path": "dist/index.js",
-            "import": "{ chunkText }",
-            "limit": "2.20 kB",
-            "brotli": true
-        },
-        {
-            "name": "chunkMarkdown",
-            "path": "dist/index.js",
-            "import": "{ chunkMarkdown }",
-            "limit": "5.02 kB",
-            "brotli": true
-        },
-        {
-            "name": "truncateMarkdownToTokens",
-            "path": "dist/index.js",
-            "import": "{ truncateMarkdownToTokens }",
-            "limit": "3.47 kB",
-            "brotli": true
-        },
-        {
-            "name": "createChunker",
-            "path": "dist/index.js",
-            "import": "{ createChunker }",
-            "limit": "6.41 kB",
-            "brotli": true
-        },
-        {
-            "name": "root",
-            "path": "dist/index.js",
-            "limit": "6.47 kB",
-            "brotli": true
-        }
-    ]
+    }
 }
