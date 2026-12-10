@@ -58,23 +58,23 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] Running `update` twice leaves every facts file byte-identical, and a facts file for a deleted source file is removed on the next run.
-- [x] Editing a comment, blank lines or indentation changes none of the three hashes; renaming a local variable in a body changes `bodyHash` only; changing a parameter type changes `factsHash` only.
-- [x] A file with CRLF line endings and the same file with LF endings produce the same `fileHash`.
-- [x] Facts files are written under `out.facts` mirroring the source path, and a source path outside the root can never write outside `out.facts`.
-- [x] `update` exits `0` on success, `2` when the config or a tsconfig is bad, and its output names the counts.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] Running `update` twice leaves every facts file byte-identical, and a facts file for a deleted source file is removed on the next run.
+- [✔] Editing a comment, blank lines or indentation changes none of the three hashes; renaming a local variable in a body changes `bodyHash` only; changing a parameter type changes `factsHash` only.
+- [✔] A file with CRLF line endings and the same file with LF endings produce the same `fileHash`.
+- [✔] Facts files are written under `out.facts` mirroring the source path, and a source path outside the root can never write outside `out.facts`.
+- [✔] `update` exits `0` on success, `2` when the config or a tsconfig is bad, and its output names the counts.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] Package README: `update`
-- [x] Glossary: Facts hash, Body hash (File hash added to the same entry)
+- [✔] Package README: `update`
+- [✔] Glossary: Facts hash, Body hash (File hash added to the same entry)
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [x] Glossary, or a decision written as `proposed`, if this task touched them (no new decision; notes D-001 accepted by the Owner in its own commit)
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them (no new decision; notes D-001 accepted by the Owner in its own commit)
 
 <br />
 

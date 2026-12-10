@@ -63,21 +63,21 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] `node packages/codemap/dist/cli.js --version` prints the version from `package.json` and exits `0`.
-- [x] `--help` prints usage and the registered commands and exits `0`; an unknown command prints usage to standard error and exits `2`; no command behaves like `--help`.
-- [x] `runCli` never calls `process.exit` and never reads `process` directly; tests pass fake `argv` and output streams.
-- [x] `turbo boundaries` accepts the package as `runtime:node`, and `pnpm check` runs `publint` and `attw` on it without errors.
-- [x] The package declares `engines.node` `>=22.12` and is published as `@sgx4u/codemap` with `publishConfig.access` public.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] `node packages/codemap/dist/cli.js --version` prints the version from `package.json` and exits `0`.
+- [✔] `--help` prints usage and the registered commands and exits `0`; an unknown command prints usage to standard error and exits `2`; no command behaves like `--help`.
+- [✔] `runCli` never calls `process.exit` and never reads `process` directly; tests pass fake `argv` and output streams.
+- [✔] `turbo boundaries` accepts the package as `runtime:node`, and `pnpm check` runs `publint` and `attw` on it without errors.
+- [✔] The package declares `engines.node` `>=22.12` and is published as `@sgx4u/codemap` with `publishConfig.access` public.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] The module README's **Code** section (planned paths become real ones)
-- [x] Root `README.md` package list
+- [✔] The module README's **Code** section (planned paths become real ones)
+- [✔] Root `README.md` package list
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
 - [ ] Glossary, or a decision written as `proposed`, if this task touched them
 

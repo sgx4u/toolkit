@@ -57,23 +57,23 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] `listSourceFiles` on the fixture returns exactly the expected sorted list and none of the test, generated or `.d.ts` files.
-- [x] A package whose tsconfig is missing fails with a message naming the path, exit `2`.
-- [x] A backslash path, a path with `..` segments and an absolute path inside the root all become the same repo-relative `/` path; a path outside the root is rejected.
-- [x] `ts-morph` is pinned to an exact version in `package.json` (decision codemap/extract/D-001) and the fixture type-checks with `tsc --noEmit` in its own folder.
-- [x] The fixture is excluded from the package's own lint and typecheck, but its code compiles.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] `listSourceFiles` on the fixture returns exactly the expected sorted list and none of the test, generated or `.d.ts` files.
+- [✔] A package whose tsconfig is missing fails with a message naming the path, exit `2`.
+- [✔] A backslash path, a path with `..` segments and an absolute path inside the root all become the same repo-relative `/` path; a path outside the root is rejected.
+- [✔] `ts-morph` is pinned to an exact version in `package.json` (decision codemap/extract/D-001) and the fixture type-checks with `tsc --noEmit` in its own folder.
+- [✔] The fixture is excluded from the package's own lint and typecheck, but its code compiles.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] The module README's **Code** section
-- [x] Glossary: Source file
+- [✔] The module README's **Code** section
+- [✔] Glossary: Source file
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [x] Glossary, or a decision written as `proposed`, if this task touched them
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them
 
 <br />
 

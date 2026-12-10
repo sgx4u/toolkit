@@ -58,22 +58,22 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [x] The fixture controller reports kind `nest-controller`, its five routes report `nest-route` with `POST /bookmarks`-style `http` values including the controller prefix.
-- [x] A route with `@Get(':id')` under `@Controller('bookmarks')` gets path `/bookmarks/:id`; a controller with no prefix gets `/:id`.
-- [x] Constructor dependencies list each injected type with the id it resolves to, and the matching `calls` edges from codemap/extract/T-004 still exist.
-- [x] The module fact lists providers and controllers by id, and an unresolved entry is kept as text with a flag.
-- [x] A non-Nest class is never given a Nest kind.
-- [x] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] The fixture controller reports kind `nest-controller`, its five routes report `nest-route` with `POST /bookmarks`-style `http` values including the controller prefix.
+- [✔] A route with `@Get(':id')` under `@Controller('bookmarks')` gets path `/bookmarks/:id`; a controller with no prefix gets `/:id`.
+- [✔] Constructor dependencies list each injected type with the id it resolves to, and the matching `calls` edges from codemap/extract/T-004 still exist.
+- [✔] The module fact lists providers and controllers by id, and an unresolved entry is kept as text with a flag.
+- [✔] A non-Nest class is never given a Nest kind.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [x] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [x] The module README's **Code** section
+- [✔] The module README's **Code** section
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [x] Glossary, or a decision written as `proposed`, if this task touched them (Dependency and DTO added; no decision touched)
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them (Dependency and DTO added; no decision touched)
 
 <br />
 

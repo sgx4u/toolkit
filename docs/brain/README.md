@@ -126,6 +126,7 @@ The workflow around these rules is in [`AGENTS.md`](../../AGENTS.md). How each f
 <h3 id="statuses">🚦 Statuses</h3>
 
 - **Tasks:** `todo`, `done` or `cancelled`, and nothing else on `develop`. A task is set to `done` inside its own implementing pull request, so it turns `done` exactly when that pull request merges. In progress and in review are not written anywhere: a `task/<module>-T-nnn` branch with no pull request means in progress, and an open pull request means in review. Only the Owner cancels a task.
+- **Checklists:** in a task file, tick a done item as `- [✔]` (U+2714, a heavy check mark), and leave an open one as `- [ ]`. Never write `- [x]` or `- [X]`.
 - **Decisions:** `proposed` → `accepted`, or `superseded` when a newer decision replaces it, or `cancelled` when the Owner drops it. An accepted decision is never rewritten; a new decision supersedes it.
 - **Open questions:** open until the Owner answers, then answered, with the answer recorded.
 
