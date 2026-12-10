@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/contrast 🌟</h1>
 
 <h3 align="center">Computes WCAG 2.2 contrast ratios between two CSS colors, checks them against the AA and AAA thresholds, and finds the nearest passing color.</h3>

@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/llm-json 🌟</h1>
 
 <h3 align="center">Pulls JSON out of LLM output, repairs it, parses truncated JSON, and validates it.</h3>

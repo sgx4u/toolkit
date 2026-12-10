@@ -1,8 +1,4 @@
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/redact 🌟</h1>
 
 <h3 align="center">Finds personal data and secrets in text and replaces them with reversible placeholders or masks, also across stream chunks.</h3>

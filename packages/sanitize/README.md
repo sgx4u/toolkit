@@ -1,10 +1,6 @@
 > **Not yet audited. Do not use it to protect production systems until an outside security audit is complete.** The audit must also cover [`@sgx4u/string/html-parser`](../string/src/parse-html-fragment/parse-html-fragment.md), because the parser decides what is a tag, an attribute, and a URL. This package is marked `"private": true`, so promoting `develop` will not publish it. Changesets start with the first public release.
 
 <div align="center">
-    <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
-    </a>
-
 <h1 align="center">🌟 @sgx4u/sanitize 🌟</h1>
 
 <h3 align="center">Removes everything but an allowlist from untrusted HTML, without a DOM.</h3>

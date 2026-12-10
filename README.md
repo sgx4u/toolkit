@@ -1,6 +1,6 @@
 <div align="center">
     <a href="https://github.com/sgx4u/toolkit">
-        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
+        <img src="./logo.svg" width="75" alt="SGX4U" />
     </a>
 
 <h1 align="center">🌟 @sgx4u/toolkit 🌟</h1>
