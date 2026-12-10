@@ -94,4 +94,28 @@ describe("getLongestCommonSubsequence shared prefix", () => {
         expect(subsequence?.[0]).toBe(first[0]);
         expect(subsequence?.[1]).toBe(first[2]);
     });
+
+    it("skips a shared suffix before building the table", () => {
+        let calls = 0;
+        const first = Array.from({ length: 3000 }, (_, index) => index);
+        const second = [-1, ...first.slice(1)];
+        const result = getLongestCommonSubsequence({
+            first,
+            second,
+            equals: ({ left, right }) => {
+                calls += 1;
+                return left === right;
+            },
+        });
+        expect(result).toEqual(first.slice(1));
+        expect(calls).toBeLessThan(10 * first.length);
+    });
+
+    it("handles 20000 items that differ only in the first item", () => {
+        const first = Array.from({ length: 20_000 }, (_, index) => index);
+        const second = [-1, ...first.slice(1)];
+        expect(getLongestCommonSubsequence({ first, second })).toEqual(
+            first.slice(1),
+        );
+    });
 });

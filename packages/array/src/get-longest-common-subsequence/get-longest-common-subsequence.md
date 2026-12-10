@@ -48,7 +48,7 @@ getLongestCommonSubsequence({ first: [1, 2, 3, 4], second: [2, 4, 6] });
 
 ## Edge cases
 
-Result items come from `first`. When several subsequences have the same length, earlier items of `first` are preferred.
+Result items come from `first`. A shared prefix and a shared suffix are always part of the result, so the work grows only with the part in between. Between them, when several subsequences have the same length, earlier items of `first` are preferred.
 
 When either side is not an array, the result is `undefined`. When nothing in common, or either side is empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 

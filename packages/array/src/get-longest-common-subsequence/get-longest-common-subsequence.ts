@@ -10,8 +10,9 @@ import { longestCommonSubsequence } from "../utils/sequence.util.js";
 /**
  * Returns one longest common subsequence.
  *
- * Result items come from `first`. When several subsequences have the same
- * length, earlier items of `first` are preferred. Either side not being an
+ * Result items come from `first`. A shared prefix and a shared suffix are
+ * always part of the result. Between them, when several subsequences have
+ * the same length, earlier items of `first` are preferred. Either side not being an
  * array returns `undefined`. The inputs are not mutated.
  *
  * @returns A new array of shared items, or `undefined` when either side is not an array.

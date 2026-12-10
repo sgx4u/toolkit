@@ -4,10 +4,11 @@ import type { EqualsType } from "../types/equals.type.js";
 /**
  * One LCS, preferring earlier items of `first` when several exist.
  *
- * The walk takes a match when the items are equal. When they differ and
+ * A shared prefix and then a shared suffix are matched first, so the
+ * quadratic table covers only the middle that differs. Inside that middle,
+ * the walk takes a match when the items are equal. When they differ and
  * both skips preserve the same length, it skips `second`, which leaves the
- * earlier item of `first` available for a later match. The walk would take
- * a shared prefix item by item anyway, so the table starts after it.
+ * earlier item of `first` available for a later match.
  *
  * @param first - The previous sequence. Result items come from here.
  */
@@ -20,20 +21,19 @@ export function longestCommonSubsequence<Item>({
     second: readonly Item[];
     equals: EqualsType<Item>;
 }): Item[] {
-    const result = commonPrefix({ first, second, equals });
+    const middle = differingMiddle({ first, second, equals });
+    const result = first.slice(0, middle.prefixLength);
     const table = suffixLengths({
-        first,
-        second,
+        first: middle.first,
+        second: middle.second,
         equals,
-        start: result.length,
     });
-    let row = result.length;
-    let column = result.length;
-    while (row < first.length && column < second.length) {
-        if (
-            equals({ left: first[row] as Item, right: second[column] as Item })
-        ) {
-            result.push(first[row] as Item);
+    let row = 0;
+    let column = 0;
+    while (row < middle.first.length && column < middle.second.length) {
+        const left = middle.first[row] as Item;
+        if (equals({ left, right: middle.second[column] as Item })) {
+            result.push(left);
             row += 1;
             column += 1;
             continue;
@@ -48,6 +48,7 @@ export function longestCommonSubsequence<Item>({
         }
     }
 
+    for (const item of middle.firstSuffix) result.push(item);
     return result;
 }
 
@@ -55,8 +56,8 @@ export function longestCommonSubsequence<Item>({
  * A sequence diff as keep, insert, and remove runs.
  *
  * The runs turn `first` into `second`. Adjacent operations of the same kind
- * are one run. Items in a keep run come from `second`. A shared prefix is
- * kept without building table rows for it.
+ * are one run. Items in a keep run come from `second`. A shared prefix and
+ * a shared suffix are kept without building table rows for them.
  */
 export function sequencePatch<Item>({
     first,
@@ -67,24 +68,24 @@ export function sequencePatch<Item>({
     second: readonly Item[];
     equals: EqualsType<Item>;
 }): ArrayPatchType<Item>[] {
-    const prefixLength = commonPrefix({ first, second, equals }).length;
+    const middle = differingMiddle({ first, second, equals });
     const table = suffixLengths({
-        first,
-        second,
+        first: middle.first,
+        second: middle.second,
         equals,
-        start: prefixLength,
     });
     const operations: Array<{
         type: ArrayPatchType<Item>["type"];
         item: Item;
-    }> = second.slice(0, prefixLength).map((item) => ({ type: "keep", item }));
-    let row = prefixLength;
-    let column = prefixLength;
-    while (row < first.length && column < second.length) {
-        if (
-            equals({ left: first[row] as Item, right: second[column] as Item })
-        ) {
-            operations.push({ type: "keep", item: second[column] as Item });
+    }> = second
+        .slice(0, middle.prefixLength)
+        .map((item) => ({ type: "keep", item }));
+    let row = 0;
+    let column = 0;
+    while (row < middle.first.length && column < middle.second.length) {
+        const right = middle.second[column] as Item;
+        if (equals({ left: middle.first[row] as Item, right })) {
+            operations.push({ type: "keep", item: right });
             row += 1;
             column += 1;
             continue;
@@ -93,25 +94,73 @@ export function sequencePatch<Item>({
         const skipSecond = (table[row] as number[])[column + 1] as number;
         const skipFirst = (table[row + 1] as number[])[column] as number;
         if (skipSecond >= skipFirst) {
-            operations.push({ type: "insert", item: second[column] as Item });
+            operations.push({ type: "insert", item: right });
             column += 1;
         } else {
-            operations.push({ type: "remove", item: first[row] as Item });
+            operations.push({
+                type: "remove",
+                item: middle.first[row] as Item,
+            });
             row += 1;
         }
     }
 
-    while (row < first.length) {
-        operations.push({ type: "remove", item: first[row] as Item });
-        row += 1;
+    for (; row < middle.first.length; row += 1) {
+        operations.push({ type: "remove", item: middle.first[row] as Item });
     }
 
-    while (column < second.length) {
-        operations.push({ type: "insert", item: second[column] as Item });
-        column += 1;
+    for (; column < middle.second.length; column += 1) {
+        operations.push({
+            type: "insert",
+            item: middle.second[column] as Item,
+        });
+    }
+
+    for (const item of middle.secondSuffix) {
+        operations.push({ type: "keep", item });
     }
 
     return coalesceOperations(operations);
+}
+
+/**
+ * Splits two sequences into a shared prefix, the differing middles, and a
+ * shared suffix. The suffix is measured after the prefix, so the two never
+ * overlap.
+ *
+ * @returns The prefix length, both middles, and each side's suffix items.
+ */
+function differingMiddle<Item>({
+    first,
+    second,
+    equals,
+}: {
+    first: readonly Item[];
+    second: readonly Item[];
+    equals: EqualsType<Item>;
+}): {
+    prefixLength: number;
+    first: readonly Item[];
+    second: readonly Item[];
+    firstSuffix: readonly Item[];
+    secondSuffix: readonly Item[];
+} {
+    const prefixLength = commonPrefix({ first, second, equals }).length;
+    const firstRest = first.slice(prefixLength);
+    const secondRest = second.slice(prefixLength);
+    const suffixLength = commonSuffix({
+        first: firstRest,
+        second: secondRest,
+        equals,
+    }).length;
+
+    return {
+        prefixLength,
+        first: firstRest.slice(0, firstRest.length - suffixLength),
+        second: secondRest.slice(0, secondRest.length - suffixLength),
+        firstSuffix: firstRest.slice(firstRest.length - suffixLength),
+        secondSuffix: secondRest.slice(secondRest.length - suffixLength),
+    };
 }
 
 /** Shared trailing items, in forward order. */
@@ -167,32 +216,29 @@ export function commonPrefix<Item>({
 }
 
 /**
- * LCS lengths of every remaining suffix pair from `start` onward.
+ * LCS lengths of every suffix pair.
  *
  * `table[row][column]` is the length of an LCS of `first` from `row` onward
  * and `second` from `column` onward. The extra last row and column are zero.
- * Rows and columns before `start` are never read, so they stay empty.
  */
 function suffixLengths<Item>({
     first,
     second,
     equals,
-    start,
 }: {
     first: readonly Item[];
     second: readonly Item[];
     equals: EqualsType<Item>;
-    start: number;
 }): number[][] {
     const rowCount = first.length + 1;
     const columnCount = second.length + 1;
     const table: number[][] = [];
     for (let row = 0; row < rowCount; row += 1) {
-        table.push(row < start ? [] : new Array<number>(columnCount).fill(0));
+        table.push(new Array<number>(columnCount).fill(0));
     }
 
-    for (let row = first.length - 1; row >= start; row -= 1) {
-        for (let column = second.length - 1; column >= start; column -= 1) {
+    for (let row = first.length - 1; row >= 0; row -= 1) {
+        for (let column = second.length - 1; column >= 0; column -= 1) {
             const currentRow = table[row] as number[];
             if (
                 equals({

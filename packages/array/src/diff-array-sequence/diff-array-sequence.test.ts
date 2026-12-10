@@ -101,4 +101,33 @@ describe("diffArraySequence shared prefix", () => {
             { type: "remove", items: [4] },
         ]);
     });
+
+    it("skips a shared suffix before building the table", () => {
+        let calls = 0;
+        const first = Array.from({ length: 3000 }, (_, index) => index);
+        const second = [-1, ...first.slice(1)];
+        const patch = diffArraySequence({
+            first,
+            second,
+            equals: ({ left, right }) => {
+                calls += 1;
+                return left === right;
+            },
+        });
+        expect(patch).toEqual([
+            { type: "insert", items: [-1] },
+            { type: "remove", items: [0] },
+            { type: "keep", items: first.slice(1) },
+        ]);
+        expect(calls).toBeLessThan(10 * first.length);
+    });
+
+    it("handles 20000 items that differ only in the first item", () => {
+        const first = Array.from({ length: 20_000 }, (_, index) => index);
+        const second = [-1, ...first.slice(1)];
+        expect(diffArraySequence({ first, second })?.[2]).toEqual({
+            type: "keep",
+            items: first.slice(1),
+        });
+    });
 });
