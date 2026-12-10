@@ -47,7 +47,8 @@ packages/codemap/test/fixtures/shelf-notes/  the fixture with notes, in good and
 - `update` never deletes or overwrites a note's text. Only `ack` writes `reviewed`, and only for edited entries or ids it is given (I-5).
 - The tool never calls a language model and never writes prose itself (I-10).
 - `check` never writes files (I-9).
-- A note is **missing** when its entry is absent or its `summary` is empty, **stale** when a `reviewed` hash differs from the facts, and **orphan** when its id no longer exists. Folder and project notes are never stale, only missing. The formats are in the [data contract](../README.md#data-contract).
+- A note is **missing** when its entry is absent or its `summary` is empty, **stale** when a `reviewed` hash differs from the facts, and **orphan** when its id no longer exists. Folder and project notes are never stale, only missing, and a note with no `reviewed` hashes is not stale either. The formats are in the [data contract](../README.md#data-contract).
+- `update` adds a stub by inserting text at its place in id order, so an agent's lines, comments and key order stay byte for byte.
 - Invariants that apply here: I-5, I-9, I-10 → [product](../../../product.md#invariants).
 
 <br />

@@ -1,0 +1,15 @@
+schema: 1
+file:
+    summary: Searches Bookmarks by the words in their titles.
+nodes:
+    # Reviewed before rankBy took a score function.
+    "src/search/search.ts#rankBy":
+        summary: Orders Bookmarks by a score, highest first.
+        reviewed:
+            facts: 000000000000
+    "src/search/search.ts#removedHelper":
+        summary: A helper the code no longer has.
+    "src/search/search.ts#toWords":
+        summary: Splits a query into lowercase words.
+        rules:
+            - Empty words are dropped.

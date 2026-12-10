@@ -1,4 +1,5 @@
 import path from "node:path";
+import { isPlainRelativePath } from "../../utils/plain-relative-path.util.js";
 
 /**
  * Where the facts file of a source file goes: `<factsDirectory>/<file>.json`.
@@ -20,17 +21,11 @@ export function toFactsFilePath(options: {
     file: string;
 }): string {
     const { factsDirectory, file } = options;
-    const segments = file.split("/");
-    const isPlainRelativePath =
-        !file.includes("\\") &&
-        !file.includes(":") &&
-        segments.every(
-            (segment) => segment !== "" && segment !== "." && segment !== "..",
-        );
-    const factsFilePath = path.join(factsDirectory, ...segments) + ".json";
+    const factsFilePath =
+        path.join(factsDirectory, ...file.split("/")) + ".json";
     const relative = path.relative(factsDirectory, factsFilePath);
     if (
-        !isPlainRelativePath ||
+        !isPlainRelativePath(file) ||
         relative === ".." ||
         relative.startsWith(`..${path.sep}`) ||
         path.isAbsolute(relative)

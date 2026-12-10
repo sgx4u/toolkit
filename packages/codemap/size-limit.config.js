@@ -4,8 +4,11 @@
 // loadConfig carries zod (about 22 kB brotlied). size-limit also counts chunks loaded
 // with import(), so runCli and the root include the `update` command and the zod it
 // loads, though neither is read until `codemap update` runs.
-// That chunk grows with each extractor (edges, NestJS, React and Next.js), so runCli and the root
-// budgets grow with it; loadConfig does not load it.
+// That chunk grows with each extractor (edges, NestJS, React and Next.js) and with
+// the notes code, so runCli and the root budgets grow with it; loadConfig does not
+// load it.
+// yaml is left out like ts-morph: only the notes code in that same `update` chunk
+// imports it, so no import of the package loads it.
 const ignored = [
     "node:crypto",
     "node:fs",
@@ -13,6 +16,7 @@ const ignored = [
     "node:path",
     "node:process",
     "ts-morph",
+    "yaml",
 ];
 
 /** @type {import("size-limit").SizeLimitConfig} */
@@ -22,7 +26,7 @@ const sizeLimitConfig = [
         path: "dist/index.js",
         import: "{ runCli }",
         ignore: ignored,
-        limit: "30.5 kB",
+        limit: "34 kB",
         brotli: true,
     },
     {
@@ -37,7 +41,7 @@ const sizeLimitConfig = [
         name: "root",
         path: "dist/index.js",
         ignore: ignored,
-        limit: "31 kB",
+        limit: "34.5 kB",
         brotli: true,
     },
 ];

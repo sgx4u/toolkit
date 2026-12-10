@@ -2,13 +2,13 @@
 id: codemap/notes/T-001
 title: "Notes files and stubs in `update`"
 type: task
-status: todo
+status: done
 depends_on: [codemap/extract/T-003]
 links:
     - brain/modules/codemap/notes/README.md
     - brain/product.md
 graph: []
-branch: null
+branch: task/codemap-notes-T-001
 pr: null
 created: 2026-12-10
 updated: 2026-12-10
@@ -22,7 +22,7 @@ updated: 2026-12-10
 <p align="center">
     <img src="https://img.shields.io/badge/T--001-0d9488?style=for-the-badge&labelColor=353535" alt="T-001" />
     <img src="https://img.shields.io/badge/CODEMAP_NOTES-db2777?style=for-the-badge&labelColor=353535" alt="Module codemap/notes" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -59,32 +59,42 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [ ] `update` on the fixture creates exactly the stubs the config requires, and a second run changes no file.
-- [ ] A note an agent edited is never overwritten, reordered into a different key order or deleted, even when its node vanished (it becomes an orphan).
-- [ ] Writing a notes file and running Prettier with the docs config over it changes nothing (a test calls Prettier's API).
-- [ ] The three lists come from one function the later `check` reuses, and each entry says why (`facts changed`, `body changed`, `file changed`, `source file deleted`, `node removed`).
-- [ ] A node added to a source file appears as missing on the next `update`; a node removed from a source file turns its note into an orphan.
-- [ ] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] `update` on the fixture creates exactly the stubs the config requires, and a second run changes no file.
+- [✔] A note an agent edited is never overwritten, reordered into a different key order or deleted, even when its node vanished (it becomes an orphan).
+- [✔] Writing a notes file and running Prettier with the docs config over it changes nothing (a test calls Prettier's API).
+- [✔] The three lists come from one function the later `check` reuses, and each entry says why (`facts changed`, `body changed`, `file changed`, `source file deleted`, `node removed`).
+- [✔] A node added to a source file appears as missing on the next `update`; a node removed from a source file turns its note into an orphan.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [ ] Package README: notes files
-- [ ] Glossary: Note, Stub, Missing, Stale, Orphan
+- [✔] Package README: notes files
+- [✔] Glossary: Note, Stub, Missing, Stale, Orphan
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [ ] Glossary, or a decision written as `proposed`, if this task touched them
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them
 
 <br />
 
 <h2 id="progress">📈 Progress</h2>
 
-Not started yet.
+- 2026-12-10 — Started on `task/codemap-notes-T-001`. The linked [notes D-001](README.md#d-001) is accepted and [notes Q-001](README.md#open-questions) is answered.
+- 2026-12-10 — Notes paths, reading, stubs, `classifyNotes` and `updateNotes` written and wired into `update`, with the `shelf-notes` fixture. Full checks pass; the pull request is open.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Nothing yet.
+- The code is in `packages/codemap/src/notes/`: `to-notes-file-path`, `read-notes-file`, `add-note-stubs`, `is-note-required`, `list-folders`, `classify-notes` and `update-notes`. The scope's `write-notes-file` and `build-stubs` became `add-note-stubs`, and `notes-path` became `to-notes-file-path`.
+- Stubs are spliced into the file's text rather than written by re-serialising the YAML: re-serialising moved an agent's comments and rewrapped long lines. Each new id goes before the first existing id that sorts after it (above that entry's comments), or at the end, so the agent's lines keep their bytes and order. Ids already out of order are left as they are.
+- Quotes are double, not single as the scope says: the repository's Prettier config has `singleQuote: false`, and the data contract's example uses double quotes. Keys are written in contract order (`schema`, `file`, `nodes`; `summary`, `inputs`, `outputs`, `rules`), with node ids sorted. An empty value is written as `summary:`.
+- Stubs are written with LF line endings. In a repository that checks notes files out with CRLF, a stub's lines would end differently from the agent's until Prettier runs; this repository's `.gitattributes` sets `eol=lf`, so it does not happen here.
+- Files are parsed with the YAML failsafe schema, so a hash such as `012345678901` keeps its leading zero.
+- `exported` covers every exported declaration, class members included (a member follows its class). `internal-function` covers a `function` node that is not exported. The project note is always required; file and folder notes follow `require.summary`.
+- A note without `reviewed` is never stale, and only notes/T-004's `ack` writes `reviewed`. Orphans are reported and never deleted.
+- `update` still exits `0` with the lists; the failing exit code is notes/T-002, which can call `classifyNotes` directly. A notes file that is not YAML or not a notes file throws `CodemapNotesError`, which exits `2`.
+- `yaml` joins ts-morph in size-limit's ignore list, since only the lazily loaded `update` chunk imports it. The runCli and root budgets went up by 3.5 kB for the notes code in that chunk.
+- Generated blocks were not refreshed: `pnpm codemap` does not exist until codemap/T-001.

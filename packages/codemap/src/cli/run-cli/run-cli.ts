@@ -2,6 +2,7 @@ import path from "node:path";
 import packageJson from "../../../package.json" with { type: "json" };
 import { DEFAULT_CONFIG_PATH } from "../../constants/config.constants.js";
 import { CodemapConfigError } from "../../config/codemap-config-error/codemap-config-error.js";
+import { CodemapNotesError } from "../../notes/codemap-notes-error/codemap-notes-error.js";
 import { commandRegistry } from "../command-registry/command-registry.js";
 import type { CliCommandType } from "../command-registry/command-registry.js";
 import type { ExitCodeType, RunCliOptionsType } from "./run-cli.type.js";
@@ -21,7 +22,8 @@ type ConfigOptionType =
  * print the package version and resolve to `0`. An unknown command, or
  * `--config` without a path or given twice, prints an error and usage to
  * `stderr` and resolves to `2`. A command that throws `CodemapConfigError`
- * has its message printed to `stderr`, and `runCli` resolves to `2`. The
+ * or `CodemapNotesError` has its message printed to `stderr`, and `runCli`
+ * resolves to `2`. The
  * function never calls `process.exit` and never reads `process`.
  *
  * @param options - The arguments after the program name, where to write, and the working folder.
@@ -86,7 +88,10 @@ export async function runCli(
             configPath,
         });
     } catch (error) {
-        if (error instanceof CodemapConfigError) {
+        if (
+            error instanceof CodemapConfigError ||
+            error instanceof CodemapNotesError
+        ) {
             stderr.write(`codemap: ${error.message}\n`);
             return 2;
         }

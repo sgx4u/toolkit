@@ -7,13 +7,18 @@ import type { SourceFileEntryType } from "../../extract/list-source-files/list-s
 import { removeStaleFacts } from "../../facts/remove-stale-facts/remove-stale-facts.js";
 import { toFactsFilePath } from "../../facts/to-facts-file-path/to-facts-file-path.js";
 import { writeFactsFile } from "../../facts/write-facts-file/write-facts-file.js";
+import type { FileFactsType } from "../../extract/extract-file-facts/extract-file-facts.type.js";
+import type { NoteIssueType } from "../../notes/classify-notes/classify-notes.type.js";
+import { updateNotes } from "../../notes/update-notes/update-notes.js";
 import type { CliCommandContextType } from "../command-registry/command-registry.js";
 import type { ExitCodeType } from "../run-cli/run-cli.type.js";
 
 /**
  * Runs `codemap update`: writes one facts file per source file of every
  * package in the config, removes facts files whose source file is gone,
- * and prints how many files it wrote, kept and removed.
+ * adds a stub for every note the config requires and lacks, and prints
+ * the file counts and the missing, stale and orphan lists. The lists never
+ * change the exit code; `codemap check` fails on them.
  *
  * A file two packages both include is written once, by the first package
  * in the config. A bad config or a missing tsconfig throws a
@@ -58,6 +63,7 @@ export async function runUpdateCommand(
     });
     const written = new Set<string>();
     const counts = { written: 0, kept: 0 };
+    const allFacts: FileFactsType[] = [];
     for (const entry of entries.values()) {
         written.add(toFactsFilePath({ factsDirectory, file: entry.path }));
         const facts = extractFileFacts({
@@ -67,10 +73,30 @@ export async function runUpdateCommand(
             nestDtoIds,
         });
         counts[await writeFactsFile({ factsDirectory, facts })] += 1;
+        allFacts.push(facts);
     }
     const removed = await removeStaleFacts({ factsDirectory, keep: written });
     stdout.write(
         `codemap update: ${written.size} facts files, ${counts.written} written, ${counts.kept} kept, ${removed} removed.\n`,
     );
+    const notes = await updateNotes({
+        notesDirectory: config.out.notes,
+        facts: allFacts,
+        requiredKinds: config.require.summary,
+    });
+    stdout.write(
+        `codemap update: ${notes.files} notes files, ${notes.written} written, ${notes.kept} kept.\n`,
+    );
+    for (const [name, issues] of Object.entries(notes.report)) {
+        stdout.write(formatIssues(name, issues));
+    }
     return 0;
+}
+
+/** One list as a header with its count, then one indented line per id with its reason. */
+function formatIssues(name: string, issues: readonly NoteIssueType[]): string {
+    return [
+        `${name} (${issues.length}):\n`,
+        ...issues.map((issue) => `    ${issue.id} (${issue.reason})\n`),
+    ].join("");
 }

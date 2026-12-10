@@ -93,6 +93,9 @@ catalogs:
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
+    yaml:
+      specifier: ^2.9.1
+      version: 2.9.1
     zod:
       specifier: ^4.6.7
       version: 4.6.7
@@ -299,6 +302,9 @@ importers:
       ts-morph:
         specifier: 'catalog:'
         version: 28.0.0
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -309,6 +315,9 @@ importers:
       '@sgx4u/eslint-config':
         specifier: workspace:*
         version: link:../config/eslint-config
+      '@sgx4u/prettier-config':
+        specifier: workspace:*
+        version: link:../config/prettier-config
       '@sgx4u/tsconfig':
         specifier: workspace:*
         version: link:../config/tsconfig
@@ -333,6 +342,9 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      prettier:
+        specifier: 'catalog:'
+        version: 3.10.2
       publint:
         specifier: 'catalog:'
         version: 0.3.25

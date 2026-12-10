@@ -74,6 +74,12 @@ process.exitCode = await runCli({
 ```sh
 pnpm exec codemap update
 # codemap update: 12 facts files, 2 written, 10 kept, 1 removed.
+# codemap update: 15 notes files, 1 written, 14 kept.
+# missing (1):
+#     src/cart.ts#total (empty summary)
+# stale (1):
+#     src/price.ts#withTax (body changed)
+# orphan (0):
 ```
 
 Reads every source file the config includes and writes one facts file per source file to `out.facts`, mirroring its path: `src/a.ts` becomes `facts/src/a.ts.json`. A facts file lists the file's declarations with their kind, line, exported flag, parameters, return type and generics, never code. It also holds three hashes, the first 12 hex characters of SHA-256:
@@ -90,7 +96,15 @@ NestJS code is recognised by decorators imported from `@nestjs/common`. Modules,
 
 React and Next.js code gets its own kinds too. A PascalCase function in a `.tsx` file that returns JSX, including one wrapped in `memo` or `forwardRef`, is a `react-component` that lists its props. A function named `use` plus a capital letter is a `hook`. Under a package's `app/` or `src/app/` folder, the default export of a `page` or `layout` file is a `next-page` or `next-layout` with its route, such as `/bookmarks/[id]` (route groups like `(marketing)` leave no segment). Each HTTP method a `route` file exports is a `next-route-handler` with its method and path. A file that begins with `"use client"` or `"use server"` is marked `client` or `server`.
 
-A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe. The command takes no arguments besides `--config` and exits `2` when the config or a package's tsconfig is bad.
+A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe.
+
+Then it brings the notes in `out.notes` up to date. Notes are YAML that agents write, never the tool: `src/a.ts` has `notes/src/a.ts.yml`, with a `file:` note and a `nodes:` map keyed by node id, a folder has `notes/_folders/<folder>.yml`, and the project has `notes/_project.yml`. `update` adds an empty stub for every node whose kind `require.summary` lists (`exported` covers every exported declaration and `internal-function` every function that is not exported), for every folder when it lists `folder`, and for the project. A stub goes in at its place in id order. No line an agent wrote is changed, moved or removed, the result is already as Prettier would write it, and a second run writes nothing. It then prints three lists, each id with its reason:
+
+- **missing**: a note the config requires is absent (`no note`) or its summary is empty (`empty summary`).
+- **stale**: a hash under the note's `reviewed` differs from the facts (`facts changed`, `body changed`, or `file changed` for a file note). A note without `reviewed` is never stale.
+- **orphan**: the note's source file is gone (`source file deleted`), or its declaration or folder is (`node removed`). `update` keeps the note; deleting it is up to the agent.
+
+The lists do not change the exit code. The command takes no arguments besides `--config` and exits `2` when the config, a package's tsconfig or a notes file is bad.
 
 <br />
 
