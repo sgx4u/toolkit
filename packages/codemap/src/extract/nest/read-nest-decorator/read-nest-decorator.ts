@@ -1,6 +1,6 @@
 import { Node } from "ts-morph";
 import type { Decorator, ImportDeclaration } from "ts-morph";
-import { formatTypeText } from "../../format-type-text/format-type-text.js";
+import { formatWithoutFunctions } from "../../format-without-functions/format-without-functions.js";
 
 /** Where NestJS decorators come from. */
 const NEST_MODULE_SPECIFIER = "@nestjs/common";
@@ -50,13 +50,15 @@ export function readNestDecoratorName(
 
 /**
  * A decorator as one line of readable text, such as `@Param("id")`, with
- * whitespace collapsed and long text cut at 160 characters.
+ * any function in its arguments replaced by `(…) => …` (see
+ * `formatWithoutFunctions`), whitespace collapsed and long text cut at 160
+ * characters.
  *
  * @param decorator - Any decorator.
  * @returns The decorator text.
  */
 export function formatDecorator(decorator: Decorator): string {
-    return formatTypeText(decorator.getText());
+    return formatWithoutFunctions(decorator);
 }
 
 function isNestImport(declaration: ImportDeclaration): boolean {

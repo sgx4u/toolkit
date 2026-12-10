@@ -55,6 +55,7 @@ packages/codemap/src/extract/extract-call-edges/ calls edges resolved by the typ
 packages/codemap/src/extract/to-mapped-file-path/ the repo path of a file the map covers, or undefined             extract/T-004
 packages/codemap/src/extract/sort-edges/         edges sorted by from, rel, to and de-duplicated                    extract/T-004
 packages/codemap/src/extract/is-mapped-declaration/ whether a declaration gets a node of its own                     extract/T-005
+packages/codemap/src/extract/format-without-functions/ node text with every function replaced by a placeholder   extract/T-005
 packages/codemap/src/extract/nest/               Nest kinds, routes, module lists, dependencies and DTOs            extract/T-005
 packages/codemap/src/extract/                    react/, next/                                                      extract/T-006
 packages/codemap/src/facts/to-facts-file-path/   where a facts file goes; refuses any path outside out.facts         extract/T-003
@@ -69,7 +70,7 @@ packages/codemap/test/fixtures/shelf/            the fixture project the extract
 <h2 id="rules">📏 Rules</h2>
 
 - Facts are generated. Only `update` writes them and nobody edits them by hand (I-3).
-- Facts, notes, `graph.json` and the page never hold source code: only names, type text, hashes and one-line sentences (I-2).
+- Facts, notes, `graph.json` and the page never hold source code: only names, type text, hashes and one-line sentences (I-2). Decorator and module entry text keeps its arguments, but any function or class expression in it becomes a placeholder such as `(…) => …`.
 - Output is deterministic: sorted keys, no timestamps, no absolute paths, line endings normalised before hashing (I-4).
 - ts-morph is pinned to an exact version (I-7).
 - Type text drops `import("…")` prefixes, is cut at 160 characters ending in `…`, and an `any` that was not written as `any` is flagged `unresolved` (or `returnsUnresolved`, `typeUnresolved`) with the written annotation kept. Only a top-level `any` is flagged; `Promise<any>` from a missing package is not.

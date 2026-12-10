@@ -45,7 +45,7 @@ describe("readModule", () => {
         ).toEqual({
             imports: [
                 { text: "DepModule", unresolved: true },
-                { text: "forwardRef(() => OtherModule)", unresolved: true },
+                { text: "forwardRef((…) => …)", unresolved: true },
             ],
             controllers: [{ id: "src/parts.ts#PartsController" }],
             providers: [

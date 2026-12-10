@@ -84,6 +84,7 @@ Tick each box only when a test or check proves it.
 - 2026-12-10 — Nest kinds, decorators, routes, dependencies, module lists and DTOs built test-first in `src/extract/nest/`; `update` finds the DTOs over every file before extracting.
 - 2026-12-10 — Compared every Shelf hash with develop's: only the Nest classes, their methods and the fixture files this task edited changed. The digest test now pins the new values.
 - 2026-12-10 — Full checks pass; status set to `done`.
+- 2026-12-10 — The Owner chose, in review, to keep decorator arguments but replace any function in them with a placeholder, and to resolve `forwardRef` in a task of its own: added `formatWithoutFunctions` and codemap/extract/T-007.
 - 2026-12-10 — CI: CodeQL flagged the fixture's `StatusController.show` for returning the route parameter in text, so it returns an object now. Two Shelf tests passed the 30 s timeout in the shared coverage job, so the package's test and hook timeouts are 60 s.
 
 <br />
@@ -94,7 +95,8 @@ Tick each box only when a test or check proves it.
 - **Order:** a class with several Nest decorators is a module first, then a controller, then a provider. A class with none is a DTO only when a controller route takes it through `@Body()`, `@Query()` or `@Param()` (an array of it counts). An interface or type alias used the same way stays a `type`, since Nest cannot validate it.
 - **DTOs need a pre-pass.** A DTO is known only from the controllers that use it, which may be in other files, so `update` runs `findNestDtoIds` over every listed file and passes the ids to `extractFileFacts` as `nestDtoIds`.
 - **Decorators are recorded on every class and method**, Nest or not, as one line of text. A parameter's decorators are its `source`, from any package (`@CurrentAccount()` included).
-- **Decorator text can carry a little code.** The scope asks for decorators with their argument text, so `@Transform(({ value }) => value.trim())` or a module entry `forwardRef(() => OtherModule)` is kept as one line, cut at 160 characters. That sits close to I-2 (facts hold no source code); the Shelf has no such case. A later task may want to cut arguments that hold a function.
+- **Decorator text never carries a function.** Decorators, parameter `source` and flagged module entries keep their argument text, but `formatWithoutFunctions` replaces every arrow function and function expression with `(…) => …`, an object literal's method with `name(…) { … }`, and a class expression with `class { … }`. So `@Transform(({ value }) => value.trim())` becomes `@Transform((…) => …)`, keeping I-2. The factsHash still reads the real tokens, so a change inside such a function still makes a note stale.
+- **`forwardRef(() => OtherModule)` stays flagged text** (`forwardRef((…) => …)`); reading through it to the module's id is [codemap/extract/T-007](./T-007-nest-forward-ref.md).
 - **Routes:** a path part that is not a string literal, a template literal without substitutions or a constant of a string literal type sets `pathUnresolved`, and is left out of the path.
 - **Modules:** only an object literal argument is read; options from a variable give `module: {}`. An entry that is not a class on the map (a provider object, `forwardRef()`, `forRoot()`, a package class) is kept as `{ text, unresolved: true }`.
 - **Dependencies** come from constructor parameters of a Nest module, controller or provider. `from` is set only when the type is a class on the map; an `@Inject()` token or an interface type has none.

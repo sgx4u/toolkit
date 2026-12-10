@@ -106,4 +106,19 @@ describe("formatDecorator", () => {
             "@Module({ providers: [], })",
         );
     });
+
+    it("never carries a function in the arguments into the text", () => {
+        const [subject] = createInMemorySourceFiles({
+            "/repo/src/subject.ts": [
+                'import { Module, forwardRef } from "@nestjs/common";',
+                "@Module({ imports: [forwardRef(() => Subject)] })",
+                "export class Subject {}",
+            ].join("\n"),
+        });
+        const [decorator] =
+            subject?.getClassOrThrow("Subject").getDecorators() ?? [];
+        expect(decorator && formatDecorator(decorator)).toBe(
+            "@Module({ imports: [forwardRef((…) => …)] })",
+        );
+    });
 });
