@@ -39,9 +39,9 @@ export async function writeFactsFile(options: {
 }
 
 /**
- * The exact text of a facts file: `schema`, `generatedBy`, the file's
- * facts and an empty `edges` list until edges are extracted, with keys
- * sorted at every depth, tab indented, ending in one newline.
+ * The exact text of a facts file: `schema`, `generatedBy` and the file's
+ * facts, `unresolvedCalls` only when above zero, with keys sorted at
+ * every depth, tab indented, ending in one newline.
  *
  * @param facts - One source file's facts.
  * @returns The file text.
@@ -53,7 +53,8 @@ export function formatFactsFile(facts: FileFactsType): string {
         file: facts.file,
         fileHash: facts.fileHash,
         nodes: facts.nodes,
-        edges: [],
+        edges: facts.edges,
+        unresolvedCalls: facts.unresolvedCalls,
     };
     return `${toStableJson(content, "\t")}\n`;
 }

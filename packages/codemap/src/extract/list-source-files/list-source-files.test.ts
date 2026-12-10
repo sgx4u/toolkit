@@ -38,6 +38,7 @@ describe("listSourceFiles", () => {
             "src/accounts/account.types.ts",
             "src/app/api/bookmarks/route.ts",
             "src/app/bookmarks/[id]/page.tsx",
+            "src/bookmarks/bookmark-summary.ts",
             "src/bookmarks/bookmark.schema.ts",
             "src/bookmarks/bookmarks.controller.ts",
             "src/bookmarks/bookmarks.module.ts",
@@ -89,6 +90,7 @@ describe("listSourceFiles", () => {
             root: path.join(shelf, "src", "bookmarks"),
         }));
         expect(paths).toEqual([
+            "bookmark-summary.ts",
             "bookmark.schema.ts",
             "bookmarks.controller.ts",
             "bookmarks.module.ts",

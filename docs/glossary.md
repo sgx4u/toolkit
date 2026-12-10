@@ -22,6 +22,7 @@
 - **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers. It lives in `docs/graph/` by default, and the paths in it are relative to its own folder (`root`, `out`), to the root (each package's `path`) or to each package folder (`tsconfig`, `include`, `exclude`).
 - **Docs check** — the `codemap docs-check` command that validates the docs folder.
 - **Drift** — the committed facts differ from what the code now says.
+- **Confidence** — how sure the tool is of a call edge. Today every call edge is `static`: the type checker resolved it. A call it cannot resolve is never drawn; it is counted as an **Unresolved call** in the file's facts.
 - **Edge** — a line between two nodes: an import, a re-export, a call or a containment.
 - **Fact** — something the code says and the tool reads: a name, a kind, a type, a route, a hash. Facts are generated and never edited.
 - **Facts hash** and **Body hash** — short fingerprints of a declaration's signature and of its body with comments and whitespace removed. A note is stale when either differs from the one it was written against. A file's **File hash** covers all of its tokens the same way.

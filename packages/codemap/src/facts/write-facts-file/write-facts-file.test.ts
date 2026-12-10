@@ -21,9 +21,29 @@ const facts: FileFactsType = {
             bodyHash: "bbbbbbbbbbbb",
         },
     ],
+    edges: [],
 };
 
 describe("formatFactsFile", () => {
+    it("writes edges and unresolvedCalls when there are some", () => {
+        const text = formatFactsFile({
+            ...facts,
+            edges: [
+                {
+                    from: "src/a.ts#add",
+                    to: "src/b.ts#round",
+                    rel: "calls",
+                    confidence: "static",
+                },
+            ],
+            unresolvedCalls: 2,
+        });
+        expect(text).toContain(
+            '\t"edges": [\n\t\t{\n\t\t\t"confidence": "static",\n\t\t\t"from": "src/a.ts#add",\n\t\t\t"rel": "calls",\n\t\t\t"to": "src/b.ts#round"\n\t\t}\n\t],',
+        );
+        expect(text).toContain('\t"unresolvedCalls": 2\n}\n');
+    });
+
     it("sorts keys at every depth, indents with tabs and ends with one newline", () => {
         expect(formatFactsFile(facts)).toBe(
             [
