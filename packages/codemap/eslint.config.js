@@ -15,4 +15,17 @@ export default [
         rootDir: import.meta.dirname,
     }),
     { ignores: ["test/fixtures/**"] },
+    {
+        files: ["src/cli/check-command/check-command.ts"],
+        rules: {
+            // `codemap check` reads GITHUB_STEP_SUMMARY when it runs in a
+            // user's GitHub Actions job. No turbo task of this repository
+            // reads it, so it stays out of turbo.json, where it would only
+            // be handed to every task.
+            "turbo/no-undeclared-env-vars": [
+                "error",
+                { allowList: ["^GITHUB_STEP_SUMMARY$"] },
+            ],
+        },
+    },
 ];

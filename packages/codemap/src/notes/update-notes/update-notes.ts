@@ -1,17 +1,16 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { NOTES_FILE_EXTENSION } from "../../constants/notes.constants.js";
 import type { FileFactsType } from "../../extract/extract-file-facts/extract-file-facts.type.js";
-import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { addNoteStubs } from "../add-note-stubs/add-note-stubs.js";
 import { classifyNotes } from "../classify-notes/classify-notes.js";
 import { isNoteRequired } from "../is-note-required/is-note-required.js";
 import { listFolders } from "../list-folders/list-folders.js";
-import { readNotesFile } from "../read-notes-file/read-notes-file.js";
 import {
-    fromNotesRelativePath,
-    toNotesRelativePath,
-} from "../to-notes-file-path/to-notes-file-path.js";
+    parseNotesTexts,
+    readNotesTexts,
+    toNotesAbsolutePath,
+} from "../read-notes-directory/read-notes-directory.js";
+import { toNotesRelativePath } from "../to-notes-file-path/to-notes-file-path.js";
 import type { NotesTargetType } from "../to-notes-file-path/to-notes-file-path.type.js";
 import type { UpdateNotesResultType } from "./update-notes.type.js";
 
@@ -38,7 +37,7 @@ export async function updateNotes(options: {
     const counts = { files: 0, written: 0, kept: 0 };
     for (const stub of planStubs(facts, requiredKinds)) {
         const relativePath = toNotesRelativePath(stub.target);
-        const notesFilePath = toAbsolute(notesDirectory, relativePath);
+        const notesFilePath = toNotesAbsolutePath(notesDirectory, relativePath);
         const text = addNoteStubs({
             ...stub,
             text: texts.get(relativePath),
@@ -54,23 +53,7 @@ export async function updateNotes(options: {
         texts.set(relativePath, text);
         counts.written += 1;
     }
-    const notes = [...texts]
-        .sort(([left], [right]) => compareCodeUnits(left, right))
-        .flatMap(([relativePath, text]) => {
-            const target = fromNotesRelativePath(relativePath);
-            return target === undefined
-                ? []
-                : [
-                      readNotesFile({
-                          text,
-                          notesFilePath: toAbsolute(
-                              notesDirectory,
-                              relativePath,
-                          ),
-                          target,
-                      }),
-                  ];
-        });
+    const notes = parseNotesTexts({ notesDirectory, texts });
     return {
         ...counts,
         report: classifyNotes({ facts, notes, requiredKinds }),
@@ -111,39 +94,4 @@ function planStubs(
     }
     plans.push({ target: { kind: "project" } });
     return plans;
-}
-
-/** Every `.yml` file under the notes folder, by path relative to it with `/`. Links are not followed. */
-async function readNotesTexts(
-    notesDirectory: string,
-): Promise<Map<string, string>> {
-    const texts = new Map<string, string>();
-    let entries;
-    try {
-        entries = await readdir(notesDirectory, {
-            recursive: true,
-            withFileTypes: true,
-        });
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-            return texts;
-        }
-        throw error;
-    }
-    for (const entry of entries) {
-        if (!entry.isFile() || !entry.name.endsWith(NOTES_FILE_EXTENSION)) {
-            continue;
-        }
-        const filePath = path.join(entry.parentPath, entry.name);
-        const relativePath = path
-            .relative(notesDirectory, filePath)
-            .split(path.sep)
-            .join("/");
-        texts.set(relativePath, await readFile(filePath, "utf8"));
-    }
-    return texts;
-}
-
-function toAbsolute(notesDirectory: string, relativePath: string): string {
-    return path.join(notesDirectory, ...relativePath.split("/"));
 }

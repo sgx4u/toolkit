@@ -22,7 +22,7 @@
 - **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers. It lives in `docs/graph/` by default, and the paths in it are relative to its own folder (`root`, `out`), to the root (each package's `path`) or to each package folder (`tsconfig`, `include`, `exclude`).
 - **Dependency** — a constructor parameter of a NestJS module, controller or provider: what the class gets injected, with the id of that class when it is on the map.
 - **Docs check** — the `codemap docs-check` command that validates the docs folder.
-- **Drift** — the committed facts differ from what the code now says.
+- **Drift** — the committed facts differ from what the code now says: a facts file is missing, holds other bytes, or has no source file left. `check` reports it as an error; `update` fixes it.
 - **DTO** — a class a NestJS route takes through `@Body()`, `@Query()` or `@Param()`, given the kind `nest-dto`. An interface used the same way is not one.
 - **Confidence** — how sure the tool is of a call edge. Today every call edge is `static`: the type checker resolved it. A call it cannot resolve is never drawn; it is counted as an **Unresolved call** in the file's facts.
 - **Edge** — a line between two nodes: an import, a re-export, a call or a containment.
@@ -35,6 +35,7 @@
 - **Needs attention** — a node whose note is missing or stale; drawn with a hatched border.
 - **Node id** — the stable name of a node, such as `src/bookmarks/bookmarks.service.ts#BookmarksService.create`. See the [data contract](./brain/modules/codemap/README.md#data-contract).
 - **Note** — what an agent writes about a node: summary, inputs, outputs and rules, as short plain sentences. Never code.
+- **Rename hint** — a missing note and an orphan that `check` reports as one likely rename, because the orphan was reviewed against the same body (or, for a file, the same file hash) that the missing node has now.
 - **Reviewed** — the hashes stamped on a note by `ack`, recording which version of the code it was written against.
 - **Route** — an HTTP method and path served by a NestJS handler, or the path of a Next.js page or route handler.
 - **Source file** — a TypeScript or TSX file that the map covers: it matches an `include` glob of its package and no `exclude` glob, is not a `.d.ts` file, and lies inside the repository root. Its node id is its repository-relative path with `/`.

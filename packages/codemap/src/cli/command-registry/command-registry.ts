@@ -38,8 +38,8 @@ export type CliCommandType = {
 /**
  * Every `codemap` subcommand, in the order `codemap --help` lists them.
  *
- * Later tasks add `ack`, `tasks`, `build`, `check`, `docs-check`
- * and `init` here.
+ * Later tasks add `ack`, `tasks`, `build`, `docs-check` and `init`
+ * here.
  */
 export const commandRegistry: readonly CliCommandType[] = [
     {
@@ -48,7 +48,16 @@ export const commandRegistry: readonly CliCommandType[] = [
         // Loaded on use, so `codemap --help` and the runCli bundle stay free of ts-morph.
         run: async (context) =>
             (
-                await import("../update-command/update-command.js")
+                await import("../load-commands/load-commands.js")
             ).runUpdateCommand(context),
+    },
+    {
+        name: "check",
+        description:
+            "Fail when the facts or notes do not match the code (--format, --strict)",
+        run: async (context) =>
+            (await import("../load-commands/load-commands.js")).runCheckCommand(
+                context,
+            ),
     },
 ];
