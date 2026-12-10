@@ -5,6 +5,7 @@ import type {
     ResolvedPackageType,
 } from "../../config/load-config/load-config.type.js";
 import { toRepoPath } from "../to-repo-path/to-repo-path.js";
+import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 
 /** One file the map covers. */
 export type SourceFileEntryType = {
@@ -55,11 +56,4 @@ export function listSourceFiles(options: {
         path: repoPath,
         sourceFile: entries.get(repoPath) as SourceFile,
     }));
-}
-
-function compareCodeUnits(left: string, right: string): number {
-    if (left < right) {
-        return -1;
-    }
-    return left > right ? 1 : 0;
 }
