@@ -1,5 +1,5 @@
 import type { DropWhileArgumentsType } from "./drop-while.type.js";
-import { readItem } from "../utils/array.util.js";
+import { copyRange, readItem } from "../utils/array.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
 import {
     readArray,
@@ -47,27 +47,4 @@ export function dropWhile(dropWhileArguments: unknown): unknown[] | undefined {
     }
 
     return copyRange({ array, start, end: array.length });
-}
-
-/**
- * Copies items from `start` inclusive to `end` exclusive.
- *
- * @param array - The source array. It is not mutated.
- * @returns A new dense array.
- */
-function copyRange({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const result: unknown[] = [];
-    for (let index = start; index < end; index += 1) {
-        result.push(readItem({ array, index }));
-    }
-
-    return result;
 }

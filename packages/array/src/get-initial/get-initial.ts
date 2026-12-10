@@ -1,4 +1,4 @@
-import { readItem } from "../utils/array.util.js";
+import { copyRange } from "../utils/array.util.js";
 import { readArray } from "../utils/argument-record.util.js";
 
 /**
@@ -18,30 +18,4 @@ export function getInitial(array: unknown): unknown[] | undefined {
     if (items === undefined) return undefined;
 
     return copyRange({ array: items, start: 0, end: items.length - 1 });
-}
-
-/**
- * Copies items from `start` inclusive to `end` exclusive.
- *
- * A hole is copied as `undefined`. `end` may be less than `start`; that
- * range is empty.
- *
- * @param array - The source array. It is not mutated.
- * @returns A new array.
- */
-function copyRange({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const result: unknown[] = [];
-    for (let index = start; index < end; index += 1) {
-        result.push(readItem({ array, index }));
-    }
-
-    return result;
 }

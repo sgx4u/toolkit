@@ -1,5 +1,5 @@
 import type { DropLastArgumentsType } from "./drop-last.type.js";
-import { readItem } from "../utils/array.util.js";
+import { copyRange } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {
     readArray,
@@ -44,27 +44,4 @@ export function dropLast(dropLastArguments: unknown): unknown[] | undefined {
         start: 0,
         end: Math.max(0, array.length - count),
     });
-}
-
-/**
- * Copies items from `start` inclusive to `end` exclusive.
- *
- * @param array - The source array. It is not mutated.
- * @returns A new dense array.
- */
-function copyRange({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const result: unknown[] = [];
-    for (let index = start; index < end; index += 1) {
-        result.push(readItem({ array, index }));
-    }
-
-    return result;
 }

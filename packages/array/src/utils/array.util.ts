@@ -7,6 +7,32 @@ export function copyArray<Item>(array: readonly Item[]): Item[] {
     return Array.from(array);
 }
 
+/**
+ * Copies items from `start` inclusive to `end` exclusive.
+ *
+ * A hole is copied as `undefined`. `end` may be less than `start`; that
+ * range is empty.
+ *
+ * @param array - The source array. It is not mutated.
+ * @returns A new array.
+ */
+export function copyRange({
+    array,
+    start,
+    end,
+}: {
+    array: readonly unknown[];
+    start: number;
+    end: number;
+}): unknown[] {
+    const result: unknown[] = [];
+    for (let index = start; index < end; index += 1) {
+        result.push(readItem({ array, index }));
+    }
+
+    return result;
+}
+
 /** Reads one element, treating a hole as `undefined`. */
 export function readItem<Item>({
     array,
