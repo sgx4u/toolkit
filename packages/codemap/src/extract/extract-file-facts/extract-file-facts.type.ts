@@ -30,9 +30,39 @@ export type GenericFactType = {
     default?: string;
 };
 
-/** The kinds this task recognises. Framework kinds come in extract/T-005 and extract/T-006. */
+/** Every declaration kind: the plain ones and the framework kinds. */
 export type DeclarationKindType =
-    "function" | "class" | "method" | "type" | "const" | NestKindType;
+    | "function"
+    | "class"
+    | "method"
+    | "type"
+    | "const"
+    | NestKindType
+    | ReactKindType
+    | NextKindType;
+
+/** The kinds a React function or constant gets instead of `function` or `const`. */
+export type ReactKindType = "react-component" | "hook";
+
+/** The kinds a Next.js App Router page, layout or route handler gets. */
+export type NextKindType = "next-page" | "next-layout" | "next-route-handler";
+
+/** One prop of a React component, read from its first parameter's type. */
+export type PropFactType = {
+    name: string;
+
+    /** Readable type text, as seen from the component. */
+    type: string;
+
+    /** Present when the prop is optional. */
+    optional?: true;
+
+    /** The constraint of the component's generic parameter the prop's type uses, such as `Bookmark` for `Item extends Bookmark`. */
+    constraint?: string;
+
+    /** Present when the type resolved to `any` without being written as `any`. */
+    unresolved?: true;
+};
 
 /** The kinds a NestJS declaration gets instead of `class` or `method`. */
 export type NestKindType =
@@ -42,7 +72,7 @@ export type NestKindType =
     | "nest-route"
     | "nest-dto";
 
-/** The HTTP side of a `nest-route`. */
+/** The HTTP side of a `nest-route` or a `next-route-handler`. */
 export type HttpFactType = {
     /** `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD` or `ALL`. */
     method: string;
@@ -123,8 +153,14 @@ export type DeclarationNodeFactType = {
     /** The declaration's decorators as written, whitespace collapsed, when it has any. */
     decorators?: string[];
 
-    /** On a `nest-route`: its HTTP method and full path. */
+    /** On a `nest-route` or a `next-route-handler`: its HTTP method and full path. */
     http?: HttpFactType;
+
+    /** On a `react-component`, `next-page` or `next-layout`: the props, in place of `params`. */
+    props?: PropFactType[];
+
+    /** On a `next-page` or `next-layout`: the route its folder serves, such as `/bookmarks/[id]`. */
+    route?: string;
 
     /** On a Nest module, controller or provider: its constructor dependencies. */
     dependencies?: DependencyFactType[];
@@ -156,6 +192,12 @@ export type FileNodeFactType = {
 
     /** The ids of declarations defined in other files that this file re-exports, sorted. Absent when there are none. */
     reexports?: string[];
+
+    /** Present when the file begins with the `"use client"` directive. */
+    client?: true;
+
+    /** Present when the file begins with the `"use server"` directive. */
+    server?: true;
 };
 
 export type NodeFactType = FileNodeFactType | DeclarationNodeFactType;

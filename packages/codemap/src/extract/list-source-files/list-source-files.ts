@@ -14,6 +14,9 @@ export type SourceFileEntryType = {
 
     /** The file in the package's ts-morph project. */
     sourceFile: SourceFile;
+
+    /** The repository-relative path of the package folder the file was listed for, `.` for the root. Next.js routes are read from it. */
+    packagePath?: string;
 };
 
 /**
@@ -52,8 +55,18 @@ export function listSourceFiles(options: {
             entries.set(repoPath, sourceFile);
         }
     }
-    return [...entries.keys()].sort(compareCodeUnits).map((repoPath) => ({
-        path: repoPath,
-        sourceFile: entries.get(repoPath) as SourceFile,
-    }));
+    const packagePath = toRepoPath({
+        root: config.root,
+        filePath: sourcePackage.directory,
+    });
+    return [...entries.keys()].sort(compareCodeUnits).map((repoPath) => {
+        const entry: SourceFileEntryType = {
+            path: repoPath,
+            sourceFile: entries.get(repoPath) as SourceFile,
+        };
+        if (packagePath !== undefined) {
+            entry.packagePath = packagePath;
+        }
+        return entry;
+    });
 }

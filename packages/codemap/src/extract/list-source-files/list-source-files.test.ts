@@ -36,8 +36,11 @@ describe("listSourceFiles", () => {
         expect(await listShelf()).toEqual([
             "src/accounts/account.ts",
             "src/accounts/account.types.ts",
+            "src/app/(marketing)/about/page.tsx",
             "src/app/api/bookmarks/route.ts",
             "src/app/bookmarks/[id]/page.tsx",
+            "src/app/layout.tsx",
+            "src/bookmarks/bookmark-actions.ts",
             "src/bookmarks/bookmark-summary.ts",
             "src/bookmarks/bookmark.schema.ts",
             "src/bookmarks/bookmarks.controller.ts",
@@ -47,12 +50,14 @@ describe("listSourceFiles", () => {
             "src/bookmarks/list-bookmarks-query.dto.ts",
             "src/common/nest.ts",
             "src/components/bookmark-card.tsx",
+            "src/components/tag-list.tsx",
+            "src/hooks/use-bookmarks.ts",
             "src/search/search.ts",
             "src/status/status.controller.ts",
         ]);
     });
 
-    it("gives each path its ts-morph source file", async () => {
+    it("gives each path its ts-morph source file and its package folder", async () => {
         const config = await loadConfig({ configPath: shelfConfigPath });
         const sourcePackage = config.packages[0];
         if (sourcePackage === undefined) {
@@ -64,6 +69,7 @@ describe("listSourceFiles", () => {
             expect(entry.sourceFile.getFilePath().endsWith(entry.path)).toBe(
                 true,
             );
+            expect(entry.packagePath).toBe(".");
         }
     });
 
@@ -92,6 +98,7 @@ describe("listSourceFiles", () => {
             root: path.join(shelf, "src", "bookmarks"),
         }));
         expect(paths).toEqual([
+            "bookmark-actions.ts",
             "bookmark-summary.ts",
             "bookmark.schema.ts",
             "bookmarks.controller.ts",

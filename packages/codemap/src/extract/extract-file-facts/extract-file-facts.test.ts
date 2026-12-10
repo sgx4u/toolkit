@@ -304,11 +304,12 @@ describe("extractFileFacts on the Shelf fixture", () => {
             },
             {
                 id: "src/app/bookmarks/[id]/page.tsx#default",
-                kind: "function",
+                kind: "next-page",
                 line: 19,
                 exported: true,
-                params: [{ name: "{ params }", type: "BookmarkPageProps" }],
+                props: [{ name: "params", type: "Promise<{ id: string; }>" }],
                 returns: "Promise<React.JSX.Element>",
+                route: "/bookmarks/[id]",
             },
         ]);
     });
@@ -1030,6 +1031,239 @@ describe("extractFileFacts Nest facts edge cases", () => {
     });
 });
 
+describe("extractFileFacts React and Next.js facts on the Shelf fixture", () => {
+    function nodeOf(file: string, name: string): NodeFactType {
+        const node = factsOf(file).find(
+            (candidate) => candidate.id === `${file}#${name}`,
+        );
+        if (node === undefined) {
+            throw new Error(`No node ${name} in ${file}.`);
+        }
+        return node;
+    }
+
+    it("lists a component's props with type and optional, in place of its params", () => {
+        expect(
+            nodeOf("src/components/bookmark-card.tsx", "BookmarkCard"),
+        ).toEqual({
+            id: "src/components/bookmark-card.tsx#BookmarkCard",
+            kind: "react-component",
+            line: 9,
+            exported: true,
+            props: [
+                { name: "bookmark", type: "Bookmark" },
+                {
+                    name: "onRemove",
+                    type: "((id: string) => void) | undefined",
+                    optional: true,
+                },
+            ],
+            returns: "React.JSX.Element",
+        });
+    });
+
+    it("gives the props of a generic component the constraint of the type they use", () => {
+        expect(nodeOf("src/components/tag-list.tsx", "ItemList")).toMatchObject(
+            {
+                kind: "react-component",
+                generics: [{ name: "Item", constraint: "Bookmark" }],
+                props: [
+                    {
+                        name: "items",
+                        type: "readonly Item[]",
+                        constraint: "Bookmark",
+                    },
+                    {
+                        name: "renderItem",
+                        type: "(item: Item) => ReactNode",
+                        constraint: "Bookmark",
+                    },
+                ],
+            },
+        );
+    });
+
+    it("finds components wrapped in memo and forwardRef, and not a lower-case function that returns JSX", () => {
+        const kinds = factsOf("src/components/tag-list.tsx").map((node) => [
+            node.id.split("#")[1],
+            node.kind,
+        ]);
+        expect(kinds).toEqual([
+            [undefined, "file"],
+            ["TagListProps", "type"],
+            ["TagList", "react-component"],
+            ["SearchBoxProps", "type"],
+            ["SearchBox", "react-component"],
+            ["ItemListProps", "type"],
+            ["ItemList", "react-component"],
+            ["renderTag", "function"],
+        ]);
+        expect(nodeOf("src/components/tag-list.tsx", "TagList")).toMatchObject({
+            props: [{ name: "tags", type: "readonly string[]" }],
+        });
+        expect(
+            nodeOf("src/components/tag-list.tsx", "SearchBox"),
+        ).toMatchObject({
+            props: [
+                {
+                    name: "placeholder",
+                    type: "string | undefined",
+                    optional: true,
+                },
+            ],
+        });
+    });
+
+    it("makes a function named use plus a capital letter a hook", () => {
+        expect(nodeOf("src/hooks/use-bookmarks.ts", "useBookmarks")).toEqual(
+            expect.objectContaining({ kind: "hook", returns: "Bookmark[]" }),
+        );
+    });
+
+    it("gives a page and a layout their route, without a route group's folder", () => {
+        const routes = shelfFacts
+            .flatMap((fileFacts) => fileFacts.nodes)
+            .filter(
+                (node) =>
+                    node.kind === "next-page" || node.kind === "next-layout",
+            )
+            .map((node) =>
+                node.kind === "file" ? [] : [node.id, node.kind, node.route],
+            );
+        expect(routes).toEqual([
+            [
+                "src/app/(marketing)/about/page.tsx#default",
+                "next-page",
+                "/about",
+            ],
+            [
+                "src/app/bookmarks/[id]/page.tsx#default",
+                "next-page",
+                "/bookmarks/[id]",
+            ],
+            ["src/app/layout.tsx#default", "next-layout", "/"],
+        ]);
+    });
+
+    it("makes each HTTP method a route handler exports a next-route-handler with its path", () => {
+        expect(
+            factsOf("src/app/api/bookmarks/route.ts")
+                .slice(1)
+                .map((node) =>
+                    node.kind === "file" ? [] : [node.id, node.kind, node.http],
+                ),
+        ).toEqual([
+            [
+                "src/app/api/bookmarks/route.ts#GET",
+                "next-route-handler",
+                { method: "GET", path: "/api/bookmarks" },
+            ],
+            [
+                "src/app/api/bookmarks/route.ts#POST",
+                "next-route-handler",
+                { method: "POST", path: "/api/bookmarks" },
+            ],
+        ]);
+    });
+
+    it("marks a file that begins with use client or use server", () => {
+        const flagged = shelfFacts
+            .map((fileFacts) => fileFacts.nodes[0])
+            .filter(
+                (node) =>
+                    node?.kind === "file" &&
+                    (node.client !== undefined || node.server !== undefined),
+            );
+        expect(flagged).toEqual([
+            {
+                id: "src/app/(marketing)/about/page.tsx",
+                kind: "file",
+                line: 1,
+                client: true,
+            },
+            {
+                id: "src/bookmarks/bookmark-actions.ts",
+                kind: "file",
+                line: 1,
+                server: true,
+            },
+            {
+                id: "src/components/tag-list.tsx",
+                kind: "file",
+                line: 1,
+                client: true,
+            },
+        ]);
+    });
+
+    it("gives no component to a PascalCase function in a .ts file", () => {
+        expect(nodeOf("src/accounts/account.ts", "CurrentAccount").kind).toBe(
+            "function",
+        );
+        const components = shelfFacts
+            .filter((fileFacts) => fileFacts.file.endsWith(".ts"))
+            .flatMap((fileFacts) => fileFacts.nodes)
+            .filter((node) => node.kind === "react-component");
+        expect(components).toEqual([]);
+    });
+});
+
+describe("extractFileFacts React and Next.js edge cases", () => {
+    it("reads App Router routes from the package folder, not the repository root", () => {
+        const sourceFile = createInMemorySourceFile(
+            "export default function Page() { return null; }\n",
+            "/repo/apps/web/app/(shop)/cart/page.tsx",
+        );
+        const facts = extractFileFacts({
+            root: "/repo",
+            entry: {
+                path: "apps/web/app/(shop)/cart/page.tsx",
+                sourceFile,
+                packagePath: "apps/web",
+            },
+        });
+        expect(facts.nodes[1]).toMatchObject({
+            id: "apps/web/app/(shop)/cart/page.tsx#default",
+            kind: "next-page",
+            route: "/cart",
+        });
+        const outsideApp = extractFileFacts({
+            root: "/repo",
+            entry: {
+                path: "apps/web/app/(shop)/cart/page.tsx",
+                sourceFile,
+                packagePath: "apps/other",
+            },
+        });
+        expect(outsideApp.nodes[1]?.kind).toBe("function");
+    });
+
+    it("leaves a route file's non-method and unexported functions plain, and an arrow hook a hook", () => {
+        const sourceFile = createInMemorySourceFile(
+            [
+                "export async function GET(): Promise<Response> { return new Response(); }",
+                "async function POST(): Promise<Response> { return new Response(); }",
+                "export function helper(): number { return POST.length; }",
+                "export const useCount = (start: number): number => start;",
+                'export const dynamic = "force-static";',
+            ].join("\n"),
+            "/repo/app/route.ts",
+        );
+        const nodes = extractFileFacts({
+            root: "/repo",
+            entry: { path: "app/route.ts", sourceFile, packagePath: "." },
+        }).nodes.map((node) => [node.id, node.kind]);
+        expect(nodes).toEqual([
+            ["app/route.ts", "file"],
+            ["app/route.ts#GET", "next-route-handler"],
+            ["app/route.ts#POST", "function"],
+            ["app/route.ts#helper", "function"],
+            ["app/route.ts#useCount", "hook"],
+            ["app/route.ts#dynamic", "const"],
+        ]);
+    });
+});
+
 describe("extractFileFacts edges on the Shelf fixture", () => {
     const staticCall = (from: string, to: string): EdgeFactType => ({
         from,
@@ -1131,7 +1365,10 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
         // extract/T-005 changed it on purpose: it added Nest files and a
         // route to the fixture, and a Nest kind and decorators now enter
         // the factsHash of Nest classes and routes. Every node outside the
-        // Nest files kept the hash extract/T-003 wrote.
+        // Nest files kept the hash extract/T-003 wrote. extract/T-006 did the
+        // same for React and Next.js: it added files and a POST handler to
+        // the fixture, and the component, page and GET handler that gained
+        // a kind, props or a route changed their factsHash.
         const lines = shelfFacts.flatMap((fileFacts) => [
             `${fileFacts.file} ${fileFacts.fileHash}`,
             ...fileFacts.nodes.flatMap((node) =>
@@ -1140,9 +1377,9 @@ describe("extractFileFacts edges on the Shelf fixture", () => {
                     : [`${node.id} ${node.factsHash} ${node.bodyHash}`],
             ),
         ]);
-        expect(lines).toHaveLength(79);
+        expect(lines).toHaveLength(96);
         expect(shortHash(lines.sort(compareCodeUnits).join("\n"))).toBe(
-            "286f307eebad",
+            "661f543be9fe",
         );
     });
 
