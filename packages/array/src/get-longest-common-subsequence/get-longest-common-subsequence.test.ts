@@ -118,4 +118,16 @@ describe("getLongestCommonSubsequence shared prefix", () => {
             first.slice(1),
         );
     });
+
+    it("reads holes in a shared prefix and suffix as undefined", () => {
+        // eslint-disable-next-line no-sparse-arrays -- the holes are the input under test
+        const first = [, 1, 2, ,];
+        const result = getLongestCommonSubsequence({
+            first,
+            second: [undefined, 1, 3, undefined],
+        });
+        expect(result).toEqual([undefined, 1, undefined]);
+        expect(result?.every((_item, index) => index in result)).toBe(true);
+        expect(Object.keys(result ?? [])).toEqual(["0", "1", "2"]);
+    });
 });

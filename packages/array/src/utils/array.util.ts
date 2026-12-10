@@ -16,16 +16,16 @@ export function copyArray<Item>(array: readonly Item[]): Item[] {
  * @param array - The source array. It is not mutated.
  * @returns A new array.
  */
-export function copyRange({
+export function copyRange<Item>({
     array,
     start,
     end,
 }: {
-    array: readonly unknown[];
+    array: readonly Item[];
     start: number;
     end: number;
-}): unknown[] {
-    const result: unknown[] = [];
+}): Item[] {
+    const result: Item[] = [];
     for (let index = start; index < end; index += 1) {
         result.push(readItem({ array, index }));
     }

@@ -1,4 +1,5 @@
 import type { ArrayPatchType } from "../types/patch.type.js";
+import { copyRange } from "./array.util.js";
 import type { EqualsType } from "../types/equals.type.js";
 
 /**
@@ -22,7 +23,11 @@ export function longestCommonSubsequence<Item>({
     equals: EqualsType<Item>;
 }): Item[] {
     const middle = differingMiddle({ first, second, equals });
-    const result = first.slice(0, middle.prefixLength);
+    const result = copyRange({
+        array: first,
+        start: 0,
+        end: middle.prefixLength,
+    });
     const table = suffixLengths({
         first: middle.first,
         second: middle.second,
@@ -77,9 +82,9 @@ export function sequencePatch<Item>({
     const operations: Array<{
         type: ArrayPatchType<Item>["type"];
         item: Item;
-    }> = second
-        .slice(0, middle.prefixLength)
-        .map((item) => ({ type: "keep", item }));
+    }> = copyRange({ array: second, start: 0, end: middle.prefixLength }).map(
+        (item) => ({ type: "keep", item }),
+    );
     let row = 0;
     let column = 0;
     while (row < middle.first.length && column < middle.second.length) {
@@ -146,8 +151,17 @@ function differingMiddle<Item>({
     secondSuffix: readonly Item[];
 } {
     const prefixLength = commonPrefix({ first, second, equals }).length;
-    const firstRest = first.slice(prefixLength);
-    const secondRest = second.slice(prefixLength);
+    // copyRange reads holes as undefined; slice would keep them.
+    const firstRest = copyRange({
+        array: first,
+        start: prefixLength,
+        end: first.length,
+    });
+    const secondRest = copyRange({
+        array: second,
+        start: prefixLength,
+        end: second.length,
+    });
     const suffixLength = commonSuffix({
         first: firstRest,
         second: secondRest,
