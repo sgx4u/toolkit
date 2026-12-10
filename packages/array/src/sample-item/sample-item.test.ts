@@ -50,4 +50,23 @@ describe("sampleItem", () => {
             RangeError,
         );
     });
+
+    it("spreads seeded picks over every item for small seeds", () => {
+        const values = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const counts = Array.from({ length: 10 }, () => 0);
+        for (let seed = 1; seed <= 1000; seed += 1) {
+            const picked = sampleItem({ array: values, seed }) as number;
+            counts[picked] = (counts[picked] ?? 0) + 1;
+        }
+        for (const count of counts) {
+            expect(count).toBeGreaterThan(60);
+            expect(count).toBeLessThan(140);
+        }
+    });
+
+    it("rejects a random that returns NaN", () => {
+        expect(() =>
+            sampleItem({ array: [1, 2], random: () => Number.NaN }),
+        ).toThrow(RangeError);
+    });
 });

@@ -26,8 +26,8 @@ import { resolveRandom } from "../utils/random.util.js";
  * whose `array` is not an array, returns `undefined`.
  *
  * @returns A new array of `count` items, or `undefined` when there is no positive weight or `array` is not an array.
- * @throws {@link TypeError} When `weight` is not a property key or a function, when `count` is not a number, when `replacement` is not a boolean, or when `random` is present and is not a function.
- * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, or when `random` returns a number outside `[0, 1)`.
+ * @throws {@link TypeError} When `weight` is not a property key or a function, when `count` is not a number, when `replacement` is not a boolean, when `seed` is not a number, or when `random` is present and is not a function.
+ * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, or when `random` returns a value outside `[0, 1)`, `NaN` included.
  */
 export function sampleWeighted<Item>(
     sampleWeightedArguments: SampleWeightedArgumentsType<Item>,

@@ -87,4 +87,45 @@ describe("shuffleItems", () => {
             ),
         );
     });
+
+    it("gives different orders for seeds that differ only in sign, fraction or high bits", () => {
+        const values = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const order = (seed: number): string =>
+            shuffleItems({ array: values, seed })?.join(",") ?? "";
+        for (const [left, right] of [
+            [1.5, 2_147_483_649],
+            [-1, 4_294_967_295],
+            [0, 2 ** 32],
+            [0.5, -0.5],
+            [1e300, 0],
+        ] as const) {
+            expect(order(left)).not.toBe(order(right));
+        }
+    });
+
+    it("does not leave the first item last for every small seed", () => {
+        const values = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const lastItems = new Set<number | undefined>();
+        for (let seed = 1; seed <= 100; seed += 1) {
+            lastItems.add(shuffleItems({ array: values, seed })?.at(-1));
+        }
+        expect(lastItems.size).toBe(10);
+    });
+
+    it("rejects a random that returns NaN", () => {
+        expect(() =>
+            shuffleItems({ array: [1, 2, 3], random: () => Number.NaN }),
+        ).toThrow(
+            'shuffleItems: expected "random" to be a function that returns a number in [0, 1), but received NaN.',
+        );
+    });
+
+    it("rejects a seed that is not a number with TypeError", () => {
+        expect(() =>
+            shuffleItems({ array: [1, 2], seed: "5" as never }),
+        ).toThrow(TypeError);
+        expect(() => shuffleItems({ array: [1, 2], seed: Number.NaN })).toThrow(
+            RangeError,
+        );
+    });
 });
