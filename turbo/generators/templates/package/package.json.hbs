@@ -55,11 +55,13 @@
         "@sgx4u/eslint-config": "workspace:*",
         "@sgx4u/tsconfig": "workspace:*",
         "@sgx4u/tsdown-config": "workspace:*",
-        "@sgx4u/vitest-config": "workspace:*",{{#if (eq runtimeName "node")}}
-        "@types/node": "catalog:",{{/if}}
+        "@sgx4u/vitest-config": "workspace:*",
 {{#unless (eq packageKind "config")}}
         "@size-limit/preset-small-lib": "catalog:",
 {{/unless}}
+{{#if (eq runtimeName "node")}}
+        "@types/node": "catalog:",
+{{/if}}
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
 {{#unless (eq packageKind "config")}}

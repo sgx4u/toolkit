@@ -33,17 +33,6 @@ updated: 2026-12-10
 
 <br />
 
-<h2 id="table-of-contents">📑 Table of contents</h2>
-
-- [What it is](#what-it-is)
-- [Facts at a glance](#facts-at-a-glance)
-- [Invariants](#invariants)
-- [Main flows](#main-flows)
-- [Decisions](#decisions)
-- [Open questions](#open-questions)
-
-<br />
-
 <h2 id="what-it-is">🎯 What it is</h2>
 
 The toolkit is the `@sgx4u` monorepo of small, typed TypeScript packages that Subhajit publishes to npm and uses across his projects. Every package is a module of these docs; so far only `@sgx4u/codemap` has been moved into this layout, and the other packages are still described by their READMEs and [CONTRIBUTING.md](../../CONTRIBUTING.md) until they are migrated.

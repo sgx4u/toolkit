@@ -238,6 +238,13 @@ test("a generated manifest is valid for each kind and runtime", () => {
         assert.ok(
             manifest.devDependencies["@vitest/coverage-v8"] === "catalog:",
         );
+        // sherif rejects a manifest whose devDependencies are out of order.
+        const devDependencyNames = Object.keys(manifest.devDependencies);
+        assert.deepEqual(
+            devDependencyNames,
+            [...devDependencyNames].sort(),
+            `${answers.packageKind} ${answers.runtimeName}`,
+        );
 
         if (answers.packageKind === "config") {
             assert.equal(manifest.private, true);
