@@ -40,10 +40,12 @@ One binary, `codemap`, with focused subcommands, and a repository that uses only
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/codemap/src/cli/      run-cli, the command registry, one file per command   cli/T-001, extract/T-003, notes/T-002, notes/T-004, graph/T-003, docs/T-001, docs/T-003, cli/T-003
-packages/codemap/src/config/   loadConfig, the Zod schema, schema/config.json        cli/T-002
-packages/codemap/src/init/     init                                                  cli/T-003
-packages/codemap/package.json  the `codemap` bin, exports, scripts                   cli/T-001
+packages/codemap/src/cli/run-cli/           runCli: help, version, dispatch, exit codes            cli/T-001
+packages/codemap/src/cli/command-registry/  the command registry; each command is added here       cli/T-001, extract/T-003, notes/T-002, notes/T-004, graph/T-003, docs/T-001, docs/T-003, cli/T-003
+packages/codemap/src/cli/bin/               the `codemap` bin entry, built as dist/cli.js          cli/T-001
+packages/codemap/src/config/                loadConfig, the Zod schema, schema/config.json         cli/T-002
+packages/codemap/src/init/                  init                                                   cli/T-003
+packages/codemap/package.json               the `codemap` bin, exports, scripts                    cli/T-001
 ```
 
 <br />
