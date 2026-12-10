@@ -1,0 +1,589 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+import { loadConfig } from "../../index.js";
+import { createProject } from "../create-project/create-project.js";
+import { listSourceFiles } from "../list-source-files/list-source-files.js";
+import {
+    createInMemorySourceFile,
+    createInMemorySourceFiles,
+} from "../../../test/in-memory-source-files.js";
+import { extractFileFacts } from "./extract-file-facts.js";
+import type { FileFactsType, NodeFactType } from "./extract-file-facts.type.js";
+
+const shelf = fileURLToPath(
+    new URL("../../../test/fixtures/shelf/", import.meta.url),
+);
+
+let shelfFacts: FileFactsType[] = [];
+
+beforeAll(async () => {
+    const config = await loadConfig({
+        configPath: path.join(shelf, "docs", "graph", "codemap.config.json"),
+    });
+    const sourcePackage = config.packages[0];
+    if (sourcePackage === undefined) {
+        throw new Error("The Shelf config has one package.");
+    }
+    const project = createProject({ config, sourcePackage });
+    shelfFacts = listSourceFiles({ config, sourcePackage, project }).map(
+        (entry) => extractFileFacts({ root: config.root, entry }),
+    );
+});
+
+function factsOf(file: string): NodeFactType[] {
+    const facts = shelfFacts.find((fileFacts) => fileFacts.file === file);
+    if (facts === undefined) {
+        throw new Error(`No facts for ${file}.`);
+    }
+    return facts.nodes;
+}
+
+function extractText(text: string): NodeFactType[] {
+    const sourceFile = createInMemorySourceFile(text);
+    return extractFileFacts({
+        root: "/repo",
+        entry: { path: "src/subject.ts", sourceFile },
+    }).nodes;
+}
+
+function collectStrings(value: unknown): string[] {
+    if (typeof value === "string") {
+        return [value];
+    }
+    if (Array.isArray(value)) {
+        return value.flatMap(collectStrings);
+    }
+    if (typeof value === "object" && value !== null) {
+        return Object.values(value).flatMap(collectStrings);
+    }
+    return [];
+}
+
+describe("extractFileFacts on the Shelf fixture", () => {
+    it("reads every declaration kind of search.ts with exact facts", () => {
+        expect(factsOf("src/search/search.ts")).toEqual([
+            { id: "src/search/search.ts", kind: "file", line: 1 },
+            {
+                id: "src/search/search.ts#SearchMode",
+                kind: "type",
+                line: 4,
+                exported: true,
+            },
+            {
+                id: "src/search/search.ts#toWords",
+                kind: "function",
+                line: 10,
+                exported: true,
+                params: [{ name: "query", type: "string" }],
+                returns: "string[]",
+            },
+            {
+                id: "src/search/search.ts#matchesWords",
+                kind: "function",
+                line: 18,
+                exported: true,
+                params: [
+                    { name: "bookmark", type: "Bookmark" },
+                    { name: "words", type: "readonly string[]" },
+                    { name: "mode", type: "SearchMode", optional: true },
+                ],
+                returns: "boolean",
+            },
+            {
+                id: "src/search/search.ts#rankBy",
+                kind: "function",
+                line: 30,
+                exported: true,
+                params: [
+                    { name: "items", type: "readonly Item[]" },
+                    { name: "score", type: "(item: Item) => number" },
+                ],
+                returns: "Item[]",
+                generics: [
+                    { name: "Item", constraint: "Bookmark" },
+                    { name: "Score", default: "number" },
+                ],
+            },
+            {
+                id: "src/search/search.ts#findByTag",
+                kind: "function",
+                line: 45,
+                exported: true,
+                params: [
+                    { name: "bookmarks", type: "readonly Bookmark[]" },
+                    { name: "tag", type: "string" },
+                ],
+                returns: "Bookmark[]",
+                overloads: 2,
+            },
+            {
+                id: "src/search/search.ts#DEFAULT_LIMIT",
+                kind: "const",
+                line: 55,
+                exported: false,
+                type: "number",
+            },
+            {
+                id: "src/search/search.ts#SearchIndex",
+                kind: "class",
+                line: 58,
+                exported: true,
+                generics: [
+                    {
+                        name: "Item",
+                        constraint: "Bookmark",
+                        default: "Bookmark",
+                    },
+                ],
+            },
+            {
+                id: "src/search/search.ts#SearchIndex.constructor",
+                kind: "method",
+                line: 64,
+                exported: true,
+                params: [
+                    {
+                        name: "initial",
+                        type: "readonly Item[]",
+                        optional: true,
+                    },
+                    { name: "extra", type: "Item[]", rest: true },
+                ],
+            },
+            {
+                id: "src/search/search.ts#SearchIndex.size",
+                kind: "method",
+                line: 68,
+                exported: true,
+                accessor: "get",
+                returns: "number",
+            },
+            {
+                id: "src/search/search.ts#SearchIndex.limit",
+                kind: "method",
+                line: 72,
+                exported: true,
+                accessor: "get-set",
+                returns: "number",
+                params: [{ name: "value", type: "number" }],
+            },
+            {
+                id: "src/search/search.ts#SearchIndex.search",
+                kind: "method",
+                line: 80,
+                exported: true,
+                params: [
+                    { name: "query", type: "string" },
+                    {
+                        name: "mode",
+                        type: "SearchMode | undefined",
+                        optional: true,
+                    },
+                ],
+                returns: "Item[]",
+            },
+            {
+                id: "src/search/search.ts#SearchIndex.fromPage",
+                kind: "method",
+                line: 86,
+                exported: true,
+                params: [{ name: "{ items }", type: "{ items: Bookmark[]; }" }],
+                returns: "SearchIndex<Bookmark>",
+                static: true,
+            },
+            {
+                id: "src/search/search.ts#SearchIndex.reset",
+                kind: "method",
+                line: 90,
+                exported: true,
+                params: [],
+                returns: "void",
+                visibility: "protected",
+            },
+        ]);
+    });
+
+    it("reads the service's methods, including a private one", () => {
+        expect(factsOf("src/bookmarks/bookmarks.service.ts")).toContainEqual({
+            id: "src/bookmarks/bookmarks.service.ts#BookmarksService.find",
+            kind: "method",
+            line: 64,
+            exported: true,
+            params: [
+                { name: "account", type: "Account" },
+                { name: "id", type: "string" },
+            ],
+            returns: "Bookmark",
+            visibility: "private",
+        });
+    });
+
+    it("keys a page's default export as #default, beside its local declarations", () => {
+        expect(factsOf("src/app/bookmarks/[id]/page.tsx")).toEqual([
+            { id: "src/app/bookmarks/[id]/page.tsx", kind: "file", line: 1 },
+            {
+                id: "src/app/bookmarks/[id]/page.tsx#BookmarkPageProps",
+                kind: "type",
+                line: 4,
+                exported: false,
+            },
+            {
+                id: "src/app/bookmarks/[id]/page.tsx#loadBookmark",
+                kind: "function",
+                line: 8,
+                exported: false,
+                params: [{ name: "id", type: "string" }],
+                returns: "Promise<Bookmark>",
+            },
+            {
+                id: "src/app/bookmarks/[id]/page.tsx#default",
+                kind: "function",
+                line: 19,
+                exported: true,
+                params: [{ name: "{ params }", type: "BookmarkPageProps" }],
+                returns: "Promise<React.JSX.Element>",
+            },
+        ]);
+    });
+
+    it("gives a barrel one file node with its re-exports keyed by their definition, aliases included", () => {
+        expect(factsOf("src/bookmarks/index.ts")).toEqual([
+            {
+                id: "src/bookmarks/index.ts",
+                kind: "file",
+                line: 1,
+                reexports: [
+                    "src/bookmarks/bookmark.schema.ts#Bookmark",
+                    "src/bookmarks/bookmark.schema.ts#Page",
+                    "src/bookmarks/bookmarks.module.ts#BookmarksModule",
+                    "src/bookmarks/bookmarks.service.ts#BookmarksService",
+                    "src/components/bookmark-card.tsx#BookmarkCard",
+                    "src/search/search.ts#SearchIndex",
+                    "src/search/search.ts#SearchMode",
+                    "src/search/search.ts#findByTag",
+                    "src/search/search.ts#matchesWords",
+                    "src/search/search.ts#rankBy",
+                    "src/search/search.ts#toWords",
+                ],
+            },
+        ]);
+    });
+
+    it("writes type text without import() and at most 160 characters", () => {
+        const strings = shelfFacts.flatMap(collectStrings);
+        expect(strings.length).toBeGreaterThan(100);
+        for (const value of strings) {
+            expect(value).not.toContain("import(");
+            expect(value.length).toBeLessThanOrEqual(160);
+        }
+    });
+
+    it("holds no source code: no value contains a function body from the fixture", () => {
+        const bodies = shelfFacts.flatMap((fileFacts) => {
+            const text = readFileSync(path.join(shelf, fileFacts.file), "utf8");
+            return [
+                ...text.matchAll(
+                    /\{\s*(return\b[^\n;]*;|const\b[^\n;]*;|throw\b[^\n;]*;)/g,
+                ),
+            ].map((match) => match[1] ?? "");
+        });
+        expect(bodies.length).toBeGreaterThan(10);
+        const strings = shelfFacts.flatMap(collectStrings);
+        for (const value of strings) {
+            for (const body of bodies) {
+                expect(value).not.toContain(body);
+            }
+            expect(value).not.toMatch(/\{\s*(return|const|let|throw|if)\b/);
+        }
+    });
+});
+
+describe("extractFileFacts edge cases", () => {
+    it("flags unresolved return, parameter and constant types instead of printing a silent any", () => {
+        expect(
+            extractText(
+                [
+                    'import type { Missing } from "not-installed";',
+                    "export function load(value: Missing): Missing { return value; }",
+                    "export const current: Missing = undefined as never;",
+                ].join("\n"),
+            ).slice(1),
+        ).toEqual([
+            {
+                id: "src/subject.ts#load",
+                kind: "function",
+                line: 2,
+                exported: true,
+                params: [{ name: "value", type: "Missing", unresolved: true }],
+                returns: "Missing",
+                returnsUnresolved: true,
+            },
+            {
+                id: "src/subject.ts#current",
+                kind: "const",
+                line: 3,
+                exported: true,
+                type: "Missing",
+                typeUnresolved: true,
+            },
+        ]);
+    });
+
+    it("reads `export default` of an arrow function, and skips other default expressions", () => {
+        expect(
+            extractText(
+                "export default <Value,>(value: Value): Value[] => [value];",
+            ).slice(1),
+        ).toEqual([
+            {
+                id: "src/subject.ts#default",
+                kind: "function",
+                line: 1,
+                exported: true,
+                params: [{ name: "value", type: "Value" }],
+                returns: "Value[]",
+                generics: [{ name: "Value" }],
+            },
+        ]);
+        expect(extractText("export default 42;")).toHaveLength(1);
+        expect(extractText("const value = 1;\nexport = value;")).toEqual([
+            { id: "src/subject.ts", kind: "file", line: 1 },
+            {
+                id: "src/subject.ts#value",
+                kind: "const",
+                line: 1,
+                exported: false,
+                type: "number",
+            },
+        ]);
+    });
+
+    it("reads a function expression const with generics, and skips let, destructured and other statements", () => {
+        expect(
+            extractText(
+                [
+                    "export const wrap = function <Item>(item: Item): Item[] { return [item]; };",
+                    "export let counter = 0;",
+                    "export const { a, b } = { a: 1, b: 2 };",
+                    "console.log(counter);",
+                ].join("\n"),
+            ).slice(1),
+        ).toEqual([
+            {
+                id: "src/subject.ts#wrap",
+                kind: "function",
+                line: 1,
+                exported: true,
+                params: [{ name: "item", type: "Item" }],
+                returns: "Item[]",
+                generics: [{ name: "Item" }],
+            },
+        ]);
+    });
+
+    it("merges a setter written before its getter, keys static accessors apart, and reads overloaded constructors and methods once, at the implementation's line", () => {
+        expect(
+            extractText(
+                [
+                    "class Store {",
+                    "    constructor(name: string);",
+                    "    constructor(name: string, size?: number) {}",
+                    "    set limit(value: number) {}",
+                    "    get limit(): number { return 1; }",
+                    "    static get limit(): string { return 'x'; }",
+                    "    private static set mode(value: boolean) {}",
+                    "    find(id: string): string;",
+                    "    find(id: number): string;",
+                    "    find(id: string | number): string { return String(id); }",
+                    "    label = 'store';",
+                    "}",
+                ].join("\n"),
+            ).slice(1),
+        ).toEqual([
+            {
+                id: "src/subject.ts#Store",
+                kind: "class",
+                line: 1,
+                exported: false,
+            },
+            {
+                id: "src/subject.ts#Store.constructor",
+                kind: "method",
+                line: 3,
+                exported: false,
+                params: [{ name: "name", type: "string" }],
+                overloads: 1,
+            },
+            {
+                id: "src/subject.ts#Store.limit",
+                kind: "method",
+                line: 4,
+                exported: false,
+                accessor: "get-set",
+                params: [{ name: "value", type: "number" }],
+                returns: "number",
+            },
+            {
+                id: "src/subject.ts#Store.limit",
+                kind: "method",
+                line: 6,
+                exported: false,
+                static: true,
+                accessor: "get",
+                returns: "string",
+            },
+            {
+                id: "src/subject.ts#Store.mode",
+                kind: "method",
+                line: 7,
+                exported: false,
+                static: true,
+                visibility: "private",
+                accessor: "set",
+                params: [{ name: "value", type: "boolean" }],
+            },
+            {
+                id: "src/subject.ts#Store.find",
+                kind: "method",
+                line: 10,
+                exported: false,
+                params: [{ name: "id", type: "string" }],
+                returns: "string",
+                overloads: 2,
+            },
+        ]);
+    });
+
+    it("reads generics on interfaces and type aliases, and none on enums", () => {
+        expect(
+            extractText(
+                [
+                    "export interface Box<Value extends object> {}",
+                    "export type Pair<Left, Right = Left> = [Left, Right];",
+                    "export const enum Mode { On }",
+                ].join("\n"),
+            ).slice(1),
+        ).toEqual([
+            {
+                id: "src/subject.ts#Box",
+                kind: "type",
+                line: 1,
+                exported: true,
+                generics: [{ name: "Value", constraint: "object" }],
+            },
+            {
+                id: "src/subject.ts#Pair",
+                kind: "type",
+                line: 2,
+                exported: true,
+                generics: [
+                    { name: "Left" },
+                    { name: "Right", default: "Left" },
+                ],
+            },
+            {
+                id: "src/subject.ts#Mode",
+                kind: "type",
+                line: 3,
+                exported: true,
+            },
+        ]);
+    });
+
+    it("reads a declare function or an abstract method once, from its first signature", () => {
+        expect(
+            extractText(
+                [
+                    "export declare function ambient(value: string): void;",
+                    "export declare function pair(value: string): string;",
+                    "export declare function pair(value: number): number;",
+                    "export abstract class Shape {",
+                    "    abstract area(): number;",
+                    "}",
+                ].join("\n"),
+            ).slice(1),
+        ).toEqual([
+            {
+                id: "src/subject.ts#ambient",
+                kind: "function",
+                line: 1,
+                exported: true,
+                params: [{ name: "value", type: "string" }],
+                returns: "void",
+            },
+            {
+                id: "src/subject.ts#pair",
+                kind: "function",
+                line: 2,
+                exported: true,
+                params: [{ name: "value", type: "string" }],
+                returns: "string",
+                overloads: 2,
+            },
+            {
+                id: "src/subject.ts#Shape",
+                kind: "class",
+                line: 4,
+                exported: true,
+            },
+            {
+                id: "src/subject.ts#Shape.area",
+                kind: "method",
+                line: 5,
+                exported: true,
+                params: [],
+                returns: "number",
+            },
+        ]);
+    });
+
+    it("leaves re-exports from a dependency out of the file node", () => {
+        const [, , sourceFile] = createInMemorySourceFiles({
+            "/repo/node_modules/dep/index.ts": "export function shared() {}",
+            "/repo/src/local.ts": "export const local = 1;",
+            "/repo/src/subject.ts":
+                'export { shared } from "../node_modules/dep/index";\nexport { local } from "./local";',
+        });
+        if (sourceFile === undefined) {
+            throw new Error("Three files were created.");
+        }
+        expect(
+            extractFileFacts({
+                root: "/repo",
+                entry: { path: "src/subject.ts", sourceFile },
+            }).nodes,
+        ).toEqual([
+            {
+                id: "src/subject.ts",
+                kind: "file",
+                line: 1,
+                reexports: ["src/local.ts#local"],
+            },
+        ]);
+    });
+
+    it("throws when a declaration has no id", () => {
+        const sourceFile = createInMemorySourceFile(
+            "export function lost() {}",
+            "/elsewhere/subject.ts",
+        );
+        expect(() =>
+            extractFileFacts({
+                root: "/repo",
+                entry: { path: "src/subject.ts", sourceFile },
+            }),
+        ).toThrow("No node id for a function at line 1");
+    });
+
+    it("treats a node as exported when it is in the file's exported declarations", () => {
+        const nodes = extractText(
+            "function helper() {}\nexport { helper as publicHelper };",
+        );
+        expect(nodes[1]).toMatchObject({
+            id: "src/subject.ts#helper",
+            exported: true,
+        });
+    });
+});

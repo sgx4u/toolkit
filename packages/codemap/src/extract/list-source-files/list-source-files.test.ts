@@ -45,6 +45,7 @@ describe("listSourceFiles", () => {
             "src/bookmarks/index.ts",
             "src/common/nest.ts",
             "src/components/bookmark-card.tsx",
+            "src/search/search.ts",
         ]);
     });
 
