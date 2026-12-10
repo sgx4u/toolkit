@@ -138,4 +138,52 @@ describe("binItems validation and edge cases", () => {
         });
         expect(bins?.[0]?.items).toEqual([0.9999999999999999]);
     });
+
+    function expectItemsWithinTheirBins(
+        bins: ReturnType<typeof binItems<number>>,
+    ): void {
+        const list = bins ?? [];
+        list.forEach((bin, index) => {
+            const isLast = index === list.length - 1;
+            for (const item of bin.items) {
+                expect(item).toBeGreaterThanOrEqual(bin.start);
+                if (isLast) {
+                    expect(item).toBeLessThanOrEqual(bin.end);
+                } else {
+                    expect(item).toBeLessThan(bin.end);
+                }
+            }
+        });
+    }
+
+    it("puts a value on a rounded edge in the bin that starts there", () => {
+        const bins = binItems({ array: [0, 0.6, 10], binWidth: 0.1 });
+        expectItemsWithinTheirBins(bins);
+        bins?.slice(1).forEach((bin, index) => {
+            expect(bin.start).toBe(bins[index]?.end);
+        });
+
+        expectItemsWithinTheirBins(
+            binItems({ array: [0, 2.4, 10], binCount: 25 }),
+        );
+    });
+
+    it("does not add a bin for a span a rounding error over whole bins", () => {
+        const bins = binItems({ array: [0, 0.1 + 0.2], binWidth: 0.1 });
+        expect(bins).toHaveLength(3);
+        expect(bins?.[2]?.items).toEqual([0.1 + 0.2]);
+        expectItemsWithinTheirBins(bins);
+    });
+
+    it("keeps every item within its bin's edges", () => {
+        for (const width of [0.1, 0.3, 0.7, 1.1]) {
+            const array = Array.from({ length: 101 }, (_, index) => index / 10);
+            expectItemsWithinTheirBins(binItems({ array, binWidth: width }));
+        }
+
+        for (const binCount of [3, 7, 13, 25]) {
+            const array = Array.from({ length: 101 }, (_, index) => index / 10);
+            expectItemsWithinTheirBins(binItems({ array, binCount }));
+        }
+    });
 });

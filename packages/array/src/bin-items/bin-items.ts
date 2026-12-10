@@ -21,7 +21,9 @@ import {
  * When the span is 0 and `binCount` is set, the width is 1, so every value
  * falls in the first bin and the extra bins follow. When `binWidth` is set,
  * the number of bins is 1 when the span is 0 and otherwise
- * `Math.ceil(span / binWidth)`.
+ * `Math.ceil(span / binWidth)`, except that a ratio within a rounding
+ * error of a whole number counts as that number. Each bin ends exactly
+ * where the next one starts.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
@@ -233,7 +235,7 @@ function buildBins({
             end,
             width: planned.width,
             binCount: planned.bins.length,
-            span,
+            bins: planned.bins,
         });
         if (index === undefined) {
             continue;
@@ -270,7 +272,10 @@ function planBins({
     let extendLast: boolean;
     if (requestedWidth !== undefined) {
         width = requestedWidth;
-        binCount = span === 0 ? 1 : Math.ceil(span / requestedWidth);
+        // A ratio a rounding error over a whole number, such as
+        // 0.30000000000000004 / 0.1, counts as that number.
+        binCount =
+            span === 0 ? 1 : Math.ceil((span / requestedWidth) * (1 - 1e-9));
         extendLast = span !== 0;
     } else {
         binCount = requestedCount as number;
@@ -292,16 +297,17 @@ function planBins({
         });
     }
 
+    // Each bin ends where the next one starts, so the edges have no gap
+    // even when `start + index * width` rounds. The last bin reaches at
+    // least `end`, so the largest value is inside its edges.
     const bins: HistogramBinType<unknown>[] = [];
-    for (let index = 0; index < binCount; index += 1) {
-        const binStart = start + index * width;
-        const isLast = index === binCount - 1;
-        let binEnd = binStart + width;
-        if (isLast && !extendLast) {
-            binEnd = end;
-        }
+    let binStart = start;
+    for (let index = 1; index <= binCount; index += 1) {
+        let binEnd = start + index * width;
+        if (index === binCount && !(extendLast && binEnd > end)) binEnd = end;
 
         bins.push({ start: binStart, end: binEnd, count: 0, items: [] });
+        binStart = binEnd;
     }
 
     return { bins, width };
@@ -316,22 +322,25 @@ function indexForValue({
     end,
     width,
     binCount,
-    span,
+    bins,
 }: {
     value: number;
     start: number;
     end: number;
     width: number;
     binCount: number;
-    span: number;
+    bins: readonly HistogramBinType<unknown>[];
 }): number | undefined {
     if (value < start || value > end) return undefined;
-    if (span === 0) return 0;
-    if (value === end) return binCount - 1;
 
-    const index = Math.floor((value - start) / width);
-    if (index <= 0) return 0;
-    if (index >= binCount) return binCount - 1;
+    const index = Math.min(Math.floor((value - start) / width), binCount - 1);
+
+    // The division can round one bin across an edge, so settle on the
+    // stored edges. The first bin starts at `start`, so a step down never
+    // leaves the range.
+    const bin = bins[index] as HistogramBinType<unknown>;
+    if (value < bin.start) return index - 1;
+    if (value >= bin.end && index < binCount - 1) return index + 1;
 
     return index;
 }
