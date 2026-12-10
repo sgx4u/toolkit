@@ -268,19 +268,12 @@ test("a generated manifest is valid for each kind and runtime", () => {
         assert.deepEqual(manifest.engines, { node: ">=22.12" });
         assert.equal(
             manifest.scripts["check:package"],
-            "publint && attw --pack . && size-limit",
+            "publint && attw --pack . && size-limit --config ./size-limit.config.js",
         );
         assert.equal(manifest.exports["."].import.types, "./dist/index.d.ts");
         assert.equal(manifest.exports["."].require.types, "./dist/index.d.cts");
-        assert.deepEqual(
-            manifest["size-limit"].map((entry) => entry.name),
-            ["packageIdentifier", "root"],
-        );
-        assert.ok(
-            manifest["size-limit"].every(
-                (entry) => entry.limit === "0.5 kB" && entry.brotli === true,
-            ),
-        );
+        // The size budget lives in size-limit.config.js, not in the manifest.
+        assert.equal(manifest["size-limit"], undefined);
         assert.equal(manifest.devDependencies["size-limit"], "catalog:");
         assert.equal(
             manifest.devDependencies["@size-limit/preset-small-lib"],
@@ -292,4 +285,47 @@ test("a generated manifest is valid for each kind and runtime", () => {
             assert.equal(manifest.devDependencies["@types/node"], undefined);
         }
     }
+});
+
+test("a generated library declares its size budget in size-limit.config.js", async () => {
+    // The template has no handlebars tokens, so it is the config file itself.
+    const template = readFileSync(
+        fileURLToPath(
+            new URL(
+                "../turbo/generators/templates/library/size-limit.config.js.hbs",
+                import.meta.url,
+            ),
+        ),
+        "utf8",
+    );
+    assert.doesNotMatch(template, /\{\{/);
+    const config = await import(
+        `data:text/javascript,${encodeURIComponent(template)}`
+    );
+    assert.deepEqual(
+        config.default.map((entry) => entry.name),
+        ["packageIdentifier", "root"],
+    );
+    assert.ok(
+        config.default.every(
+            (entry) => entry.limit === "0.5 kB" && entry.brotli === true,
+        ),
+    );
+
+    // The generator adds that file for a library only, because a private
+    // config preset has no size budget.
+    const generator = readFileSync(
+        fileURLToPath(
+            new URL("../turbo/generators/config.ts", import.meta.url),
+        ),
+        "utf8",
+    );
+    assert.match(
+        generator,
+        /path: "\{\{ turbo\.paths\.root \}\}\/\{\{ packageDirectory \}\}\/size-limit\.config\.js"/,
+    );
+    assert.match(
+        generator,
+        /templateFile: "templates\/library\/size-limit\.config\.js\.hbs"/,
+    );
 });

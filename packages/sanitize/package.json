@@ -39,7 +39,7 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
-        "check:package": "publint && attw --pack . --profile node16 && size-limit"
+        "check:package": "publint && attw --pack . --profile node16 && size-limit --config ./size-limit.config.js"
     },
     "dependencies": {
         "@sgx4u/string": "workspace:^"
@@ -71,34 +71,5 @@
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "engines": {
         "node": ">=22.12"
-    },
-    "size-limit": [
-        {
-            "name": "sanitizeHTML",
-            "path": "dist/index.js",
-            "import": "{ sanitizeHTML }",
-            "limit": "22.34 kB",
-            "brotli": true
-        },
-        {
-            "name": "createSanitizer",
-            "path": "dist/index.js",
-            "import": "{ createSanitizer }",
-            "limit": "22.37 kB",
-            "brotli": true
-        },
-        {
-            "name": "defaultSanitizerConfig",
-            "path": "dist/index.js",
-            "import": "{ defaultSanitizerConfig }",
-            "limit": "0.65 kB",
-            "brotli": true
-        },
-        {
-            "name": "root",
-            "path": "dist/index.js",
-            "limit": "22.39 kB",
-            "brotli": true
-        }
-    ]
+    }
 }
