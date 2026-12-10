@@ -4,7 +4,7 @@ import type {
     ModuleEntryFactType,
     ModuleFactType,
 } from "../../extract-file-facts/extract-file-facts.type.js";
-import { formatTypeText } from "../../format-type-text/format-type-text.js";
+import { formatWithoutFunctions } from "../../format-without-functions/format-without-functions.js";
 import { readNestDecoratorName } from "../read-nest-decorator/read-nest-decorator.js";
 import { resolveClassId } from "../resolve-class-id/resolve-class-id.js";
 
@@ -20,7 +20,7 @@ const MODULE_LISTS = [
  * The lists a `@Module()` decorator declares, each entry as the id of the
  * class it names when that class is on the map, otherwise as its text with
  * `unresolved: true` (a provider object, `forRoot()`, `forwardRef()`, or a
- * class from a package).
+ * class from a package), with any function in it replaced by `(…) => …`.
  *
  * Only an object literal argument is read; a module whose options come
  * from a variable gets an empty fact.
@@ -62,7 +62,7 @@ export function readModule(options: {
                     : undefined;
                 return id === undefined
                     ? {
-                          text: formatTypeText(element.getText()),
+                          text: formatWithoutFunctions(element),
                           unresolved: true,
                       }
                     : { id };
