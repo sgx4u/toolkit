@@ -110,6 +110,32 @@ export type FileFactsType = {
     /** Hash of every token of the file, after line endings are normalised. */
     fileHash: string;
 
+    /** Import, re-export and call edges owned by this file, sorted and de-duplicated. */
+    edges: EdgeFactType[];
+
+    /** Calls the type checker could not tie to a declaration; written only when above zero. */
+    unresolvedCalls?: number;
+
     /** The `file` node first, then each declaration in source order. */
     nodes: NodeFactType[];
+};
+
+/** How two nodes are linked. */
+export type EdgeRelationType = "imports" | "reexports" | "calls";
+
+/** One edge: a file importing or re-exporting a file, or a declaration calling a declaration. */
+export type EdgeFactType = {
+    /** The id of the importing file, or of the calling declaration (the file id for a top-level call). */
+    from: string;
+
+    /** The id of the imported file, or of the called declaration. */
+    to: string;
+
+    rel: EdgeRelationType;
+
+    /** On an import or re-export edge, when every import between the two files is `import type`. */
+    typeOnly?: true;
+
+    /** On a call edge: `static`, resolved by the type checker. */
+    confidence?: "static";
 };

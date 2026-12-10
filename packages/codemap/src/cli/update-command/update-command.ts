@@ -2,6 +2,7 @@ import { loadConfig } from "../../config/load-config/load-config.js";
 import { createProject } from "../../extract/create-project/create-project.js";
 import { extractFileFacts } from "../../extract/extract-file-facts/extract-file-facts.js";
 import { listSourceFiles } from "../../extract/list-source-files/list-source-files.js";
+import type { SourceFileEntryType } from "../../extract/list-source-files/list-source-files.js";
 import { removeStaleFacts } from "../../facts/remove-stale-facts/remove-stale-facts.js";
 import { toFactsFilePath } from "../../facts/to-facts-file-path/to-facts-file-path.js";
 import { writeFactsFile } from "../../facts/write-facts-file/write-facts-file.js";
@@ -33,8 +34,8 @@ export async function runUpdateCommand(
     }
     const config = await loadConfig({ configPath });
     const factsDirectory = config.out.facts;
-    const written = new Set<string>();
-    const counts = { written: 0, kept: 0 };
+    // List every package first, so edges can point only at listed files.
+    const entries = new Map<string, SourceFileEntryType>();
     for (const sourcePackage of config.packages) {
         const project = createProject({ config, sourcePackage });
         for (const entry of listSourceFiles({
@@ -42,17 +43,22 @@ export async function runUpdateCommand(
             sourcePackage,
             project,
         })) {
-            const factsFilePath = toFactsFilePath({
-                factsDirectory,
-                file: entry.path,
-            });
-            if (written.has(factsFilePath)) {
-                continue;
+            if (!entries.has(entry.path)) {
+                entries.set(entry.path, entry);
             }
-            written.add(factsFilePath);
-            const facts = extractFileFacts({ root: config.root, entry });
-            counts[await writeFactsFile({ factsDirectory, facts })] += 1;
         }
+    }
+    const sourcePaths: ReadonlySet<string> = new Set(entries.keys());
+    const written = new Set<string>();
+    const counts = { written: 0, kept: 0 };
+    for (const entry of entries.values()) {
+        written.add(toFactsFilePath({ factsDirectory, file: entry.path }));
+        const facts = extractFileFacts({
+            root: config.root,
+            entry,
+            sourcePaths,
+        });
+        counts[await writeFactsFile({ factsDirectory, facts })] += 1;
     }
     const removed = await removeStaleFacts({ factsDirectory, keep: written });
     stdout.write(

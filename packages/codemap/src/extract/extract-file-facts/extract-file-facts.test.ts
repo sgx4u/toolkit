@@ -9,8 +9,14 @@ import {
     createInMemorySourceFile,
     createInMemorySourceFiles,
 } from "../../../test/in-memory-source-files.js";
+import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
+import { shortHash } from "../../utils/short-hash.util.js";
 import { extractFileFacts } from "./extract-file-facts.js";
-import type { FileFactsType, NodeFactType } from "./extract-file-facts.type.js";
+import type {
+    EdgeFactType,
+    FileFactsType,
+    NodeFactType,
+} from "./extract-file-facts.type.js";
 
 const shelf = fileURLToPath(
     new URL("../../../test/fixtures/shelf/", import.meta.url),
@@ -18,7 +24,10 @@ const shelf = fileURLToPath(
 
 let shelfFacts: FileFactsType[] = [];
 
-beforeAll(async () => {
+/** Extracts every Shelf file from a fresh project, in the given file order. */
+async function extractShelf(
+    order: (paths: string[]) => string[] = (paths) => paths,
+): Promise<FileFactsType[]> {
     const config = await loadConfig({
         configPath: path.join(shelf, "docs", "graph", "codemap.config.json"),
     });
@@ -27,17 +36,32 @@ beforeAll(async () => {
         throw new Error("The Shelf config has one package.");
     }
     const project = createProject({ config, sourcePackage });
-    shelfFacts = listSourceFiles({ config, sourcePackage, project }).map(
-        (entry) => extractFileFacts({ root: config.root, entry }),
+    const entries = listSourceFiles({ config, sourcePackage, project });
+    const sourcePaths = new Set(entries.map((entry) => entry.path));
+    const byPath = new Map(entries.map((entry) => [entry.path, entry]));
+    return order([...byPath.keys()]).map((filePath) =>
+        extractFileFacts({
+            root: config.root,
+            entry: byPath.get(filePath) as (typeof entries)[number],
+            sourcePaths,
+        }),
     );
+}
+
+beforeAll(async () => {
+    shelfFacts = await extractShelf();
 });
 
-function factsOf(file: string): NodeFactType[] {
+function fileFactsOf(file: string): FileFactsType {
     const facts = shelfFacts.find((fileFacts) => fileFacts.file === file);
     if (facts === undefined) {
         throw new Error(`No facts for ${file}.`);
     }
-    return withoutHashes(facts.nodes);
+    return facts;
+}
+
+function factsOf(file: string): NodeFactType[] {
+    return withoutHashes(fileFactsOf(file).nodes);
 }
 
 /** The facts without their hashes, which the hash tests cover on their own. */
@@ -762,5 +786,132 @@ describe("extractFileFacts hashes", () => {
         );
         expect(changedValue.bodyHash).not.toBe(before.bodyHash);
         expect(changedValue.factsHash).toBe(before.factsHash);
+    });
+});
+
+describe("extractFileFacts edges on the Shelf fixture", () => {
+    const staticCall = (from: string, to: string): EdgeFactType => ({
+        from,
+        to,
+        rel: "calls",
+        confidence: "static",
+    });
+
+    it("links each controller route to its service method through the injected property's type", () => {
+        const controller =
+            "src/bookmarks/bookmarks.controller.ts#BookmarksController";
+        const service = "src/bookmarks/bookmarks.service.ts#BookmarksService";
+        const serviceCalls = fileFactsOf(
+            "src/bookmarks/bookmarks.controller.ts",
+        ).edges.filter((edge) => edge.to.startsWith(service));
+        expect(serviceCalls).toEqual([
+            staticCall(`${controller}.create`, `${service}.create`),
+            staticCall(`${controller}.list`, `${service}.list`),
+            staticCall(`${controller}.remove`, `${service}.remove`),
+            staticCall(`${controller}.update`, `${service}.update`),
+        ]);
+    });
+
+    it("marks a type-only import typeOnly, and a mixed pair of imports not", () => {
+        expect(fileFactsOf("src/app/api/bookmarks/route.ts").edges).toEqual([
+            {
+                from: "src/app/api/bookmarks/route.ts",
+                to: "src/bookmarks/bookmark.schema.ts",
+                rel: "imports",
+                typeOnly: true,
+            },
+        ]);
+        // account.ts is imported once for a value and once for a type.
+        expect(
+            fileFactsOf("src/bookmarks/bookmarks.controller.ts").edges.find(
+                (edge) => edge.to === "src/accounts/account.ts",
+            ),
+        ).toEqual({
+            from: "src/bookmarks/bookmarks.controller.ts",
+            to: "src/accounts/account.ts",
+            rel: "imports",
+        });
+    });
+
+    it("gives a barrel reexports edges, and its consumer an import of the barrel and no edge to a package", () => {
+        expect(fileFactsOf("src/bookmarks/index.ts").edges).toEqual([
+            {
+                from: "src/bookmarks/index.ts",
+                to: "src/bookmarks/bookmark.schema.ts",
+                rel: "reexports",
+                typeOnly: true,
+            },
+            ...[
+                "src/bookmarks/bookmarks.module.ts",
+                "src/bookmarks/bookmarks.service.ts",
+                "src/components/bookmark-card.tsx",
+                "src/search/search.ts",
+            ].map((to) => ({
+                from: "src/bookmarks/index.ts",
+                to,
+                rel: "reexports" as const,
+            })),
+        ]);
+        expect(fileFactsOf("src/bookmarks/bookmark-summary.ts")).toMatchObject({
+            edges: [
+                {
+                    from: "src/bookmarks/bookmark-summary.ts",
+                    to: "src/bookmarks/index.ts",
+                    rel: "imports",
+                },
+                staticCall(
+                    "src/bookmarks/bookmark-summary.ts#summarise",
+                    "src/search/search.ts#toWords",
+                ),
+            ],
+        });
+        expect(
+            fileFactsOf("src/bookmarks/bookmark-summary.ts").unresolvedCalls,
+        ).toBeUndefined();
+    });
+
+    it("counts a call to a callback parameter or prop as unresolved", () => {
+        expect(fileFactsOf("src/search/search.ts").unresolvedCalls).toBe(2);
+        expect(
+            fileFactsOf("src/components/bookmark-card.tsx").unresolvedCalls,
+        ).toBe(1);
+    });
+
+    it("gives every file the same edges whatever order the files are processed in", async () => {
+        const reversed = await extractShelf((paths) => [...paths].reverse());
+        expect(reversed.reverse()).toEqual(shelfFacts);
+    });
+
+    it("leaves every Shelf hash as extract/T-003 wrote it", () => {
+        // A digest of every fileHash, factsHash and bodyHash of the Shelf,
+        // taken from extract/T-003's output before edges existed. A change
+        // to how anything is hashed makes every note stale, so it must be
+        // deliberate: update this value in the same pull request.
+        const lines = shelfFacts.flatMap((fileFacts) => [
+            `${fileFacts.file} ${fileFacts.fileHash}`,
+            ...fileFacts.nodes.flatMap((node) =>
+                node.kind === "file"
+                    ? []
+                    : [`${node.id} ${node.factsHash} ${node.bodyHash}`],
+            ),
+        ]);
+        expect(lines).toHaveLength(72);
+        expect(shortHash(lines.sort(compareCodeUnits).join("\n"))).toBe(
+            "4de57be4647b",
+        );
+    });
+
+    it("never points an edge at a node that is not in the facts", () => {
+        const ids = new Set(
+            shelfFacts.flatMap((fileFacts) =>
+                fileFacts.nodes.map((node) => node.id),
+            ),
+        );
+        for (const fileFacts of shelfFacts) {
+            for (const edge of fileFacts.edges) {
+                expect(ids).toContain(edge.from);
+                expect(ids).toContain(edge.to);
+            }
+        }
     });
 });

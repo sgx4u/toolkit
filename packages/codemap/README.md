@@ -84,6 +84,8 @@ Reads every source file the config includes and writes one facts file per source
 
 Comments, blank lines, indentation, a formatter's trailing comma and CRLF or LF line endings change none of them. Renaming a local variable changes only `bodyHash`; changing a parameter type changes only `factsHash`.
 
+It also lists the file's edges: each import and re-export of another mapped file (`typeOnly` when only types cross), and each call to a mapped declaration, resolved by the type checker. A call it cannot resolve, such as one on an `any` value or through an interface, is counted in `unresolvedCalls` rather than guessed. Calls into packages are left out.
+
 A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe. The command takes no arguments besides `--config` and exits `2` when the config or a package's tsconfig is bad.
 
 <br />

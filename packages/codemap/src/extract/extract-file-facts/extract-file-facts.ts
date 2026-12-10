@@ -17,11 +17,14 @@ import type {
     VariableStatement,
 } from "ts-morph";
 import { buildNodeId } from "../build-node-id/build-node-id.js";
+import { extractCallEdges } from "../extract-call-edges/extract-call-edges.js";
+import { extractImportEdges } from "../extract-import-edges/extract-import-edges.js";
 import { compareCodeUnits } from "../../utils/compare-code-units.util.js";
 import { formatTypeText } from "../format-type-text/format-type-text.js";
 import type { SourceFileEntryType } from "../list-source-files/list-source-files.js";
 import { readParameters } from "../read-parameters/read-parameters.js";
 import { readTypeText } from "../read-type-text/read-type-text.js";
+import { sortEdges } from "../sort-edges/sort-edges.js";
 import { hashBody } from "../hash-body/hash-body.js";
 import { hashFacts } from "../hash-facts/hash-facts.js";
 import { hashFile } from "../hash-file/hash-file.js";
@@ -62,16 +65,22 @@ type FileContextType = {
  * lists the declarations it re-exports from other files by their own ids.
  * Each declaration carries a `factsHash` and a `bodyHash`, and the file a
  * `fileHash`; comments, whitespace and line endings change none of them.
+ * The `edges` are the file's imports and re-exports of other mapped files
+ * and the calls its declarations make to mapped declarations, sorted and
+ * de-duplicated; calls the type checker cannot resolve are counted in
+ * `unresolvedCalls`. Pass `sourcePaths` (every listed source path) so
+ * edges to files the config excludes are left out.
  * Nothing is written to disk, and no value holds source code.
  *
- * @param options - The absolute repository root and the file from `listSourceFiles`.
+ * @param options - The absolute repository root, the file from `listSourceFiles`, and optionally every listed source path.
  * @returns The file's facts, nodes in source order after the `file` node.
  */
 export function extractFileFacts(options: {
     root: string;
     entry: SourceFileEntryType;
+    sourcePaths?: ReadonlySet<string> | undefined;
 }): FileFactsType {
-    const { root, entry } = options;
+    const { root, entry, sourcePaths } = options;
     const context: FileContextType = {
         root,
         exportedNodes: readExportedNodes(entry.sourceFile),
@@ -84,11 +93,29 @@ export function extractFileFacts(options: {
         readFileNode({ root, entry }),
         ...drafts.map((draft) => addHashes(draft, context)),
     ];
-    return {
+    const callers = new Map<Node, string>();
+    for (const [draft, { owners }] of context.hashSources) {
+        for (const owner of owners) {
+            callers.set(owner, draft.id);
+        }
+    }
+    const edgeOptions = {
+        root,
+        sourceFile: entry.sourceFile,
+        filePath: entry.path,
+        sourcePaths,
+    };
+    const calls = extractCallEdges({ ...edgeOptions, callers });
+    const facts: FileFactsType = {
         file: entry.path,
         fileHash: hashFile(entry.sourceFile),
         nodes,
+        edges: sortEdges([...extractImportEdges(edgeOptions), ...calls.edges]),
     };
+    if (calls.unresolvedCalls > 0) {
+        facts.unresolvedCalls = calls.unresolvedCalls;
+    }
+    return facts;
 }
 
 function readExportedNodes(sourceFile: SourceFile): Set<Node> {
