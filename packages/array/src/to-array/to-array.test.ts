@@ -51,4 +51,10 @@ describe("toArray with primitives that are not iterable", () => {
     ])("returns undefined for $scenario", ({ value }) => {
         expect(toArray(value)).toBeUndefined();
     });
+
+    it("returns undefined for an array-like longer than an array can be", () => {
+        expect(toArray({ length: 2 ** 32 })).toBeUndefined();
+        expect(toArray({ length: Number.MAX_SAFE_INTEGER })).toBeUndefined();
+        expect(toArray({ length: 2, 0: "a" })).toEqual(["a", undefined]);
+    });
 });
