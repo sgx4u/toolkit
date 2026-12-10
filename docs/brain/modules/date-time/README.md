@@ -1,0 +1,150 @@
+---
+id: date-time
+type: module
+code: [packages/date-time/]
+graph: [dir:packages/date-time]
+updated: 2026-12-10
+---
+
+<div align="center">
+<h1 align="center">🗓️ Date Time 🗓️</h1>
+
+<h3 align="center">Dates, durations, intervals, business time, holidays, time zones, recurrence, cron, and English date phrases.</h3>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/MODULE-2563eb?style=for-the-badge&labelColor=353535" alt="Module" />
+</p>
+</div>
+
+<br />
+
+> [!NOTE]
+> **Written from the code, the README and `FUNCTIONS.md` on 2026-12-10.** Published as a library; nothing is released yet (version 0.0.0). The package's own README and `FUNCTIONS.md` list every function; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+
+<br />
+
+<h2 id="table-of-contents">📑 Table of contents</h2>
+
+- [Goal](#goal)
+- [Code](#code)
+- [Rules](#rules)
+- [Decisions](#decisions)
+- [Verification status](#verification)
+- [History](#history)
+- [Tasks](#tasks)
+- [Zoom](#zoom)
+
+<br />
+
+<h2 id="goal">🎯 Goal</h2>
+
+Callers create, compare, format and parse dates, and work with durations, intervals, business days, holiday rules, time zones and opening hours, importing recurrence, cron, natural language, astronomy and country holidays only when they need them.
+
+1. Invalid data returns `undefined` and `is*` returns `false`; a throw is reserved for programming mistakes such as an unknown unit or an unusable time zone.
+2. A function takes one value, or one flat object with options as fields; `createDateTime(config)` binds `timeZone`, `locale`, week rules, working days, business hours, `disambiguation`, `now` and holidays into every root function.
+3. Boundaries, cron and business hours stay right across clock changes (#152); the test suite runs in seven time zones.
+4. Seven subpaths keep rarely used parts out of the root bundle: recurrence, cron, natural-language, astronomy and the India, United States and United Kingdom holiday lists.
+
+**Done when:** [T-001](./T-001-verify-date-time.md) is `done`: the package passes every check in the [verification checklist](../verification/README.md#checklist), and the manual in [`project/date-time`](../../../project/date-time/README.md) still matches the code.
+
+<br />
+
+<h2 id="code">🧩 Code</h2>
+
+```text
+packages/date-time/package.json      name @sgx4u/date-time, exports, scripts
+packages/date-time/src/              one folder per function: <name>.ts, <name>.type.ts, <name>.test.ts, <name>.md
+packages/date-time/FUNCTIONS.md      one row per export, with a link to its guide
+packages/date-time/README.md         what it is, install, usage and the full list of exports
+packages/date-time/vitest.config.ts  tests and the coverage threshold
+packages/date-time/tsdown.config.ts  the build
+```
+
+Entry points (`exports` in `package.json`):
+
+- `@sgx4u/date-time` — dates, durations, intervals, business time, time zones, formatting and parsing, holidays and the `createDateTime` factory.
+- `@sgx4u/date-time/recurrence` — recurrence rules (RFC 5545 style): parse, describe, list occurrences.
+- `@sgx4u/date-time/cron` — cron expressions: parse, describe, match, next and previous runs.
+- `@sgx4u/date-time/natural-language` — English date phrases: `parseNaturalDate`, `parseNaturalDateRange`, `findDatesInText`.
+- `@sgx4u/date-time/astronomy` — sunrise, sunset and moon phase.
+- `@sgx4u/date-time/holidays/india` — Indian holiday rules and lists.
+- `@sgx4u/date-time/holidays/united-states` — United States holiday rules and lists.
+- `@sgx4u/date-time/holidays/united-kingdom` — United Kingdom holiday rules and lists.
+
+Areas of the code, as they appear in the README: Dates and parts, Durations and intervals, Business days and hours, Time zones, Formatting and parsing, Holidays, Recurrence, cron, natural language and astronomy.
+
+<br />
+
+<h2 id="rules">📏 Rules</h2>
+
+- Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: universal runtime, one folder per function with `.ts`, `.type.ts`, `.test.ts` and `.md`, a row in `FUNCTIONS.md`, declarations in top-down order.
+- Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
+- Do not add a changeset, bump the version or edit `release.yml`: changesets start with the first public release.
+- ⚠️ `@sgx4u/retry` depends on this package. Run their tests as well when a function here changes.
+- Its time-zone tests run through `pnpm --filter @sgx4u/date-time test:zones`, which CI runs as the `test-time-zones` job.
+- Invariants that apply here: I-12, I-13 → [product](../../product.md#invariants).
+
+<br />
+
+<h2 id="decisions">⚖️ Decisions</h2>
+
+None are recorded for this package alone. The decisions that govern it are repo-wide and live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+
+<br />
+
+<h2 id="verification">🔍 Verification status</h2>
+
+⬜ **Not verified yet.** [T-001](./T-001-verify-date-time.md) holds the checklist for this package and cannot start before [verification/T-003](../verification/T-003-behaviour-checks.md).
+
+Known gaps from the static scan of 2026-12-10:
+
+- coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
+- 17 exported names with a capital-letter run (for example `getUTCOffset`, `getISOWeek`, `getISOWeekYear`); see [D-001](../verification/README.md#d-001)
+
+<br />
+
+<h2 id="history">📜 History</h2>
+
+What merged into `develop` for this package, from the pull request titles (17 pull requests). Read it for the story; the code and the decisions above are the truth.
+
+| Date       | Pull request                                      | Title                                                                                                 |
+| ---------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 2026-11-25 | [#29](https://github.com/sgx4u/toolkit/pull/29)   | Add @sgx4u/date-time with isValidDate                                                                 |
+| 2026-11-28 | [#31](https://github.com/sgx4u/toolkit/pull/31)   | feat(date-time): build the date, time, and calendar library                                           |
+| 2026-11-28 | [#37](https://github.com/sgx4u/toolkit/pull/37)   | fix(date-time): stop slow next-occurrence and zone scans                                              |
+| 2026-11-30 | [#50](https://github.com/sgx4u/toolkit/pull/50)   | refactor(date-time): bring @sgx4u/date-time up to package standards                                   |
+| 2026-11-30 | [#54](https://github.com/sgx4u/toolkit/pull/54)   | Fix load-sensitive date-time business-day test timeouts                                               |
+| 2026-11-30 | [#56](https://github.com/sgx4u/toolkit/pull/56)   | refactor(date-time): improve @sgx4u/date-time code quality                                            |
+| 2026-11-30 | [#71](https://github.com/sgx4u/toolkit/pull/71)   | Align date-time comments with the actual invalid-input contracts                                      |
+| 2026-11-30 | [#80](https://github.com/sgx4u/toolkit/pull/80)   | Make findClosestDateIndex throw on invalid dates, matching findClosestDate                            |
+| 2026-11-30 | [#84](https://github.com/sgx4u/toolkit/pull/84)   | Tighten date-time tests around edges, converters, and leftover coverage cases                         |
+| 2026-11-30 | [#92](https://github.com/sgx4u/toolkit/pull/92)   | Expand yearly BYYEARDAY to the named days of the year                                                 |
+| 2026-11-30 | [#94](https://github.com/sgx4u/toolkit/pull/94)   | Round Julian Date conversion to the nearest millisecond                                               |
+| 2026-12-01 | [#109](https://github.com/sgx4u/toolkit/pull/109) | fix(date-time): throw errors in one expected-received shape                                           |
+| 2026-12-03 | [#134](https://github.com/sgx4u/toolkit/pull/134) | Label Dates by their date slot in error messages, and give @sgx4u/internal the function-folder layout |
+| 2026-12-03 | [#152](https://github.com/sgx4u/toolkit/pull/152) | fix(date-time): keep boundaries, cron, and business hours right across clock changes                  |
+| 2026-12-03 | [#153](https://github.com/sgx4u/toolkit/pull/153) | refactor(date-time): order time zone, calendar, and shared helpers callers first                      |
+| 2026-12-03 | [#154](https://github.com/sgx4u/toolkit/pull/154) | refactor(date-time): order pattern, natural-language, and recurrence helpers callers first            |
+| 2026-12-03 | [#177](https://github.com/sgx4u/toolkit/pull/177) | refactor(date-time): define arithmetic, business, and cron helpers after their callers                |
+
+<br />
+
+<h2 id="tasks">✅ Tasks</h2>
+
+<!-- BEGIN GENERATED tasks: do not edit by hand, run `pnpm codemap` -->
+
+> 🤖 Generated from the task files by `pnpm codemap`. Do not edit by hand.
+
+| ID                                             | Task                    | Depends on         | Status  |
+| ---------------------------------------------- | ----------------------- | ------------------ | ------- |
+| [date-time/T-001](./T-001-verify-date-time.md) | Verify @sgx4u/date-time | verification/T-003 | ⬜ todo |
+
+<!-- END GENERATED tasks -->
+
+<br />
+
+<h2 id="zoom">🔭 Zoom</h2>
+
+- Up: [brain](../../README.md) · [product](../../product.md)
+- Manual: the chapters of [`project/`](../../../project/README.md) that describe this module
+- Graph: the `dir:` node of this module's folder in `docs/graph/` once codemap maps it

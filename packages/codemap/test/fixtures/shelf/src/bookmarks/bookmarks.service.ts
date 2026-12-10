@@ -1,5 +1,5 @@
 import type { Account } from "../accounts/account";
-import { Injectable } from "../common/nest";
+import { Injectable } from "@nestjs/common";
 import { normaliseTags } from "./bookmark.schema";
 import type {
     Bookmark,
@@ -39,6 +39,10 @@ export class BookmarksService {
                 (query.tag === undefined || bookmark.tags.includes(query.tag)),
         );
         return { items: items.slice(0, query.limit ?? 50), nextCursor: null };
+    }
+
+    async show(account: Account, id: string): Promise<Bookmark> {
+        return this.find(account, id);
     }
 
     async update(

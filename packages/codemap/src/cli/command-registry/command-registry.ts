@@ -38,7 +38,17 @@ export type CliCommandType = {
 /**
  * Every `codemap` subcommand, in the order `codemap --help` lists them.
  *
- * Later tasks add `update`, `ack`, `tasks`, `build`, `check`, `docs-check`
+ * Later tasks add `ack`, `tasks`, `build`, `check`, `docs-check`
  * and `init` here.
  */
-export const commandRegistry: readonly CliCommandType[] = [];
+export const commandRegistry: readonly CliCommandType[] = [
+    {
+        name: "update",
+        description: "Write the facts files for every source file",
+        // Loaded on use, so `codemap --help` and the runCli bundle stay free of ts-morph.
+        run: async (context) =>
+            (
+                await import("../update-command/update-command.js")
+            ).runUpdateCommand(context),
+    },
+];
