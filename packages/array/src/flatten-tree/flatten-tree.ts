@@ -57,6 +57,11 @@ export function flattenTree(
 /**
  * Emits every node, then its children, skipping objects already on the path.
  *
+ * The walk keeps its own stack of child lists instead of recursing, so a
+ * deep tree cannot overflow the call stack. An object already on `path` is
+ * skipped. An object leaves the path after its children, so a later branch
+ * can visit it again.
+ *
  * @param childrenKey - Property used when `getChildren` is omitted.
  * @param getChildren - Optional child reader. It wins over `childrenKey`.
  * @returns The nodes in pre-order.
@@ -72,65 +77,44 @@ function walkForest({
 }): unknown[] {
     const result: unknown[] = [];
     const path = new Set<object>();
-    for (let index = 0; index < array.length; index += 1) {
-        visitNode({
-            node: readItem({ array, index }),
-            childrenKey,
-            getChildren,
-            path,
-            result,
+    const stack: ChildListType[] = [
+        { children: array, next: 0, owner: undefined },
+    ];
+
+    while (stack.length > 0) {
+        const level = stack[stack.length - 1] as ChildListType;
+        if (level.next >= level.children.length) {
+            stack.pop();
+            if (level.owner !== undefined) path.delete(level.owner);
+            continue;
+        }
+
+        const node = readItem({ array: level.children, index: level.next });
+        level.next += 1;
+        const tracked = isObjectNode(node);
+        if (tracked && path.has(node)) continue;
+
+        result.push(node);
+        const children = readChildren({ node, childrenKey, getChildren });
+        if (children === undefined) continue;
+
+        if (tracked) path.add(node);
+        stack.push({
+            children,
+            next: 0,
+            owner: tracked ? node : undefined,
         });
     }
 
     return result;
 }
 
-/**
- * Emits `node` and then walks its children.
- *
- * An object already on `path` is skipped. The object is removed from the
- * path after its children, so a later branch can visit it again.
- *
- * @param childrenKey - Property used when `getChildren` is omitted.
- */
-function visitNode({
-    node,
-    childrenKey,
-    getChildren,
-    path,
-    result,
-}: {
-    node: unknown;
-    childrenKey: string;
-    getChildren: ((node: unknown) => unknown) | undefined;
-    path: Set<object>;
-    result: unknown[];
-}): void {
-    const tracked = isObjectNode(node);
-    if (tracked && path.has(node)) return;
-
-    result.push(node);
-    if (tracked) {
-        path.add(node);
-    }
-
-    const children = readChildren({ node, childrenKey, getChildren });
-    if (children !== undefined) {
-        for (let index = 0; index < children.length; index += 1) {
-            visitNode({
-                node: readItem({ array: children, index }),
-                childrenKey,
-                getChildren,
-                path,
-                result,
-            });
-        }
-    }
-
-    if (tracked) {
-        path.delete(node);
-    }
-}
+/** One list of siblings being walked, and the node that owns it. */
+type ChildListType = {
+    children: readonly unknown[];
+    next: number;
+    owner: object | undefined;
+};
 
 /**
  * @param childrenKey - Property used when `getChildren` is omitted.

@@ -143,4 +143,45 @@ describe("flattenTree", () => {
         expect(result?.[1]).toBeUndefined();
         expect(1 in array).toBe(false);
     });
+
+    it("walks a tree deeper than the call stack in pre-order", () => {
+        const depth = 20_000;
+        type ChainNode = { id: number; children: ChainNode[] };
+        const root: ChainNode = { id: 0, children: [] };
+        let parent = root;
+        for (let id = 1; id < depth; id += 1) {
+            const child: ChainNode = { id, children: [] };
+            parent.children.push(child);
+            parent = child;
+        }
+
+        const ids = flattenTree({ array: [root] })?.map((node) => node.id);
+
+        expect(ids).toHaveLength(depth);
+        expect(ids?.[0]).toBe(0);
+        expect(ids?.[depth - 1]).toBe(depth - 1);
+    });
+
+    it("visits a node again in a later branch after leaving it, in pre-order", () => {
+        const shared = { id: "shared", children: [] as unknown[] };
+        const first = { id: "first", children: [shared] };
+        const second = { id: "second", children: [shared] };
+        shared.children.push(first);
+
+        const ids = flattenTree({ array: [first, second] })?.map(
+            (node) => (node as { id: string }).id,
+        );
+
+        expect(ids).toEqual(["first", "shared", "second", "shared", "first"]);
+    });
+
+    it("walks children that getChildren returns for a primitive node", () => {
+        expect(
+            flattenTree({
+                array: [1],
+                getChildren: (node) =>
+                    (node as number) < 3 ? [(node as number) + 1] : undefined,
+            }),
+        ).toEqual([1, 2, 3]);
+    });
 });
