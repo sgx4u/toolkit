@@ -92,7 +92,7 @@ view         facts + notes → graph.json with stored positions → one index.ht
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-Repo-wide decisions. A decision only one module cares about lives in that module's README. Agents may write a decision only as `proposed`; only the Owner accepts it.
+Repo-wide decisions. A decision only one module cares about lives in that module's README. A decision the Owner already agreed to is written `accepted`, with the date and a short quote of the Owner's words; only an undecided choice is written `proposed`. Only the Owner accepts it.
 
 <h3 id="d-001">🗺️ D-001 · One map per repo, with notes required for exports, routes, components, files and folders</h3>
 
