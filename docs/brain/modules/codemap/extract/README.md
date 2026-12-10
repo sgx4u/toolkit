@@ -61,7 +61,7 @@ Decisions only this module is affected by. A repo-wide decision goes in [`produc
 
 <h3 id="d-001">🔬 D-001 · Facts come from ts-morph, pinned to version 28</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner
 
 **Context.** Names, parameters, props, return types, decorators, constructor dependencies, imports and call edges are all in the code, so the tool should read them and agents should write only meaning. R&D's proof of concept extracted all of these from a NestJS, React and Next.js sample in 0.76 s, and from the 136-file class-validator repository in 0.6 s. Large repositories are unmeasured.
 
