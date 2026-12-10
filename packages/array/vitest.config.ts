@@ -12,8 +12,10 @@ const vitestConfig: ViteUserConfig = definePackageVitestConfig({
             include: ["src/**/*.ts"],
             exclude: ["src/**/*.test.ts", "src/**/*.type.ts"],
             thresholds: {
-                lines: 90,
-                branches: 84,
+                lines: 100,
+                branches: 100,
+                functions: 100,
+                statements: 100,
             },
         },
     },
