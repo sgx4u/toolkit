@@ -94,9 +94,28 @@ the human story                     ../project/              (update when behavi
 
 <h2 id="modules">📦 Modules</h2>
 
-In the order the next-task rule searches them. A module's own tasks come before its sub-modules, which its README lists in order. In this monorepo each package is a top-level module here; only `codemap` is documented so far, and the other packages follow as later migrations.
+In the order the next-task rule searches them. A module's own tasks come before its sub-modules, which its README lists in order. In this monorepo each package is a top-level module here. If the Owner names a module, search only that one.
 
 1. [`codemap`](./modules/codemap/README.md) — the `@sgx4u/codemap` package, with the sub-modules [`codemap/cli`](./modules/codemap/cli/README.md), [`codemap/extract`](./modules/codemap/extract/README.md), [`codemap/notes`](./modules/codemap/notes/README.md), [`codemap/graph`](./modules/codemap/graph/README.md), [`codemap/viewer`](./modules/codemap/viewer/README.md) and [`codemap/docs`](./modules/codemap/docs/README.md).
+2. [`verification`](./modules/verification/README.md) — the checklist that says a package is good to go, what already runs by itself, and the three tasks that make the rest run by itself. **Start here for package verification.**
+3. The library packages, one module each, in alphabetical order. Each has one task, `<pkg>/T-001`, "Verify @sgx4u/<pkg>": `done` for the six that were verified by hand on 2026-12-03 (`boolean`, `contrast`, `india`, `llm-json`, `redact`, `to-markdown`, so do not redo them) and `todo` for the rest, which cannot start until `verification/T-003` is done.
+    - [`array`](./modules/array/README.md)
+    - [`boolean`](./modules/boolean/README.md)
+    - [`chunk`](./modules/chunk/README.md)
+    - [`contrast`](./modules/contrast/README.md)
+    - [`date-time`](./modules/date-time/README.md)
+    - [`india`](./modules/india/README.md)
+    - [`llm-json`](./modules/llm-json/README.md)
+    - [`number`](./modules/number/README.md)
+    - [`object`](./modules/object/README.md)
+    - [`redact`](./modules/redact/README.md)
+    - [`retry`](./modules/retry/README.md)
+    - [`sanitize`](./modules/sanitize/README.md)
+    - [`string`](./modules/string/README.md)
+    - [`to-markdown`](./modules/to-markdown/README.md)
+    - [`tool-schema`](./modules/tool-schema/README.md)
+    - [`unicode-guard`](./modules/unicode-guard/README.md)
+4. The workspace packages that are never published: [`config`](./modules/config/README.md) (the five presets) and [`internal`](./modules/internal/README.md).
 
 <br />
 
@@ -128,7 +147,7 @@ The next task is the lowest-numbered `todo` task whose `depends_on` tasks are al
 
 <h3 id="who-decides">⚖️ Who decides</h3>
 
-Agents only propose. An agent may write a decision as `proposed` and an open question with a safe default. Only the Owner moves a decision to `accepted` or `cancelled`, and answers a question. Never accept or agree one yourself, even when the Owner seems to imply it; ask.
+Only the Owner accepts a decision; an agent never accepts one on its own, and "do this task" is not acceptance. A decision the Owner already agreed to in the conversation is written `accepted`, with the date and a short quote of the Owner's words on its status line; only a choice the Owner has not agreed to is written `proposed`. An `accepted` decision is final: build on it without asking again. An agent may write an open question with a safe default; only the Owner answers it or cancels a decision.
 
 <h3 id="generated-blocks">🤖 Generated blocks</h3>
 

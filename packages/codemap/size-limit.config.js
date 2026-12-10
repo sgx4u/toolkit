@@ -1,16 +1,43 @@
+// Node built-ins are not shipped, so they are left out of the measured bundle.
+// ts-morph is left out too: it bundles the TypeScript compiler (megabytes), and
+// only `codemap update` loads it, through a dynamic import, never at import time.
+// loadConfig carries zod (about 22 kB brotlied). size-limit also counts chunks loaded
+// with import(), so runCli and the root include the `update` command and the zod it
+// loads, though neither is read until `codemap update` runs.
+// That chunk grows with each extractor (edges, NestJS), so runCli and the root
+// budgets grow with it; loadConfig does not load it.
+const ignored = [
+    "node:crypto",
+    "node:fs",
+    "node:fs/promises",
+    "node:path",
+    "node:process",
+    "ts-morph",
+];
+
 /** @type {import("size-limit").SizeLimitConfig} */
 const sizeLimitConfig = [
     {
         name: "runCli",
         path: "dist/index.js",
         import: "{ runCli }",
-        limit: "0.5 kB",
+        ignore: ignored,
+        limit: "29.5 kB",
+        brotli: true,
+    },
+    {
+        name: "loadConfig",
+        path: "dist/index.js",
+        import: "{ loadConfig }",
+        ignore: ignored,
+        limit: "23 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
-        limit: "0.5 kB",
+        ignore: ignored,
+        limit: "30 kB",
         brotli: true,
     },
 ];

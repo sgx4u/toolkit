@@ -10,6 +10,17 @@ export type CliCommandContextType = {
 
     /** Receives the command's problem reports. */
     stderr: CliOutputType;
+
+    /** The folder the command runs in. */
+    cwd: string;
+
+    /**
+     * The config file, absolute: `--config <path>` resolved against `cwd`,
+     * or `docs/graph/codemap.config.json` there. A command that needs the
+     * config passes it to `loadConfig`; a `CodemapConfigError` it throws
+     * makes `runCli` print the message and resolve to `2`.
+     */
+    configPath: string;
 };
 
 /** One `codemap` subcommand: its name, a one-line description and its run function. */
@@ -27,7 +38,17 @@ export type CliCommandType = {
 /**
  * Every `codemap` subcommand, in the order `codemap --help` lists them.
  *
- * Later tasks add `update`, `ack`, `tasks`, `build`, `check`, `docs-check`
+ * Later tasks add `ack`, `tasks`, `build`, `check`, `docs-check`
  * and `init` here.
  */
-export const commandRegistry: readonly CliCommandType[] = [];
+export const commandRegistry: readonly CliCommandType[] = [
+    {
+        name: "update",
+        description: "Write the facts files for every source file",
+        // Loaded on use, so `codemap --help` and the runCli bundle stay free of ts-morph.
+        run: async (context) =>
+            (
+                await import("../update-command/update-command.js")
+            ).runUpdateCommand(context),
+    },
+];

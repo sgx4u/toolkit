@@ -4,5 +4,5 @@
         "outDir": "dist",
         "noEmit": true
     },
-    "include": ["src/**/*.ts", "*.config.ts"]
+    "include": ["src/**/*.ts", "test/*.ts", "*.config.ts"]
 }

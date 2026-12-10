@@ -61,7 +61,7 @@ src/module-name/module-name.service.ts    #ModuleNameService.method   what it do
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-Decisions only this module is affected by. A repo-wide decision goes in [`product.md`](../../product.md#decisions). Agents write `proposed`; only the Owner accepts.
+Decisions only this module is affected by. A repo-wide decision goes in [`product.md`](../../product.md#decisions). A decision the Owner already agreed to is written `accepted`, with the date and a short quote of the Owner's words; only an undecided choice is written `proposed`. Only the Owner accepts.
 
 <h3 id="d-001">⚖️ D-001 · The decision as a short statement</h3>
 

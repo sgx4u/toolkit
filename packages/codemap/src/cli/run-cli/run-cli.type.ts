@@ -30,4 +30,10 @@ export type RunCliOptionsType = {
 
     /** Receives usage errors and a command's problem reports. */
     stderr: CliOutputType;
+
+    /**
+     * The folder the command runs in, such as `process.cwd()`. A relative
+     * `--config` path and the default config path resolve against it.
+     */
+    cwd: string;
 };

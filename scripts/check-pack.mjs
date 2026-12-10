@@ -7,10 +7,10 @@
  * skipped. The preview is `pnpm pack --dry-run`, so nothing is uploaded.
  */
 
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runPnpmSync } from "./pnpm-process.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -169,10 +169,16 @@ function statExists(filePath) {
  * readPackPreview(packageDirectory)
  */
 export function readPackPreview(packageDirectory) {
-    const output = execFileSync("pnpm", ["pack", "--dry-run", "--json"], {
+    const result = runPnpmSync(["pack", "--dry-run", "--json"], {
         cwd: packageDirectory,
         encoding: "utf8",
     });
+    if (result.error !== undefined || result.status !== 0) {
+        throw new Error(
+            `pnpm pack failed in ${packageDirectory}: ${result.error?.message ?? result.stderr ?? ""}`,
+        );
+    }
+    const output = result.stdout;
     const parsed = JSON.parse(output);
     const preview = Array.isArray(parsed) ? parsed[0] : parsed;
     const files = (preview.files ?? []).map((file) => file.path ?? file);

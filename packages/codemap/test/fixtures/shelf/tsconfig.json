@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "jsx": "react-jsx",
+        "strict": true,
+        "experimentalDecorators": true,
+        "skipLibCheck": true,
+        "types": [],
+        "noEmit": true,
+        "paths": {
+            "@nestjs/common": ["./src/common/nest.ts"]
+        }
+    },
+    "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

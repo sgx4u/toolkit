@@ -16,6 +16,7 @@ catalog:
     "@size-limit/preset-small-lib": ^14.3.0
     "@turbo/gen": ^2.11.13
     "@types/node": ^26.6.11
+    "@types/react": ^19.3.3
     "@vitest/coverage-v8": ^5.1.2
     eslint: ^10.16.0
     eslint-config-prettier: ^10.1.9
@@ -30,11 +31,14 @@ catalog:
     sherif: ^1.13.0
     size-limit: ^14.3.0
     temporal-polyfill: ^1.0.9
+    # Exact on purpose: a ts-morph update can change facts (codemap/extract D-001, invariant I-7).
+    ts-morph: 28.0.0
     tsdown: ^0.23.7
     turbo: ^2.11.13
     typescript: ~6.0.3
     typescript-eslint: ^8.74.0
     vitest: ^5.1.2
+    zod: ^4.6.7
 
 # This catalog pin is newer than pnpm's release-age window. The exclusion is
 # this exact version, so the next pin waits out the window again.

@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
     assertBetaSnapshotBranch,
     packagesWithChangedVersions,
+    publishBetaSnapshots,
     readPackageVersions,
     snapshotPublishCommands,
 } from "./publish-beta-snapshot.mjs";
@@ -44,9 +45,12 @@ test("the build runs after the snapshot versions exist, before any publish", () 
     ]);
 
     assert.deepEqual(commands[0], {
-        file: "pnpm",
         args: ["exec", "turbo", "run", "build"],
     });
+    assert.deepEqual(
+        commands.slice(1).map(({ publish }) => publish?.packageName),
+        ["@sgx4u/date-time", "@sgx4u/codemap"],
+    );
     assert.deepEqual(
         commands.slice(1).map(({ args }) => args[1]),
         ["@sgx4u/date-time", "@sgx4u/codemap"],
@@ -149,3 +153,86 @@ function libraryNamesFromManifests(rootDirectory) {
 
     return packageNames;
 }
+
+/**
+ * Drives {@link publishBetaSnapshots} with every side effect recorded in one
+ * list, so a test sees the real order of pnpm calls, log lines and the
+ * checkout restore. `changeset version` turns every version into a beta.
+ *
+ * @param {{ failOn?: string }} [options] `failOn` is a pnpm argument that makes that call throw.
+ */
+function runSnapshotWithFakes(options = {}) {
+    /** @type {string[]} */
+    const events = [];
+    let snapshotWritten = false;
+    const committed = new Map([
+        ["@sgx4u/date-time", "0.0.0"],
+        ["@sgx4u/codemap", "0.0.0"],
+    ]);
+    const run = () =>
+        publishBetaSnapshots({
+            branchName: "beta",
+            readVersions: () =>
+                snapshotWritten
+                    ? new Map(
+                          [...committed.keys()].map((name) => [
+                              name,
+                              "0.0.0-beta-1",
+                          ]),
+                      )
+                    : new Map(committed),
+            runPnpm: (pnpmArguments) => {
+                events.push(`pnpm ${pnpmArguments.join(" ")}`);
+                if (
+                    options.failOn !== undefined &&
+                    pnpmArguments.includes(options.failOn)
+                ) {
+                    throw new Error(`${options.failOn} failed`);
+                }
+                if (pnpmArguments.includes("changeset")) {
+                    snapshotWritten = true;
+                }
+            },
+            restoreCheckout: () => events.push("restore"),
+            log: (message) => events.push(`log ${message}`),
+        });
+    return { events, run };
+}
+
+const publishFlags = "--tag beta --no-git-checks --access public";
+
+test("main runs changeset version, then the build, then each publish with its log line", () => {
+    const { events, run } = runSnapshotWithFakes();
+    run();
+
+    assert.deepEqual(events, [
+        "pnpm exec changeset version --snapshot beta",
+        "pnpm exec turbo run build",
+        "log Publishing @sgx4u/date-time@0.0.0-beta-1 with dist-tag beta.",
+        `pnpm --filter @sgx4u/date-time publish ${publishFlags}`,
+        "log Publishing @sgx4u/codemap@0.0.0-beta-1 with dist-tag beta.",
+        `pnpm --filter @sgx4u/codemap publish ${publishFlags}`,
+        "restore",
+    ]);
+});
+
+test("a failed build publishes nothing, logs no publish and still restores the checkout", () => {
+    const { events, run } = runSnapshotWithFakes({ failOn: "build" });
+
+    assert.throws(run, /build failed/);
+    assert.deepEqual(events, [
+        "pnpm exec changeset version --snapshot beta",
+        "pnpm exec turbo run build",
+        "restore",
+    ]);
+});
+
+test("a failed publish stops later publishes, and only attempted packages are logged", () => {
+    const { events, run } = runSnapshotWithFakes({
+        failOn: "@sgx4u/date-time",
+    });
+
+    assert.throws(run, /@sgx4u\/date-time failed/);
+    assert.ok(!events.some((event) => event.includes("@sgx4u/codemap")));
+    assert.equal(events.at(-1), "restore");
+});

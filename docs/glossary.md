@@ -19,12 +19,15 @@
 <h2 id="codemap-words">🕸️ Codemap words</h2>
 
 - **Codemap** — the `@sgx4u/codemap` package and its `codemap` command line. Also the map it makes.
-- **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers.
+- **Config** — the `codemap.config.json` file that says which packages, files and kinds the map covers. It lives in `docs/graph/` by default, and the paths in it are relative to its own folder (`root`, `out`), to the root (each package's `path`) or to each package folder (`tsconfig`, `include`, `exclude`).
+- **Dependency** — a constructor parameter of a NestJS module, controller or provider: what the class gets injected, with the id of that class when it is on the map.
 - **Docs check** — the `codemap docs-check` command that validates the docs folder.
 - **Drift** — the committed facts differ from what the code now says.
+- **DTO** — a class a NestJS route takes through `@Body()`, `@Query()` or `@Param()`, given the kind `nest-dto`. An interface used the same way is not one.
+- **Confidence** — how sure the tool is of a call edge. Today every call edge is `static`: the type checker resolved it. A call it cannot resolve is never drawn; it is counted as an **Unresolved call** in the file's facts.
 - **Edge** — a line between two nodes: an import, a re-export, a call or a containment.
 - **Fact** — something the code says and the tool reads: a name, a kind, a type, a route, a hash. Facts are generated and never edited.
-- **Facts hash** and **Body hash** — short fingerprints of a declaration's signature and of its body with comments and whitespace removed. A note is stale when either differs from the one it was written against.
+- **Facts hash** and **Body hash** — short fingerprints of a declaration's signature and of its body with comments and whitespace removed. A note is stale when either differs from the one it was written against. A file's **File hash** covers all of its tokens the same way.
 - **Ghost node** — a stand-in at the border of a layer for a node that lives in another layer, so edges that leave the layer stay visible.
 - **Group** — the colour a node is drawn in: the top-level folder in file layers, the file in symbol layers, or a named layer from the project note.
 - **Layer** — one small web, opened by one node: the project, a package, a folder, a file, or a class or function. Layers nest.
@@ -34,9 +37,21 @@
 - **Note** — what an agent writes about a node: summary, inputs, outputs and rules, as short plain sentences. Never code.
 - **Reviewed** — the hashes stamped on a note by `ack`, recording which version of the code it was written against.
 - **Route** — an HTTP method and path served by a NestJS handler, or the path of a Next.js page or route handler.
-- **Source file** — a TypeScript or TSX file that the config includes.
+- **Source file** — a TypeScript or TSX file that the map covers: it matches an `include` glob of its package and no `exclude` glob, is not a `.d.ts` file, and lies inside the repository root. Its node id is its repository-relative path with `/`.
 - **Stub** — an empty note entry created by `update` for a node that needs a note.
 - **Viewer** — the generated `index.html` that draws the graph.
+
+<br />
+
+<h2 id="verification-words">✅ Verification words</h2>
+
+- **Baseline** — the file `scripts/verify-baseline.json`, created by [verification/T-002](./brain/modules/verification/T-002-static-rules-check.md): the rule findings that exist today, per package. A check fails on a finding that is not in it, and a verify task empties its own package's entries.
+- **Calibration run** — running `pnpm verify:package` once on each of the six already verified packages, to prove the harness agrees with the hand review. A failure opens a new task; it never reopens a verified one.
+- **Checklist** — the numbered checks V-1 to V-14 in [verification](./brain/modules/verification/README.md#checklist), the same for every package.
+- **Final gate** — the last step of verifying a package, after its pull request has merged: CI on the merge commit, a fresh-checkout re-run, the merged lines reread and a browser run.
+- **Stop rule** — [verification D-003](./brain/modules/verification/README.md#d-003): a package is done when it is stable and good enough, after two or three review passes, not when nothing could change.
+- **Verified** — a package whose `<pkg>/T-001` task is `done`. A verified package is not reviewed again from the start.
+- **Verify task** — the task `<pkg>/T-001`, "Verify @sgx4u/<pkg>", in each package's module.
 
 <br />
 

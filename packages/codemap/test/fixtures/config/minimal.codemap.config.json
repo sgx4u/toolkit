@@ -1,0 +1,25 @@
+{
+    "$schema": "https://unpkg.com/@sgx4u/codemap/schema/config.json",
+    "schema": 1,
+    "root": "../..",
+    "tsconfig": "tsconfig.json",
+    "packages": [
+        {
+            "id": "pkg:shelf",
+            "name": "shelf",
+            "path": "."
+        }
+    ],
+    "include": ["src/**/*.ts", "src/**/*.tsx"],
+    "exclude": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "**/*.stories.tsx",
+        "**/generated/**"
+    ],
+    "out": {
+        "facts": "facts",
+        "notes": "notes",
+        "view": "view"
+    }
+}

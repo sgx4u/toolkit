@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runPnpmSync } from "./pnpm-process.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -135,15 +136,15 @@ export function packagesWithChangedVersions(versionsBefore, versionsAfter) {
  * with the `beta` dist-tag.
  *
  * @param {{ packageName: string, version: string }[]} changed Packages from {@link packagesWithChangedVersions}.
- * @returns {{ file: string, args: string[] }[]} The commands to run from the repository root, in order.
+ * @returns {{ args: string[], publish?: { packageName: string, version: string } }[]} The pnpm argument lists to run from the repository root, in order. A publish command also names the package and version it publishes.
  * @example
  * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "0.0.0-beta-1" }])
  */
 export function snapshotPublishCommands(changed) {
     return [
-        { file: "pnpm", args: ["exec", "turbo", "run", "build"] },
-        ...changed.map(({ packageName }) => ({
-            file: "pnpm",
+        { args: ["exec", "turbo", "run", "build"] },
+        ...changed.map(({ packageName, version }) => ({
+            publish: { packageName, version },
             args: [
                 "--filter",
                 packageName,
@@ -257,46 +258,90 @@ function discardUncommittedSnapshotEdits(rootDirectory) {
     }
 }
 
-function main() {
-    assertBetaSnapshotBranch(process.env.GITHUB_REF_NAME);
-    const versionsBefore = readPackageVersions(repositoryRoot);
-    if (versionsBefore.size === 0) {
-        console.log(
-            "No packages to publish. Nothing published to the beta tag.",
+/**
+ * Runs pnpm in the repository root and throws when it fails, as
+ * `execFileSync` did before the Windows-safe helper replaced it.
+ *
+ * @param {string[]} pnpmArguments
+ * @returns {void}
+ */
+function runPnpmOrThrow(pnpmArguments) {
+    const result = runPnpmSync(pnpmArguments, {
+        cwd: repositoryRoot,
+        stdio: "inherit",
+    });
+    if (result.error !== undefined) {
+        throw result.error;
+    }
+    if (result.status !== 0) {
+        throw new Error(
+            `pnpm ${pnpmArguments.join(" ")} exited with ${result.status ?? "no status"}.`,
         );
+    }
+}
+
+/**
+ * Writes the beta snapshot versions, builds, and publishes each changed package.
+ *
+ * The steps are `changeset version --snapshot beta`, then the build, then
+ * one publish per changed package, in that order. The "Publishing" line is
+ * logged right before each publish runs, so a failed build logs no publish.
+ * The checkout is restored afterwards even when a step fails. Every side
+ * effect comes from `dependencies`, so a test can drive the whole sequence.
+ *
+ * @param {{
+ *     branchName: string | undefined,
+ *     readVersions: () => Map<string, string>,
+ *     runPnpm: (pnpmArguments: string[]) => void,
+ *     restoreCheckout: () => void,
+ *     log: (message: string) => void,
+ * }} dependencies The branch name, how to read versions, run pnpm (throwing on failure), restore the checkout, and log.
+ * @returns {void}
+ * @throws {Error} When the branch is not `beta`, or when a pnpm step throws.
+ * @example
+ * publishBetaSnapshots({ branchName: "beta", readVersions, runPnpm, restoreCheckout, log: console.log })
+ */
+export function publishBetaSnapshots(dependencies) {
+    const { branchName, readVersions, runPnpm, restoreCheckout, log } =
+        dependencies;
+    assertBetaSnapshotBranch(branchName);
+    const versionsBefore = readVersions();
+    if (versionsBefore.size === 0) {
+        log("No packages to publish. Nothing published to the beta tag.");
         return;
     }
 
     try {
-        execFileSync(
-            "pnpm",
-            ["exec", "changeset", "version", "--snapshot", "beta"],
-            {
-                cwd: repositoryRoot,
-                stdio: "inherit",
-            },
-        );
+        runPnpm(["exec", "changeset", "version", "--snapshot", "beta"]);
         const changed = packagesWithChangedVersions(
             versionsBefore,
-            readPackageVersions(repositoryRoot),
+            readVersions(),
         );
         if (changed.length === 0) {
-            console.log(
-                "No pending changesets. Nothing published to the beta tag.",
-            );
+            log("No pending changesets. Nothing published to the beta tag.");
             return;
         }
-        for (const { packageName, version } of changed) {
-            console.log(
-                `Publishing ${packageName}@${version} with dist-tag beta.`,
-            );
-        }
-        for (const { file, args } of snapshotPublishCommands(changed)) {
-            execFileSync(file, args, { cwd: repositoryRoot, stdio: "inherit" });
+        for (const { args, publish } of snapshotPublishCommands(changed)) {
+            if (publish !== undefined) {
+                log(
+                    `Publishing ${publish.packageName}@${publish.version} with dist-tag beta.`,
+                );
+            }
+            runPnpm(args);
         }
     } finally {
-        discardUncommittedSnapshotEdits(repositoryRoot);
+        restoreCheckout();
     }
+}
+
+function main() {
+    publishBetaSnapshots({
+        branchName: process.env.GITHUB_REF_NAME,
+        readVersions: () => readPackageVersions(repositoryRoot),
+        runPnpm: runPnpmOrThrow,
+        restoreCheckout: () => discardUncommittedSnapshotEdits(repositoryRoot),
+        log: (message) => console.log(message),
+    });
 }
 
 if (

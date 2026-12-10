@@ -557,11 +557,18 @@ function eslintConfigPath(directory) {
 test("several configs in one process parse every file with that config's rootDir", async () => {
     const relativeFiles = listLintedSourceFiles(repositoryRoot);
     assert.ok(relativeFiles.length > 0);
-    const absoluteFiles = relativeFiles.map((relativeFile) =>
-        path.join(repositoryRoot, relativeFile),
-    );
-
     const rootEslint = new ESLint({ cwd: repositoryRoot });
+    // A file its nearest config ignores, such as a test fixture, has no
+    // config to check.
+    const absoluteFiles = [];
+    for (const relativeFile of relativeFiles) {
+        const filePath = path.join(repositoryRoot, relativeFile);
+        if (!(await rootEslint.isPathIgnored(filePath))) {
+            absoluteFiles.push(filePath);
+        }
+    }
+    assert.ok(absoluteFiles.length > 0);
+
     const rootResults = await rootEslint.lintFiles(absoluteFiles);
     assert.deepEqual(parsingErrors(rootResults), []);
 

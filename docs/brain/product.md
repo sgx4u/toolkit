@@ -35,7 +35,7 @@ updated: 2026-12-10
 
 <h2 id="what-it-is">🎯 What it is</h2>
 
-The toolkit is the `@sgx4u` monorepo of small, typed TypeScript packages that Subhajit publishes to npm and uses across his projects. Every package is a module of these docs; so far only `@sgx4u/codemap` has been moved into this layout, and the other packages are still described by their READMEs and [CONTRIBUTING.md](../../CONTRIBUTING.md) until they are migrated.
+The toolkit is the `@sgx4u` monorepo of small, typed TypeScript packages that Subhajit publishes to npm and uses across his projects. Every package is a module of these docs, with a module page, a verification task and a manual in `project/<pkg>/`. The [`verification`](./modules/verification/README.md) module holds the one checklist that says a package is good to go. The package READMEs and [CONTRIBUTING.md](../../CONTRIBUTING.md) still hold the install steps and the full function lists.
 
 `@sgx4u/codemap` turns a repository into a drill-down graph and keeps it honest in CI. It reads the TypeScript sources into facts, asks agents to write a short note for every node that needs one, fails CI when a note is missing, stale or orphaned, draws the result as one HTML file, and checks the docs folder against the docs standard. Its behaviours are the Goals of [`codemap`](./modules/codemap/README.md#goal) and of its sub-modules: [`cli`](./modules/codemap/cli/README.md), [`extract`](./modules/codemap/extract/README.md), [`notes`](./modules/codemap/notes/README.md), [`graph`](./modules/codemap/graph/README.md), [`viewer`](./modules/codemap/viewer/README.md) and [`docs`](./modules/codemap/docs/README.md).
 
@@ -49,7 +49,7 @@ The human version of this story is the [manual](../project/README.md). The words
 name        sgx4u toolkit: typed TypeScript packages for npm, a pnpm workspace under packages/
 stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdown · Prettier · ESLint · lefthook
 layout      each package under packages/<pkg>; docs/ is the one docs folder for the whole repo
-modules     codemap (cli · extract · notes · graph · viewer · docs)   → README.md#modules
+modules     codemap (cli · extract · notes · graph · viewer · docs) · verification · one per package   → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (CI checks) · pnpm codemap and pnpm codemap:ci (from codemap/T-001) · full list in AGENTS.md
 map         one docs/graph/ per repo, created by codemap/T-001 (D-001)
@@ -92,11 +92,11 @@ view         facts + notes → graph.json with stored positions → one index.ht
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-Repo-wide decisions. A decision only one module cares about lives in that module's README. Agents may write a decision only as `proposed`; only the Owner accepts it.
+Repo-wide decisions. A decision only one module cares about lives in that module's README. A decision the Owner already agreed to is written `accepted`, with the date and a short quote of the Owner's words; only an undecided choice is written `proposed`. Only the Owner accepts it.
 
 <h3 id="d-001">🗺️ D-001 · One map per repo, with notes required for exports, routes, components, files and folders</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner
 
 **Context.** R&D left two questions open: one map per package or per repository, and whether every function needs a note or only the public surface. The Owner agreed to the defaults below on 2026-12-10, and this record waits for formal acceptance.
 

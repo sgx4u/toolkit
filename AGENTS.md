@@ -12,7 +12,7 @@
 <br />
 
 > [!NOTE]
-> **Scope.** These rules apply to every task under [`docs/brain/modules/`](docs/brain/modules/codemap/README.md), which today means the `codemap` module. Work on other toolkit packages follows [`CONTRIBUTING.md`](CONTRIBUTING.md) and the package READMEs until each package is migrated to the docs layout.
+> **Scope.** These rules apply to every task under [`docs/brain/modules/`](docs/brain/modules/codemap/README.md): the `codemap` module, the [`verification`](docs/brain/modules/verification/README.md) module, and the verify task of each package module. A package task follows its module's Rules, [`CONTRIBUTING.md`](CONTRIBUTING.md) and the `sgx4u-package-development` skill; the "Codemap package" rules below apply to `packages/codemap` only.
 
 <br />
 
@@ -44,7 +44,7 @@ Two rules from the [Guide](./docs/GUIDE.md) decide how `docs/` is shaped and wha
 
 <h2 id="start-here">🚪 Start here</h2>
 
-0. **Check the decisions are accepted.** Every task relies on decisions that are `proposed` until the Owner accepts them (listed in the task's `links`, and in [`product.md`](./docs/brain/product.md#decisions) and the module READMEs). Start a task only after the Owner has said to, naming the task or asking for the next one; never accept a decision yourself. "Do this task" is not acceptance. If a linked decision is still `proposed`, stop before you create the branch, list the decision ids, and ask the Owner to accept them. Change a decision's status only when the Owner names it, or says to accept every decision of that task, and record it in its own commit that quotes the Owner's words; all other decisions stay `proposed`.
+0. **Check the decisions are accepted.** A linked decision whose status is `accepted` is final: build on it right away, and do not ask about it again. Ask the Owner only about a linked decision that is still `proposed` (listed in the task's `links`, and in [`product.md`](./docs/brain/product.md#decisions) and the module READMEs). Start a task only after the Owner has said to, naming the task or asking for the next one; never accept a decision yourself. "Do this task" is not acceptance. If a linked decision is still `proposed`, stop before you create the branch, list the decision ids, and ask the Owner to accept them. Change a decision's status only when the Owner names it, or says to accept every decision of that task, and record it in its own commit that quotes the Owner's words; all other `proposed` decisions stay `proposed`.
 1. Read [`docs/brain/README.md`](./docs/brain/README.md): the reading order, the rules, and the **Next up** list.
 2. Read [`docs/brain/product.md`](./docs/brain/product.md): what the product is, its invariants, the main flows and the repo-wide decisions.
 3. Do not read the whole codebase or the human manual in `docs/project/`. Zoom in only through the links the brain, the module README, the task and the graph notes give you.
@@ -109,9 +109,9 @@ Every task's pull request carries its own doc updates. Skip an item only when th
 - **Graph notes (from codemap/T-001 on; skip before then):** run `pnpm codemap`, write or fix only the notes it lists at the end, then run `pnpm codemap` again until it is green. Never edit `docs/graph/facts/` or `docs/graph/view/`. The rules are in the codemap module's [data contract](./docs/brain/modules/codemap/README.md#data-contract), and in `docs/graph/README.md` once codemap/T-001 creates it.
 - **Manual:** if a reader of `docs/project/` would now be misled (a flow, a rule, a command, a config value, the architecture), update that chapter in its friendly voice.
 - **Glossary:** add any new term.
-- **Decisions:** agents may write a new decision only as `proposed`, as a section of the module README (or `product.md` when repo-wide). Never edit an accepted decision; supersede it.
+- **Decisions:** a new decision is a section of the module README (or `product.md` when repo-wide). Write it `proposed`, unless the Owner already agreed to it in the conversation: then write it `accepted`, with the date and a short quote of the Owner's words on its status line. Never edit an accepted decision; supersede it.
 - **Goal changes:** never change a module's Goal behaviour on your own. If building shows it is wrong, raise an open question.
-- **Who accepts:** only the Owner moves a decision out of `proposed`. Never accept or mark one approved yourself, even when the Owner seems to imply it; ask.
+- **Who accepts:** only the Owner moves a decision out of `proposed`. Never accept or mark one approved yourself; if the Owner's words are unclear, ask.
 - **Invariants:** add a line to [`product.md`](./docs/brain/product.md#invariants) when an accepted decision creates a hard rule.
 - **Public-safe:** before every commit that touches docs, check the changed lines against the [Guide's list](./docs/GUIDE.md#public-safe-docs). No secrets, no sensitive information.
 

@@ -8,6 +8,7 @@ export default [
         files: [
             "scripts/publish-packages.mjs",
             "scripts/publish-beta-snapshot.mjs",
+            "scripts/pnpm-process.mjs",
         ],
         rules: {
             // These scripts are `node scripts/...` from release.yml. They are
@@ -17,7 +18,11 @@ export default [
             "turbo/no-undeclared-env-vars": [
                 "error",
                 {
-                    allowList: ["^GITHUB_REF_NAME$", "^CHANGESETS_OUTPUT$"],
+                    allowList: [
+                        "^GITHUB_REF_NAME$",
+                        "^CHANGESETS_OUTPUT$",
+                        "^npm_execpath$",
+                    ],
                 },
             ],
         },
