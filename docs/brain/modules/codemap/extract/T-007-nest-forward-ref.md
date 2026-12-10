@@ -2,14 +2,14 @@
 id: codemap/extract/T-007
 title: Resolve forwardRef in NestJS module lists
 type: task
-status: todo
+status: done
 depends_on: [codemap/extract/T-005]
 links:
     - brain/modules/codemap/extract/README.md
     - brain/modules/codemap/extract/T-005-nestjs-facts.md
 graph: []
-branch: null
-pr: null
+branch: task/codemap-extract-T-007
+pr: https://github.com/sgx4u/toolkit/pull/239
 created: 2026-12-10
 updated: 2026-12-10
 ---
@@ -22,7 +22,7 @@ updated: 2026-12-10
 <p align="center">
     <img src="https://img.shields.io/badge/T--007-0d9488?style=for-the-badge&labelColor=353535" alt="T-007" />
     <img src="https://img.shields.io/badge/CODEMAP_EXTRACT-db2777?style=for-the-badge&labelColor=353535" alt="Module codemap/extract" />
-    <img src="https://img.shields.io/badge/STATUS_-_TODO-6b7280?style=for-the-badge&labelColor=353535" alt="Status: todo" />
+    <img src="https://img.shields.io/badge/STATUS_-_DONE-16a34a?style=for-the-badge&labelColor=353535" alt="Status: done" />
 </p>
 </div>
 
@@ -56,29 +56,34 @@ Expected files and folders. Names may change inside the source layout settled in
 
 Tick each box only when a test or check proves it.
 
-- [ ] `imports: [forwardRef(() => OtherModule)]` gives `{ id }` of `OtherModule` when it is on the map, and stays flagged text when it is not.
-- [ ] A `forwardRef` that is not from `@nestjs/common`, or whose arrow function has a body block, stays flagged text.
-- [ ] `@Inject(forwardRef(() => SomeService))` on a constructor parameter sets that dependency's `from`.
-- [ ] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
+- [✔] `imports: [forwardRef(() => OtherModule)]` gives `{ id }` of `OtherModule` when it is on the map, and stays flagged text when it is not.
+- [✔] A `forwardRef` that is not from `@nestjs/common`, or whose arrow function has a body block, stays flagged text.
+- [✔] `@Inject(forwardRef(() => SomeService))` on a constructor parameter sets that dependency's `from`.
+- [✔] Full checks pass ([definition](../../../../../AGENTS.md#commands)).
 
 <br />
 
 <h2 id="docs-to-update">📝 Docs to update</h2>
 
-- [ ] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
+- [✔] Task status set to `done` in this task's own pull request, with every proven acceptance box ticked, and the module README if its goal, rules or decisions changed
 - [ ] Generated blocks refreshed with `pnpm codemap`, never edited by hand (skip until codemap/T-001 wires it)
-- [ ] The module README's **Code** section, if it changed
+- [✔] The module README's **Code** section, if it changed
 - [ ] Graph notes for every id `pnpm codemap` lists (from codemap/T-001 on; skip before then)
-- [ ] Glossary, or a decision written as `proposed`, if this task touched them
+- [✔] Glossary, or a decision written as `proposed`, if this task touched them (neither touched)
 
 <br />
 
 <h2 id="progress">📈 Progress</h2>
 
-Not started yet.
+- 2026-12-10 — Started on `task/codemap-extract-T-007`. The linked decisions are all accepted.
+- 2026-12-10 — `readForwardRefTarget` built test-first in `src/extract/nest/`; `readModule` and `readDependencies` read through it. In-memory tests cover every case, so the Shelf fixture is unchanged and so are its hashes.
+- 2026-12-10 — Full checks pass; status set to `done`.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-Nothing yet.
+- `readForwardRefTarget` accepts only `forwardRef` imported from `@nestjs/common` (named, renamed or through a namespace import), with exactly one argument: an arrow function whose body is the class name, parentheses allowed. Anything else stays flagged text, written as `forwardRef((…) => …)`.
+- `readNestImportName` was split out of `readNestDecoratorName`, so a plain call such as `forwardRef(…)` is checked by import source the same way a decorator is.
+- For a dependency, `@Inject(forwardRef(() => X))` wins over the parameter's type, since the type is often an interface in exactly these cycles. Any other `@Inject()` token still leaves `from` to the type.
+- Generated blocks were not refreshed: `pnpm codemap` does not exist until codemap/T-001.

@@ -13,6 +13,7 @@ function moduleOf(text: string): ReturnType<typeof readModule> {
         "/repo/node_modules/dep/index.ts": "export class DepModule {}\n",
         "/repo/src/subject.ts": [
             'import { Module, forwardRef } from "@nestjs/common";',
+            'import { forwardRef as otherForwardRef } from "@other/common";',
             'import { DepModule } from "../node_modules/dep/index";',
             'import { OtherModule, PartsController, PartsService, notAClass } from "./parts";',
             "const options = { providers: [PartsService] };",
@@ -45,7 +46,7 @@ describe("readModule", () => {
         ).toEqual({
             imports: [
                 { text: "DepModule", unresolved: true },
-                { text: "forwardRef((…) => …)", unresolved: true },
+                { id: "src/parts.ts#OtherModule" },
             ],
             controllers: [{ id: "src/parts.ts#PartsController" }],
             providers: [
@@ -57,6 +58,36 @@ describe("readModule", () => {
                 { text: "notAClass", unresolved: true },
             ],
             exports: [{ id: "src/parts.ts#PartsService" }],
+        });
+    });
+
+    it("reads through a Nest forwardRef only to a class on the map, with no body block", () => {
+        expect(
+            moduleOf(
+                [
+                    "@Module({",
+                    "    imports: [",
+                    "        forwardRef(() => (OtherModule)),",
+                    "        forwardRef(() => DepModule),",
+                    "        forwardRef(() => { return OtherModule; }),",
+                    "        otherForwardRef(() => OtherModule),",
+                    "        forwardRef(() => notAClass),",
+                    "        forwardRef(() => OtherModule, 1),",
+                    "        forwardRef(function () { return OtherModule; }),",
+                    "    ],",
+                    "})",
+                ].join("\n"),
+            ),
+        ).toEqual({
+            imports: [
+                { id: "src/parts.ts#OtherModule" },
+                { text: "forwardRef((…) => …)", unresolved: true },
+                { text: "forwardRef((…) => …)", unresolved: true },
+                { text: "otherForwardRef((…) => …)", unresolved: true },
+                { text: "forwardRef((…) => …)", unresolved: true },
+                { text: "forwardRef((…) => …, 1)", unresolved: true },
+                { text: "forwardRef((…) => …)", unresolved: true },
+            ],
         });
     });
 
