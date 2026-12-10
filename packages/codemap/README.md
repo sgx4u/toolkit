@@ -88,6 +88,8 @@ It also lists the file's edges: each import and re-export of another mapped file
 
 NestJS code is recognised by decorators imported from `@nestjs/common`. Modules, controllers, providers, routes and DTOs get their own kinds (`nest-module`, `nest-controller`, `nest-provider`, `nest-route`, `nest-dto`). A route lists its HTTP method and full path, such as `GET /bookmarks/:id`. A Nest class lists the classes its constructor injects, and a module lists its imports, controllers, providers and exports by id. Anything that cannot be read, such as a provider written as an object, is kept as text and flagged, never guessed.
 
+React and Next.js code gets its own kinds too. A PascalCase function in a `.tsx` file that returns JSX, including one wrapped in `memo` or `forwardRef`, is a `react-component` that lists its props. A function named `use` plus a capital letter is a `hook`. Under a package's `app/` or `src/app/` folder, the default export of a `page` or `layout` file is a `next-page` or `next-layout` with its route, such as `/bookmarks/[id]` (route groups like `(marketing)` leave no segment). Each HTTP method a `route` file exports is a `next-route-handler` with its method and path. A file that begins with `"use client"` or `"use server"` is marked `client` or `server`.
+
 A file whose bytes would not change is left alone, so a second run writes nothing. A facts file whose source file is gone is removed; facts are generated, so this is safe. The command takes no arguments besides `--config` and exits `2` when the config or a package's tsconfig is bad.
 
 <br />
