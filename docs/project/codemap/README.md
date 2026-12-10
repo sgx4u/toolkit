@@ -17,7 +17,7 @@
 
 <br />
 
-<h2 id="reading-order">📚 Reading order</h2>
+<h2 id="reading-order">🎋 Reading order</h2>
 
 No chapters yet.
 

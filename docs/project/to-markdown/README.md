@@ -16,7 +16,7 @@
 
 <br />
 
-<h2 id="reading-order">📚 Reading order</h2>
+<h2 id="reading-order">🎋 Reading order</h2>
 
 1. [What @sgx4u/to-markdown is](./01-what-it-is.md) — what it is for, what it does and does not do.
 2. [How it works](./02-how-it-works.md) — its rules, what you can import, and the house rules it follows.
