@@ -9,7 +9,7 @@ links:
     - brain/product.md
 graph: []
 branch: task/codemap-extract-T-006
-pr: null
+pr: https://github.com/sgx4u/toolkit/pull/236
 created: 2026-12-10
 updated: 2026-12-10
 ---
