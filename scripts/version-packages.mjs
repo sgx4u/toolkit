@@ -7,11 +7,11 @@
  * repository root `CHANGELOG.md` is the toolkit index and is left unchanged.
  */
 
-import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { rewriteChangelog } from "./changelog-format.mjs";
+import { runPnpmSync } from "./pnpm-process.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -114,8 +114,7 @@ export function rewriteChangelogFiles(rootDirectory) {
 }
 
 function main() {
-    const versionResult = spawnSync(
-        "pnpm",
+    const versionResult = runPnpmSync(
         versionCommandArguments(process.argv.slice(2)),
         {
             cwd: repositoryRoot,
@@ -130,8 +129,7 @@ function main() {
     if (rewritten.length === 0) {
         return;
     }
-    const formatResult = spawnSync(
-        "pnpm",
+    const formatResult = runPnpmSync(
         ["exec", "prettier", "--write", ...rewritten],
         {
             cwd: repositoryRoot,

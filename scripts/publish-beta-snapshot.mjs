@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runPnpmSync } from "./pnpm-process.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -135,15 +136,14 @@ export function packagesWithChangedVersions(versionsBefore, versionsAfter) {
  * with the `beta` dist-tag.
  *
  * @param {{ packageName: string, version: string }[]} changed Packages from {@link packagesWithChangedVersions}.
- * @returns {{ file: string, args: string[] }[]} The commands to run from the repository root, in order.
+ * @returns {{ args: string[] }[]} The pnpm argument lists to run from the repository root, in order.
  * @example
  * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "0.0.0-beta-1" }])
  */
 export function snapshotPublishCommands(changed) {
     return [
-        { file: "pnpm", args: ["exec", "turbo", "run", "build"] },
+        { args: ["exec", "turbo", "run", "build"] },
         ...changed.map(({ packageName }) => ({
-            file: "pnpm",
             args: [
                 "--filter",
                 packageName,
@@ -257,6 +257,28 @@ function discardUncommittedSnapshotEdits(rootDirectory) {
     }
 }
 
+/**
+ * Runs pnpm in the repository root and throws when it fails, as
+ * `execFileSync` did before the Windows-safe helper replaced it.
+ *
+ * @param {string[]} pnpmArguments
+ * @returns {void}
+ */
+function runPnpmOrThrow(pnpmArguments) {
+    const result = runPnpmSync(pnpmArguments, {
+        cwd: repositoryRoot,
+        stdio: "inherit",
+    });
+    if (result.error !== undefined) {
+        throw result.error;
+    }
+    if (result.status !== 0) {
+        throw new Error(
+            `pnpm ${pnpmArguments.join(" ")} exited with ${result.status ?? "no status"}.`,
+        );
+    }
+}
+
 function main() {
     assertBetaSnapshotBranch(process.env.GITHUB_REF_NAME);
     const versionsBefore = readPackageVersions(repositoryRoot);
@@ -268,14 +290,7 @@ function main() {
     }
 
     try {
-        execFileSync(
-            "pnpm",
-            ["exec", "changeset", "version", "--snapshot", "beta"],
-            {
-                cwd: repositoryRoot,
-                stdio: "inherit",
-            },
-        );
+        runPnpmOrThrow(["exec", "changeset", "version", "--snapshot", "beta"]);
         const changed = packagesWithChangedVersions(
             versionsBefore,
             readPackageVersions(repositoryRoot),
@@ -291,8 +306,8 @@ function main() {
                 `Publishing ${packageName}@${version} with dist-tag beta.`,
             );
         }
-        for (const { file, args } of snapshotPublishCommands(changed)) {
-            execFileSync(file, args, { cwd: repositoryRoot, stdio: "inherit" });
+        for (const { args } of snapshotPublishCommands(changed)) {
+            runPnpmOrThrow(args);
         }
     } finally {
         discardUncommittedSnapshotEdits(repositoryRoot);

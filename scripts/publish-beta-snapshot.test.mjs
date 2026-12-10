@@ -44,7 +44,6 @@ test("the build runs after the snapshot versions exist, before any publish", () 
     ]);
 
     assert.deepEqual(commands[0], {
-        file: "pnpm",
         args: ["exec", "turbo", "run", "build"],
     });
     assert.deepEqual(
