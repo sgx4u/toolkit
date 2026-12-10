@@ -37,9 +37,12 @@ Everything structural comes from the code. Agents never type a type; they only w
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/codemap/src/extract/  project, declarations, hashes, edges, nest/, react/, next/   extract/T-001 to extract/T-006
+packages/codemap/src/extract/to-repo-path/       any path to a repo-relative / path, or undefined outside the root  extract/T-001
+packages/codemap/src/extract/create-project/     a ts-morph project from a package's tsconfig                       extract/T-001
+packages/codemap/src/extract/list-source-files/  the sorted source files a package contributes                      extract/T-001
+packages/codemap/src/extract/                    declarations, hashes, edges, nest/, react/, next/                  extract/T-002 to extract/T-006
 packages/codemap/src/facts/    read and write facts files                                    extract/T-003
-packages/codemap/test/fixtures/shelf/  the fixture project the extractor is tested on         extract/T-001
+packages/codemap/test/fixtures/shelf/            the fixture project the extractor is tested on                    extract/T-001
 ```
 
 <br />
@@ -61,7 +64,7 @@ Decisions only this module is affected by. A repo-wide decision goes in [`produc
 
 <h3 id="d-001">🔬 D-001 · Facts come from ts-morph, pinned to version 28</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-10, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-10, accepted by the Owner
 
 **Context.** Names, parameters, props, return types, decorators, constructor dependencies, imports and call edges are all in the code, so the tool should read them and agents should write only meaning. R&D's proof of concept extracted all of these from a NestJS, React and Next.js sample in 0.76 s, and from the 136-file class-validator repository in 0.6 s. Large repositories are unmeasured.
 

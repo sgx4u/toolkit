@@ -34,7 +34,7 @@
 - **Note** — what an agent writes about a node: summary, inputs, outputs and rules, as short plain sentences. Never code.
 - **Reviewed** — the hashes stamped on a note by `ack`, recording which version of the code it was written against.
 - **Route** — an HTTP method and path served by a NestJS handler, or the path of a Next.js page or route handler.
-- **Source file** — a TypeScript or TSX file that the config includes.
+- **Source file** — a TypeScript or TSX file that the map covers: it matches an `include` glob of its package and no `exclude` glob, is not a `.d.ts` file, and lies inside the repository root. Its node id is its repository-relative path with `/`.
 - **Stub** — an empty note entry created by `update` for a node that needs a note.
 - **Viewer** — the generated `index.html` that draws the graph.
 

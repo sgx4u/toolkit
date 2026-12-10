@@ -38,12 +38,13 @@
     "scripts": {
         "build": "tsdown && node scripts/build-schema.mjs",
         "dev": "tsdown --watch",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p test/fixtures/shelf",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
         "check:package": "publint && attw --pack . && size-limit --config ./size-limit.config.js"
     },
     "dependencies": {
+        "ts-morph": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {
@@ -54,6 +55,7 @@
         "@sgx4u/vitest-config": "workspace:*",
         "@size-limit/preset-small-lib": "catalog:",
         "@types/node": "catalog:",
+        "@types/react": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
         "publint": "catalog:",
