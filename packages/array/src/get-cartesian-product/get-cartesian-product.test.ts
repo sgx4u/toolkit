@@ -137,3 +137,20 @@ describe("getCartesianProduct at the D-005 limits", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getCartesianProduct with a bare list of arrays", () => {
+    it("treats a bare list as { arrays }", () => {
+        const arrays = [
+            [1, 2],
+            ["a", "b"],
+        ];
+        expect(getCartesianProduct(arrays)).toEqual([
+            [1, "a"],
+            [1, "b"],
+            [2, "a"],
+            [2, "b"],
+        ]);
+        expect(getCartesianProduct([])).toEqual([]);
+        expect(getCartesianProduct([[1], "no"] as never)).toBeUndefined();
+    });
+});

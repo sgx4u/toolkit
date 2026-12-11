@@ -1,7 +1,7 @@
 import type { GetCartesianProductArgumentsType } from "./get-cartesian-product.type.js";
 import {
     readArrayList,
-    readArgumentRecord,
+    readArraysArguments,
 } from "../utils/argument-record.util.js";
 import { assertResultCount } from "../utils/result-limit.util.js";
 
@@ -15,15 +15,20 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * product of more than 1,000,000 tuples, or of more than 10,000,000 items
  * across them, throws instead.
  *
+ * A bare list of arrays is the same as `{ arrays }`.
+ *
  * @throws {@link RangeError} When the result would have more than 1,000,000 tuples, or more than 10,000,000 items across them.
  */
+export function getCartesianProduct<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[][] | undefined;
 export function getCartesianProduct<Item>(
     getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
 ): Item[][] | undefined;
 export function getCartesianProduct(input: unknown): unknown[][] | undefined;
 export function getCartesianProduct(input: unknown): unknown[][] | undefined {
     const getCartesianProductArguments =
-        readArgumentRecord<GetCartesianProductArgumentsType<unknown>>(input);
+        readArraysArguments<GetCartesianProductArgumentsType<unknown>>(input);
     if (getCartesianProductArguments === undefined) return undefined;
 
     const arrays = readArrayList(getCartesianProductArguments.arrays);
