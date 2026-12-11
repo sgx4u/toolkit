@@ -11,6 +11,7 @@ import { interleave } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function interleave<Item>(arrays: readonly (readonly Item[])[]): Item[];
 function interleave<Item>(
     interleaveArguments: InterleaveArgumentsType<Item>,
 ): Item[] | undefined;
@@ -23,13 +24,15 @@ function interleave<Item>(
 - **Type:** `readonly (readonly Item[])[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Arrays to read. Every slot must be an array.
+- **Meaning:** Arrays to read. Every slot must be an array. A bare list of arrays is the same as `{ arrays }`.
 
 ## Examples
 
 ```ts
 interleave({ arrays: [[1, 2, 3], [4], [5, 6]] });
 // [1, 4, 5, 2, 6, 3]
+interleave([[1, 2], [3]]);
+// [1, 3, 2]
 interleave({ arrays: [[], [1, 2]] });
 // [1, 2]
 interleave({ arrays: [] });

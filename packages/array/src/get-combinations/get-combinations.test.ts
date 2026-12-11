@@ -39,6 +39,15 @@ describe("getCombinations", () => {
         ).toThrow(TypeError);
     });
 
+    it("checks size before the array", () => {
+        expect(() =>
+            getCombinations({ array: "no", size: -1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            getCombinations({ array: null, size: "2" } as never),
+        ).toThrow(TypeError);
+    });
+
     it("returns one combination for every way to choose size indexes", () => {
         fc.assert(
             fc.property(
@@ -134,6 +143,24 @@ describe("getCombinations with a missing arguments object", () => {
             new RangeError(
                 'getCombinations: expected "size" to be small enough to build at most 10000000 items in all combinations, but received 999999.',
             ),
+        );
+    });
+});
+
+describe("getCombinations at the D-005 limits", () => {
+    it("builds C(1,000,000, 1) as 1,000,000 combinations", () => {
+        const array = new Array<number>(1_000_000).fill(0);
+        expect(getCombinations({ array, size: 1 })).toHaveLength(1_000_000);
+    });
+
+    it("builds C(3162, 3161) as 3,162 combinations of 9,995,082 items and throws for C(3163, 3162)", () => {
+        const array = Array.from({ length: 3162 }, (_, index) => index);
+        const combinations = getCombinations({ array, size: 3161 });
+        expect(combinations).toHaveLength(3162);
+        expect(combinations?.[0]).toHaveLength(3161);
+        const larger = [...array, 3162];
+        expect(() => getCombinations({ array: larger, size: 3162 })).toThrow(
+            RangeError,
         );
     });
 });

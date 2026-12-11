@@ -25,17 +25,14 @@ export function getLongestCommonSuffix(input: unknown): unknown[] | undefined {
         readArgumentRecord<GetLongestCommonSuffixArgumentsType<unknown>>(input);
     if (getLongestCommonSuffixArguments === undefined) return undefined;
 
+    const equals = resolveEquals(
+        getLongestCommonSuffixArguments.equals as
+            EqualsType<unknown> | undefined,
+        "getLongestCommonSuffix",
+    );
     const first = readArray(getLongestCommonSuffixArguments.first);
     const second = readArray(getLongestCommonSuffixArguments.second);
     if (first === undefined || second === undefined) return undefined;
 
-    return commonSuffix({
-        first,
-        second,
-        equals: resolveEquals(
-            getLongestCommonSuffixArguments.equals as
-                EqualsType<unknown> | undefined,
-            "getLongestCommonSuffix",
-        ),
-    });
+    return commonSuffix({ first, second, equals });
 }

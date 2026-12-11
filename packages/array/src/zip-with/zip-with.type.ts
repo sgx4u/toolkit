@@ -4,8 +4,11 @@ export type ZipWithArgumentsType<Result> = {
     /** Arrays to combine by index. Every slot must be an array. */
     arrays: readonly (readonly unknown[])[];
 
-    /** Called with one tuple. The arguments line up with `arrays`. */
-    combine: (...items: unknown[]) => Result;
+    /**
+     * Called with one tuple and its index. The tuple's items line up with
+     * `arrays`.
+     */
+    combine: (items: unknown[], index: number) => Result;
 
     /**
      * Which tuples to combine. The rules match `zip`.

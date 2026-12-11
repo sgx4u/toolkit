@@ -12,6 +12,9 @@ import { zip } from "@sgx4u/array";
 
 ```ts
 function zip<Item>(
+    arrays: readonly (readonly Item[])[],
+): (Item | undefined)[][];
+function zip<Item>(
     zipArguments: ZipArgumentsType<Item>,
 ): (Item | undefined)[][] | undefined;
 ```
@@ -23,7 +26,7 @@ function zip<Item>(
 - **Type:** `readonly (readonly Item[])[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Arrays to combine. Every slot must be an array.
+- **Meaning:** Arrays to combine. Every slot must be an array. A bare list of arrays is the same as `{ arrays }`.
 
 ### `mode`
 
@@ -43,6 +46,8 @@ function zip<Item>(
 
 ```ts
 zip({ arrays: [[1, 2], [3]] });
+// [[1, 3], [2, undefined]]
+zip([[1, 2], [3]]);
 // [[1, 3], [2, undefined]]
 zip({ arrays: [[1, 2], [3]], fillValue: 0 });
 // [[1, 3], [2, 0]]

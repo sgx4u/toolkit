@@ -12,6 +12,9 @@ import { getUnion, type GetUnionArgumentsType } from "@sgx4u/array";
 
 ```ts
 function getUnion<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[] | undefined;
+function getUnion<Item>(
     getUnionArguments: GetUnionArgumentsType<Item>,
 ): Item[] | undefined;
 ```
@@ -23,7 +26,7 @@ function getUnion<Item>(
 - **Type:** `readonly (readonly Item[])[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Arrays to combine, from left to right.
+- **Meaning:** Arrays to combine, from left to right. A bare list of arrays is the same as `{ arrays }`.
 
 ### `by`
 
@@ -48,6 +51,16 @@ getUnion({
         [2, 3],
     ],
 });
+// [1, 2, 3]
+```
+
+A bare list of arrays is the same as `{ arrays }`:
+
+```ts
+getUnion([
+    [1, 2],
+    [2, 3],
+]);
 // [1, 2, 3]
 ```
 

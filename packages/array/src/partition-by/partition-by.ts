@@ -16,7 +16,7 @@ import {
  * not mutated.
  *
  * @returns The buckets, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function.
+ * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function. The message names the entry, such as `predicates[1]`.
  */
 export function partitionBy<Item>(
     partitionByArguments: PartitionByArgumentsType<Item>,
@@ -43,7 +43,7 @@ export function partitionBy(
 /**
  * Checks that every predicate is a function.
  *
- * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function.
+ * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function. The message names the entry, such as `predicates[1]`.
  */
 function readPredicates<Item>(
     predicates: unknown,
@@ -62,7 +62,7 @@ function readPredicates<Item>(
         checked.push(
             assertPredicate<Item>({
                 functionName: "partitionBy",
-                name: "predicates",
+                name: `predicates[${index}]`,
                 predicate: predicates[index],
             }),
         );

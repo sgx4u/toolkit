@@ -42,23 +42,24 @@ export function diffArraysByKey(
         readArgumentRecord<DiffArraysByKeyArgumentsType<unknown>>(input);
     if (diffArraysByKeyArguments === undefined) return undefined;
 
-    const first = readArray(diffArraysByKeyArguments.first);
-    const second = readArray(diffArraysByKeyArguments.second);
-    if (first === undefined || second === undefined) return undefined;
-
     assertIteratee({
         functionName: "diffArraysByKey",
         name: "key",
         value: diffArraysByKeyArguments.key,
     });
+    const equals = resolveEquals(
+        diffArraysByKeyArguments.equals,
+        "diffArraysByKey",
+    );
+    const first = readArray(diffArraysByKeyArguments.first);
+    const second = readArray(diffArraysByKeyArguments.second);
+    if (first === undefined || second === undefined) return undefined;
+
     return diffByKey({
         first,
         second,
         key: diffArraysByKeyArguments.key,
-        equals: resolveEquals(
-            diffArraysByKeyArguments.equals,
-            "diffArraysByKey",
-        ),
+        equals,
     });
 }
 

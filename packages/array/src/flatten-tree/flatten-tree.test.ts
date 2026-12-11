@@ -121,6 +121,22 @@ describe("flattenTree", () => {
         );
     });
 
+    it("throws TypeError when childrenKey is present and is not a string", () => {
+        expect(() =>
+            flattenTree({ array: [{ children: [] }], childrenKey: 1 as never }),
+        ).toThrow(
+            'flattenTree: expected "childrenKey" to be a string, but received 1.',
+        );
+        expect(() =>
+            flattenTree({
+                array: "not an array" as never,
+                childrenKey: null as never,
+            }),
+        ).toThrow(
+            'flattenTree: expected "childrenKey" to be a string, but received null.',
+        );
+    });
+
     it("does not mutate a frozen node", () => {
         const child = Object.freeze({ id: "b" });
         const root = Object.freeze({

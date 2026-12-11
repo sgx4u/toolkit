@@ -83,7 +83,7 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The eight below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them and picked the recommended option for the other four. Retracting any of them is the Owner's call.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The fourteen below are this package's own. Each comes from the Owner's answers in the array review chats of 2026-12-11. For four of the first eight the Owner let the reviewing agent choose the option, and for the other four the Owner picked the recommended option. For D-009 to D-014 the Owner took every recommended option. D-011 extends D-006, D-013 amends D-005 and D-014 narrows D-002. Retracting any of them is the Owner's call.
 
 <h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
 
@@ -246,6 +246,121 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - Callers that relied on the rejection for `undefined` now get a result instead.
+
+<h3 id="d-009">⚖️ array/D-009 · Options are checked before the array</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended one rule, options first, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** About 25 functions read the array before their options: the pagination, sampling, numeric-reducer, diff and LCS functions, `getMin`, `getMax`, `getExtent` and `isUnique`. A bad option next to a bad array then returned `undefined` without a word, while their siblings threw, and 15 guides already promised "throws before the array is checked".
+
+**Decision.** Every function reads its arguments object, then validates every option it validates, then reads the array, and only then returns early for an empty array. A bad option throws, or makes an `is*` function return `false`, whatever the array is.
+
+**Options.**
+
+- **Options first** — chosen. It matches most of the package and the guides.
+- **Array first** — rejected: a mistaken option is hidden whenever the array is missing.
+
+**Consequences.**
+
+- `getOffsetItems({ array: null, offset: -1, limit: 1 })` now throws `RangeError`, and `isUnique({ array: [], equals: 5 })` now returns `false`.
+- A new function follows the same order.
+
+<h3 id="d-010">⚖️ array/D-010 · `zipWith` and `unzipWith` pass `combine` one array</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the API change over a documented limit, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** `zipWith` called `combine(...row)` and `unzipWith` called `combine(...column)`. Spreading data whose size the caller controls into arguments overflowed the stack above about 120,000 rows, with the engine's own `RangeError`.
+
+**Decision.** `combine` takes `(items, index)`: the row tuple for `zipWith`, the column for `unzipWith`, as one array.
+
+**Options.**
+
+- **One array** — chosen. No size limit, and the package is unpublished.
+- **Keep the spread and document a limit of about 100,000** — rejected: valid input would still crash.
+
+**Consequences.**
+
+- A `combine` written for the spread form must take the array instead, for example `(items) => items[0] + items[1]`.
+
+<h3 id="d-011">⚖️ array/D-011 · A function that needs only `arrays` accepts the bare list</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended extending [D-006](#d-006) to `arrays`, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** D-006 covers functions whose only required field is `array`. Seven functions need nothing but `arrays`: `concatArrays`, `interleave`, `zip`, `getUnion`, `getIntersection`, `getSymmetricDifference` and `getCartesianProduct`. Each returned `undefined` for a bare list, the silent wrong answer D-006 removed for `array`.
+
+**Decision.** This extends D-006: a function whose only required field is `arrays`, because all its other fields have defaults, reads a bare array as `{ arrays }`, bound versions on `createArray` and `createCombinatorics` included.
+
+**Options.**
+
+- **Extend the rule** — chosen.
+- **Keep it to `array`** — rejected: the same guesswork for a second field name.
+
+**Consequences.**
+
+- `zip([[1, 2], [3, 4]])` now returns `[[1, 3], [2, 4]]` instead of `undefined`.
+
+<h3 id="d-012">⚖️ array/D-012 · `zipToObject`, `transpose` and `concatArrays`'s `skipEmpty` are removed</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner answered "go with your recommendations on all of them", and of the overlap with `@sgx4u/object`: "If this function makes sense in both these packages then we can keep both, otherwise if not needed in one then remove there."
+
+**Context.** `zipToObject` built an object from keys and values, which is the job of `@sgx4u/object`'s `zipObject`, and the two disagreed on bad keys, symbols and dangerous keys. `transpose` and `unzip` were the same function. `skipEmpty` could not change `concatArrays`' result, because an empty array adds no items.
+
+**Decision.** All three are removed. Build an object with `zipObject` from `@sgx4u/object`; turn rows into columns with `unzip`, which pairs with `zip` and `unzipWith`.
+
+**Options.**
+
+- **Remove** — chosen. The package is unpublished, so nothing needs a migration path.
+- **Keep them and document the overlap** — rejected: two answers to one question.
+
+**Consequences.**
+
+- A value function for `zipObject` becomes `keys.map(fn)` at the call site.
+
+<h3 id="d-013">⚖️ array/D-013 · `getWindowAggregates` stops at 10,000,000 items</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the shared item limit, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** [D-005](#d-005) left `getWindowAggregates` uncapped because its output grows with an input the caller already holds. Overlapping windows do not: with `partial` true, the default, the windows hold about n × min(size, n) items, so 100,000 items run out of memory.
+
+**Decision.** This amends D-005: `getWindowAggregates` computes how many items its windows would hold, before building any, and throws `RangeError` above the shared 10,000,000-item limit.
+
+**Options.**
+
+- **The shared item limit** — chosen.
+- **No limit** — rejected: a large valid array crashes the process.
+
+**Consequences.**
+
+- Windows over a large array with a large `size` need `partial: false` or a smaller array.
+
+<h3 id="d-014">⚖️ array/D-014 · Sorted search matches single-key sorts</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended narrowing the wording of [D-002](#d-002), and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** D-002 said any array `sortBy` returns can be searched. The search functions take one `by` and call-level options, so an array sorted by several keys, or by a key object with its own direction or locale, cannot be described to them.
+
+**Decision.** This narrows D-002: an array that `sortBy` sorted by one key, with the same call-level options, can be searched. `sortNatural`'s output is searched with `numeric: true`.
+
+**Options.**
+
+- **Narrow the wording** — chosen. The behaviour is unchanged, and a fixed-seed property test now checks it.
+- **Accept `keys` in the five search functions** — rejected for now: a larger API than any caller has asked for.
+
+**Consequences.**
+
+- The search guides and the manual say "sorted by one key".
 
 <br />
 

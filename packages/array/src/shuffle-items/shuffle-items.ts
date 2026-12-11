@@ -33,10 +33,11 @@ export function shuffleItems(input: unknown): unknown[] | undefined {
         readArrayArguments<ShuffleItemsArgumentsType<unknown>>(input);
     if (shuffleItemsArguments === undefined) return undefined;
 
+    const random = randomFrom(shuffleItemsArguments);
     const array = readArray(shuffleItemsArguments.array);
     if (array === undefined) return undefined;
 
-    return shuffleCopy({ array, random: randomFrom(shuffleItemsArguments) });
+    return shuffleCopy({ array, random });
 }
 
 /**

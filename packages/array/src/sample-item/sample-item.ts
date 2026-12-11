@@ -33,13 +33,9 @@ export function sampleItem(input: unknown): unknown {
         readArrayArguments<SampleItemArgumentsType<unknown>>(input);
     if (sampleItemArguments === undefined) return undefined;
 
-    const array = readArray(sampleItemArguments.array);
-    if (array === undefined) return undefined;
-
-    // Resolved before the empty check, so a bad seed or random throws for
-    // [] too, as in shuffleItems and sampleItems.
     const random = randomFrom(sampleItemArguments);
-    if (array.length === 0) return undefined;
+    const array = readArray(sampleItemArguments.array);
+    if (array === undefined || array.length === 0) return undefined;
 
     const index = randomIndexBelow({
         random,

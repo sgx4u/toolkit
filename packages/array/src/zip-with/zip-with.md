@@ -27,10 +27,10 @@ function zipWith<Result>(
 
 ### `combine`
 
-- **Type:** `(...items: unknown[]) => Result`
+- **Type:** `(items: unknown[], index: number) => Result`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Called once per tuple.
+- **Meaning:** Called once per tuple, with the tuple as one array and its index.
 
 ### `mode`
 
@@ -54,20 +54,20 @@ zipWith({
         [1, 2],
         [3, 4],
     ],
-    combine: (left, right) => Number(left) + Number(right),
+    combine: ([left, right]) => Number(left) + Number(right),
 });
 // [4, 6]
 
 zipWith({
     arrays: [[1, 2], [10]],
     fillValue: 0,
-    combine: (left, right) => [left, right],
+    combine: ([left, right]) => [left, right],
 });
 // [[1, 10], [2, 0]]
 ```
 
 ## Edge cases
 
-Combines the items at the same index with `combine(...items)`. Length rules match `zip`. The inputs are not mutated.
+Combines the items at the same index with `combine(items, index)`, where `items` is the tuple as one array. A tuple from many arrays never overflows the call stack, because it is not spread into arguments. Length rules match `zip`. The inputs are not mutated.
 
 `null`, a string, or another non-object returns `undefined`. An empty list returns `[]` and does not call `combine`. A slot that is not an array returns `undefined` when `combine` is a function and `mode` is valid. `combine` that is missing or not a function throws `TypeError` before the list is read. An unknown `mode` throws `RangeError`. `"strict"` with different lengths throws `RangeError` with the same message as `zip`. A hole is passed to `combine` as `undefined`.

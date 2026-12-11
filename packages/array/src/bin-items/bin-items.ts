@@ -24,7 +24,12 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  * Values outside `[start, end]` are excluded.
  *
  * When the span is 0 and `binCount` is set, the width is 1, so every value
- * falls in the first bin and the extra bins follow. When `binWidth` is set,
+ * below about 2^53 in size falls in the first bin and the extra bins follow.
+ * From about 2^53, adding 1 rounds, so the first bins can have zero width
+ * and the values can fall in a later bin. With a span above 0, `binCount` also
+ * gives zero-width bins when `span / binCount` is smaller than the gap
+ * between neighbouring numbers, as for `[1, 1 + 2 ** -52]` in 4 bins. A
+ * value goes in the last bin whose edges hold it. When `binWidth` is set,
  * the number of bins is 1 when the span is 0 and otherwise
  * `Math.ceil(span / binWidth)`, except that a ratio within a rounding
  * error of a whole number counts as that number. Each bin ends exactly
@@ -33,6 +38,9 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`, but a bare array
  * throws, because `binCount` or `binWidth` is always needed.
+ *
+ * An invalid `binCount`, `binWidth`, `start`, `end`, or `by` throws before the
+ * array is checked.
  *
  * @returns The bins, or `undefined` when there is nothing to bin.
  * @throws {@link TypeError} When the argument is a bare array, when `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
@@ -55,9 +63,6 @@ export function binItems(
     const binItemsArguments =
         readArgumentRecord<BinItemsArgumentsType<unknown>>(input);
     if (binItemsArguments === undefined) return undefined;
-
-    const array = readArray(binItemsArguments.array);
-    if (array === undefined) return undefined;
 
     const binCount = readOptionalBinCount(binItemsArguments.binCount);
     const binWidth = readOptionalBinWidth(binItemsArguments.binWidth);
@@ -87,7 +92,8 @@ export function binItems(
         });
     }
 
-    if (array.length === 0) return undefined;
+    const array = readArray(binItemsArguments.array);
+    if (!array?.length) return undefined;
 
     const samples = readFiniteNumbers({
         functionName: "binItems",

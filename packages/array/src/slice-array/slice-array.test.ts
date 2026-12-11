@@ -46,6 +46,36 @@ describe("sliceArray", () => {
         ]);
     });
 
+    it("copies holes as undefined with negative bounds", () => {
+        // eslint-disable-next-line no-sparse-arrays -- holes under test
+        const sparse = [1, , 3, , 5] as number[];
+        const result = sliceArray({ array: sparse, start: -4, end: -1 });
+
+        expect(result).toStrictEqual([undefined, 3, undefined]);
+        expect(0 in (result ?? [])).toBe(true);
+        expect(2 in (result ?? [])).toBe(true);
+    });
+
+    it("matches a dense Array#slice for every finite start and end on a sparse array", () => {
+        fc.assert(
+            fc.property(
+                fc.sparseArray(fc.integer(), { maxLength: 20 }),
+                fc.option(fc.integer({ min: -25, max: 25 }), {
+                    nil: undefined,
+                }),
+                fc.option(fc.integer({ min: -25, max: 25 }), {
+                    nil: undefined,
+                }),
+                (values, start, end) => {
+                    expect(
+                        sliceArray({ array: values, start, end }),
+                    ).toStrictEqual(Array.from(values).slice(start, end));
+                },
+            ),
+            { numRuns: 50, seed: 1 },
+        );
+    });
+
     it("returns undefined for a non-object or a non-array", () => {
         expect(sliceArray(null)).toBeUndefined();
         expect(sliceArray("text")).toBeUndefined();

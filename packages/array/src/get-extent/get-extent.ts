@@ -14,15 +14,18 @@ import {
  *
  * Ties keep the earlier item. When `by` is set, comparison uses the finite
  * numbers `by` returns and the result is still the items. When `by` is
- * omitted, the items are compared with `<` and `>` and non-numbers do not
- * throw.
+ * omitted, the items are compared with `<` and `>`. When two items are
+ * compared and that comparison itself throws (for a Symbol, or for an object
+ * with no primitive value), that error propagates.
  *
  * A bare array is the same as `{ array }`. An empty array returns
  * `undefined`. A value that is not an array, and an arguments object whose
  * `array` is not an array, returns `undefined`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, when `by` is omitted and comparing two items with `<` or `>` throws (for example for a Symbol), that error.
  */
 export function getExtent<Item>(
     array: readonly Item[],
@@ -36,15 +39,18 @@ export function getExtent(input: unknown): ExtentType<unknown> | undefined {
         readArrayArguments<GetExtentArgumentsType<unknown>>(input);
     if (getExtentArguments === undefined) return undefined;
 
+    if (getExtentArguments.by !== undefined) {
+        assertIteratee({
+            functionName: "getExtent",
+            name: "by",
+            value: getExtentArguments.by,
+        });
+    }
+
     const array = readArray(getExtentArguments.array);
     if (array === undefined || array.length === 0) return undefined;
     if (getExtentArguments.by === undefined) return extentOfItems(array);
 
-    assertIteratee({
-        functionName: "getExtent",
-        name: "by",
-        value: getExtentArguments.by,
-    });
     const samples = readFiniteNumbers({
         functionName: "getExtent",
         array,

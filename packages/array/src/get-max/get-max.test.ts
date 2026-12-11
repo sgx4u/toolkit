@@ -48,3 +48,16 @@ describe("getMax by iteratee with a later larger value", () => {
         ).toEqual({ n: 5 });
     });
 });
+
+describe("getMax option order", () => {
+    it.each([
+        { scenario: "a null array", array: null },
+        { scenario: "an empty array", array: [] },
+        { scenario: "one item", array: [1] },
+    ])(
+        "throws for a by that is not an iteratee with $scenario",
+        ({ array }) => {
+            expect(() => getMax({ array, by: {} } as never)).toThrow(TypeError);
+        },
+    );
+});

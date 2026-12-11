@@ -1,5 +1,6 @@
 import type { PaginateArgumentsType } from "./paginate.type.js";
 import type { PageResultType } from "../types/page.type.js";
+import { copyRange } from "../utils/array.util.js";
 import { rangeError } from "../utils/errors.util.js";
 import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
 import {
@@ -17,7 +18,8 @@ import {
  * `page > 1 && totalCount > 0`. `hasNextPage` is `page < pageCount`.
  *
  * A value that is not an arguments object, or whose `array` is not an array,
- * returns `undefined`. The items are a dense slice: a sparse hole becomes
+ * returns `undefined`. An invalid `page` or `pageSize` throws before the
+ * array is checked. The items are a dense slice: a sparse hole becomes
  * `undefined`.
  *
  * @throws {@link TypeError} When `page` or `pageSize` is not a number.
@@ -32,15 +34,15 @@ export function paginate(input: unknown): PageResultType<unknown> | undefined {
         readArgumentRecord<PaginateArgumentsType<unknown>>(input);
     if (paginateArguments === undefined) return undefined;
 
-    const array = readArray(paginateArguments.array);
-    if (array === undefined) return undefined;
-
     const page = readPage(paginateArguments.page);
     const pageSize = assertPositiveInteger({
         functionName: "paginate",
         name: "pageSize",
         value: paginateArguments.pageSize,
     });
+    const array = readArray(paginateArguments.array);
+    if (array === undefined) return undefined;
+
     return pageOf({ array, page, pageSize });
 }
 
@@ -80,7 +82,11 @@ function pageOf({
     const offset = (page - 1) * pageSize;
 
     return {
-        items: denseSlice({ array, start: offset, end: offset + pageSize }),
+        items: copyRange({
+            array,
+            start: offset,
+            end: Math.min(offset + pageSize, totalCount),
+        }),
         page,
         pageSize,
         pageCount,
@@ -89,25 +95,4 @@ function pageOf({
         hasPreviousPage: page > 1 && totalCount > 0,
         hasNextPage: page < pageCount,
     };
-}
-
-/**
- * @returns A new dense array. Indexes past the source are omitted.
- */
-function denseSlice({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const items: unknown[] = [];
-    const last = end < array.length ? end : array.length;
-    for (let index = start; index < last; index += 1) {
-        items.push(array[index] as unknown);
-    }
-
-    return items;
 }

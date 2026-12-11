@@ -20,6 +20,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The frequencies, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
  */
@@ -39,8 +41,6 @@ export function getFrequencies(
         readArrayArguments<GetFrequenciesArgumentsType<unknown>>(input);
     if (getFrequenciesArguments === undefined) return undefined;
 
-    const array = readArray(getFrequenciesArguments.array);
-    if (array === undefined) return undefined;
     if (getFrequenciesArguments.by !== undefined) {
         assertIteratee({
             functionName: "getFrequencies",
@@ -48,6 +48,9 @@ export function getFrequencies(
             value: getFrequenciesArguments.by,
         });
     }
+
+    const array = readArray(getFrequenciesArguments.array);
+    if (array === undefined) return undefined;
 
     if (array.length === 0) return undefined;
 

@@ -89,12 +89,19 @@ describe("isSorted", () => {
         ).toBe(true);
     });
 
-    it("treats an empty or single-item array as sorted even when keys are invalid", () => {
+    it("treats an empty or single-item array as sorted", () => {
         expect(isSorted({ array: [] })).toBe(true);
-        expect(isSorted({ array: [1], keys: "bad" as never })).toBe(true);
+        expect(isSorted([1])).toBe(true);
+    });
+
+    it("reads the options before the array", () => {
+        expect(isSorted({ array: [1], keys: "bad" as never })).toBe(false);
         expect(isSorted({ array: [], direction: "sideways" as never })).toBe(
-            true,
+            false,
         );
+        expect(
+            isSorted({ array: null as never, nulls: "middle" as never }),
+        ).toBe(false);
     });
 
     it("returns false for invalid input and never throws", () => {

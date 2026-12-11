@@ -9,5 +9,5 @@ export type GetItemsAtArgumentsType<Item> = {
      * non-integer are skipped. Duplicates are kept. The value itself must
      * be an array.
      */
-    indexes: readonly unknown[];
+    indexes: readonly number[];
 };

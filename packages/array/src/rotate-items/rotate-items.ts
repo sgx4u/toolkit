@@ -1,5 +1,5 @@
 import type { RotateItemsArgumentsType } from "./rotate-items.type.js";
-import { copyArray } from "../utils/array.util.js";
+import { copyArray, copyRange, readItem } from "../utils/array.util.js";
 import { assertInteger } from "../utils/number.util.js";
 import {
     readArray,
@@ -57,8 +57,11 @@ function rotateBy<Item>({
     const normalized = ((count % array.length) + array.length) % array.length;
     if (normalized === 0) return copyArray(array);
 
-    const copy = copyArray(array);
-    const tail = copy.slice(copy.length - normalized);
-    const head = copy.slice(0, copy.length - normalized);
-    return tail.concat(head);
+    const split = array.length - normalized;
+    const rotated = copyRange({ array, start: split, end: array.length });
+    for (let index = 0; index < split; index += 1) {
+        rotated.push(readItem({ array, index }));
+    }
+
+    return rotated;
 }

@@ -49,6 +49,6 @@ getBestItem({ array: [], isBetter: () => true });
 
 The first item is the champion. Each later item replaces it when `isBetter(candidate, champion)` is true.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When `isBetter` always returns false, the result is the first item. When `isBetter` is not a function, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When `isBetter` always returns false, the result is the first item. When `isBetter` is not a function, the function throws `TypeError`. A non-function `isBetter` throws `TypeError` before the array is checked.
 
 The input array is not mutated.

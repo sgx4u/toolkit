@@ -126,14 +126,12 @@ import { takeLastWhile } from "../take-last-while/take-last-while.js";
 import { takeWhile } from "../take-while/take-while.js";
 import { toArray } from "../to-array/to-array.js";
 import { toggleItem } from "../toggle-item/toggle-item.js";
-import { transpose } from "../transpose/transpose.js";
 import { unzip } from "../unzip/unzip.js";
 import { unzipWith } from "../unzip-with/unzip-with.js";
 import { updateAt } from "../update-at/update-at.js";
 import { updateWhere } from "../update-where/update-where.js";
 import { withoutValues } from "../without-values/without-values.js";
 import { zip } from "../zip/zip.js";
-import { zipToObject } from "../zip-to-object/zip-to-object.js";
 import { zipWith } from "../zip-with/zip-with.js";
 
 /**
@@ -246,7 +244,8 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             implementation: getIntersection,
             config: resolved,
             fields: ["equals"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
+            bareField: "arrays",
         }),
         getItemsAt: getItemsAt,
         getLast: getLast,
@@ -303,14 +302,16 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             implementation: getSymmetricDifference,
             config: resolved,
             fields: ["equals"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
+            bareField: "arrays",
         }),
         getTail: getTail,
         getUnion: bind({
             implementation: getUnion,
             config: resolved,
             fields: ["equals"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
+            bareField: "arrays",
         }),
         getUniqueItems: bind({
             implementation: getUniqueItems,
@@ -448,7 +449,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         sortNatural: bind({
             implementation: sortNatural,
             config: resolved,
-            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            fields: ["locale", "sensitivity", "nulls"],
             acceptsBareArray: true,
         }),
         splitAt: splitAt,
@@ -465,7 +466,6 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             fields: ["equals"],
             acceptsBareArray: false,
         }),
-        transpose: transpose,
         unzip: unzip,
         unzipWith: unzipWith,
         updateAt: updateAt,
@@ -477,7 +477,6 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             acceptsBareArray: false,
         }),
         zip: zip,
-        zipToObject: zipToObject,
         zipWith: zipWith,
     };
 
@@ -487,19 +486,22 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
 /**
  * Calls `implementation` with instance defaults filled in.
  *
- * A bare array becomes `{ array }` when the function has that overload.
- * Fields the call already set are left alone.
+ * A bare array becomes `{ array }`, or `{ arrays }` when `bareField` says
+ * so, when the function has that overload. Fields the call already set are
+ * left alone.
  */
 function bind<FunctionType extends (input: never) => unknown>({
     implementation,
     config,
     fields,
     acceptsBareArray,
+    bareField = "array",
 }: {
     implementation: FunctionType;
     config: ResolvedArrayConfigType;
     fields: readonly (keyof ResolvedArrayConfigType)[];
     acceptsBareArray: boolean;
+    bareField?: "array" | "arrays";
 }): FunctionType {
     if (!fields.some((field) => config[field] !== undefined)) {
         return implementation;
@@ -509,7 +511,9 @@ function bind<FunctionType extends (input: never) => unknown>({
 
     return ((input: unknown) => {
         if (acceptsBareArray && Array.isArray(input)) {
-            const callArguments: Record<string, unknown> = { array: input };
+            const callArguments: Record<string, unknown> = {
+                [bareField]: input,
+            };
             assignConfigDefaults({ callArguments, config, fields });
             return call(callArguments);
         }

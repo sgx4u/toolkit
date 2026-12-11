@@ -1,5 +1,4 @@
 import type { MapAsyncSettledArgumentsType } from "./map-async-settled.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
 /**
@@ -39,50 +38,11 @@ export async function mapAsyncSettled<Item, Result>(
         array: mapAsyncSettledArguments?.array,
         workerName: "mapper",
         worker: mapAsyncSettledArguments?.mapper,
-        options: asyncOptions(mapAsyncSettledArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     return runInPool({
         items,
         work,
         worker: mapAsyncSettledArguments.mapper,
         settle: true,
     });
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    mapAsyncSettledArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (
-        mapAsyncSettledArguments === null ||
-        mapAsyncSettledArguments === undefined
-    )
-        return options;
-    if (mapAsyncSettledArguments.concurrency !== undefined) {
-        options.concurrency = mapAsyncSettledArguments.concurrency;
-    }
-
-    if (mapAsyncSettledArguments.signal !== undefined) {
-        options.signal = mapAsyncSettledArguments.signal;
-    }
-
-    if (mapAsyncSettledArguments.stopOnError !== undefined) {
-        options.stopOnError = mapAsyncSettledArguments.stopOnError;
-    }
-
-    return options;
 }

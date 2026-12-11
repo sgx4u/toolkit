@@ -271,8 +271,6 @@ export type {
     TogglePlacementType,
     ToggleItemArgumentsType,
 } from "./toggle-item/toggle-item.type.js";
-export { transpose } from "./transpose/transpose.js";
-export type { TransposeMatrixType } from "./transpose/transpose.type.js";
 export { unzip } from "./unzip/unzip.js";
 export type { UnzipRowsType } from "./unzip/unzip.type.js";
 export { unzipWith } from "./unzip-with/unzip-with.js";
@@ -285,7 +283,5 @@ export { withoutValues } from "./without-values/without-values.js";
 export type { WithoutValuesArgumentsType } from "./without-values/without-values.type.js";
 export { zip } from "./zip/zip.js";
 export type { ZipModeType, ZipArgumentsType } from "./zip/zip.type.js";
-export { zipToObject } from "./zip-to-object/zip-to-object.js";
-export type { ZipToObjectArgumentsType } from "./zip-to-object/zip-to-object.type.js";
 export { zipWith } from "./zip-with/zip-with.js";
 export type { ZipWithArgumentsType } from "./zip-with/zip-with.type.js";

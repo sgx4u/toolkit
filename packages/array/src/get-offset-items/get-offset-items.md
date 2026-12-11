@@ -54,6 +54,6 @@ getOffsetItems({ array: ["a"], offset: 4, limit: 1 });
 
 `0` is the first item. `limit` of `0` returns `[]`. An offset past the end returns `[]` when the array is valid.
 
-When `array` is not an array, the result is `undefined`. When `limit` is `0`, the result is `[]`. When `offset` is past the end, the result is `[]`. When `offset` or `limit` is negative, fractional, or not finite, the function throws `RangeError`. When `offset` or `limit` is not a number, the function throws `TypeError`. A sparse hole is `undefined` in a dense array.
+When `array` is not an array, the result is `undefined`. An invalid `offset` or `limit` throws before the array is checked. When `limit` is `0`, the result is `[]`. When `offset` is past the end, the result is `[]`. When `offset` or `limit` is negative, fractional, or not finite, the function throws `RangeError`. When `offset` or `limit` is not a number, the function throws `TypeError`. A sparse hole is `undefined` in a dense array.
 
 The result is a new array. The input is not mutated.

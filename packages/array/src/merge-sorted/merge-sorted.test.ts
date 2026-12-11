@@ -166,3 +166,17 @@ describe("mergeSorted", () => {
         ).toEqual([null, null, 4, 3, 2, 1]);
     });
 });
+
+describe("mergeSorted sensitivity", () => {
+    it("keeps first ahead only for keys the sensitivity treats as equal", () => {
+        const first = ["A"];
+        const second = ["a"];
+        expect(mergeSorted({ first, second, locale: "en" })).toEqual([
+            "a",
+            "A",
+        ]);
+        expect(
+            mergeSorted({ first, second, locale: "en", sensitivity: "base" }),
+        ).toEqual(["A", "a"]);
+    });
+});

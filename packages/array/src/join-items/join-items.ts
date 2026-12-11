@@ -14,12 +14,13 @@ import {
  * `lastSeparator` when it is set, otherwise `separator`. Three or more
  * items use `separator` between every pair except the last, then
  * `lastSeparator` or `separator` before the last. A present `format` that
- * is not a function throws before the source array is read.
+ * is not a function, or a present `separator` or `lastSeparator` that is
+ * not a string, throws before the source array is read.
  *
  * A bare array is the same as `{ array }`.
  *
  * @returns The joined text, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `format` is present and is not a function.
+ * @throws {@link TypeError} When `format` is present and is not a function, or when `separator` or `lastSeparator` is present and is not a string.
  * @example
  * joinItems({ array: ["A", "B", "C"], lastSeparator: ", and " });
  */
@@ -48,6 +49,11 @@ export function joinItems(joinItemsArguments: unknown): string | undefined {
         });
     }
 
+    assertOptionalString({ name: "separator", value: resolved.separator });
+    assertOptionalString({
+        name: "lastSeparator",
+        value: resolved.lastSeparator,
+    });
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
 
@@ -62,6 +68,26 @@ export function joinItems(joinItemsArguments: unknown): string | undefined {
             ? separator
             : resolved.lastSeparator;
     return joinFormatted({ array, format, separator, lastSeparator });
+}
+
+/**
+ * @throws {@link TypeError} When `value` is present and is not a string.
+ */
+function assertOptionalString({
+    name,
+    value,
+}: {
+    name: string;
+    value: unknown;
+}): void {
+    if (value === undefined || typeof value === "string") return;
+
+    throw typeError({
+        functionName: "joinItems",
+        name,
+        requirement: "a string",
+        received: value,
+    });
 }
 
 /** Formats every item, then joins them. */

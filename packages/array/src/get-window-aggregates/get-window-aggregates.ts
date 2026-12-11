@@ -15,6 +15,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { assertItemCount } from "../utils/result-limit.util.js";
 
 /** Names `getWindowAggregates` accepts besides a function. */
 const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
@@ -27,14 +28,21 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  * receives a copy of the window items, so changing it does not change the
  * stored `items`.
  *
+ * Each window copies its items, so with `partial` the result holds about
+ * `length * min(size, length)` items. A call whose windows would hold more
+ * than 10,000,000 items in all throws `RangeError` before building any.
+ *
  * An empty array returns `undefined`. A non-empty array that cannot fit a
  * window (`partial: false` and `length < size`) returns an empty array.
  * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
+ * An invalid `size`, `step`, `aggregate`, or `partial` throws before the array
+ * is checked.
+ *
  * @returns The windows, `[]` when none fit, or `undefined` when `array` is missing or empty.
  * @throws {@link TypeError} When `size` or `step` is not a number, when `partial` is not a boolean, or when a named aggregate sees a value that is not a finite number.
- * @throws {@link RangeError} When `size` or `step` is not a positive integer, or when `aggregate` is not `"sum"`, `"mean"`, `"min"`, `"max"`, or a function.
+ * @throws {@link RangeError} When `size` or `step` is not a positive integer, when `aggregate` is not `"sum"`, `"mean"`, `"min"`, `"max"`, or a function, or when the windows would hold more than 10,000,000 items in all.
  */
 export function getWindowAggregates<Item, Result>(
     getWindowAggregatesArguments: GetWindowAggregatesArgumentsType<
@@ -53,9 +61,6 @@ export function getWindowAggregates(
             input,
         );
     if (getWindowAggregatesArguments === undefined) return undefined;
-
-    const array = readArray(getWindowAggregatesArguments.array);
-    if (array === undefined) return undefined;
 
     const size = assertPositiveInteger({
         functionName: "getWindowAggregates",
@@ -84,8 +89,21 @@ export function getWindowAggregates(
     }
 
     const partial = getWindowAggregatesArguments.partial !== false;
-    if (array.length === 0) return undefined;
+    const array = readArray(getWindowAggregatesArguments.array);
+    if (array === undefined || array.length === 0) return undefined;
 
+    assertItemCount({
+        functionName: "getWindowAggregates",
+        name: "size",
+        received: size,
+        itemCount: countWindowItems({
+            length: array.length,
+            size,
+            step,
+            partial,
+        }),
+        results: "windows",
+    });
     return slide({ array, size, step, partial, aggregate });
 }
 
@@ -115,6 +133,39 @@ function readAggregate(
         choices: windowAggregateNames,
     });
     return aggregate as WindowAggregateNameType;
+}
+
+/**
+ * Each window copies its items, so with `partial` the result holds about
+ * `length * min(size, length)` items. Counting them first, the same way
+ * {@link slide} walks the windows, lets a call that would run out of memory
+ * throw instead.
+ *
+ * @param length - The array length. More than 0.
+ * @returns The number of items across all the windows.
+ */
+function countWindowItems({
+    length,
+    size,
+    step,
+    partial,
+}: {
+    length: number;
+    size: number;
+    step: number;
+    partial: boolean;
+}): number {
+    let itemCount = 0;
+    for (let start = 0; start < length; start += step) {
+        const windowLength = Math.min(size, length - start);
+        if (windowLength < size && !partial) {
+            break;
+        }
+
+        itemCount += windowLength;
+    }
+
+    return itemCount;
 }
 
 /**

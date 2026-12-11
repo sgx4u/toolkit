@@ -1,5 +1,5 @@
 import type { SplitAtArgumentsType } from "./split-at.type.js";
-import { copyArray } from "../utils/array.util.js";
+import { copyRange } from "../utils/array.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
 import {
     readArray,
@@ -49,8 +49,10 @@ export function splitAt(
     if (array === undefined) return undefined;
 
     const splitIndex = clampSplitIndex({ index, length: array.length });
-    const copy = copyArray(array);
-    return [copy.slice(0, splitIndex), copy.slice(splitIndex)];
+    return [
+        copyRange({ array, start: 0, end: splitIndex }),
+        copyRange({ array, start: splitIndex, end: array.length }),
+    ];
 }
 
 /**

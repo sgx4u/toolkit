@@ -69,6 +69,6 @@ A truthy predicate result counts as a match, as in `Array#filter` and the synchr
 
 The predicate may return a promise.
 
-When no item matches, or the array is empty, the result is `[]`. When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. When a predicate returns a truthy value such as `1`, the item is kept.
+When no item matches, or the array is empty, the result is `[]`. When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError` is not a boolean, the promise rejects with `TypeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. When a predicate returns a truthy value such as `1`, the item is kept.
 
 The input is not mutated. The result is a new array.

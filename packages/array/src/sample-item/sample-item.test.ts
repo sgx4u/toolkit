@@ -79,3 +79,33 @@ describe("sampleItem", () => {
         );
     });
 });
+
+describe("sampleItem option order", () => {
+    it.each([
+        {
+            options: { seed: "1" },
+            error: new TypeError(
+                'sampleItem: expected "seed" to be a finite number, but received "1".',
+            ),
+        },
+        {
+            options: { seed: Infinity },
+            error: new RangeError(
+                'sampleItem: expected "seed" to be a finite number, but received Infinity.',
+            ),
+        },
+        {
+            options: { random: 1 },
+            error: new TypeError(
+                'sampleItem: expected "random" to be a function, but received 1.',
+            ),
+        },
+    ])(
+        "throws for $options before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                sampleItem({ array: "not an array", ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});

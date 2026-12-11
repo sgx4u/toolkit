@@ -35,6 +35,15 @@ describe("getLastIndexOf", () => {
         ).toBeUndefined();
     });
 
+    it("resolves a fromIndex of -0 to +0", () => {
+        expect(
+            Object.is(
+                getLastIndexOf({ array: [1, 2], value: 1, fromIndex: -0 }),
+                0,
+            ),
+        ).toBe(true);
+    });
+
     it("searches backward from fromIndex", () => {
         expect(
             getLastIndexOf({ array: [1, 2, 1, 2], value: 1, fromIndex: 1 }),

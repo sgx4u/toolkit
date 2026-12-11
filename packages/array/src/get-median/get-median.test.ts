@@ -48,3 +48,11 @@ describe("getMedian with a non-array array", () => {
         expect(getMedian([])).toBeUndefined();
     });
 });
+
+describe("getMedian option order", () => {
+    it("checks by before the array", () => {
+        expect(() => getMedian({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

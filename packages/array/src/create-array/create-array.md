@@ -21,7 +21,7 @@ function createArray(config?: ArrayConfigType): ArrayToolkitType;
 - **Type:** `EqualsType<unknown>`
 - **Required:** no
 - **Default:** SameValueZero
-- **Meaning:** Equality used by unique, set, search, diff, and toggle functions. `diffArraysByKey` does not read it, because its `equals` decides whether two items with the same key changed.
+- **Meaning:** Equality used by every function that has an `equals` option, except `diffArraysByKey`, because its `equals` decides whether two items with the same key changed. The sorted-search functions have no `equals`: `binarySearch` always matches keys by SameValueZero, and so does `getUniqueSorted`.
 
 ### `locale`
 

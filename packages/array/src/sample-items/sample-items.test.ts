@@ -104,3 +104,66 @@ describe("sampleItems with a seed that maps to state zero", () => {
         expect(first).not.toEqual([1, 2, 3, 4, 5]);
     });
 });
+
+describe("sampleItems option order", () => {
+    it.each([
+        {
+            options: { count: -1 },
+            error: new RangeError(
+                'sampleItems: expected "count" to be a finite integer greater than or equal to 0, but received -1.',
+            ),
+        },
+        {
+            options: { count: 1, seed: "1" },
+            error: new TypeError(
+                'sampleItems: expected "seed" to be a finite number, but received "1".',
+            ),
+        },
+        {
+            options: { count: 1, seed: Infinity },
+            error: new RangeError(
+                'sampleItems: expected "seed" to be a finite number, but received Infinity.',
+            ),
+        },
+        {
+            options: { count: 1, random: 1 },
+            error: new TypeError(
+                'sampleItems: expected "random" to be a function, but received 1.',
+            ),
+        },
+    ])(
+        "throws for $options before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                sampleItems({ array: "not an array", ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});
+
+describe("sampleItems uniformity", () => {
+    it("draws all 20 ordered pairs of 5 items evenly over a fixed seed range", () => {
+        const counts = new Map<string, number>();
+        const runs = 10_000;
+        for (let seed = 1; seed <= runs; seed += 1) {
+            const pair =
+                sampleItems({
+                    array: [0, 1, 2, 3, 4],
+                    count: 2,
+                    seed,
+                })?.join("") ?? "";
+            counts.set(pair, (counts.get(pair) ?? 0) + 1);
+        }
+
+        const expected = runs / 20;
+        let chiSquare = 0;
+        for (const count of counts.values()) {
+            chiSquare += (count - expected) ** 2 / expected;
+        }
+
+        expect(counts.size).toBe(20);
+        // 19 degrees of freedom: the p = 0.001 critical value is 43.8. These
+        // seeds give about 11.2, and 90 leaves room so the test never flakes.
+        expect(chiSquare).toBeLessThan(90);
+    });
+});

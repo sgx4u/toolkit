@@ -14,6 +14,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The sum, `0` for an empty array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
@@ -51,8 +53,6 @@ function readNumericArguments<
     const getSumArguments = readArrayArguments<ArgumentRecord>(input);
     if (getSumArguments === undefined) return undefined;
 
-    const array = readArray(getSumArguments.array);
-    if (array === undefined) return undefined;
     if (getSumArguments.by !== undefined) {
         assertIteratee({
             functionName: "getSum",
@@ -60,6 +60,9 @@ function readNumericArguments<
             value: getSumArguments.by,
         });
     }
+
+    const array = readArray(getSumArguments.array);
+    if (array === undefined) return undefined;
 
     return getSumArguments;
 }

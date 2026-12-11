@@ -49,3 +49,11 @@ describe("getMode with a missing arguments object", () => {
         expect(getMode([])).toBeUndefined();
     });
 });
+
+describe("getMode option order", () => {
+    it("checks by before the array", () => {
+        expect(() => getMode({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

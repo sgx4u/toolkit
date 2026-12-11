@@ -82,3 +82,18 @@ describe("getExtent by iteratee across several items", () => {
         expect(getExtent([])).toBeUndefined();
     });
 });
+
+describe("getExtent option order", () => {
+    it.each([
+        { scenario: "a null array", array: null },
+        { scenario: "an empty array", array: [] },
+        { scenario: "one item", array: [1] },
+    ])(
+        "throws for a by that is not an iteratee with $scenario",
+        ({ array }) => {
+            expect(() => getExtent({ array, by: {} } as never)).toThrow(
+                TypeError,
+            );
+        },
+    );
+});
