@@ -180,6 +180,19 @@ describe("sampleWeighted edge cases", () => {
                 random: () => 1 - 2 ** -53,
             }),
         ).toEqual(["a"]);
+        // The tree path sums 1 + 2 + 1e16 in a different order than the
+        // total, so the search walks past the end, or lands on "d", whose
+        // weight is 0.
+        const drawEnd = (
+            weights: Record<string, number>,
+        ): string[] | undefined =>
+            sampleWeighted({
+                array: Object.keys(weights),
+                weight: (item) => weights[item] as number,
+                random: () => 1 - 2 ** -53,
+            });
+        expect(drawEnd({ a: 1, b: 2, c: 1e16 })).toEqual(["c"]);
+        expect(drawEnd({ a: 1, b: 2, c: 1e16, d: 0 })).toEqual(["c"]);
     });
 
     it("draws in proportion when the weights add up to more than the largest number", () => {
@@ -282,5 +295,26 @@ describe("sampleWeighted edge cases", () => {
         expect(() =>
             sampleWeighted({ array: [1], weight: () => -1, ...huge }),
         ).toThrow(/"weight"/);
+    });
+
+    it("keeps the odds of subnormal weights", () => {
+        const tiny = Number.MIN_VALUE;
+        const drawAt = (value: number): string | undefined =>
+            sampleWeighted({
+                array: ["a", "b"],
+                weight: (item) => (item === "a" ? tiny : 2 * tiny),
+                random: () => value,
+            })?.[0];
+        expect(drawAt(0.2)).toBe("a");
+        expect(drawAt(0.32)).toBe("a");
+        expect(drawAt(0.34)).toBe("b");
+        expect(
+            sampleWeighted({
+                array: ["a", "b", "c"],
+                weight: (item) => (item === "a" ? 0 : tiny),
+                count: 2,
+                random: () => 0.6,
+            }),
+        ).toEqual(["c", "b"]);
     });
 });

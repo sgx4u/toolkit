@@ -226,7 +226,9 @@ function drawWeighted<Item>({
 
 /**
  * Finite weights can still add up to `Infinity`. In that case every weight
- * is divided by the largest one first, so every sum stays finite.
+ * is divided by the largest one first, so every sum stays finite. A total
+ * below `2^-969` is multiplied by `2^1000`, which is exact, so
+ * `random() * total` keeps every bit and subnormal weights keep their odds.
  *
  * @param weights - Finite weights greater than or equal to 0.
  * @returns The tree, the scale applied to each weight, and the scaled total.
@@ -244,7 +246,11 @@ function buildTree(weights: readonly number[]): {
         if (weight > largest) largest = weight;
     }
 
-    const scale = Number.isFinite(total) ? 1 : 1 / largest;
+    const scale = !Number.isFinite(total)
+        ? 1 / largest
+        : total < 2 ** -969
+          ? 2 ** 1000
+          : 1;
     // tree[position] sums the scaled weights of the 1-based positions
     // (position - lowest set bit of position, position].
     const tree = new Float64Array(length + 1);
