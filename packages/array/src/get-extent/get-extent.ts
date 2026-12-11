@@ -6,7 +6,7 @@ import {
 } from "../utils/numbers.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -17,19 +17,23 @@ import {
  * omitted, the items are compared with `<` and `>` and non-numbers do not
  * throw.
  *
- * An empty array returns `undefined`. A value that is not an arguments object,
- * or whose `array` is not an array, returns `undefined`.
+ * A bare array is the same as `{ array }`. An empty array returns
+ * `undefined`. A value that is not an array, and an arguments object whose
+ * `array` is not an array, returns `undefined`.
  *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
  */
+export function getExtent<Item>(
+    array: readonly Item[],
+): ExtentType<Item> | undefined;
 export function getExtent<Item>(
     getExtentArguments: GetExtentArgumentsType<Item>,
 ): ExtentType<Item> | undefined;
 export function getExtent(input: unknown): ExtentType<unknown> | undefined;
 export function getExtent(input: unknown): ExtentType<unknown> | undefined {
     const getExtentArguments =
-        readArgumentRecord<GetExtentArgumentsType<unknown>>(input);
+        readArrayArguments<GetExtentArgumentsType<unknown>>(input);
     if (getExtentArguments === undefined) return undefined;
 
     const array = readArray(getExtentArguments.array);
