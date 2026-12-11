@@ -10,6 +10,8 @@ import type { EqualsType } from "./equals.type.js";
 export type ArrayConfigType = {
     /**
      * Equality used by unique, set, search, diff, and toggle functions.
+     * `diffArraysByKey` does not read it, because its `equals` decides whether
+     * two items with the same key changed.
      * @defaultValue SameValueZero
      */
     equals?: EqualsType<unknown>;

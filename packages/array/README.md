@@ -74,7 +74,7 @@ sortBy({
 ### `equals`
 
 - **Default:** SameValueZero
-- **Used by:** unique, set, search, diff, and toggle helpers
+- **Used by:** unique, set, search, diff, and toggle helpers. `diffArraysByKey` is left out, because its `equals` decides whether two items with the same key changed.
 
 ### `locale`
 

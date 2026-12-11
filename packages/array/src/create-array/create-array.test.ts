@@ -234,4 +234,20 @@ describe("createArray config", () => {
         expect(arrays.sortNatural(input)).toEqual(["a", "b"]);
         expect(input.locale).toBeUndefined();
     });
+
+    it("leaves diffArraysByKey's equals unbound, since there it compares items that share a key", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) =>
+                (left as { id: number }).id === (right as { id: number }).id,
+        });
+        expect(
+            arrays.diffArraysByKey({
+                first: [{ id: 1, name: "a" }],
+                second: [{ id: 1, name: "b" }],
+                key: "id",
+            })?.updated,
+        ).toEqual([
+            { previous: { id: 1, name: "a" }, next: { id: 1, name: "b" } },
+        ]);
+    });
 });

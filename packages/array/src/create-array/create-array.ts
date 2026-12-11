@@ -194,12 +194,9 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             fields: ["equals"],
             acceptsBareArray: false,
         }),
-        diffArraysByKey: bind({
-            implementation: diffArraysByKey,
-            config: resolved,
-            fields: ["equals"],
-            acceptsBareArray: false,
-        }),
+        // Not bound: here `equals` decides whether two items with the same
+        // key changed, not whether two values are the same value.
+        diffArraysByKey: diffArraysByKey,
         drop: drop,
         dropLast: dropLast,
         dropLastWhile: dropLastWhile,

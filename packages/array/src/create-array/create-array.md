@@ -21,7 +21,7 @@ function createArray(config?: ArrayConfigType): ArrayToolkitType;
 - **Type:** `EqualsType<unknown>`
 - **Required:** no
 - **Default:** SameValueZero
-- **Meaning:** Equality used by unique, set, search, diff, and toggle functions.
+- **Meaning:** Equality used by unique, set, search, diff, and toggle functions. `diffArraysByKey` does not read it, because its `equals` decides whether two items with the same key changed.
 
 ### `locale`
 
