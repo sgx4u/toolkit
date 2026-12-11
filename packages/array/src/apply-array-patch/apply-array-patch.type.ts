@@ -1,3 +1,4 @@
+import type { EqualsType } from "../types/equals.type.js";
 import type { ArrayPatchType } from "../types/patch.type.js";
 
 export type ApplyArrayPatchArgumentsType<Item> = {
@@ -8,7 +9,13 @@ export type ApplyArrayPatchArgumentsType<Item> = {
      *
      * `insert` appends items and consumes nothing. `keep` copies the next
      * source items when they match. `remove` skips the next source items
-     * when they match. Matching uses SameValueZero.
+     * when they match under `equals`.
      */
     patch: readonly ArrayPatchType<Item>[];
+    /**
+     * Compares a source item, as `left`, with a run item. Pass the `equals`
+     * the patch was built with.
+     * @defaultValue SameValueZero
+     */
+    equals?: EqualsType<Item>;
 };

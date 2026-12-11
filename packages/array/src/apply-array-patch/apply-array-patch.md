@@ -5,7 +5,7 @@ Applies a sequence patch and returns the next array.
 ## Import
 
 ```ts
-import { applyArrayPatch } from "@sgx4u/array";
+import { applyArrayPatch, diffArraySequence } from "@sgx4u/array";
 ```
 
 ## Signature
@@ -32,6 +32,13 @@ function applyArrayPatch<Item>(
 - **Default:**
 - **Meaning:** Runs whose `type` is `"keep"`, `"insert"`, or `"remove"` and whose `items` is an array.
 
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Required:** no
+- **Default:** SameValueZero
+- **Meaning:** Compares a source item, as `left`, with a run item. Pass the `equals` the patch was built with.
+
 ## Examples
 
 ```ts
@@ -46,12 +53,30 @@ applyArrayPatch({
 // [1, 9]
 ```
 
-A patch from `diffArraySequence` applied to `first` equals `second` when both sides are arrays of values that SameValueZero can match.
+A patch from `diffArraySequence` applied to `first` equals `second`. When the patch was built with a custom `equals`, pass the same `equals` here:
+
+```ts
+const byId = ({
+    left,
+    right,
+}: {
+    left: { id: number };
+    right: { id: number };
+}) => left.id === right.id;
+const first = [{ id: 1 }, { id: 2 }];
+const patch = diffArraySequence({
+    first,
+    second: [{ id: 1 }, { id: 3 }],
+    equals: byId,
+});
+applyArrayPatch({ array: first, patch, equals: byId });
+// [{ id: 1 }, { id: 3 }]
+```
 
 ## Edge cases
 
-`insert` appends the run's items and consumes nothing. `keep` requires the next source items to match the run under SameValueZero and copies those source items. `remove` requires the same match and skips the source items. A keep or remove that does not match returns `undefined`. Source items left over after the patch also return `undefined`.
+`insert` appends the run's items and consumes nothing. `keep` requires the next source items to match the run under `equals` and copies those source items, so with a custom `equals` the result holds the source objects. `remove` requires the same match and skips the source items. A keep or remove that does not match returns `undefined`. Source items left over after the patch also return `undefined`.
 
-When `array` is not an array, the result is `undefined`. When a keep or remove run does not match the next source items, the result is `undefined`. When source items remain after the patch, the result is `undefined`. For an empty patch on an empty array, the result is `[]`. When `patch` is not an array, the function throws `TypeError`. When a run's `type` is not `"keep"`, `"insert"`, or `"remove"`, the function throws `TypeError`. When a run's `items` is not an array, the function throws `TypeError`. A hole in `array` is matched as `undefined`.
+When `array` is not an array, the result is `undefined`. When a keep or remove run does not match the next source items, the result is `undefined`. When source items remain after the patch, the result is `undefined`. For an empty patch on an empty array, the result is `[]`. When `patch` is not an array, the function throws `TypeError`. When a run's `type` is not `"keep"`, `"insert"`, or `"remove"`, the function throws `TypeError`. When a run's `items` is not an array, the function throws `TypeError`. When `equals` is not a function, the function throws `TypeError`. A hole in `array` is matched as `undefined`.
 
 Success returns a new array. Neither input is mutated.

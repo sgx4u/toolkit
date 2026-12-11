@@ -54,4 +54,4 @@ The runs are `keep`, `insert`, and `remove`, built from a longest common subsequ
 
 When either side is not an array, the result is `undefined`. When both sides are empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 
-The patch is a new array. The inputs are not mutated. Apply the patch with `applyArrayPatch`, which matches keep and remove runs with SameValueZero.
+The patch is a new array. The inputs are not mutated. Apply the patch with `applyArrayPatch`, and pass it the same `equals` when you passed one here.

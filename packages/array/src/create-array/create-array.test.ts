@@ -290,4 +290,15 @@ describe("createArray config", () => {
             "item10",
         ]);
     });
+
+    it("binds the config equals into both diffArraySequence and applyArrayPatch", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) =>
+                (left as { id: number }).id === (right as { id: number }).id,
+        });
+        const first = [{ id: 1 }, { id: 2 }];
+        const second = [{ id: 1 }, { id: 3 }];
+        const patch = arrays.diffArraySequence({ first, second });
+        expect(arrays.applyArrayPatch({ array: first, patch })).toEqual(second);
+    });
 });

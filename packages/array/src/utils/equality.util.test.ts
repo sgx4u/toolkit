@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EqualsType } from "../types/equals.type.js";
+import { applyArrayPatch } from "../apply-array-patch/apply-array-patch.js";
 import { countOccurrences } from "../count-occurrences/count-occurrences.js";
 import { diffArraySequence } from "../diff-array-sequence/diff-array-sequence.js";
 import { diffArrays } from "../diff-arrays/diff-arrays.js";
@@ -67,6 +68,15 @@ const twoInputCalls: [
         equals: EqualsType<TaggedType>,
     ) => unknown,
 ][] = [
+    [
+        "applyArrayPatch",
+        (first, second, equals) =>
+            applyArrayPatch({
+                array: first,
+                patch: [{ type: "keep", items: second }],
+                equals,
+            }),
+    ],
     [
         "diffArraySequence",
         (first, second, equals) => diffArraySequence({ first, second, equals }),

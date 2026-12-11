@@ -113,4 +113,31 @@ describe("applyArrayPatch with a run that is not an object", () => {
             applyArrayPatch({ array: [1], patch: [run] as never }),
         ).toThrow(TypeError);
     });
+
+    it("applies a patch built with a custom equals when given the same equals", () => {
+        const equals = ({
+            left,
+            right,
+        }: {
+            left: { id: number };
+            right: { id: number };
+        }): boolean => left.id === right.id;
+        const first = [{ id: 1 }, { id: 2 }];
+        const second = [{ id: 1 }, { id: 3 }];
+        const patch = diffArraySequence({ first, second, equals });
+        expect(applyArrayPatch({ array: first, patch })).toBeUndefined();
+        const next = applyArrayPatch({ array: first, patch, equals });
+        expect(next).toEqual(second);
+        expect(next?.[0]).toBe(first[0]);
+    });
+
+    it("rejects an equals that is not a function", () => {
+        expect(() =>
+            applyArrayPatch({ array: [1], patch: [], equals: 1 as never }),
+        ).toThrow(
+            new TypeError(
+                'applyArrayPatch: expected "equals" to be a function, but received 1.',
+            ),
+        );
+    });
 });
