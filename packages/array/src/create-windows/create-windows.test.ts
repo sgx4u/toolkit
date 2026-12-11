@@ -132,4 +132,10 @@ describe("createWindows", () => {
             'createWindows: expected "partial" to be a boolean, but received 0.',
         );
     });
+
+    it("rejects a null step instead of using the default", () => {
+        expect(() =>
+            createWindows({ array: [1, 2, 3], size: 2, step: null as never }),
+        ).toThrow(TypeError);
+    });
 });

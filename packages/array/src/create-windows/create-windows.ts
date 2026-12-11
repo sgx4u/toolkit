@@ -39,7 +39,7 @@ export function createWindows(
     const step = assertPositiveInteger({
         functionName: "createWindows",
         name: "step",
-        value: resolved.step ?? 1,
+        value: resolved.step === undefined ? 1 : resolved.step,
     });
     if (
         resolved.partial !== undefined &&
