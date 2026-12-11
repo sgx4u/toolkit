@@ -228,4 +228,15 @@ describe("binItems validation and edge cases", () => {
             ),
         ).toBe(2);
     });
+
+    it("throws before building more than 1,000,000 bins", () => {
+        expect(() => binItems({ array: [0, 1], binCount: 1_000_001 })).toThrow(
+            new RangeError(
+                'binItems: expected "binCount" to be an integer number of bins from 1 through 1000000, but received 1000001.',
+            ),
+        );
+        expect(() => binItems({ array: [0, 1], binWidth: 1e-7 })).toThrow(
+            RangeError,
+        );
+    });
 });

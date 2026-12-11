@@ -12,6 +12,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { maximumResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Builds a numeric histogram.
@@ -33,7 +34,7 @@ import {
  *
  * @returns The bins, or `undefined` when there is nothing to bin.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
- * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when either is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not a safe integer.
+ * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when either is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
  */
 export function binItems<Item>(
     binItemsArguments: BinItemsArgumentsType<Item>,
@@ -270,11 +271,15 @@ function planBins({
         }
     }
 
-    if (!Number.isSafeInteger(binCount) || binCount < 1) {
+    if (
+        !Number.isSafeInteger(binCount) ||
+        binCount < 1 ||
+        binCount > maximumResultCount
+    ) {
         throw rangeError({
             functionName: "binItems",
             name: "binCount",
-            requirement: "a safe integer number of bins",
+            requirement: `an integer number of bins from 1 through ${maximumResultCount}`,
             received: binCount,
         });
     }

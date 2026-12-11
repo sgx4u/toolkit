@@ -86,7 +86,7 @@ sampleWeighted({
 
 ## Edge cases
 
-Without replacement, the function picks an item proportional to the current weights and then sets that item's weight to 0. With replacement, the weights stay.
+Without replacement, the function picks an item proportional to the current weights and then sets that item's weight to 0. With replacement, the weights stay, and a `count` above 1,000,000 throws `RangeError` before any draw.
 
 Draws items with probability proportional to a weight. The result is a new array of `count` items.
 

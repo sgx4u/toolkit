@@ -57,4 +57,11 @@ describe("toArray with primitives that are not iterable", () => {
         expect(toArray({ length: Number.MAX_SAFE_INTEGER })).toBeUndefined();
         expect(toArray({ length: 2, 0: "a" })).toEqual(["a", undefined]);
     });
+
+    it("limits only a non-iterable array-like object to 1,000,000 items", () => {
+        expect(toArray({ length: 1_000_001 })).toBeUndefined();
+        expect(toArray({ length: 1e9 })).toBeUndefined();
+        expect(toArray({ length: 2, 0: "a", 1: "b" })).toEqual(["a", "b"]);
+        expect(toArray(new Uint8Array(1_000_001))).toHaveLength(1_000_001);
+    });
 });

@@ -9,6 +9,7 @@ import {
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
 import { resolveRandom } from "../utils/random.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Draws items with probability proportional to their weight.
@@ -20,14 +21,15 @@ import { resolveRandom } from "../utils/random.util.js";
  *
  * Without replacement, a drawn item's weight becomes 0 so it cannot be
  * drawn again. `count` may not exceed the number of items with a positive
- * weight. With replacement, weights stay and the same item can repeat.
+ * weight. With replacement, weights stay, the same item can repeat, and a
+ * `count` above 1,000,000 throws.
  *
  * The input array is not mutated. A value that is not an arguments object, or
  * whose `array` is not an array, returns `undefined`.
  *
  * @returns A new array of `count` items, or `undefined` when there is no positive weight or `array` is not an array.
  * @throws {@link TypeError} When `weight` is not a property key or a function, when `count` is not a number, when `replacement` is not a boolean, when `seed` is not a number, or when `random` is present and is not a function.
- * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, or when `random` returns a value outside `[0, 1)`, `NaN` included.
+ * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, when `random` returns a value outside `[0, 1)`, `NaN` included, or when `count` is above 1,000,000 and `replacement` is true.
  */
 export function sampleWeighted<Item>(
     sampleWeightedArguments: SampleWeightedArgumentsType<Item>,
@@ -68,6 +70,14 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
 
     const replacement = sampleWeightedArguments.replacement === true;
     const random = randomFrom(sampleWeightedArguments);
+    // Without replacement, `count` is bounded by the items below.
+    assertResultCount({
+        functionName: "sampleWeighted",
+        name: "count",
+        received: count,
+        count: replacement ? count : 0,
+        results: "items",
+    });
     const weights = readWeights({
         array,
         weight: sampleWeightedArguments.weight,

@@ -248,4 +248,26 @@ describe("sampleWeighted edge cases", () => {
         }
         expect(seen).toEqual(new Set(["C", "D"]));
     });
+
+    it("throws before drawing more than 1,000,000 items with replacement", () => {
+        expect(() =>
+            sampleWeighted({
+                array: [1, 2],
+                weight: () => 1,
+                count: 1_000_001,
+                replacement: true,
+            }),
+        ).toThrow(
+            new RangeError(
+                'sampleWeighted: expected "count" to be small enough to build at most 1000000 items, but received 1000001.',
+            ),
+        );
+        expect(() =>
+            sampleWeighted({
+                array: [1, 2],
+                weight: () => 1,
+                count: 1_000_001,
+            }),
+        ).toThrow(/positive weight/);
+    });
 });

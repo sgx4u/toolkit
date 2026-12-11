@@ -4,9 +4,7 @@ import {
     isIterableValue,
     isTypedArrayValue,
 } from "../utils/array.util.js";
-
-/** The longest array the language allows, `2^32 - 1`. */
-const maximumArrayLength = 4_294_967_295;
+import { maximumResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Copies an array-like or iterable value into a new dense array.
@@ -16,8 +14,10 @@ const maximumArrayLength = 4_294_967_295;
  * `Set` values are iterables and are copied. Holes in an array or an
  * array-like object become `undefined`. `null`, `undefined`, functions,
  * and plain objects that are not array-like return `undefined`. An
- * array-like object whose `length` is above `2^32 - 1`, the longest
- * array allowed, returns `undefined` instead of a native error. The input
+ * array-like object that is not iterable, such as `{ length: 3 }`, whose
+ * `length` is above 1,000,000 returns `undefined`: its length is only a
+ * number, so it is not allowed to allocate more than that. Arrays, typed
+ * arrays, strings and other iterables have no such limit. The input
  * is not mutated, and a copied array is a new array.
  *
  * @returns A new dense array, or `undefined` when `value` cannot be copied.
@@ -35,7 +35,7 @@ export function toArray(value: unknown): unknown[] | undefined {
         return Array.from(value as Iterable<unknown>);
     }
 
-    if (isArrayLikeValue(value) && value.length <= maximumArrayLength) {
+    if (isArrayLikeValue(value) && value.length <= maximumResultCount) {
         return Array.from(value);
     }
 
