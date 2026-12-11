@@ -84,7 +84,7 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The three below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for two of them. Retracting any of them is the Owner's call.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The five below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them. Retracting any of them is the Owner's call.
 
 <h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
 
@@ -145,6 +145,48 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 - `sample` now defaults to `true` here; `sample: false` gives the population variance.
 - The mean stays finite when the running sum overflows, the one accuracy gap the comparison found.
+
+<h3 id="d-004">⚖️ array/D-004 · Async predicates count a truthy result, as the sync ones do</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that the async predicates count only a result that is exactly `true`: "I do not have much knowledge in this, so choose the best option that fits the package." The reviewing agent chose the option below.
+
+**Context.** `filterAsync`, `findAsync`, `someAsync` and `everyAsync` counted only `=== true`, while every synchronous predicate in this package, and every `Array` method, counts a truthy result. A JavaScript predicate that returned `1` or an object matched in `partition` and not in `filterAsync`.
+
+**Decision.** The async predicates count a truthy result.
+
+**Options.**
+
+- **Truthy, as the sync helpers and `Array` methods** — chosen.
+- **Exactly `true`** — rejected: the same predicate gave different answers in the sync and async helpers.
+- **Throw on a non-boolean result** — rejected: stricter than every other predicate in the package, and the types already ask for a boolean.
+
+**Consequences.**
+
+- A predicate result such as `1` or `"yes"` now counts as a match in the four functions.
+
+<h3 id="d-005">⚖️ array/D-005 · Functions that build every result stop at 1,000,000 results</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that the combinatorics functions have no size cap: "I do not have much knowledge in this, so choose the best option that fits the package." The reviewing agent chose the option below.
+
+**Context.** `getCombinations`, `getPermutations`, `getPowerSet`, `getPairs` and `getCartesianProduct` build their whole result in memory. A power set of 40 items, or the permutations of 15, would stall the process or run out of memory before returning, and the count is known before any work starts. `createRange` already stopped at 1,000,000 values.
+
+**Decision.** These functions compute the result count first and throw `RangeError` when it is more than 1,000,000, the same limit as `createRange`. The limit is one shared constant.
+
+**Options.**
+
+- **One shared limit, checked before building** — chosen.
+- **No limit** — rejected: a mistaken or untrusted length hangs the caller instead of failing fast.
+- **Lazy generators instead of arrays** — rejected for now: a new API shape, and a caller who collects the generator meets the same problem.
+- **A caller-set limit** — rejected until a caller needs more than 1,000,000 results.
+
+**Consequences.**
+
+- A result of exactly 1,000,000 arrays is still built; one more throws.
+- `getWindowAggregates` and `sampleWeighted` are not capped: their output grows with the input, which the caller already holds.
 
 <br />
 

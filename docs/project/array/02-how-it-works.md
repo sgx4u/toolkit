@@ -19,6 +19,8 @@
 - Equality is SameValueZero unless the caller passes `equals`, which always gets the item from the earlier input as `left` ([array/D-001](../../brain/modules/array/README.md#d-001)); `by` is one property key or a function, and dotted paths are not paths.
 - The sorted-search functions take the same `direction`, `nulls` and `sensitivity` as `sortBy`, so any sorted result can be searched ([array/D-002](../../brain/modules/array/README.md#d-002)).
 - The statistics use fast floating-point arithmetic over items; `getVariance` defaults to the sample variance, as `@sgx4u/number` does, and that package has the correctly rounded versions ([array/D-003](../../brain/modules/array/README.md#d-003)).
+- The async predicates count a truthy result, as the sync ones do ([array/D-004](../../brain/modules/array/README.md#d-004)).
+- Functions that build every combination, permutation, subset, pair or tuple, and `createRange`, throw `RangeError` before building more than 1,000,000 results ([array/D-005](../../brain/modules/array/README.md#d-005)).
 - `createArray(config)` binds defaults into every root function; the root entry, `./async` and `./combinatorics` keep async iteration and combinatorics out of the bundle of a caller who does not use them.
 
 <br />
