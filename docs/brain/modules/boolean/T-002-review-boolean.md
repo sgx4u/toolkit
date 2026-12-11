@@ -9,7 +9,7 @@ links:
     - brain/modules/boolean/T-001-verify-boolean.md
 graph: []
 branch: task/boolean-T-002
-pr: null
+pr: 253
 created: 2026-12-12
 updated: 2026-12-12
 ---
