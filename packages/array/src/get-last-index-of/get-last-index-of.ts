@@ -12,8 +12,9 @@ import {
  * Comparison is SameValueZero unless `equals` is set: `NaN` matches
  * `NaN`, and `-0` matches `0`. `fromIndex` defaults to the last index. A
  * negative index counts from the end. An index past the end starts at the
- * last index. An index that falls before the start, or a non-integer,
- * returns `undefined`. A missing value returns `undefined`, not `-1`. A
+ * last index, so `Infinity` searches the whole array, as in
+ * `Array#lastIndexOf`. An index that falls before the start, `-Infinity`
+ * included, or any other non-integer returns `undefined`. A missing value returns `undefined`, not `-1`. A
  * hole is read as `undefined`. The array is not mutated. A non-array
  * `array`, or a non-object argument, returns `undefined`.
  *
@@ -61,8 +62,9 @@ export function getLastIndexOf(
  * Resolves a backward search start.
  *
  * An omitted index starts at the last index. A negative index counts
- * from the end. An index past the end starts at the last index. A start
- * before `0`, or a non-integer, returns `undefined`.
+ * from the end. An index past the end, `Infinity` included, starts at the
+ * last index. A start before `0`, or any other non-integer, returns
+ * `undefined`.
  *
  * @returns The first index to test, or `undefined` when the search cannot start.
  */
@@ -74,7 +76,9 @@ function resolveBackwardStart({
     length: number;
 }): number | undefined {
     if (fromIndex === undefined) return length === 0 ? undefined : length - 1;
-    if (typeof fromIndex !== "number" || !Number.isInteger(fromIndex)) {
+    if (typeof fromIndex !== "number") return undefined;
+    // An infinite index is clamped as the native method does.
+    if (!Number.isInteger(fromIndex) && Math.abs(fromIndex) !== Infinity) {
         return undefined;
     }
 

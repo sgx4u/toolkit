@@ -44,7 +44,7 @@ function getLastIndexOf<Item>(
 - **Type:** `number`
 - **Required:** no
 - **Default:** The last index.
-- **Meaning:** Start of the backward search.
+- **Meaning:** Start of the backward search. Negative values count from the end. `Infinity` starts at the last index, and `-Infinity` finds nothing, as in `Array#lastIndexOf`. Any other non-integer, `NaN` included, returns `undefined`.
 
 ## Examples
 
@@ -61,8 +61,8 @@ getLastIndexOf({ array: [1, 2, 3], value: 1, fromIndex: -10 });
 
 ## Edge cases
 
-Comparison is SameValueZero unless `equals` is set: `NaN` matches `NaN`, and `-0` matches `0`. `fromIndex` defaults to the last index. A negative index counts from the end. An index past the end starts at the last index. An index that falls before the start, or a non-integer, returns `undefined`. A missing match returns `undefined`, not `-1`. The array is not mutated.
+Comparison is SameValueZero unless `equals` is set: `NaN` matches `NaN`, and `-0` matches `0`. `fromIndex` defaults to the last index. A negative index counts from the end. An index past the end, `Infinity` included, starts at the last index. An index that falls before the start, `-Infinity` included, or any other non-integer returns `undefined`. A missing match returns `undefined`, not `-1`. The array is not mutated.
 
-For no match, or an empty array, the result is `undefined`. For a match at index `0`, the result is `0`. For `NaN`, the result is the last `NaN` index. For `-0` and `0` with the default equality, the result is a match. When `equals` is `({ left, right }) => Object.is(left, right)`, `-0` and `0` do not match. A `fromIndex` past the end searches from the last index. When `fromIndex` is before the start, the result is `undefined`. For a non-integer `fromIndex`, the result is `undefined`. For `null`, `{}`, `"text"`, a typed array, a `Set`, or a generator, the result is `undefined`.
+For no match, or an empty array, the result is `undefined`. For a match at index `0`, the result is `0`. For `NaN`, the result is the last `NaN` index. For `-0` and `0` with the default equality, the result is a match. When `equals` is `({ left, right }) => Object.is(left, right)`, `-0` and `0` do not match. A `fromIndex` past the end, `Infinity` included, searches from the last index. When `fromIndex` is before the start, `-Infinity` included, the result is `undefined`. For any other non-integer `fromIndex`, `NaN` included, the result is `undefined`. For `null`, `{}`, `"text"`, a typed array, a `Set`, or a generator, the result is `undefined`.
 
 A non-function `equals` throws `TypeError` before the array is checked.

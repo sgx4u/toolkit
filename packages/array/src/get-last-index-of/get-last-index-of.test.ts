@@ -35,6 +35,28 @@ describe("getLastIndexOf", () => {
         ).toBeUndefined();
     });
 
+    it("clamps an infinite fromIndex as Array#lastIndexOf does", () => {
+        const array = [1, 2, 1];
+        for (const fromIndex of [-Infinity, Infinity]) {
+            const native = array.lastIndexOf(1, fromIndex);
+            expect(getLastIndexOf({ array, value: 1, fromIndex })).toBe(
+                native === -1 ? undefined : native,
+            );
+        }
+        expect(getLastIndexOf({ array, value: 1, fromIndex: Infinity })).toBe(
+            2,
+        );
+        expect(
+            getLastIndexOf({ array, value: 1, fromIndex: -Infinity }),
+        ).toBeUndefined();
+        expect(
+            getLastIndexOf({ array: [], value: 1, fromIndex: Infinity }),
+        ).toBeUndefined();
+        expect(
+            getLastIndexOf({ array, value: 1, fromIndex: Number.NaN }),
+        ).toBeUndefined();
+    });
+
     it("resolves a fromIndex of -0 to +0", () => {
         expect(
             Object.is(
