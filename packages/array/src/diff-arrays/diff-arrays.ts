@@ -105,7 +105,7 @@ function unmatchedIndex({
             continue;
         }
 
-        if (equals({ left: array[index] as unknown, right: item })) {
+        if (equals({ left: item, right: array[index] as unknown })) {
             return index;
         }
     }

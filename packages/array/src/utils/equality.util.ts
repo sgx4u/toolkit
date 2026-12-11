@@ -23,15 +23,21 @@ export function resolveEquals<Item>(
     return equals;
 }
 
-/** Fills a membership set from `array`. */
+/**
+ * Fills a membership set from `array`.
+ *
+ * @param membersAreLater - `true` when `array` is a later input than the items passed to `has`, so `has` passes its item as `left`.
+ */
 export function membershipFrom<Item>({
     array,
     equals,
+    membersAreLater = false,
 }: {
     array: readonly Item[];
     equals: EqualsType<Item>;
+    membersAreLater?: boolean;
 }): MembershipType<Item> {
-    const membership = createMembership(equals);
+    const membership = createMembership(equals, membersAreLater);
     for (let index = 0; index < array.length; index += 1) {
         membership.add(array[index] as Item);
     }
@@ -78,10 +84,15 @@ export function uniqueInOrder<Item>({
 /**
  * Builds an empty membership set.
  *
+ * `equals` always gets the item from the earlier input as `left`. Members
+ * are compared with each other in the order they were added.
+ *
  * @param equals - The comparer. Pass `sameValueZero` to use a native `Set`.
+ * @param membersAreLater - `true` when the members come from a later input than the items passed to `has`.
  */
 export function createMembership<Item>(
     equals: EqualsType<Item>,
+    membersAreLater = false,
 ): MembershipType<Item> {
     if (equals === sameValueZero) {
         const items = new Set<Item>();
@@ -96,7 +107,11 @@ export function createMembership<Item>(
     const items: Item[] = [];
     return {
         has: (item: Item) =>
-            items.some((candidate) => equals({ left: candidate, right: item })),
+            items.some((candidate) =>
+                membersAreLater
+                    ? equals({ left: item, right: candidate })
+                    : equals({ left: candidate, right: item }),
+            ),
         add: (item: Item) => {
             if (
                 !items.some((candidate) =>

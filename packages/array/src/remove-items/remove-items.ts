@@ -111,8 +111,7 @@ function rejectMatches<Item>({
  *
  * SameValueZero is what a native `Set` uses, so the default looks each item
  * up in one `Set` instead of scanning `values` per item. A custom `equals`
- * is called as `{ left: item, right: value }`, the order this function has
- * always used.
+ * is called as `{ left: item, right: value }`: `array` is the earlier input.
  *
  * @returns The test, or `undefined` when no `values` were passed.
  */

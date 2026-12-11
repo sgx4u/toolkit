@@ -145,6 +145,7 @@ function intersectionByEquals<Item>({
             membershipFrom({
                 array: arrays[arrayIndex] as readonly Item[],
                 equals,
+                membersAreLater: true,
             }),
         );
     }

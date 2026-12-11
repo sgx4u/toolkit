@@ -30,7 +30,11 @@ export function isSubset(isSubsetArguments: unknown): boolean {
         return false;
     }
 
-    const members = membershipFrom({ array: of, equals });
+    const members = membershipFrom({
+        array: of,
+        equals,
+        membersAreLater: true,
+    });
     for (let index = 0; index < array.length; index += 1) {
         if (!members.has(array[index] as unknown)) return false;
     }

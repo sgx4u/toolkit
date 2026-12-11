@@ -32,7 +32,11 @@ export function isDisjoint(isDisjointArguments: unknown): boolean {
         return false;
     }
 
-    const members = membershipFrom({ array: second, equals });
+    const members = membershipFrom({
+        array: second,
+        equals,
+        membersAreLater: true,
+    });
     for (let index = 0; index < first.length; index += 1) {
         if (members.has(first[index] as unknown)) return false;
     }

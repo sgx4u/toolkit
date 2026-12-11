@@ -96,7 +96,7 @@ function sameCountsWithEquals({
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as unknown;
         const matchIndex = unmatched.findIndex((candidate) =>
-            equals({ left: candidate, right: item }),
+            equals({ left: item, right: candidate }),
         );
         if (matchIndex < 0) return false;
 

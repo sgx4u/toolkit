@@ -25,7 +25,7 @@ Abbreviations in names are written as ordinary words, such as `Id` and `Url`. A 
 
 `by` is a single property key (`"id"` or `0`) or a function `(item, index, array) => ...`. Dotted paths such as `"address.city"` are not paths. They are one property name.
 
-Equality defaults to SameValueZero: `NaN` equals `NaN`, and `-0` equals `0`. Objects compare by reference until you pass `equals`.
+Equality defaults to SameValueZero: `NaN` equals `NaN`, and `-0` equals `0`. Objects compare by reference until you pass `equals`. Every function calls `equals({ left, right })` with `left` from the earlier input: `array` or `first` before `item`, `value`, `values`, `of`, `other`, `others` or `second`, an earlier array in `arrays` before a later one, and within one array the item at the lower index.
 
 The full signature table is in [FUNCTIONS.md](./FUNCTIONS.md). Each function also has a usage guide next to its source.
 

@@ -38,7 +38,11 @@ export function withoutValues(
     const values = readArray<unknown>(resolved.values);
     if (array === undefined || values === undefined) return undefined;
 
-    const excluded = membershipFrom({ array: values, equals });
+    const excluded = membershipFrom({
+        array: values,
+        equals,
+        membersAreLater: true,
+    });
     const result: unknown[] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as unknown;

@@ -129,7 +129,7 @@ function differenceByEquals<Item>({
     others: readonly (readonly Item[])[];
     equals: EqualsType<Item>;
 }): Item[] {
-    const excluded = createMembership(equals);
+    const excluded = createMembership(equals, true);
     for (let arrayIndex = 0; arrayIndex < others.length; arrayIndex += 1) {
         const other = others[arrayIndex] as readonly Item[];
         for (let index = 0; index < other.length; index += 1) {
