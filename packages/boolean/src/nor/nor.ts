@@ -3,8 +3,9 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 /**
  * Reports the negation of `any`, and an empty list is `true`.
  *
- * An empty list is `true`, because `any([])` is `false`. A non-boolean
- * entry returns `undefined`. The array is left unchanged.
+ * `none` returns the same result. `nor` is the logic-gate name. An empty
+ * list is `true`, because `any([])` is `false`. A non-boolean entry returns
+ * `undefined`. The array is left unchanged.
  *
  * @throws {@link TypeError} When `values` is not an array.
  * @example

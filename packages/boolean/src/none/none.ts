@@ -3,8 +3,9 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 /**
  * Reports whether no entry is `true`, and an empty list is `true`.
  *
- * An empty list is `true`. A non-boolean entry returns `undefined`. The
- * array is left unchanged.
+ * `nor` returns the same result. `none` is the everyday name. An empty list
+ * is `true`. A non-boolean entry returns `undefined`. The array is left
+ * unchanged.
  *
  * @throws {@link TypeError} When `values` is not an array.
  * @example
