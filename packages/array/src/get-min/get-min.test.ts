@@ -72,3 +72,11 @@ describe("getMin items that are not ordered against themselves", () => {
         expect(getMin([new Date(2), new Date(1)])).toEqual(new Date(1));
     });
 });
+
+describe("getMin with one item that cannot be compared", () => {
+    it("throws the engine's TypeError even for a one-item array", () => {
+        expect(() => getMin([Symbol("s")])).toThrow(
+            new TypeError("Cannot convert a Symbol value to a number"),
+        );
+    });
+});

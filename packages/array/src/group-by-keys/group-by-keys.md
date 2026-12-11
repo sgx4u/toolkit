@@ -47,7 +47,7 @@ groupByKeys({
 
 ## Edge cases
 
-Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A symbol uses `Symbol.prototype.toString`. The first key sees the original array. Later keys see the group produced by the previous key, and the index restarts inside that group. A key that cannot become a string, such as `Object.create(null)`, throws the engine's own `TypeError` from `String(key)`.
+Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A symbol key becomes its description text, such as `"Symbol(id)"`. The first key sees the original array. Later keys see the group produced by the previous key, and the index restarts inside that group. A key that cannot become a string, such as `Object.create(null)`, throws the engine's own `TypeError` from `String(key)`.
 
 The deepest value is an `Item[]`. An empty `keys` list returns a shallow copy of the array. The return type is `unknown` because the depth follows `keys`.
 

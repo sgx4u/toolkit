@@ -419,7 +419,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Consequences.**
 
-- An offset of exactly `Number.MAX_SAFE_INTEGER - 1` is still accepted.
+- An offset of exactly `Number.MAX_SAFE_INTEGER` is still accepted, and tests pin both sides of that edge.
 
 <h3 id="d-018">⚖️ array/D-018 · Size-limit errors name the argument that drives the size</h3>
 
@@ -429,11 +429,11 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** The [D-005](#d-005) limits reported `array` even when `step` or `end` made the result large, and did not say how large it would be.
 
-**Decision.** `createRange` names `end` when `step` is `1` or `-1`, and `step` otherwise. The other limits name `array`. The item limit message also gives the computed total. This amends D-005's messages, not its limits.
+**Decision.** `createRange` names `end` when `step` is `1` or `-1`, and `step` otherwise. `getPermutations` and `getWindowAggregates`, which named `size`, now name `array`, as does the new `createWindows` limit; the other limits already named the argument their count comes from, such as `count`, `size`, `length` or `arrays`. The window item limit message also gives the computed total. This amends D-005's messages, not its limits.
 
 **Options.**
 
-- **Name the driving argument and give totals** — chosen, in part. The result-count message does not give its total yet: the text pushed the `combinatorics` entry to 2,002 to 2,006 B against its 2,000 B budget. Raising that budget is the Owner's call.
+- **Name the driving argument and give totals** — chosen, in part. The result-count and combinatorics item messages do not give their totals yet: the text pushed the `combinatorics` entry to 2,002 to 2,006 B against its 2,000 B budget. Raising that budget is the Owner's call.
 - **Leave the messages** — rejected: the error pointed at the wrong argument.
 
 **Consequences.**
@@ -467,7 +467,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** `getSum`, `getProduct`, `getRunningTotals`, `getVariance` and the `"sum"` window aggregate use plain floating point, so a result or a partial result past `Number.MAX_VALUE` becomes `Infinity` without an error. The guides said only that they return the sum or product.
 
-**Decision.** The behaviour stays and is documented, with an example in each guide. The README names the reducers that stay finite: `getMean`, `getMedian`, `getPercentile` and `getStandardDeviation`.
+**Decision.** The behaviour stays and is documented, with an example in each guide. The README names the reducers that stay finite unless the true result is itself past `Number.MAX_VALUE`: `getMean`, `getMedian`, `getPercentile` and `getStandardDeviation`.
 
 **Options.**
 
@@ -477,6 +477,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - Tests pin both the overflowing and the finite functions.
+- The independent review found two wrong answers near the limit, now fixed: `getProduct` returned `NaN` for an overflow followed by `0` and now returns the signed zero, and `getMean` of three `Number.MAX_VALUE` items returned `Infinity`, which made `getVariance` `NaN`, and now stays between the items.
 
 <br />
 

@@ -11,7 +11,8 @@ import {
  *
  * An empty array returns `1`. Items are multiplied in order, so a product,
  * or a partial product on the way, past `Number.MAX_VALUE` gives `Infinity`
- * or `-Infinity`, not an error. A value that is not an arguments object, or whose
+ * or `-Infinity`, not an error. A `0` anywhere still gives a signed zero, not
+ * `NaN`. A value that is not an arguments object, or whose
  * `array` is not an array, returns `undefined`.
  *
  * A bare array is the same as `{ array }`.
@@ -48,9 +49,17 @@ export function getProduct(input: unknown): number | undefined {
         by: getProductArguments.by,
     });
     let product = 1;
+    let negative = false;
     for (const sample of samples) {
         product *= sample.value;
+        if (sample.value < 0 || Object.is(sample.value, -0)) {
+            negative = !negative;
+        }
     }
+
+    // The items are finite, so `NaN` only comes from an overflow to
+    // `Infinity` times `0`. The true product is then a signed zero.
+    if (Number.isNaN(product)) return negative ? -0 : 0;
 
     return product;
 }

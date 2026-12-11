@@ -15,8 +15,8 @@ import {
  *
  * Ties keep the earlier item. When `by` is set, comparison uses the finite
  * numbers `by` returns and the result is still the items. When `by` is
- * omitted, the items are compared with `<` and `>`. When two items are
- * compared and that comparison itself throws (for a Symbol, or for an object
+ * omitted, the items are compared with `<` and `>`. When an item is compared,
+ * even in a one-item array, and that comparison throws (for a Symbol, or for an object
  * with no primitive value), that error propagates.
  *
  * A bare array is the same as `{ array }`. An empty array returns
@@ -26,7 +26,7 @@ import {
  * An invalid `by` throws `TypeError` before the array is checked.
  *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, when `by` is omitted and an item is not ordered against itself (`NaN`, an invalid `Date`, `undefined` or a hole), or, when `by` is omitted and comparing two items with `<` or `>` throws (for example for a Symbol), that error.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, when `by` is omitted and an item is not ordered against itself (`NaN`, an invalid `Date`, `undefined` or a hole), or, when `by` is omitted and comparing an item with `<` or `>` throws, even in a one-item array (for example for a Symbol), that error.
  */
 export function getExtent<Item>(
     array: readonly Item[],

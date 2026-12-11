@@ -184,3 +184,19 @@ describe("getVariance overflow", () => {
         );
     });
 });
+
+describe("getVariance with equal values at Number.MAX_VALUE", () => {
+    it("returns 0, not NaN", () => {
+        expect(
+            getVariance({
+                array: [Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE],
+            }),
+        ).toBe(0);
+        expect(
+            getVariance({
+                array: [Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE],
+                sample: false,
+            }),
+        ).toBe(0);
+    });
+});

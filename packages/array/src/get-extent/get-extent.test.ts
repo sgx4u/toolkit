@@ -125,3 +125,11 @@ describe("getExtent items that are not ordered against themselves", () => {
         });
     });
 });
+
+describe("getExtent with one item that cannot be compared", () => {
+    it("throws the engine's TypeError even for a one-item array", () => {
+        expect(() => getExtent([Symbol("s")])).toThrow(
+            new TypeError("Cannot convert a Symbol value to a number"),
+        );
+    });
+});
