@@ -39,4 +39,15 @@ describe("getCartesianProduct with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getCartesianProduct(input as never)).toBeUndefined();
     });
+
+    it("throws before building more than 1,000,000 tuples", () => {
+        const array = Array.from({ length: 1001 }, (_, index) => index);
+        expect(() => getCartesianProduct({ arrays: [array, array] })).toThrow(
+            RangeError,
+        );
+        expect(getCartesianProduct({ arrays: [array, array, []] })).toEqual([]);
+        expect(getCartesianProduct({ arrays: [array, [1]] })).toHaveLength(
+            1001,
+        );
+    });
 });

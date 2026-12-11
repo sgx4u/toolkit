@@ -44,7 +44,7 @@ getPermutations({ array: [1, 2, 3], size: 0 });
 
 ## Edge cases
 
-Permutations of `n` items are `n!`. A prefix of length `size` has `n! / (n - size)!` permutations. This function does not throw when `n` is large; it builds every permutation. Callers should keep `n` small.
+Permutations of `n` items are `n!`. A prefix of length `size` has `n! / (n - size)!` permutations. The whole result is built at once, so when that number is more than 1,000,000 the function throws `RangeError` before building anything. Ten items already have 3,628,800 permutations.
 
 Arrangements are by index, so duplicate values can produce duplicate permutations.
 

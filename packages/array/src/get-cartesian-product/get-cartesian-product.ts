@@ -3,6 +3,7 @@ import {
     readArrayList,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Returns every tuple from the cartesian product of the arrays.
@@ -10,7 +11,10 @@ import {
  * The last array varies fastest. An empty list of arrays returns `[]`.
  * If any input array is empty, the result is `[]`. A non-array slot, or a
  * list that is not an array, returns `undefined`. Each tuple is a new array.
- * The inputs are not mutated.
+ * The inputs are not mutated. The whole result is built at once, so a
+ * product of more than 1,000,000 tuples throws instead.
+ *
+ * @throws {@link RangeError} When the result would have more than 1,000,000 tuples.
  */
 export function getCartesianProduct<Item>(
     getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
@@ -24,7 +28,28 @@ export function getCartesianProduct(input: unknown): unknown[][] | undefined {
     const arrays = readArrayList(getCartesianProductArguments.arrays);
     if (arrays === undefined) return undefined;
 
+    assertResultCount({
+        functionName: "getCartesianProduct",
+        name: "arrays",
+        received: arrays,
+        count: tupleCount(arrays),
+        results: "tuples",
+    });
     return cartesian(arrays);
+}
+
+/**
+ * @returns The product of the lengths, `0` when there are no arrays.
+ */
+function tupleCount(arrays: readonly (readonly unknown[])[]): number {
+    if (arrays.length === 0) return 0;
+
+    let count = 1;
+    for (const array of arrays) {
+        count *= array.length;
+    }
+
+    return count;
 }
 
 function cartesian(arrays: readonly (readonly unknown[])[]): unknown[][] {

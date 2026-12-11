@@ -1,6 +1,10 @@
 import type { GetCombinationsArgumentsType } from "./get-combinations.type.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {
+    assertResultCount,
+    maximumResultCount,
+} from "../utils/result-limit.util.js";
+import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
@@ -10,15 +14,15 @@ import {
  *
  * Each combination is a new array of items taken by increasing index, without
  * regard to order. Duplicate values are kept when they sit at different
- * indexes. The input is not mutated. This does not throw when `size` is
- * large; it builds every combination.
+ * indexes. The input is not mutated. The whole result is built at once,
+ * so a call that would build more than 1,000,000 combinations throws instead.
  *
  * `size` of `0` returns `[[]]`. A size greater than the length returns `[]`.
  * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
  * @throws {@link TypeError} When `size` is not a number.
- * @throws {@link RangeError} When `size` is not a finite integer greater than or equal to 0.
+ * @throws {@link RangeError} When `size` is not a finite integer greater than or equal to 0, or when the result would have more than 1,000,000 combinations.
  */
 export function getCombinations<Item>(
     getCombinationsArguments: GetCombinationsArgumentsType<Item>,
@@ -37,7 +41,42 @@ export function getCombinations(input: unknown): unknown[][] | undefined {
         name: "size",
         value: getCombinationsArguments.size,
     });
+    assertResultCount({
+        functionName: "getCombinations",
+        name: "size",
+        received: size,
+        count: combinationCount({ length: array.length, size }),
+        results: "combinations",
+    });
     return combinationsOf({ array, size });
+}
+
+/**
+ * Stops multiplying once the count passes the result limit, so every
+ * intermediate value is an exact integer.
+ *
+ * @returns The number of ways to choose `size` of `length` items.
+ */
+function combinationCount({
+    length,
+    size,
+}: {
+    length: number;
+    size: number;
+}): number {
+    if (size > length) return 0;
+
+    const smallerSide = Math.min(size, length - size);
+    let count = 1;
+    for (
+        let chosen = 0;
+        chosen < smallerSide && count <= maximumResultCount;
+        chosen += 1
+    ) {
+        count = (count * (length - chosen)) / (chosen + 1);
+    }
+
+    return count;
 }
 
 /**

@@ -38,6 +38,6 @@ getPairs([1]);
 
 This is the combinations of size 2. The number of pairs in `n` items is `n * (n - 1) / 2`.
 
-For fewer than two items, the result is `[]`. For a non-array, the result is `undefined`.
+For fewer than two items, the result is `[]`. For a non-array, the result is `undefined`. The whole result is built at once, so an array of more than 1,414 items, which has more than 1,000,000 pairs, throws `RangeError` before anything is built.
 
 Each pair is a new tuple. The input is not mutated.

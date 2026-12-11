@@ -1,8 +1,7 @@
 import type { CreateRangeArgumentsType } from "./create-range.type.js";
 import { rangeError, typeError } from "../utils/errors.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
-
-const maximumRangeLength = 1_000_000;
+import { maximumResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Builds a numeric range.
@@ -123,7 +122,7 @@ function buildRange({
     let length = Math.floor(steps) + 1;
     if (landsOnEnd) length = inclusive ? landingIndex + 1 : landingIndex;
     // Also rejects an infinite count from a step far smaller than the span.
-    if (!(length <= maximumRangeLength)) {
+    if (!(length <= maximumResultCount)) {
         throw finiteRangeError(end);
     }
 
@@ -145,7 +144,7 @@ function finiteRangeError(end: number): RangeError {
     return rangeError({
         functionName: "createRange",
         name: "end",
-        requirement: `at most ${maximumRangeLength} steps from "start"`,
+        requirement: `at most ${maximumResultCount} steps from "start"`,
         received: end,
     });
 }
