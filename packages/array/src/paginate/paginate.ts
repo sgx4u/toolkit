@@ -17,7 +17,8 @@ import {
  * `page > 1 && totalCount > 0`. `hasNextPage` is `page < pageCount`.
  *
  * A value that is not an arguments object, or whose `array` is not an array,
- * returns `undefined`. The items are a dense slice: a sparse hole becomes
+ * returns `undefined`. An invalid `page` or `pageSize` throws before the
+ * array is checked. The items are a dense slice: a sparse hole becomes
  * `undefined`.
  *
  * @throws {@link TypeError} When `page` or `pageSize` is not a number.
@@ -32,15 +33,15 @@ export function paginate(input: unknown): PageResultType<unknown> | undefined {
         readArgumentRecord<PaginateArgumentsType<unknown>>(input);
     if (paginateArguments === undefined) return undefined;
 
-    const array = readArray(paginateArguments.array);
-    if (array === undefined) return undefined;
-
     const page = readPage(paginateArguments.page);
     const pageSize = assertPositiveInteger({
         functionName: "paginate",
         name: "pageSize",
         value: paginateArguments.pageSize,
     });
+    const array = readArray(paginateArguments.array);
+    if (array === undefined) return undefined;
+
     return pageOf({ array, page, pageSize });
 }
 

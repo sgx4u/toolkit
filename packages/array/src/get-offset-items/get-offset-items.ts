@@ -11,7 +11,8 @@ import {
  * `offset` of `0` is the start. `limit` of `0` returns `[]`. An offset past
  * the end returns `[]`, not `undefined`, when the array is valid. A sparse
  * hole becomes `undefined`. A value that is not an arguments object, or whose
- * `array` is not an array, returns `undefined`.
+ * `array` is not an array, returns `undefined`. An invalid `offset` or
+ * `limit` throws before the array is checked.
  *
  * @returns A new array, `[]` when nothing is in range, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `offset` or `limit` is not a number.
@@ -26,9 +27,6 @@ export function getOffsetItems(input: unknown): unknown[] | undefined {
         readArgumentRecord<GetOffsetItemsArgumentsType<unknown>>(input);
     if (getOffsetItemsArguments === undefined) return undefined;
 
-    const array = readArray(getOffsetItemsArguments.array);
-    if (array === undefined) return undefined;
-
     const offset = assertNonNegativeInteger({
         functionName: "getOffsetItems",
         name: "offset",
@@ -39,6 +37,9 @@ export function getOffsetItems(input: unknown): unknown[] | undefined {
         name: "limit",
         value: getOffsetItemsArguments.limit,
     });
+    const array = readArray(getOffsetItemsArguments.array);
+    if (array === undefined) return undefined;
+
     if (limit === 0) return [];
 
     const items: unknown[] = [];

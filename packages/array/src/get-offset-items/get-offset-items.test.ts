@@ -49,6 +49,15 @@ describe("getOffsetItems", () => {
             getOffsetItems({ array: [1], offset: 0, limit: 1.5 }),
         ).toThrow(RangeError);
     });
+
+    it("validates offset and limit before the array", () => {
+        expect(() =>
+            getOffsetItems({ array: null, offset: -1, limit: 1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            getOffsetItems({ array: null, offset: 0, limit: "1" } as never),
+        ).toThrow(TypeError);
+    });
 });
 
 describe("getOffsetItems with a missing arguments object", () => {
