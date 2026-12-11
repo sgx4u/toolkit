@@ -70,4 +70,15 @@ describe("createAsyncArray bound functions with input that is not an object", ()
             ),
         ).resolves.toEqual([2, 4]);
     });
+
+    it("binds concurrency onto a frozen argument object with an explicit undefined field", async () => {
+        const input = Object.freeze({
+            array: [1, 2],
+            mapper: (value: number) => value * 2,
+            concurrency: undefined,
+        });
+        await expect(
+            createAsyncArray({ concurrency: 2 }).mapAsync(input as never),
+        ).resolves.toEqual([2, 4]);
+    });
 });

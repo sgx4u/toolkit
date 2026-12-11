@@ -224,4 +224,14 @@ describe("createArray config", () => {
         });
         expect(arrays.getUniqueItems(new Arguments() as never)).toEqual([3, 1]);
     });
+
+    it("binds defaults onto a frozen argument object with an explicit undefined field", () => {
+        const arrays = createArray({ locale: "en" });
+        const input = Object.freeze({
+            array: ["b", "a"],
+            locale: undefined,
+        });
+        expect(arrays.sortNatural(input)).toEqual(["a", "b"]);
+        expect(input.locale).toBeUndefined();
+    });
 });

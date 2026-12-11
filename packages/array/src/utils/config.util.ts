@@ -27,8 +27,9 @@ export type ResolvedArrayConfigType = {
 /**
  * Validates `config` once and returns a frozen copy.
  *
- * `undefined` is an empty config. Unused fields are still validated so a
- * typo fails at creation on every factory.
+ * `undefined` is an empty config. A field the factory does not use is still
+ * validated, so a bad value fails at creation on every factory. A field name
+ * the config type does not know is ignored.
  *
  * @throws {@link TypeError} When `config` is not an object, or a field has the wrong type.
  * @throws {@link RangeError} When a field is the right type but not usable.
@@ -122,6 +123,8 @@ export function resolveArrayConfig(
  *
  * An explicit `undefined` counts as omitted, so it also receives the instance
  * default. This matches how the other toolkit factories merge their options.
+ * `callArguments` inherits from the caller's object, so the field is defined,
+ * not assigned: assigning would throw when that object is frozen.
  */
 export function assignConfigDefaults({
     callArguments,
@@ -134,7 +137,10 @@ export function assignConfigDefaults({
 }): void {
     for (const field of fields) {
         if (callArguments[field] === undefined && config[field] !== undefined) {
-            callArguments[field] = config[field];
+            Object.defineProperty(callArguments, field, {
+                value: config[field],
+                enumerable: true,
+            });
         }
     }
 }
