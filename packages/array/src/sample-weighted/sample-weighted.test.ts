@@ -193,4 +193,30 @@ describe("sampleWeighted edge cases", () => {
         expect(counts[0]).toBeGreaterThan(60);
         expect(counts[1]).toBeGreaterThan(60);
     });
+
+    it("still draws a weight that scaling rounds to 0 once the larger ones are drawn", () => {
+        const array = ["large", "tiny", "larger"];
+        const weights = [Number.MAX_VALUE, Number.MIN_VALUE, Number.MAX_VALUE];
+        const drawn = sampleWeighted({
+            array,
+            weight: (_item, index) => weights[index] as number,
+            count: 3,
+            seed: 1,
+        });
+        expect([...(drawn ?? [])].sort()).toEqual(["large", "larger", "tiny"]);
+        expect(drawn?.[2]).toBe("tiny");
+    });
+
+    it("draws many items without replacement from a large array quickly", () => {
+        const array = Array.from({ length: 100_000 }, (_, index) => index);
+        const startedAt = performance.now();
+        const drawn = sampleWeighted({
+            array,
+            weight: (item) => item + 1,
+            count: 50_000,
+            seed: 7,
+        });
+        expect(performance.now() - startedAt).toBeLessThan(1000);
+        expect(new Set(drawn).size).toBe(50_000);
+    });
 });

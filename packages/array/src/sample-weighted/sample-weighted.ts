@@ -149,7 +149,15 @@ function countPositive(weights: readonly number[]): number {
 }
 
 /**
- * @param replacement - When true, weights are left unchanged.
+ * Keeps the weights in a Fenwick tree, so each draw and each removal costs
+ * O(log n) instead of a walk over every weight. A draw picks the first item
+ * whose running total passes `random() * total`.
+ *
+ * Finite weights can still add up to `Infinity`. In that case every weight
+ * is divided by the largest one first, so every sum stays finite.
+ *
+ * @param weights - Finite weights. At least `count` are greater than 0 when
+ * `replacement` is false. Drawn items are set to 0 in place.
  * @param random - A source of numbers in `[0, 1)`.
  * @returns The drawn items, in draw order.
  */
@@ -166,35 +174,7 @@ function drawWeighted<Item>({
     replacement: boolean;
     random: () => number;
 }): Item[] {
-    const result: Item[] = [];
-    for (let draw = 0; draw < count; draw += 1) {
-        const index = pickWeightedIndex({ weights, random });
-        result.push(array[index] as Item);
-        if (!replacement) {
-            weights[index] = 0;
-        }
-    }
-
-    return result;
-}
-
-/**
- * Picks an index with probability proportional to its current weight.
- *
- * Finite weights can still add up to `Infinity`. The target would then be
- * `Infinity` and the walk would always fall through to the last item, so in
- * that case every weight is divided by the largest one first.
- *
- * @param weights - Finite weights. At least one is greater than 0.
- * @param random - A source of numbers in `[0, 1)`.
- */
-function pickWeightedIndex({
-    weights,
-    random,
-}: {
-    weights: readonly number[];
-    random: () => number;
-}): number {
+    const length = weights.length;
     let total = 0;
     let largest = 0;
     for (const weight of weights) {
@@ -203,21 +183,109 @@ function pickWeightedIndex({
     }
 
     const scale = Number.isFinite(total) ? 1 : 1 / largest;
-    if (scale !== 1)
-        total = weights.reduce((sum, weight) => sum + weight * scale, 0);
-
-    const target = random() * total;
-    let cumulative = 0;
-    let lastPositive = 0;
-    for (let index = 0; index < weights.length; index += 1) {
-        const weight = (weights[index] as number) * scale;
-        if (weight <= 0) {
-            continue;
+    // tree[position] sums the scaled weights of the 1-based positions
+    // (position - lowest set bit of position, position].
+    const tree = new Float64Array(length + 1);
+    for (let position = 1; position <= length; position += 1) {
+        tree[position] =
+            (tree[position] as number) +
+            (weights[position - 1] as number) * scale;
+        const parent = position + (position & -position);
+        if (parent <= length) {
+            tree[parent] =
+                (tree[parent] as number) + (tree[position] as number);
         }
-        lastPositive = index;
-        cumulative += weight;
-        if (cumulative > target) return index;
     }
 
-    return lastPositive;
+    let topStep = 1;
+    while (topStep * 2 <= length) topStep *= 2;
+
+    const result: Item[] = [];
+    for (let draw = 0; draw < count; draw += 1) {
+        const target = random() * prefixTotal({ tree, position: length });
+        const index = positiveIndexNear({
+            weights,
+            index: findPosition({ tree, topStep, target }),
+        });
+        result.push(array[index] as Item);
+        if (!replacement) {
+            const removed = -(weights[index] as number) * scale;
+            for (
+                let position = index + 1;
+                position <= length;
+                position += position & -position
+            ) {
+                tree[position] = (tree[position] as number) + removed;
+            }
+            weights[index] = 0;
+        }
+    }
+
+    return result;
+}
+
+/**
+ * @returns The sum of the scaled weights at 1-based positions 1 through `position`.
+ */
+function prefixTotal({
+    tree,
+    position,
+}: {
+    tree: Float64Array;
+    position: number;
+}): number {
+    let sum = 0;
+    for (; position > 0; position -= position & -position) {
+        sum += tree[position] as number;
+    }
+
+    return sum;
+}
+
+/**
+ * @param topStep - The largest power of 2 that is at most the tree length.
+ * @returns The 0-based index of the first item whose running total is greater than `target`.
+ */
+function findPosition({
+    tree,
+    topStep,
+    target,
+}: {
+    tree: Float64Array;
+    topStep: number;
+    target: number;
+}): number {
+    let position = 0;
+    let remaining = target;
+    for (let step = topStep; step > 0; step = Math.floor(step / 2)) {
+        const next = position + step;
+        if (next < tree.length && (tree[next] as number) <= remaining) {
+            position = next;
+            remaining -= tree[next] as number;
+        }
+    }
+
+    return position;
+}
+
+/**
+ * Rounding in the tree, or a weight too small to survive scaling, can land
+ * the search past the end or on an item with no weight left. The last item
+ * that still has weight is drawn instead.
+ *
+ * @param weights - At least one is greater than 0.
+ */
+function positiveIndexNear({
+    weights,
+    index,
+}: {
+    weights: readonly number[];
+    index: number;
+}): number {
+    if ((weights[index] ?? 0) > 0) return index;
+
+    let last = weights.length - 1;
+    while ((weights[last] as number) <= 0) last -= 1;
+
+    return last;
 }
