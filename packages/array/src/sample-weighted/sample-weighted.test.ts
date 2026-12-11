@@ -313,8 +313,25 @@ describe("sampleWeighted edge cases", () => {
                 array: ["a", "b", "c"],
                 weight: (item) => (item === "a" ? 0 : tiny),
                 count: 2,
-                random: () => 0.6,
+                random: () => 0.4,
             }),
-        ).toEqual(["c", "b"]);
+        ).toEqual(["b", "c"]);
+    });
+
+    it("keeps subnormal odds when a rebuild leaves only subnormal weights", () => {
+        const tiny = Number.MIN_VALUE;
+        const weights: Record<string, number> = {
+            big: 1e300,
+            x: tiny,
+            y: 2 * tiny,
+        };
+        expect(
+            sampleWeighted({
+                array: Object.keys(weights),
+                weight: (item) => weights[item] as number,
+                count: 2,
+                random: () => 0.3,
+            }),
+        ).toEqual(["big", "x"]);
     });
 });
