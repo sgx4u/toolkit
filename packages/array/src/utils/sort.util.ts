@@ -415,7 +415,7 @@ function isUnorderedKey(value: unknown): boolean {
         value === null ||
         value === undefined ||
         (typeof value === "number" && Number.isNaN(value)) ||
-        (value instanceof Date && Number.isNaN(value.getTime()))
+        Number.isNaN(readDateTime(value))
     );
 }
 
@@ -466,7 +466,7 @@ function keyKind(value: unknown): "a-number" | "b-date" | "c-boolean" | "text" {
         return "a-number";
     }
 
-    if (value instanceof Date) return "b-date";
+    if (readDateTime(value) !== undefined) return "b-date";
     if (typeof value === "boolean") return "c-boolean";
 
     return "text";
@@ -477,8 +477,27 @@ function keyKind(value: unknown): "a-number" | "b-date" | "c-boolean" | "text" {
  * A number and a bigint compare by value without conversion.
  */
 function orderedValue(value: unknown): number | bigint {
-    if (value instanceof Date) return value.getTime();
     if (typeof value === "boolean") return value ? 1 : 0;
 
-    return value as number | bigint;
+    return readDateTime(value) ?? (value as number | bigint);
+}
+
+/**
+ * Reads a date's time through the internal slot, not `instanceof`, so a
+ * `Date` from another realm (an iframe or `node:vm`) is still a date, and
+ * an object that only inherits from `Date.prototype` is not. The tag check
+ * skips the throw for ordinary objects; a forged tag still fails `getTime`.
+ *
+ * @returns The time, `NaN` for an invalid date, or `undefined` for a value that is not a date.
+ */
+function readDateTime(value: unknown): number | undefined {
+    if (Object.prototype.toString.call(value) !== "[object Date]") {
+        return undefined;
+    }
+
+    try {
+        return Date.prototype.getTime.call(value);
+    } catch {
+        return undefined;
+    }
 }

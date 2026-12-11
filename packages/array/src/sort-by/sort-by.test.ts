@@ -393,6 +393,44 @@ describe("sortBy", () => {
         ).toEqual(["2023-06-05", "2024-01-01", "2024-01-02"]);
     });
 
+    it("orders Date keys from another realm by time", () => {
+        // A Date made in another realm fails `instanceof Date` but keeps its
+        // internal time slot; a Date with a foreign prototype has that shape.
+        const foreignDate = (iso: string): Date =>
+            Object.setPrototypeOf(new Date(iso), Object.prototype) as Date;
+        const dates = [
+            foreignDate("2024-01-02T00:00:00Z"),
+            foreignDate("2023-06-05T00:00:00Z"),
+            foreignDate("invalid"),
+            foreignDate("2024-01-01T00:00:00Z"),
+        ];
+        expect(
+            sortBy({ array: dates, keys: [(date) => date] })?.map((date) => {
+                const time = Date.prototype.getTime.call(date);
+                return Number.isNaN(time)
+                    ? "invalid"
+                    : new Date(time).toISOString().slice(0, 10);
+            }),
+        ).toEqual(["2023-06-05", "2024-01-01", "2024-01-02", "invalid"]);
+    });
+
+    it("orders an object that only looks like a Date as text", () => {
+        const notADate = Object.create(Date.prototype) as Date;
+        expect(
+            sortBy({
+                array: [notADate, new Date(0)],
+                keys: [(value) => value],
+            }),
+        ).toEqual([new Date(0), notADate]);
+        const forgedTag = { [Symbol.toStringTag]: "Date" };
+        expect(
+            sortBy({
+                array: [forgedTag, new Date(0)] as unknown[],
+                keys: [(value) => value],
+            }),
+        ).toEqual([new Date(0), forgedTag]);
+    });
+
     it("orders numbers and bigints together by value", () => {
         expect(
             sortBy({ array: [10n, 9, 10, 1n, 2], keys: [(value) => value] }),
