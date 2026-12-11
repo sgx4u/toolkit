@@ -18,9 +18,9 @@ import {
  * The comparison uses the same rules as {@link sortBy}. An empty array and a
  * one-item array are sorted. A non-array returns `false`. Invalid keys or
  * options return `false` before the array is checked, whatever its length.
- * This function does not throw for those mistakes. An error thrown by your own key function
- * propagates. When `keys` is omitted, the items themselves are compared with
- * the call-level direction.
+ * This function does not throw for those mistakes. An error thrown by your
+ * own key function propagates. When `keys` is omitted, the items themselves
+ * are compared with the call-level direction.
  *
  * A bare array is the same as `{ array }`.
  */
