@@ -1,5 +1,6 @@
 import type { PaginateArgumentsType } from "./paginate.type.js";
 import type { PageResultType } from "../types/page.type.js";
+import { copyRange } from "../utils/array.util.js";
 import { rangeError } from "../utils/errors.util.js";
 import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
 import {
@@ -81,7 +82,11 @@ function pageOf({
     const offset = (page - 1) * pageSize;
 
     return {
-        items: denseSlice({ array, start: offset, end: offset + pageSize }),
+        items: copyRange({
+            array,
+            start: offset,
+            end: Math.min(offset + pageSize, totalCount),
+        }),
         page,
         pageSize,
         pageCount,
@@ -90,25 +95,4 @@ function pageOf({
         hasPreviousPage: page > 1 && totalCount > 0,
         hasNextPage: page < pageCount,
     };
-}
-
-/**
- * @returns A new dense array. Indexes past the source are omitted.
- */
-function denseSlice({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const items: unknown[] = [];
-    const last = end < array.length ? end : array.length;
-    for (let index = start; index < last; index += 1) {
-        items.push(array[index] as unknown);
-    }
-
-    return items;
 }

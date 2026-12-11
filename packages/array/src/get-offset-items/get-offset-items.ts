@@ -1,4 +1,5 @@
 import type { GetOffsetItemsArgumentsType } from "./get-offset-items.type.js";
+import { copyRange } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {
     readArray,
@@ -42,12 +43,9 @@ export function getOffsetItems(input: unknown): unknown[] | undefined {
 
     if (limit === 0) return [];
 
-    const items: unknown[] = [];
-    const end = offset + limit;
-    const last = end < array.length ? end : array.length;
-    for (let index = offset; index < last; index += 1) {
-        items.push(array[index] as unknown);
-    }
-
-    return items;
+    return copyRange({
+        array,
+        start: offset,
+        end: Math.min(offset + limit, array.length),
+    });
 }

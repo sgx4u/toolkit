@@ -1,4 +1,5 @@
 import type { GetPageItemsArgumentsType } from "./get-page-items.type.js";
+import { copyRange } from "../utils/array.util.js";
 import { rangeError } from "../utils/errors.util.js";
 import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
 import {
@@ -51,26 +52,9 @@ export function getPageItems(input: unknown): unknown[] | undefined {
     if (array === undefined) return undefined;
 
     const offset = (page - 1) * pageSize;
-    return denseSlice({ array, start: offset, end: offset + pageSize });
-}
-
-/**
- * @returns A new dense array.
- */
-function denseSlice({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const items: unknown[] = [];
-    const last = end < array.length ? end : array.length;
-    for (let index = start; index < last; index += 1) {
-        items.push(array[index] as unknown);
-    }
-
-    return items;
+    return copyRange({
+        array,
+        start: offset,
+        end: Math.min(offset + pageSize, array.length),
+    });
 }
