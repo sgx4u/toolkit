@@ -171,4 +171,20 @@ describe("reduceAsync without an arguments object", () => {
             setTimeout(resolve, 1);
         });
     });
+
+    it("visits only the starting length when the reducer grows the array", async () => {
+        const values = [1, 2, 3];
+        let calls = 0;
+        const result = await reduceAsync({
+            array: values,
+            initialValue: 0,
+            reducer: (total, value, _index, array) => {
+                calls += 1;
+                (array as number[]).push(9);
+                return total + value;
+            },
+        });
+        expect(result).toBe(6);
+        expect(calls).toBe(3);
+    });
 });

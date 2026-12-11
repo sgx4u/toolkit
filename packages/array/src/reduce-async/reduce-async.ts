@@ -113,7 +113,10 @@ async function reduceSteps<Item, Result>({
     signal: AbortSignal | undefined;
 }): Promise<Result> {
     let accumulator = initialValue;
-    for (let index = 0; index < array.length; index += 1) {
+    // Read once, as Array#reduce and the pool helpers do, so a reducer that
+    // grows the array cannot extend the walk.
+    const length = array.length;
+    for (let index = 0; index < length; index += 1) {
         if (signal?.aborted) throw signal.reason;
         accumulator = await reducer(
             accumulator,
