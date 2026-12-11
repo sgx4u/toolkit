@@ -26,8 +26,9 @@ export function joinItems<Item>(
 ): string | undefined;
 export function joinItems(
     joinItemsArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function joinItems(joinItemsArguments: object): string | undefined;
 export function joinItems(joinItemsArguments: unknown): string | undefined {
     const resolved =
         readArgumentRecord<JoinItemsArgumentsType<unknown>>(joinItemsArguments);

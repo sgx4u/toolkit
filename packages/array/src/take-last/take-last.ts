@@ -23,8 +23,9 @@ export function takeLast<Item>(
 ): Item[] | undefined;
 export function takeLast(
     takeLastArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function takeLast(takeLastArguments: object): unknown[] | undefined;
 export function takeLast(takeLastArguments: unknown): unknown[] | undefined {
     const parsed =
         readArgumentRecord<TakeLastArgumentsType<unknown>>(takeLastArguments);

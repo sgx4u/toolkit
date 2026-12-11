@@ -10,9 +10,9 @@ import { readArray } from "../utils/argument-record.util.js";
  */
 export function getTail<Item>(array: readonly Item[]): Item[] | undefined;
 export function getTail(
-    array:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    array: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getTail(array: object): unknown[] | undefined;
 export function getTail(array: unknown): unknown[] | undefined {
     const items = readArray(array);
     if (items === undefined) return undefined;

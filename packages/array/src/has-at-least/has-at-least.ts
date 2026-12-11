@@ -16,8 +16,9 @@ export function hasAtLeast(
  */
 export function hasAtLeast(
     hasAtLeastArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): false;
+export function hasAtLeast(hasAtLeastArguments: object): boolean;
 export function hasAtLeast(hasAtLeastArguments: unknown): boolean {
     const parsed =
         readArgumentRecord<HasAtLeastArgumentsType>(hasAtLeastArguments);

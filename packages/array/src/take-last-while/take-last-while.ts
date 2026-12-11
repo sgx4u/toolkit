@@ -23,8 +23,11 @@ export function takeLastWhile<Item>(
 ): Item[] | undefined;
 export function takeLastWhile(
     takeLastWhileArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function takeLastWhile(
+    takeLastWhileArguments: object,
+): unknown[] | undefined;
 export function takeLastWhile(
     takeLastWhileArguments: unknown,
 ): unknown[] | undefined {

@@ -17,8 +17,9 @@ export function interleave<Item>(
 ): Item[] | undefined;
 export function interleave(
     interleaveArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function interleave(interleaveArguments: object): unknown[] | undefined;
 export function interleave(
     interleaveArguments: unknown,
 ): unknown[] | undefined {

@@ -24,8 +24,9 @@ export function drop<Item>(
 ): Item[] | undefined;
 export function drop(
     dropArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function drop(dropArguments: object): unknown[] | undefined;
 export function drop(dropArguments: unknown): unknown[] | undefined {
     const parsed =
         readArgumentRecord<DropArgumentsType<unknown>>(dropArguments);

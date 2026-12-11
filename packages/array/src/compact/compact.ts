@@ -15,9 +15,11 @@ export function compact<Item>(
     array: readonly Item[],
 ): Array<Exclude<Item, FalsyType>> | undefined;
 export function compact(
-    array:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    array: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function compact(
+    array: object,
+): Array<Exclude<unknown, FalsyType>> | undefined;
 export function compact(
     array: unknown,
 ): Array<Exclude<unknown, FalsyType>> | undefined {

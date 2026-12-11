@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { drop } from "../drop/drop.js";
 import { take } from "./take.js";
 import type { TakeArgumentsType } from "./take.type.js";
@@ -212,5 +212,13 @@ describe("take received-value wording", () => {
                 `take: expected "count" to be a finite integer greater than or equal to 0, but received ${received}.`,
             ),
         );
+    });
+
+    it("types an argument known only as an object by the real result, not undefined", () => {
+        const loose: object = { array: [1, 2, 3], count: 2 };
+        const result = take(loose);
+        expectTypeOf(result).toEqualTypeOf<unknown[] | undefined>();
+        expect(result).toEqual([1, 2]);
+        expectTypeOf(take(null)).toEqualTypeOf<undefined>();
     });
 });

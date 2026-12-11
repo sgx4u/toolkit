@@ -23,8 +23,9 @@ export function getAt<Item>(
 ): Item | undefined;
 export function getAt(
     getAtArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getAt(getAtArguments: object): unknown;
 export function getAt(getAtArguments: unknown): unknown {
     const parsed =
         readArgumentRecord<GetAtArgumentsType<unknown>>(getAtArguments);

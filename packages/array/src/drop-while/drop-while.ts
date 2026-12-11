@@ -23,8 +23,9 @@ export function dropWhile<Item>(
 ): Item[] | undefined;
 export function dropWhile(
     dropWhileArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function dropWhile(dropWhileArguments: object): unknown[] | undefined;
 export function dropWhile(dropWhileArguments: unknown): unknown[] | undefined {
     const parsed =
         readArgumentRecord<DropWhileArgumentsType<unknown>>(dropWhileArguments);

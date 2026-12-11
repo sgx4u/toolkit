@@ -24,9 +24,9 @@ export function flatten(
     flattenArguments: FlattenArgumentsType,
 ): unknown[] | undefined;
 export function flatten(
-    input:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    input: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function flatten(input: object): unknown[] | undefined;
 export function flatten(input: unknown): unknown[] | undefined {
     const resolved = readArrayArguments<FlattenArgumentsType>(input);
     if (resolved === undefined) return undefined;

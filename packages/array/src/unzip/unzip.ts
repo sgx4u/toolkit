@@ -10,9 +10,9 @@ import { rowsToColumns } from "../utils/columns.util.js";
  */
 export function unzip(array: readonly unknown[]): unknown[][];
 export function unzip(
-    array:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    array: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function unzip(array: object): unknown[][] | undefined;
 export function unzip(array: unknown): unknown[][] | undefined {
     if (!Array.isArray(array)) return undefined;
 

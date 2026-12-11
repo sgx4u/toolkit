@@ -22,8 +22,11 @@ export function repeatArray<Item>(
 ): Item[] | undefined;
 export function repeatArray(
     repeatArrayArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function repeatArray(
+    repeatArrayArguments: object,
+): unknown[] | undefined;
 export function repeatArray(
     repeatArrayArguments: unknown,
 ): unknown[] | undefined {

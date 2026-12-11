@@ -20,8 +20,9 @@ export function unzipWith<Result>(
 ): Result[] | undefined;
 export function unzipWith(
     unzipWithArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function unzipWith(unzipWithArguments: object): unknown[] | undefined;
 export function unzipWith(unzipWithArguments: unknown): unknown[] | undefined {
     const resolved =
         readArgumentRecord<UnzipWithArgumentsType<unknown>>(unzipWithArguments);

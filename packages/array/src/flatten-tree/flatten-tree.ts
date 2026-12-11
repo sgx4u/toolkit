@@ -24,8 +24,11 @@ export function flattenTree<Item>(
 ): Item[] | undefined;
 export function flattenTree(
     flattenTreeArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function flattenTree(
+    flattenTreeArguments: object,
+): unknown[] | undefined;
 export function flattenTree(
     flattenTreeArguments: unknown,
 ): unknown[] | undefined {

@@ -31,9 +31,9 @@ export function getLast<Item>(
     getLastArguments: GetLastArgumentsType<Item>,
 ): Item | undefined;
 export function getLast(
-    input:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    input: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getLast(input: object): unknown;
 export function getLast(input: unknown): unknown {
     const getLastArguments =
         readArrayArguments<GetLastArgumentsType<unknown>>(input);

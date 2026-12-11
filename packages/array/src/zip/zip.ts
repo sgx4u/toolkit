@@ -24,8 +24,9 @@ export function zip<Item>(
 ): (Item | undefined)[][] | undefined;
 export function zip(
     zipArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function zip(zipArguments: object): unknown[][] | undefined;
 export function zip(zipArguments: unknown): unknown[][] | undefined {
     const resolved =
         readArgumentRecord<ZipArgumentsType<unknown>>(zipArguments);

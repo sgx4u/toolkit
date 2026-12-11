@@ -26,8 +26,9 @@ export function sliceArray<Item>(
 ): Item[] | undefined;
 export function sliceArray(
     sliceArrayArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function sliceArray(sliceArrayArguments: object): unknown[] | undefined;
 export function sliceArray(
     sliceArrayArguments: unknown,
 ): unknown[] | undefined {

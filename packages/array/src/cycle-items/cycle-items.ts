@@ -22,8 +22,9 @@ export function cycleItems<Item>(
 ): Item[] | undefined;
 export function cycleItems(
     cycleItemsArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function cycleItems(cycleItemsArguments: object): unknown[] | undefined;
 export function cycleItems(
     cycleItemsArguments: unknown,
 ): unknown[] | undefined {

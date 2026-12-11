@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { hasAtLeast } from "./has-at-least.js";
 import type { HasAtLeastArgumentsType } from "./has-at-least.type.js";
 
@@ -44,5 +44,13 @@ describe("hasAtLeast", () => {
         const input = Object.freeze([1, 2]);
         expect(hasAtLeast({ array: input, count: 2 })).toBe(true);
         expect(input).toEqual([1, 2]);
+    });
+
+    it("types an argument known only as an object by the real result, not false", () => {
+        const loose: object = { array: [1, 2], count: 2 };
+        const result = hasAtLeast(loose);
+        expectTypeOf(result).toEqualTypeOf<boolean>();
+        expect(result).toBe(true);
+        expectTypeOf(hasAtLeast(null)).toEqualTypeOf<false>();
     });
 });

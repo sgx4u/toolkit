@@ -26,8 +26,11 @@ export function splitAt<Item>(
 ): [Item[], Item[]] | undefined;
 export function splitAt(
     splitAtArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function splitAt(
+    splitAtArguments: object,
+): [unknown[], unknown[]] | undefined;
 export function splitAt(
     splitAtArguments: unknown,
 ): [unknown[], unknown[]] | undefined {

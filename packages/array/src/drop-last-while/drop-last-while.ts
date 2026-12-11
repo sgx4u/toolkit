@@ -23,8 +23,11 @@ export function dropLastWhile<Item>(
 ): Item[] | undefined;
 export function dropLastWhile(
     dropLastWhileArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function dropLastWhile(
+    dropLastWhileArguments: object,
+): unknown[] | undefined;
 export function dropLastWhile(
     dropLastWhileArguments: unknown,
 ): unknown[] | undefined {

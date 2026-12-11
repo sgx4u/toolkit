@@ -24,8 +24,9 @@ export function getItemsAt<Item>(
 ): Item[] | undefined;
 export function getItemsAt(
     getItemsAtArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getItemsAt(getItemsAtArguments: object): unknown[] | undefined;
 export function getItemsAt(
     getItemsAtArguments: unknown,
 ): unknown[] | undefined {

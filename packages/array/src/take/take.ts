@@ -23,8 +23,9 @@ export function take<Item>(
 ): Item[] | undefined;
 export function take(
     takeArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function take(takeArguments: object): unknown[] | undefined;
 export function take(takeArguments: unknown): unknown[] | undefined {
     const parsed =
         readArgumentRecord<TakeArgumentsType<unknown>>(takeArguments);

@@ -17,8 +17,11 @@ export function concatArrays<Item>(
 ): Item[] | undefined;
 export function concatArrays(
     concatArraysArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function concatArrays(
+    concatArraysArguments: object,
+): unknown[] | undefined;
 export function concatArrays(
     concatArraysArguments: unknown,
 ): unknown[] | undefined {
