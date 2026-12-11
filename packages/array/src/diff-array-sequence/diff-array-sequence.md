@@ -50,7 +50,7 @@ diffArraySequence({ first: [1, 2, 3], second: [1, 3, 4] });
 
 ## Edge cases
 
-The runs are `keep`, `insert`, and `remove`, built from a longest common subsequence found as in `getLongestCommonSubsequence`, with Myers' algorithm, so the work grows with the input length times the number of edits. In each changed stretch the removals come before the insertions. Items in a keep run come from `second`.
+The runs are `keep`, `insert`, and `remove`, built from a longest common subsequence found as in `getLongestCommonSubsequence`, with Myers' algorithm, so the work grows with the input length times the number of edits. Under the default comparison, arrays with nothing in common return at once. In each changed stretch the removals come before the insertions. Items in a keep run come from `second`.
 
 When either side is not an array, the result is `undefined`. When both sides are empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 

@@ -160,4 +160,13 @@ describe("diffArraySequence shared prefix", () => {
             { numRuns: 2000, seed: 1 },
         );
     });
+
+    it("returns at once for large arrays with nothing in common", () => {
+        const first = Array.from({ length: 100_000 }, (_, index) => index);
+        const second = first.map((value) => -value - 1);
+        expect(diffArraySequence({ first, second })).toEqual([
+            { type: "remove", items: first },
+            { type: "insert", items: second },
+        ]);
+    });
 });

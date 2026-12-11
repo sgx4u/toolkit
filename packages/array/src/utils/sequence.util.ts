@@ -1,5 +1,6 @@
 import type { ArrayPatchType } from "../types/patch.type.js";
 import { copyRange } from "./array.util.js";
+import { sameValueZero } from "./equality.util.js";
 import type { EqualsType } from "../types/equals.type.js";
 
 /**
@@ -227,6 +228,10 @@ type StretchType<Item> = {
  * Time is O((n + m) * D) for D edits and memory is O(n + m). A table of
  * every pair of items, the textbook method, needs O(n * m) of both, which
  * runs out of memory for two arrays of a few tens of thousands of items.
+ *
+ * D is largest when the two share nothing, where Myers costs O((n + m)^2).
+ * Under the default SameValueZero a Set, which uses the same equality,
+ * finds that case in O(n + m) first. A custom `equals` cannot be hashed.
  */
 function matchMiddle<Item>({
     first,
@@ -238,6 +243,11 @@ function matchMiddle<Item>({
     equals: EqualsType<Item>;
 }): MatchesType {
     const matches: MatchesType = { firstIndexes: [], secondIndexes: [] };
+    if (equals === sameValueZero) {
+        const firstItems = new Set(first);
+        if (!second.some((item) => firstItems.has(item))) return matches;
+    }
+
     matchStretch({
         stretch: {
             first,

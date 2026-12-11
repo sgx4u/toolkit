@@ -208,3 +208,11 @@ function isSubsequence({
 
     return position === items.length;
 }
+
+describe("getLongestCommonSubsequence with nothing in common", () => {
+    it("returns at once for large arrays with nothing in common", () => {
+        const first = Array.from({ length: 100_000 }, (_, index) => index);
+        const second = first.map((value) => -value - 1);
+        expect(getLongestCommonSubsequence({ first, second })).toEqual([]);
+    });
+});
