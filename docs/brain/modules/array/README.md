@@ -84,7 +84,7 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The five below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them. Retracting any of them is the Owner's call.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The six below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them and picked the recommended option for the other two. Retracting any of them is the Owner's call.
 
 <h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
 
@@ -174,7 +174,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** `getCombinations`, `getPermutations`, `getPowerSet`, `getPairs` and `getCartesianProduct` build their whole result in memory. A power set of 40 items, or the permutations of 15, would stall the process or run out of memory before returning, and the count is known before any work starts. The same held for the functions that build items from a caller's number: `repeatItem`, `repeatArray`, `cycleItems` and `createTimes` with a `count` of 1e9 ran for seconds before the engine threw, and `padArrayEnd` with a `length` of 1e9 ended the Node process with an out-of-memory crash no caller could catch. `createRange` already stopped at 1,000,000 values.
 
-**Decision.** These functions compute how many items or arrays they would create, before creating any, and throw `RangeError` when it is more than 1,000,000, the same limit as `createRange`. For `padArrayStart` and `padArrayEnd` only the added pad items count, so padding a long array still works. A result of arrays is also limited to 10,000,000 items across all its arrays, because a million combinations of a million items each pass the first limit and still exhaust memory. The limits are shared constants.
+**Decision.** These functions compute how many items or arrays they would create, before creating any, and throw `RangeError` when it is more than 1,000,000, the same limit as `createRange`. For `padArrayStart` and `padArrayEnd` only the added pad items count, so padding a long array still works. `binItems` limits its bin count, and `sampleWeighted` limits `count` when `replacement` is true. `toArray` keeps its contract of returning `undefined`: an array-like object that is not iterable, such as `{ length: 1e9 }`, returns `undefined` above 1,000,000, because its length is only a number. The Owner chose this extension in the final review pass, after the class search found these three. A result of arrays is also limited to 10,000,000 items across all its arrays, because a million combinations of a million items each pass the first limit and still exhaust memory. The limits are shared constants.
 
 **Options.**
 
@@ -186,7 +186,27 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - A result of exactly 1,000,000 values or arrays is still built; one more throws. Of the combinatorics functions, only `getCombinations` and `getCartesianProduct` can reach the item limit before the result limit.
-- `getWindowAggregates`, `sampleWeighted` and `toArray` are not capped: their output grows with an input the caller already holds. `toArray` keeps returning `undefined` for an array-like longer than `2^32 - 1`.
+- `getWindowAggregates`, `sampleWeighted` without replacement, and `toArray` given an array, a typed array, a string or another iterable are not capped: their output grows with an input the caller already holds.
+
+<h3 id="d-006">⚖️ array/D-006 · Every function whose only required field is `array` accepts a bare array</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** In the final review pass the Owner chose "Yes, all of them (Recommended)" for the question of whether the functions that need only `array` should accept a bare array.
+
+**Context.** The README promised only that "some functions" accept a bare array. Most functions that need only `array` did, but ten did not: `findDuplicateIndexes`, `findDuplicateItems`, `flattenTree`, `getPermutations`, `getUniqueSorted`, `isSorted`, `isUnique`, `joinItems`, `sliceArray` and `sortNatural`. For `isUnique` and `isSorted` the gap gave a silently wrong answer: `isUnique([1, 2])` returned `false`.
+
+**Decision.** Every function whose only required field is `array` reads a bare array as `{ array }`, bound versions on `createArray` included. The async helpers always need a worker, so they keep rejecting a bare array, with a `TypeError` that names the arguments object instead of reporting `array` as `undefined`.
+
+**Options.**
+
+- **A rule for every such function** — chosen.
+- **Only `isUnique` and `isSorted`** — rejected: it fixes the wrong answer but keeps the guesswork for the rest.
+- **No change** — rejected: the convention stays a list to memorize.
+
+**Consequences.**
+
+- The README states the rule. A new function that needs only `array` must accept a bare array.
 
 <br />
 
