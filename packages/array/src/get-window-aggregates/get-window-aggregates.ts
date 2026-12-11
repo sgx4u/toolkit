@@ -166,7 +166,9 @@ function aggregateWindow({
     aggregate: WindowAggregateNameType | ((items: unknown[]) => unknown);
     items: unknown[];
 }): unknown {
-    if (typeof aggregate === "function") return aggregate(items);
+    // A copy, so a callback that sorts or edits its argument cannot change
+    // the `items` stored in the window.
+    if (typeof aggregate === "function") return aggregate([...items]);
 
     const values = readFiniteNumbers({
         functionName: "getWindowAggregates",
