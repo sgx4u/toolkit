@@ -126,7 +126,6 @@ import { takeLastWhile } from "../take-last-while/take-last-while.js";
 import { takeWhile } from "../take-while/take-while.js";
 import { toArray } from "../to-array/to-array.js";
 import { toggleItem } from "../toggle-item/toggle-item.js";
-import { transpose } from "../transpose/transpose.js";
 import { unzip } from "../unzip/unzip.js";
 import { unzipWith } from "../unzip-with/unzip-with.js";
 import { updateAt } from "../update-at/update-at.js";
@@ -467,7 +466,6 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             fields: ["equals"],
             acceptsBareArray: false,
         }),
-        transpose: transpose,
         unzip: unzip,
         unzipWith: unzipWith,
         updateAt: updateAt,

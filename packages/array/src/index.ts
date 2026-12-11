@@ -271,8 +271,6 @@ export type {
     TogglePlacementType,
     ToggleItemArgumentsType,
 } from "./toggle-item/toggle-item.type.js";
-export { transpose } from "./transpose/transpose.js";
-export type { TransposeMatrixType } from "./transpose/transpose.type.js";
 export { unzip } from "./unzip/unzip.js";
 export type { UnzipRowsType } from "./unzip/unzip.type.js";
 export { unzipWith } from "./unzip-with/unzip-with.js";

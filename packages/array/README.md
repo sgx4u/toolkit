@@ -176,7 +176,7 @@ An out-of-range index returns `undefined`, except in `removeAtIndexes`, which sk
 
 ### Zip, flatten, and reshape
 
-[`zip`](./src/zip/zip.md), [`zipWith`](./src/zip-with/zip-with.md), [`unzip`](./src/unzip/unzip.md), [`unzipWith`](./src/unzip-with/unzip-with.md), [`flatten`](./src/flatten/flatten.md), [`flattenDeep`](./src/flatten-deep/flatten-deep.md), [`flattenTree`](./src/flatten-tree/flatten-tree.md), [`transpose`](./src/transpose/transpose.md), [`interleave`](./src/interleave/interleave.md), [`concatArrays`](./src/concat-arrays/concat-arrays.md), [`joinItems`](./src/join-items/join-items.md)
+[`zip`](./src/zip/zip.md), [`zipWith`](./src/zip-with/zip-with.md), [`unzip`](./src/unzip/unzip.md), [`unzipWith`](./src/unzip-with/unzip-with.md), [`flatten`](./src/flatten/flatten.md), [`flattenDeep`](./src/flatten-deep/flatten-deep.md), [`flattenTree`](./src/flatten-tree/flatten-tree.md), [`interleave`](./src/interleave/interleave.md), [`concatArrays`](./src/concat-arrays/concat-arrays.md), [`joinItems`](./src/join-items/join-items.md)
 
 `flatten` walks arrays only. `flattenDeep` skips an array that is already an ancestor, so a cycle does not loop. A cycle in `flattenTree` skips a node already on the current path.
 
