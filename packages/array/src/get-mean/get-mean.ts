@@ -1,6 +1,6 @@
 import type { GetMeanArgumentsType } from "./get-mean.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
-import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { meanOf, readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -41,10 +41,5 @@ export function getMean(input: unknown): number | undefined {
     });
     if (samples.length === 0) return undefined;
 
-    let total = 0;
-    for (const sample of samples) {
-        total += sample.value;
-    }
-
-    return total / samples.length;
+    return meanOf(samples.map((sample) => sample.value));
 }

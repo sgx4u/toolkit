@@ -7,12 +7,14 @@ describe("getVariance", () => {
         expect(getVariance(undefined as never)).toBeUndefined();
     });
 
-    it("uses the population variance unless sample is true", () => {
+    it("uses the sample variance unless sample is false, as @sgx4u/number does", () => {
         const values = Object.freeze([1, 2, 3]);
-        expect(getVariance({ array: values })).toBeCloseTo(2 / 3);
-        expect(getVariance({ array: values, sample: true })).toBe(1);
-        expect(getVariance({ array: [5] })).toBe(0);
-        expect(getVariance({ array: [5], sample: true })).toBeUndefined();
+        expect(getVariance({ array: values })).toBe(1);
+        expect(getVariance({ array: values, sample: false })).toBeCloseTo(
+            2 / 3,
+        );
+        expect(getVariance({ array: [5] })).toBeUndefined();
+        expect(getVariance({ array: [5], sample: false })).toBe(0);
         expect(values).toEqual([1, 2, 3]);
     });
 
@@ -42,12 +44,16 @@ describe("getVariance with a non-array array", () => {
 
 describe("getVariance by iteratee", () => {
     it("reads each number through by", () => {
-        expect(getVariance({ array: [{ n: 1 }, { n: 3 }], by: "n" })).toBe(1);
+        expect(getVariance({ array: [{ n: 1 }, { n: 3 }], by: "n" })).toBe(2);
     });
 
     it("throws a type error when by is not an iteratee", () => {
         expect(() => getVariance({ array: [1], by: 5 as never })).toThrow(
             TypeError,
         );
+    });
+
+    it("measures spread around a mean whose running sum overflows", () => {
+        expect(getVariance({ array: [1e308, 1e308] })).toBe(0);
     });
 });

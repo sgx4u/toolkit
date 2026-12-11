@@ -37,14 +37,16 @@ function getStandardDeviation<Item>(
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** When `true`, use the sample variance. Defaults to `false`.
+- **Meaning:** When `true` or omitted, use the sample variance. When `false`, use the population variance. Defaults to `true`, as in `@sgx4u/number`.
 
 ## Examples
 
 ```ts
-getStandardDeviation({ array: [1, 2, 3], sample: true });
+getStandardDeviation({ array: [1, 2, 3] });
 // 1
 getStandardDeviation({ array: [4] });
+// undefined
+getStandardDeviation({ array: [4], sample: false });
 // 0
 getStandardDeviation({ array: [] });
 // undefined
@@ -52,8 +54,8 @@ getStandardDeviation({ array: [] });
 
 ## Edge cases
 
-Returns the square root of the variance. The `sample` rule matches `getVariance`: population variance by default, and `undefined` when a sample variance needs two items and fewer are present.
+Returns the square root of the variance. The `sample` rule matches `getVariance`: sample variance by default, and `undefined` when a sample variance needs two items and fewer are present.
 
-When the variance is `undefined`, the result is `undefined`. When `[]`, or `array` is not an array, the result is `undefined`. For one item, population, the result is `0`. For fewer than two items, `sample: true`, the result is `undefined`. When an item or `by` result is not a finite number, the function throws `TypeError`. When `sample` is not a boolean, the function throws `TypeError`.
+When the variance is `undefined`, the result is `undefined`. When `[]`, or `array` is not an array, the result is `undefined`. For fewer than two items with the default `sample`, the result is `undefined`. For one item with `sample: false`, the result is `0`. When an item or `by` result is not a finite number, the function throws `TypeError`. When `sample` is not a boolean, the function throws `TypeError`.
 
 The input array is not mutated.

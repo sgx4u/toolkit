@@ -161,4 +161,15 @@ describe("getWindowAggregates option validation", () => {
         expect(windows?.[0]?.items).toEqual([3, 1, 2]);
         expect(windows?.[0]?.value).toBe(2);
     });
+
+    it("keeps a window mean finite when the window sum overflows", () => {
+        expect(
+            getWindowAggregates({
+                array: [1.7e308, 1.7e308, 1.7e308],
+                size: 2,
+                aggregate: "mean",
+                partial: false,
+            })?.map((window) => window.value),
+        ).toEqual([1.7e308, 1.7e308]);
+    });
 });

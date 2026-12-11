@@ -14,11 +14,12 @@ describe("getStandardDeviation", () => {
 
     it("returns the square root of the variance", () => {
         const values = Object.freeze([1, 2, 3]);
-        expect(getStandardDeviation({ array: values })).toBeCloseTo(
-            Math.sqrt(2 / 3),
-        );
-        expect(getStandardDeviation({ array: values, sample: true })).toBe(1);
-        expect(getStandardDeviation({ array: [4] })).toBe(0);
+        expect(getStandardDeviation({ array: values })).toBe(1);
+        expect(
+            getStandardDeviation({ array: values, sample: false }),
+        ).toBeCloseTo(Math.sqrt(2 / 3));
+        expect(getStandardDeviation({ array: [4] })).toBeUndefined();
+        expect(getStandardDeviation({ array: [4], sample: false })).toBe(0);
         expect(values).toEqual([1, 2, 3]);
     });
 
@@ -34,7 +35,7 @@ describe("getStandardDeviation", () => {
     it("reads each number through by", () => {
         expect(
             getStandardDeviation({ array: [{ n: 1 }, { n: 3 }], by: "n" }),
-        ).toBe(1);
+        ).toBe(Math.SQRT2);
     });
 
     it("is the square root of getVariance for every sample mode", () => {

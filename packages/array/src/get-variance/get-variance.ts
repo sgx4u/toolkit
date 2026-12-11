@@ -1,7 +1,7 @@
 import type { GetVarianceArgumentsType } from "./get-variance.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
-import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { meanOf, readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -10,10 +10,10 @@ import {
 /**
  * Returns the variance of the numbers in the array.
  *
- * The default is the population variance, the mean of the squared distances
- * from the mean, divided by `n`. One item then returns `0`. `sample: true`
- * divides by `n - 1` and returns `undefined` when fewer than two items are
- * present.
+ * The default is the sample variance, as in `@sgx4u/number`: the sum of the
+ * squared distances from the mean, divided by `n - 1`. Fewer than two items
+ * then return `undefined`. `sample: false` gives the population variance,
+ * divided by `n`, so one item returns `0`.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
@@ -21,7 +21,7 @@ import {
  * @returns The variance, or `undefined` when it cannot be computed.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when `sample` is not a boolean, or when an item or `by` result is not a finite number.
  * @example
- * getVariance({ array: [1, 2, 3], sample: true })
+ * getVariance({ array: [1, 2, 3] }) // 1
  */
 export function getVariance<Item>(
     getVarianceArguments: GetVarianceArgumentsType<Item>,
@@ -54,7 +54,7 @@ export function getVariance(input: unknown): number | undefined {
         });
     }
 
-    const sample = getVarianceArguments.sample === true;
+    const sample = getVarianceArguments.sample !== false;
     const values = readFiniteNumbers({
         functionName: "getVariance",
         array,
@@ -79,12 +79,7 @@ function varianceOf({
     if (count === 0) return undefined;
     if (sample && count < 2) return undefined;
 
-    let total = 0;
-    for (const value of values) {
-        total += value;
-    }
-
-    const mean = total / count;
+    const mean = meanOf(values);
     let squareTotal = 0;
     for (const value of values) {
         const distance = value - mean;

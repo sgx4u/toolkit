@@ -64,3 +64,29 @@ export function readFiniteNumbers<Item>({
 
     return samples;
 }
+
+/**
+ * The arithmetic mean of finite numbers.
+ *
+ * A running sum of large values can overflow while their mean is finite,
+ * such as `[1e308, 1e308, -1e308]`. Only then is each value divided by the
+ * count first, so the common case keeps one division and its rounding.
+ * `@sgx4u/number` has a correctly rounded `mean` that is about ten times
+ * slower.
+ *
+ * @param values - Finite numbers. Not empty.
+ */
+export function meanOf(values: readonly number[]): number {
+    let total = 0;
+    for (const value of values) {
+        total += value;
+    }
+    if (Number.isFinite(total)) return total / values.length;
+
+    let scaledTotal = 0;
+    for (const value of values) {
+        scaledTotal += value / values.length;
+    }
+
+    return scaledTotal;
+}

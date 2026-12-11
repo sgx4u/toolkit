@@ -12,10 +12,11 @@ export type GetStandardDeviationArgumentsType<Item> = {
      */
     by?: IterateeType<Item, number>;
     /**
-     * When true, use the sample variance (`n - 1`).
+     * When true or omitted, use the sample variance (`n - 1`), as
+     * `@sgx4u/number` does.
      *
-     * When false or omitted, use the population variance.
-     * @defaultValue false
+     * When false, use the population variance.
+     * @defaultValue true
      */
     sample?: boolean;
 };

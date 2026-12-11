@@ -10,7 +10,7 @@ import {
     typeError,
 } from "../utils/errors.util.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
-import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { meanOf, readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -177,7 +177,7 @@ function aggregateWindow({
         by: undefined,
     }).map((sample) => sample.value);
     if (aggregate === "sum") return sumValues(values);
-    if (aggregate === "mean") return sumValues(values) / values.length;
+    if (aggregate === "mean") return meanOf(values);
     if (aggregate === "min") return extreme({ values, direction: "min" });
 
     return extreme({ values, direction: "max" });
