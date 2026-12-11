@@ -285,7 +285,5 @@ export { withoutValues } from "./without-values/without-values.js";
 export type { WithoutValuesArgumentsType } from "./without-values/without-values.type.js";
 export { zip } from "./zip/zip.js";
 export type { ZipModeType, ZipArgumentsType } from "./zip/zip.type.js";
-export { zipToObject } from "./zip-to-object/zip-to-object.js";
-export type { ZipToObjectArgumentsType } from "./zip-to-object/zip-to-object.type.js";
 export { zipWith } from "./zip-with/zip-with.js";
 export type { ZipWithArgumentsType } from "./zip-with/zip-with.type.js";

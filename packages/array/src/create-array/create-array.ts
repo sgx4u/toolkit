@@ -133,7 +133,6 @@ import { updateAt } from "../update-at/update-at.js";
 import { updateWhere } from "../update-where/update-where.js";
 import { withoutValues } from "../without-values/without-values.js";
 import { zip } from "../zip/zip.js";
-import { zipToObject } from "../zip-to-object/zip-to-object.js";
 import { zipWith } from "../zip-with/zip-with.js";
 
 /**
@@ -480,7 +479,6 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             acceptsBareArray: false,
         }),
         zip: zip,
-        zipToObject: zipToObject,
         zipWith: zipWith,
     };
 

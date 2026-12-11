@@ -126,7 +126,6 @@ import type { updateAt } from "../update-at/update-at.js";
 import type { updateWhere } from "../update-where/update-where.js";
 import type { withoutValues } from "../without-values/without-values.js";
 import type { zip } from "../zip/zip.js";
-import type { zipToObject } from "../zip-to-object/zip-to-object.js";
 import type { zipWith } from "../zip-with/zip-with.js";
 
 /**
@@ -392,8 +391,6 @@ export type ArrayToolkitType = {
     readonly withoutValues: typeof withoutValues;
     /** `zip` with the instance defaults applied where that function reads them. */
     readonly zip: typeof zip;
-    /** `zipToObject` with the instance defaults applied where that function reads them. */
-    readonly zipToObject: typeof zipToObject;
     /** `zipWith` with the instance defaults applied where that function reads them. */
     readonly zipWith: typeof zipWith;
 };
