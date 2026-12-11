@@ -123,3 +123,10 @@ describe("countBy with a symbol key", () => {
         expect("hasOwnProperty" in (counts ?? {})).toBe(false);
     });
 });
+
+describe("countBy keys that cannot become a string", () => {
+    it("lets the engine's TypeError through", () => {
+        const key = Object.create(null) as object;
+        expect(() => countBy({ array: [1], by: () => key })).toThrow(TypeError);
+    });
+});

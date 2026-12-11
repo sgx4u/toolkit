@@ -62,6 +62,6 @@ joinItems({ array: [] });
 
 ## Edge cases
 
-`separator` defaults to `", "`. `format` defaults to `String`. Two items use `lastSeparator` when it is set, otherwise `separator`. Three or more items use `separator` between every pair except the last, then `lastSeparator` (or `separator`) before the last.
+`separator` defaults to `", "`. `format` defaults to `String`. Two items use `lastSeparator` when it is set, otherwise `separator`. Three or more items use `separator` between every pair except the last, then `lastSeparator` (or `separator`) before the last. An item that cannot become a string, such as `Object.create(null)`, throws the engine's own `TypeError`.
 
 `null`, a string, or another non-object returns `undefined`. A non-array `array` returns `undefined`. That includes `{}`, a typed array, a `Set`, and a generator. Zero items returns `""`. One item returns the formatted item with no separator. A present `format` that is not a function, or a present `separator` or `lastSeparator` that is not a string, throws `TypeError` before `array` is read. A hole is formatted with `String`, which produces `"undefined"`. The input array is not mutated.

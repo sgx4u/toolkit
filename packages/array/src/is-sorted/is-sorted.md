@@ -77,7 +77,7 @@ isSorted({ array: [1, 2, 3], locale: "en-US" });
 
 ## Edge cases
 
-When `keys` is omitted, the items themselves are compared with the call-level direction, locale, numeric mode, sensitivity, and null placement.
+When `keys` is omitted, the items themselves are compared with the call-level direction, locale, numeric mode, sensitivity, and null placement. A key that cannot become a primitive value, such as `Object.create(null)`, throws the engine's own `TypeError` from the comparison instead of returning `false`.
 
 Reports whether each item is less than or equal to the next item under the same rules as `sortBy`. An empty array and a one-item array are sorted. A non-array returns `false`. Invalid keys or options return `false` before the array is checked, whatever its length. This function does not throw for those mistakes. An error thrown by your own key function propagates.
 

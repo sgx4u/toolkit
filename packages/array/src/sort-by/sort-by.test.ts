@@ -525,3 +525,12 @@ describe("sortBy key errors", () => {
         expect(() => sortBy({ array: [1], keys } as never)).toThrow(error);
     });
 });
+
+describe("sortBy keys that cannot become a primitive value", () => {
+    it("lets the engine's TypeError through", () => {
+        const key = Object.create(null) as object;
+        expect(() => sortBy({ array: [1, 2], keys: [() => key] })).toThrow(
+            TypeError,
+        );
+    });
+});

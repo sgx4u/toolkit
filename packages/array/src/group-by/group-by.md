@@ -56,7 +56,7 @@ groupBy({ array: ["red", "blue", "red"], by: (item) => item });
 
 ## Edge cases
 
-JavaScript enumerates integer-like record keys in numeric order. Every other string key stays in first-seen order.
+JavaScript enumerates integer-like record keys in numeric order. Every other string key stays in first-seen order. Without `asMap`, a key that cannot become a string, such as `Object.create(null)`, throws the engine's own `TypeError` from `String(key)`. A `Map` keeps such a key as it is.
 
 Distinct objects share the record key `"[object Object]"`. A `Map` keeps those objects separate. `NaN` groups with `NaN`, and `-0` groups with `0`. A symbol key becomes its `Symbol(description)` text, so two symbols with the same description, and the string `"Symbol(description)"`, share one record key.
 

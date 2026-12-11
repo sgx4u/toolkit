@@ -41,7 +41,7 @@ countBy({ array: ["red", "blue", "red"], by: (item) => item });
 
 ## Edge cases
 
-Integer-like keys are enumerated in numeric order by JavaScript. Every other string key stays in first-seen order.
+Integer-like keys are enumerated in numeric order by JavaScript. Every other string key stays in first-seen order. A key that cannot become a string, such as `Object.create(null)`, throws the engine's own `TypeError` from `String(key)`.
 
 Counts items by `String(by(item))` and keeps the first-seen key order. Distinct objects share `"[object Object]"`. `NaN` counts with `NaN` because both stringify to `"NaN"`. `-0` counts with `0` because both stringify to `"0"`. A symbol uses `Symbol.prototype.toString`.
 

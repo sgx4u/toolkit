@@ -86,7 +86,7 @@ getSortedInsertIndex({ array: [1, 2, 2, 3], value: 2 });
 
 ## Edge cases
 
-A function `by` is called with the item, index `0`, and a one-element array. The searched value is read the same way.
+A function `by` is called with the item, index `0`, and a one-element array. The searched value is read the same way. A key that cannot become a primitive value, such as `Object.create(null)`, throws the engine's own `TypeError` from the comparison.
 
 Returns the lowest index at which `value` can be inserted while keeping the array's order. Equal values land on the leftmost match. The array is assumed sorted in the order `direction`, `nulls`, and `sensitivity` describe, which by default is ascending with nullish keys, `NaN`, and invalid dates last. An array sorted by `sortBy` with one key and the same call-level `direction`, `nulls`, `locale`, `numeric`, and `sensitivity` can be searched. The result is from `0` through `array.length`.
 
