@@ -21,7 +21,7 @@ import {
  * split, and that group. The first key sees the original array.
  *
  * @returns The nested groups as null-prototype records, a shallow copy when `keys` is empty, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `keys` is not an array, or any entry is not an iteratee.
+ * @throws {@link TypeError} When `keys` is not an array, or any entry is not an iteratee. The message names the entry, such as `keys[1]`.
  */
 export function groupByKeys<Item>(
     groupByKeysArguments: GroupByKeysArgumentsType<Item>,
@@ -42,11 +42,11 @@ export function groupByKeys(groupByKeysArguments: unknown): unknown {
         });
     }
 
-    for (const key of resolved.keys) {
+    for (let index = 0; index < resolved.keys.length; index += 1) {
         assertIteratee({
             functionName: "groupByKeys",
-            name: "keys",
-            value: key,
+            name: `keys[${index}]`,
+            value: resolved.keys[index],
         });
     }
 

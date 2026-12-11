@@ -46,4 +46,4 @@ partitionBy({
 
 Places each item in the first predicate that returns true. The result has one array per predicate, in that order, plus a final remainder for items that matched none. An empty predicate list returns one remainder bucket holding a copy of the items.
 
-A non-object returns `undefined`. A non-array `array` returns `undefined` when every predicate is a function. `predicates` must be an array of functions. Anything else throws `TypeError` before `array` is checked. Each bucket keeps the original order. The input is not mutated. Holes are passed to the predicates as `undefined`.
+A non-object returns `undefined`. A non-array `array` returns `undefined` when every predicate is a function. `predicates` must be an array of functions. Anything else throws `TypeError` before `array` is checked. For a bad entry the message names it, such as `predicates[1]`. Each bucket keeps the original order. The input is not mutated. Holes are passed to the predicates as `undefined`.
