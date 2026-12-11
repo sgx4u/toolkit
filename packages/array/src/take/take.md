@@ -45,7 +45,7 @@ take({ array: [1, 2], count: 10 });
 
 `count` of `0` returns a new empty array. The result is a new dense array, so a hole becomes `undefined`. The input is not mutated. When the argument is an arguments object, `count` is checked before `array`.
 
-For `count` of `0`, the result is a new `[]`. When `count` reaches past the end, the result is a copy of every item. For an empty array, the result is a new `[]`. In a sparse array, holes become `undefined`. For `null`, `"text"`, the result is `undefined`. For a non-array with a valid `count`, the result is `undefined`. When a missing `count`, or `count` that is not a number, the function throws `TypeError`. For a negative, fractional, or non-finite `count`, the function throws `RangeError`.
+For `count` of `0`, the result is a new `[]`. When `count` reaches past the end, the result is a copy of every item. For an empty array, the result is a new `[]`. In a sparse array, holes become `undefined`. For `null` or `"text"`, the result is `undefined`. For a non-array with a valid `count`, the result is `undefined`. When `count` is missing or is not a number, the function throws `TypeError`. For a negative, fractional, or non-finite `count`, the function throws `RangeError`.
 
 `{}`, a typed array, a `Set`, and a generator are objects without `count`, so they throw. `count` is checked even when `array` is not an array.
 

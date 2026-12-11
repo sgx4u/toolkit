@@ -62,7 +62,7 @@ binarySearch({ array: [1, 2, 2, 3], value: 2 });
 
 ## Edge cases
 
-The array is assumed sorted ascending, with nullish keys and `NaN` last. `NaN` matches `NaN`. A function `by` is called with the item, index `0`, and a one-element array.
+The array is assumed sorted ascending, with nullish keys, `NaN`, and invalid dates last. `NaN` matches `NaN`. A function `by` is called with the item, index `0`, and a one-element array.
 
 The search is a bisect-left followed by an equality check. A missing value returns `undefined`. Duplicate matches prefer the leftmost index.
 

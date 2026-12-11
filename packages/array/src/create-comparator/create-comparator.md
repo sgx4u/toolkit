@@ -61,7 +61,7 @@ function createComparator<Item>(
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where nullish keys and `NaN` go.
+- **Meaning:** Where nullish keys, `NaN`, and invalid dates go.
 
 ## Examples
 

@@ -44,7 +44,7 @@ function updateWhere<Item>(
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** Update every match instead of the first.
+- **Meaning:** Update every match instead of the first. A value that is not a boolean throws `TypeError`.
 
 ## Examples
 

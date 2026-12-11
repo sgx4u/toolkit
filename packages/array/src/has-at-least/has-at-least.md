@@ -49,6 +49,6 @@ A negative finite `count` is allowed. Every array is at least that long, includi
 
 Reports whether an array contains at least `count` items. The comparison is `array.length >= count`. The array is not mutated. A non-array, a non-finite `count`, and a non-object argument all return `false`. The function does not throw.
 
-For `{ array: [], count: 0 }`, the result is `true`. For `{ array: [], count: -1 }`, the result is `true`. For `{ array: [1, 2], count: 1.5 }`, the result is `true`. For `{ array: [1], count: 1.5 }`, the result is `false`. For `{ array: [1], count: NaN }` or `Infinity`, the result is `false`. For `{ array: [1], count: "2" }` or a missing `count`, the result is `false`. For `null`, `{}`, `"text"`, the result is `false`. For `new Uint8Array([1])`, `new Set([1])`, a generator, the result is `false`.
+For `{ array: [], count: 0 }`, the result is `true`. For `{ array: [], count: -1 }`, the result is `true`. For `{ array: [1, 2], count: 1.5 }`, the result is `true`. For `{ array: [1], count: 1.5 }`, the result is `false`. For `{ array: [1], count: NaN }` or `Infinity`, the result is `false`. For `{ array: [1], count: "2" }` or a missing `count`, the result is `false`. For `null`, `{}`, or `"text"`, the result is `false`. For `new Uint8Array([1])`, `new Set([1])`, or a generator, the result is `false`.
 
 The function does not throw.

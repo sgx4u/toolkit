@@ -15,8 +15,8 @@ import {
 /**
  * Merges two sorted arrays into a new sorted array.
  *
- * Both inputs are assumed sorted ascending, with nullish keys and `NaN`
- * last. When the keys compare equal, the item from `first` is taken, so
+ * Both inputs are assumed sorted ascending, with nullish keys, `NaN`, and
+ * invalid dates last. When the keys compare equal, the item from `first` is taken, so
  * ties keep `first` ahead of `second`. Either side not being an array
  * returns `undefined`. The inputs are not mutated. A function `by` is
  * called with the item, index `0`, and a one-element array.

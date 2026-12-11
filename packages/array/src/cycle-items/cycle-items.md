@@ -47,7 +47,7 @@ cycleItems({ array: [1], count: 0 });
 
 ## Edge cases
 
-An empty array returns `[]` for any valid `count`, including a count greater than `0`. A non-array `array` returns `undefined`. This is one of the two phase-8 functions that can return `undefined`.
+An empty array returns `[]` for any valid `count`, including a count greater than `0`. A non-array `array` returns `undefined`.
 
 Takes `count` items, wrapping back to the start, and returns a new array. The input is not mutated.
 

@@ -44,6 +44,6 @@ toArray(null);
 
 Copies an array, a typed array, a string, another iterable, or an array-like object into a new dense array. Strings become characters. A `Set` and a generator are copied. Holes become `undefined`. `null`, `undefined`, functions, and plain objects that are not array-like return `undefined`. An array-like object whose `length` is above `2^32 - 1`, the longest array allowed, also returns `undefined`. The input is not mutated.
 
-For `[]`, the result is a new `[]`. In a sparse array, holes become `undefined`. For `""`, the result is `[]`. For `"text"`, the result is one string per character. For `new Uint8Array([1])`, the result is `[1]`. For `new Set([1])`, a generator, the result is the yielded values. For `{ length: 3, 0: "a", 2: "c" }`, the result is `["a", undefined, "c"]`. For `null`, `undefined`, `{}`, the result is `undefined`. For a function, a `DataView`, the result is `undefined`.
+For `[]`, the result is a new `[]`. In a sparse array, holes become `undefined`. For `""`, the result is `[]`. For `"text"`, the result is one string per character. For `new Uint8Array([1])`, the result is `[1]`. For `new Set([1])` or a generator, the result is the yielded values. For `{ length: 3, 0: "a", 2: "c" }`, the result is `["a", undefined, "c"]`. For `null`, `undefined`, or `{}`, the result is `undefined`. For a function or a `DataView`, the result is `undefined`.
 
 The result is never the input array.

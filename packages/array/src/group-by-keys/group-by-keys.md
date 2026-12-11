@@ -1,6 +1,6 @@
 # `groupByKeys`
 
-Groups items once for each key, nesting one plain object per key.
+Groups items once for each key, nesting one null-prototype record per key.
 
 ## Import
 

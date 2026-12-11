@@ -4,7 +4,7 @@ import { bisectLeft, readSortedSearch } from "../utils/sorted-search.util.js";
 /**
  * Returns the lowest index at which `value` can be inserted.
  *
- * The array is assumed sorted ascending, with nullish keys and `NaN` last.
+ * The array is assumed sorted ascending, with nullish keys, `NaN`, and invalid dates last.
  * Equal values land on the leftmost match, which keeps a stable insertion
  * point. A function `by` is called with the item, index `0`, and a
  * one-element array.

@@ -111,7 +111,6 @@ export function searchKeyReader<Item>(
     return (item: Item) => read(item, 0, [item]);
 }
 
-/** A collator and null placement for search and natural sort of one key. */
 /** Compares two items at known indexes. */
 export function comparePreparedItems<Item>({
     left,
@@ -142,6 +141,7 @@ export function comparePreparedItems<Item>({
     return 0;
 }
 
+/** A collator and null placement for search and natural sort of one key. */
 export function searchComparison({
     functionName,
     defaults,

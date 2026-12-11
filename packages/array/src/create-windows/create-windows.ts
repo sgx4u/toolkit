@@ -9,9 +9,10 @@ import {
 /**
  * Copies fixed windows starting at `0`, `step`, `2 * step`, and so on.
  *
- * `step` defaults to `1` and `partial` defaults to `true`. A partial window
- * is shorter than `size` because it reaches the end of the array. Set
- * `partial` to `false` to drop it. The input is not mutated.
+ * `step` defaults to `1` when omitted (an explicit `null` throws) and
+ * `partial` defaults to `true`. A partial window is shorter than `size`
+ * because it reaches the end of the array. Set `partial` to `false` to drop
+ * it. The input is not mutated.
  *
  * @returns The windows, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `size` or `step` is not a number, or when `partial` is present and is not a boolean.

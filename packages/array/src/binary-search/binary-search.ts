@@ -10,7 +10,7 @@ import { sameValueZero } from "../utils/equality.util.js";
  * equal to `value`'s key until one is SameValueZero to it. A missing value
  * returns `undefined`, including when `array` is not an array. Duplicate
  * matches prefer the leftmost index. The array is assumed sorted ascending,
- * with nullish keys and `NaN` last. A function `by` is called with the
+ * with nullish keys, `NaN`, and invalid dates last. A function `by` is called with the
  * item, index `0`, and a one-element array.
  *
  * @throws {@link TypeError} When `by` is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.

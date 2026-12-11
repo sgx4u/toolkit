@@ -51,7 +51,7 @@ function replaceItem<Item>(
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** Replace every match instead of the first.
+- **Meaning:** Replace every match instead of the first. A value that is not a boolean throws `TypeError`.
 
 ## Examples
 

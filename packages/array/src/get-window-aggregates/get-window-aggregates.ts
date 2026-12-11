@@ -24,7 +24,8 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  *
  * `end` is exclusive, so it is `start + items.length`. Each window's `items`
  * is a new array. Named aggregates require finite numbers. A function
- * receives the window items as they are.
+ * receives a copy of the window items, so changing it does not change the
+ * stored `items`.
  *
  * An empty array returns `undefined`. A non-empty array that cannot fit a
  * window (`partial: false` and `length < size`) returns an empty array.

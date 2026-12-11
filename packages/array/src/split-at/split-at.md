@@ -49,7 +49,7 @@ splitAt({ array: [1, 2, 3, 4], index: 1.9 });
 
 A negative index counts from the end. The index is clamped into `0..length`, so an index past either end does not throw. A finite non-integer is truncated toward zero before that clamp. An index equal to the length returns the dense copy and a new empty array. Both sides are new arrays. The input is not mutated. `index` is checked before `array`.
 
-For `index` of `0`, the result is `[[], copy]`. When `index` equals the length, the result is `[copy, []]`. An `index` past either end is clamped, and nothing throws. For an empty array, the result is `[[], []]`. In a sparse array, holes become `undefined`. For `null`, `"text"`, `{ index: 1 }`, the result is `undefined`. For a missing `index`, or a non-number, the function throws `TypeError`. For `NaN` or an infinity, the function throws `RangeError`.
+For `index` of `0`, the result is `[[], copy]`. When `index` equals the length, the result is `[copy, []]`. An `index` past either end is clamped, and nothing throws. For an empty array, the result is `[[], []]`. In a sparse array, holes become `undefined`. For `null`, `"text"`, or `{ index: 1 }`, the result is `undefined`. For a missing `index`, or a non-number, the function throws `TypeError`. For `NaN` or an infinity, the function throws `RangeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `index` is missing.
 

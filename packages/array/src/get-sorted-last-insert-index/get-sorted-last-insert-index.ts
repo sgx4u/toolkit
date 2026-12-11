@@ -6,7 +6,7 @@ import { bisectRight, readSortedSearch } from "../utils/sorted-search.util.js";
  *
  * This is the bisect-right point: the first index whose item is strictly
  * greater than `value`. The array is assumed sorted ascending, with nullish
- * keys and `NaN` last. A function `by` is called with the item, index `0`,
+ * keys, `NaN`, and invalid dates last. A function `by` is called with the item, index `0`,
  * and a one-element array.
  *
  * @returns The index, from `0` through `array.length`, or `undefined` when `array` is not an array.

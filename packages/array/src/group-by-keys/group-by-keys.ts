@@ -10,7 +10,7 @@ import {
 } from "../utils/argument-record.util.js";
 
 /**
- * Groups items once for each key, nesting one plain object per key.
+ * Groups items once for each key, nesting one null-prototype record per key.
  *
  * The deepest level is an `Item[]`. An empty `keys` list returns a shallow
  * copy of `array`. Record keys are `String(key)`, so distinct objects share

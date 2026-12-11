@@ -40,6 +40,6 @@ isTypedArray([1]);
 
 Reports whether a value is a typed array. `DataView` is an `ArrayBuffer` view and is not a typed array. Ordinary arrays are not typed arrays. The value is not mutated, and the function does not throw.
 
-For `Uint8Array`, `Int32Array`, `Float64Array`, the result is `true`. For `new DataView(new ArrayBuffer(8))`, the result is `false`. For `[]`, `[1]`, the result is `false`. For `null`, `{}`, `"text"`, the result is `false`. For `new Set([1])`, a generator, the result is `false`.
+For `Uint8Array`, `Int32Array`, or `Float64Array`, the result is `true`. For `new DataView(new ArrayBuffer(8))`, the result is `false`. For `[]` or `[1]`, the result is `false`. For `null`, `{}`, or `"text"`, the result is `false`. For `new Set([1])` or a generator, the result is `false`.
 
 The function does not throw. A typed array cannot be frozen with `Object.freeze` when it has elements; the check only reads the value.

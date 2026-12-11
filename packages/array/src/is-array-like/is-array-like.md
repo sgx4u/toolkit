@@ -47,6 +47,6 @@ isArrayLike(() => undefined);
 
 Reports whether a value has an array-like length. An integer length from `0` through `2^53 - 1` qualifies. Strings are included. Functions and `null` are not. The value is not mutated, and the function does not throw.
 
-For `[]`, `[1]`, the result is `true`. For `""`, `"text"`, the result is `true`. For `new Uint8Array([1])`, the result is `true`. For `{ length: 0 }`, `{ length: 2 }`, the result is `true`. For `{ length: Number.MAX_SAFE_INTEGER }`, the result is `true`. For `{ length: -1 }`, `{ length: 1.5 }`, the result is `false`. For `{ length: Number.MAX_SAFE_INTEGER + 1 }`, the result is `false`. For `null`, `undefined`, `{}`, the result is `false`. For a function, `new Set([1])`, a generator, the result is `false`. For `new DataView(new ArrayBuffer(8))`, the result is `false`.
+For `[]` or `[1]`, the result is `true`. For `""` or `"text"`, the result is `true`. For `new Uint8Array([1])`, the result is `true`. For `{ length: 0 }` or `{ length: 2 }`, the result is `true`. For `{ length: Number.MAX_SAFE_INTEGER }`, the result is `true`. For `{ length: -1 }` or `{ length: 1.5 }`, the result is `false`. For `{ length: Number.MAX_SAFE_INTEGER + 1 }`, the result is `false`. For `null`, `undefined`, or `{}`, the result is `false`. For a function, `new Set([1])`, or a generator, the result is `false`. For `new DataView(new ArrayBuffer(8))`, the result is `false`.
 
 The function does not throw.

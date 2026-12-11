@@ -5,7 +5,7 @@ import { bisectLeft, readSortedSearch } from "../utils/sorted-search.util.js";
 /**
  * Copies `array` and inserts `value` at the bisect-left index.
  *
- * The array is assumed sorted ascending, with nullish keys and `NaN` last.
+ * The array is assumed sorted ascending, with nullish keys, `NaN`, and invalid dates last.
  * Equal values are inserted before the existing matches. The input is not
  * mutated. A function `by` is called with the item, index `0`, and a
  * one-element array.

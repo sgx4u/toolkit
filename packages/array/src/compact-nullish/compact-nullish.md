@@ -38,6 +38,6 @@ compactNullish([Number.NaN]);
 
 `0`, `false`, `""`, and `NaN` are kept. A hole is `undefined` and is removed. The input is not mutated. A non-array returns `undefined`.
 
-For `[]`, the result is a new `[]`. For `[null]`, `[undefined]`, the result is a new `[]`. A hole is removed. `0`, `false`, `""`, and `NaN` are kept. For `null`, `{}`, `"text"`, the result is `undefined`. For `new Uint8Array([1])`, `new Set([1])`, a generator, the result is `undefined`.
+For `[]`, the result is a new `[]`. For `[null]` or `[undefined]`, the result is a new `[]`. A hole is removed. `0`, `false`, `""`, and `NaN` are kept. For `null`, `{}`, or `"text"`, the result is `undefined`. For `new Uint8Array([1])`, `new Set([1])`, or a generator, the result is `undefined`.
 
 The result is a new array. The input is not mutated.

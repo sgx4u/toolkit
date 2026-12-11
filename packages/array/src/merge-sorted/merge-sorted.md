@@ -64,6 +64,6 @@ mergeSorted({ first: [1, 3], second: [2, 3, 4] });
 
 A function `by` is called with the item, index `0`, and a one-element array.
 
-Both inputs are assumed sorted ascending, with nullish keys and `NaN` last. When the keys compare equal, the item from `first` is taken, so ties keep `first` ahead of `second`. Either side not being an array returns `undefined`.
+Both inputs are assumed sorted ascending, with nullish keys, `NaN`, and invalid dates last. When the keys compare equal, the item from `first` is taken, so ties keep `first` ahead of `second`. Either side not being an array returns `undefined`.
 
 A non-object returns `undefined`. Either side not being an array returns `undefined`. An invalid `by`, `numeric`, or `locale` throws before the arrays are checked. An empty side returns a copy of the other side, not the same reference. Holes are read as `undefined`. The inputs are not mutated. Throws `TypeError` when `by` is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type. Throws `RangeError` when `locale` is not a valid BCP 47 tag.

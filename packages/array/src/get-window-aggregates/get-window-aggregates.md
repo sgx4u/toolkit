@@ -75,10 +75,10 @@ getWindowAggregates({
 
 `partial` defaults to `true`, so a short window at the end is kept. `false` drops a window shorter than `size`.
 
-Named aggregates are `"sum"`, `"mean"`, `"min"`, and `"max"`. They require finite numbers. A function receives the window items as they are.
+Named aggregates are `"sum"`, `"mean"`, `"min"`, and `"max"`. They require finite numbers. A function receives a copy of the window items, so sorting or changing that copy does not change the stored `items`.
 
 Each result is `{ start, end, items, value }`. `end` is exclusive (`start + items.length`). `items` is a new array.
 
-For `[]`, the result is `undefined`. When `array` is not an array, the result is `undefined`. For non-empty, `partial: false`, and `length < size`, the result is `[]`. When `size` or `step` is not a positive integer, the function throws `TypeError` or `RangeError`. When `aggregate` is omitted, or is not a supported name or a function, the function throws `RangeError`. For a named aggregate sees a non-finite item, the function throws `TypeError`. When `partial` is not a boolean, the function throws `TypeError`.
+For `[]`, the result is `undefined`. When `array` is not an array, the result is `undefined`. For a non-empty array shorter than `size` with `partial: false`, the result is `[]`. When `size` or `step` is not a positive integer, the function throws `TypeError` or `RangeError`. When `aggregate` is omitted, or is not a supported name or a function, the function throws `RangeError`. When a named aggregate sees a non-finite item, the function throws `TypeError`. When `partial` is not a boolean, the function throws `TypeError`.
 
 An empty array does not produce a window of nothing. The input is not mutated.

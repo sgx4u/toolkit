@@ -45,6 +45,6 @@ drop({ array: [1, 2], count: 10 });
 
 Skipping more items than the array holds returns a new empty array. `count` of `0` returns a copy of every item. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `count` is checked before `array`.
 
-For `count` of `0`, the result is a new copy of every item. When `count` reaches past the end, the result is a new `[]`. For an empty array, the result is a new `[]`. In a sparse array, holes become `undefined`. For `null`, `"text"`, the result is `undefined`. For a missing or non-numeric `count`, the function throws `TypeError`. For a negative, fractional, or non-finite `count`, the function throws `RangeError`.
+For `count` of `0`, the result is a new copy of every item. When `count` reaches past the end, the result is a new `[]`. For an empty array, the result is a new `[]`. In a sparse array, holes become `undefined`. For `null` or `"text"`, the result is `undefined`. For a missing or non-numeric `count`, the function throws `TypeError`. For a negative, fractional, or non-finite `count`, the function throws `RangeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `count` is missing.

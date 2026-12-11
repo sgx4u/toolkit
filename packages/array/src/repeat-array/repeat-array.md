@@ -45,7 +45,7 @@ repeatArray({ array: [1, 2], count: 1 });
 
 ## Edge cases
 
-`count` of `0` returns `[]`. `count` of `1` returns a shallow copy, not the same array. A non-array `array` returns `undefined`. This is one of the two phase-8 functions that can return `undefined`.
+`count` of `0` returns `[]`. `count` of `1` returns a shallow copy, not the same array. A non-array `array` returns `undefined`.
 
 Concatenates `count` shallow copies of an array and returns a new array. The input is not mutated.
 
