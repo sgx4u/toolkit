@@ -18,7 +18,7 @@ const percentileMethods = ["linear", "nearest"] as const;
  * Returns a percentile of the numbers in the array.
  *
  * The numbers are sorted on a copy. The rank is
- * `(percentile / 100) * (length - 1)`. `"linear"` interpolates between the
+ * `(percentile * (length - 1)) / 100`. `"linear"` interpolates between the
  * floor and ceiling. `"nearest"` uses `Math.round`. One item returns that
  * number for every percentile.
  *
@@ -97,7 +97,7 @@ function percentileAt({
     percentile: number;
     method: PercentileMethodType;
 }): number {
-    const rank = (percentile / 100) * (sorted.length - 1);
+    const rank = (percentile * (sorted.length - 1)) / 100;
     if (method === "nearest") return sorted[Math.round(rank)] as number;
 
     const lowerIndex = Math.floor(rank);

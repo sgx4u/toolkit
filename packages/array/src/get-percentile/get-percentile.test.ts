@@ -87,3 +87,12 @@ describe("getPercentile by iteratee", () => {
         expect(Math.abs(quarter / -0.85e308 - 1)).toBeLessThan(1e-15);
     });
 });
+
+describe("getPercentile rank", () => {
+    it("multiplies before dividing, so a whole rank stays whole", () => {
+        const array = Array.from({ length: 26 }, (_, index) =>
+            index < 8 ? index : 1e15,
+        );
+        expect(getPercentile({ array, percentile: 28 })).toBe(7);
+    });
+});
