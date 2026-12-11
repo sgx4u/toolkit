@@ -251,9 +251,9 @@ function planBins({
         width = requestedWidth;
         // A ratio within rounding error of a whole number, such as
         // 0.30000000000000004 / 0.1, counts as that number, with createRange's
-        // tolerance capped at half a bin. Two bounds near the
-        // largest number give a span of Infinity, so each is divided first.
-        // A count that is still not finite fails the check below.
+        // tolerance capped at half a bin. Two bounds near the largest number
+        // give a span of Infinity, so each is divided first. A count that is
+        // still not finite fails the check below.
         const ratio = Number.isFinite(span)
             ? span / requestedWidth
             : end / requestedWidth - start / requestedWidth;
