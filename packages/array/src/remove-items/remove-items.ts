@@ -128,6 +128,8 @@ function listedValueTest<Item>({
         return (item) => listed.has(item);
     }
 
+    // Array.from reads a hole as undefined, as the Set above does.
+    const listed = Array.from(values);
     return (item) =>
-        values.some((value) => equals({ left: item, right: value }));
+        listed.some((value) => equals({ left: item, right: value }));
 }

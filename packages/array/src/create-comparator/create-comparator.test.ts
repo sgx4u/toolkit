@@ -147,4 +147,11 @@ describe("createComparator across value kinds and key shapes", () => {
             }),
         ).toThrow(TypeError);
     });
+
+    it("rejects a hole in keys when it is created", () => {
+        // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+        expect(() => createComparator({ keys: ["a", , "b"] as never })).toThrow(
+            TypeError,
+        );
+    });
 });

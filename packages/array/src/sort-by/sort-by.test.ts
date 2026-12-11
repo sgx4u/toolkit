@@ -444,4 +444,24 @@ describe("sortBy", () => {
         expect(sorted([10, "1a", 2])).toEqual([2, 10, "1a"]);
         expect(sorted(["1a", 2, 10])).toEqual([2, 10, "1a"]);
     });
+
+    it("reads a hole in keys or a key locale as undefined", () => {
+        const array = [
+            { a: 1, b: 2 },
+            { a: 1, b: 1 },
+        ];
+        // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+        expect(() => sortBy({ array, keys: ["a", , "b"] })).toThrow(
+            new TypeError(
+                'sortBy: expected "keys" to be an array of property keys, functions, or key objects, but received undefined.',
+            ),
+        );
+        expect(() =>
+            sortBy({
+                array: ["b", "a"],
+                // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+                keys: [{ by: (item: string) => item, locale: ["en", , "fr"] }],
+            }),
+        ).toThrow(TypeError);
+    });
 });

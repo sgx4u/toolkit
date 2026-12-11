@@ -33,7 +33,8 @@ export function assertLocale(
 
     if (
         !Array.isArray(locale) ||
-        locale.some((tag) => typeof tag !== "string")
+        // Array.from reads a hole as undefined, so a hole fails the check.
+        Array.from(locale).some((tag) => typeof tag !== "string")
     ) {
         throw typeError({
             functionName: functionName,

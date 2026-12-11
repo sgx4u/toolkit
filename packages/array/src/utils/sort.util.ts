@@ -63,7 +63,10 @@ export function normalizeSortKeys<Item>({
         });
     }
 
-    return keys.map((key) => normalizeOneKey({ functionName, key, defaults }));
+    // Array.from reads a hole as undefined, which then fails the key check.
+    return Array.from(keys, (key) =>
+        normalizeOneKey({ functionName, key, defaults }),
+    );
 }
 
 /**
@@ -407,7 +410,8 @@ function resolveKeyLocale({
     if (typeof keyLocale === "string") return keyLocale;
     if (
         Array.isArray(keyLocale) &&
-        keyLocale.every((tag) => typeof tag === "string")
+        // Array.from reads a hole as undefined, so a hole fails the check.
+        Array.from(keyLocale).every((tag) => typeof tag === "string")
     ) {
         return keyLocale as readonly string[];
     }
