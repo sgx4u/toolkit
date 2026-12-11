@@ -31,10 +31,11 @@ export function assignOwnProperty({
 /**
  * Text used as a record key.
  *
- * @returns `String(key)`, or the symbol's own text when `key` is a symbol.
+ * `String` gives a symbol its description text, such as `"Symbol(id)"`,
+ * instead of throwing as template literals do.
+ *
+ * @returns `String(key)`.
  */
 export function stringKey(key: unknown): string {
-    if (typeof key === "symbol") return key.toString();
-
     return String(key);
 }

@@ -33,3 +33,9 @@ describe("getLength", () => {
         expect(getLength("text")).not.toBeUndefined();
     });
 });
+
+describe("getLength with a length of -0", () => {
+    it("returns +0", () => {
+        expect(Object.is(getLength({ length: -0 }), 0)).toBe(true);
+    });
+});
