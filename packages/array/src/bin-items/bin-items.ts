@@ -283,7 +283,11 @@ function planBins({
             width = 1;
             extendLast = true;
         } else {
-            width = span / binCount;
+            // Two bounds near the largest number give a span of Infinity;
+            // dividing each bound first keeps the width finite.
+            width = Number.isFinite(span)
+                ? span / binCount
+                : end / binCount - start / binCount;
             extendLast = false;
         }
     }

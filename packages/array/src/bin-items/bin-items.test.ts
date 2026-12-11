@@ -186,4 +186,9 @@ describe("binItems validation and edge cases", () => {
             expectItemsWithinTheirBins(binItems({ array, binCount }));
         }
     });
+
+    it("bins values whose span overflows to Infinity", () => {
+        const bins = binItems({ array: [-1e308, 1e308], binCount: 2 });
+        expect(bins?.map((bin) => bin.items)).toEqual([[-1e308], [1e308]]);
+    });
 });
