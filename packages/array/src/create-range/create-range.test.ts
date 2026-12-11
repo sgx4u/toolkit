@@ -96,7 +96,7 @@ describe("createRange", () => {
 
     it("throws when the range is longer than one million values", () => {
         expect(() => createRange(1_000_001)).toThrow(
-            'createRange: expected "end" to be at most 1000000 steps from "start", but received 1000001.',
+            'createRange: expected "end" to be small enough to build at most 1000000 values, but received 1000001.',
         );
         expect(createRange(3)).toHaveLength(3);
     });
@@ -111,7 +111,7 @@ describe("createRange limits and rounding", () => {
 
     it("throws when including the end would exceed one million values", () => {
         expect(() => createRange({ end: 1_000_000, inclusive: true })).toThrow(
-            'createRange: expected "end" to be at most 1000000 steps from "start", but received 1000000.',
+            'createRange: expected "end" to be small enough to build at most 1000000 values, but received 1000000.',
         );
         expect(createRange({ end: 1_000_000 })).toHaveLength(1_000_000);
     });
