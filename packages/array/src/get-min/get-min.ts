@@ -1,5 +1,6 @@
 import type { GetMinArgumentsType } from "./get-min.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
+import { assertOrderedItem } from "../utils/ordered-item.util.js";
 import {
     readFiniteNumbers,
     type NumericSampleType,
@@ -25,7 +26,7 @@ import {
  * An invalid `by` throws `TypeError` before the array is checked.
  *
  * @returns The minimum item, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, when `by` is omitted and comparing two items with `<` throws (for example for a Symbol), that error.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, when `by` is omitted and an item is not ordered against itself (`NaN`, an invalid `Date`, `undefined` or a hole), or, when `by` is omitted and comparing two items with `<` throws (for example for a Symbol), that error.
  * @example
  * getMin([3, 1, 2])
  * @example
@@ -76,8 +77,10 @@ export function getMin(input: unknown): unknown {
  */
 function minimumItem(array: readonly unknown[]): unknown {
     let champion = array[0] as unknown;
+    assertOrderedItem({ functionName: "getMin", item: champion });
     for (let index = 1; index < array.length; index += 1) {
         const candidate = array[index] as unknown;
+        assertOrderedItem({ functionName: "getMin", item: candidate });
         if (isLess({ candidate, champion })) {
             champion = candidate;
         }

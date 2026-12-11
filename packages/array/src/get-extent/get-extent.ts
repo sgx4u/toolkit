@@ -1,5 +1,6 @@
 import type { ExtentType, GetExtentArgumentsType } from "./get-extent.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
+import { assertOrderedItem } from "../utils/ordered-item.util.js";
 import {
     readFiniteNumbers,
     type NumericSampleType,
@@ -25,7 +26,7 @@ import {
  * An invalid `by` throws `TypeError` before the array is checked.
  *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, when `by` is omitted and comparing two items with `<` or `>` throws (for example for a Symbol), that error.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, when `by` is omitted and an item is not ordered against itself (`NaN`, an invalid `Date`, `undefined` or a hole), or, when `by` is omitted and comparing two items with `<` or `>` throws (for example for a Symbol), that error.
  */
 export function getExtent<Item>(
     array: readonly Item[],
@@ -79,9 +80,11 @@ export function getExtent(input: unknown): ExtentType<unknown> | undefined {
  */
 function extentOfItems(array: readonly unknown[]): ExtentType<unknown> {
     let minimum = array[0] as unknown;
+    assertOrderedItem({ functionName: "getExtent", item: minimum });
     let maximum = minimum;
     for (let index = 1; index < array.length; index += 1) {
         const candidate = array[index] as unknown;
+        assertOrderedItem({ functionName: "getExtent", item: candidate });
         if (isLess({ candidate, champion: minimum })) {
             minimum = candidate;
         }
