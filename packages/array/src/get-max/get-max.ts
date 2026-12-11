@@ -15,8 +15,9 @@ import {
  * Ties keep the earlier item: a candidate replaces the champion only when
  * `candidate > champion`. When `by` is set, that comparison uses the finite
  * numbers `by` returns, and the result is still the item. When `by` is
- * omitted, the items are compared with `>`, which throws the engine's
- * `TypeError` for a Symbol item.
+ * omitted, the items are compared with `>`. When two items are compared and
+ * that comparison itself throws (for a Symbol, or for an object with no
+ * primitive value), that error propagates.
  *
  * An empty array returns `undefined`. A value that is not an array, and an
  * arguments object whose `array` is not an array, returns `undefined`.
@@ -24,7 +25,7 @@ import {
  * An invalid `by` throws `TypeError` before the array is checked.
  *
  * @returns The maximum item, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, from the engine, when `by` is omitted and `>` meets a Symbol item.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, when `by` is omitted and comparing two items with `>` throws (for example for a Symbol), that error.
  * @example
  * getMax([3, 1, 2])
  * @example
