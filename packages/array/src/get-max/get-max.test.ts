@@ -89,8 +89,15 @@ describe("getMax items that are not ordered against themselves", () => {
 
 describe("getMax with one item that cannot be compared", () => {
     it("throws the engine's TypeError even for a one-item array", () => {
-        expect(() => getMax([Symbol("s")])).toThrow(
-            new TypeError("Cannot convert a Symbol value to a number"),
-        );
+        // The engine words this error itself, so read its message first.
+        const symbol = Symbol("s");
+        let engineError: unknown;
+        try {
+            void ((symbol as unknown as number) <= 0);
+        } catch (error) {
+            engineError = error;
+        }
+        expect(engineError).toBeInstanceOf(TypeError);
+        expect(() => getMax([symbol])).toThrow(engineError as TypeError);
     });
 });

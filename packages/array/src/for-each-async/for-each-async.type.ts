@@ -15,8 +15,9 @@ export type ForEachAsyncArgumentsType<Item> = {
      */
     concurrency?: number;
     /**
-     * Aborts before new work starts. Work already in flight is not cancelled.
-     * An abort rejects with `signal.reason`.
+     * An abort rejects with `signal.reason` at once, and no item starts
+     * after it. Calls already in flight are not cancelled, and their results
+     * are dropped.
      */
     signal?: AbortSignal;
     /**

@@ -128,8 +128,15 @@ describe("getExtent items that are not ordered against themselves", () => {
 
 describe("getExtent with one item that cannot be compared", () => {
     it("throws the engine's TypeError even for a one-item array", () => {
-        expect(() => getExtent([Symbol("s")])).toThrow(
-            new TypeError("Cannot convert a Symbol value to a number"),
-        );
+        // The engine words this error itself, so read its message first.
+        const symbol = Symbol("s");
+        let engineError: unknown;
+        try {
+            void ((symbol as unknown as number) <= 0);
+        } catch (error) {
+            engineError = error;
+        }
+        expect(engineError).toBeInstanceOf(TypeError);
+        expect(() => getExtent([symbol])).toThrow(engineError as TypeError);
     });
 });
