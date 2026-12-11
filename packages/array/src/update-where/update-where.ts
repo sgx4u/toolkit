@@ -6,6 +6,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { typeError } from "../utils/errors.util.js";
 
 /**
  * Updates the first matching item, or every match, and returns a new array.
@@ -17,7 +18,7 @@ import {
  * The input is not mutated.
  *
  * @returns The new array, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `predicate` or `updater` is missing or is not a function, even when `array` is not an array.
+ * @throws {@link TypeError} When `predicate` or `updater` is missing or is not a function, or `all` is present and is not a boolean, even when `array` is not an array.
  */
 export function updateWhere<Item>(
     updateWhereArguments: UpdateWhereArgumentsType<Item>,
@@ -34,6 +35,14 @@ export function updateWhere<Item>(
         predicate: resolved.predicate,
     });
     const updater = assertUpdater<Item>(resolved.updater);
+    if (resolved.all !== undefined && typeof resolved.all !== "boolean") {
+        throw typeError({
+            functionName: "updateWhere",
+            name: "all",
+            requirement: "a boolean",
+            received: resolved.all,
+        });
+    }
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
 

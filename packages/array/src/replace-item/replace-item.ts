@@ -6,6 +6,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { typeError } from "../utils/errors.util.js";
 
 /**
  * Replaces the first match, or every match, and returns a new array.
@@ -16,7 +17,7 @@ import {
  * mutated.
  *
  * @returns The new array, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `equals` is present and is not a function.
+ * @throws {@link TypeError} When `equals` is present and is not a function, or `all` is present and is not a boolean.
  */
 export function replaceItem<Item>(
     replaceItemArguments: ReplaceItemArgumentsType<Item>,
@@ -28,6 +29,14 @@ export function replaceItem<Item>(
     if (resolved === undefined) return undefined;
     if (resolved.equals !== undefined) {
         resolveEquals(resolved.equals, "replaceItem");
+    }
+    if (resolved.all !== undefined && typeof resolved.all !== "boolean") {
+        throw typeError({
+            functionName: "replaceItem",
+            name: "all",
+            requirement: "a boolean",
+            received: resolved.all,
+        });
     }
 
     const array = readArray<Item>(resolved.array);

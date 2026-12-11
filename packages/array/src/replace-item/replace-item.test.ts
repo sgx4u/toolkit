@@ -176,4 +176,17 @@ describe("replaceItem equals argument order", () => {
             expect(right).toBe("b");
         }
     });
+
+    it("rejects a non-boolean all instead of treating it as false", () => {
+        expect(() =>
+            replaceItem({
+                array: [1, 1],
+                item: 1,
+                replacement: 0,
+                all: 1 as never,
+            }),
+        ).toThrow(
+            'replaceItem: expected "all" to be a boolean, but received 1.',
+        );
+    });
 });
