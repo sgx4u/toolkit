@@ -113,7 +113,7 @@ parseBoolean("oui");
 
 ## Edge cases
 
-`createBoolean` throws `RangeError` at creation when the folded truthy and falsy words overlap, such as `{ truthyWords: ["no"] }`. It throws `TypeError` at creation when `config` is not an object, including `null`, or when an option has the wrong type, such as `{ lenient: "yes" }`. Two instances with different locales do not see each other's words. A later `createBoolean(...)` does not change an existing instance or the root `parseBoolean`.
+`createBoolean` throws `RangeError` at creation when a word in `truthyWords` or `falsyWords` is already on the other side after trim and case-folding, such as `{ truthyWords: ["no"] }`. The message names that list and the word. It throws `TypeError` at creation when `config` is not an object, including `null`, or when an option has the wrong type, such as `{ lenient: "yes" }`. Two instances with different locales do not see each other's words. A later `createBoolean(...)` does not change an existing instance or the root `parseBoolean`.
 
 ## Related
 

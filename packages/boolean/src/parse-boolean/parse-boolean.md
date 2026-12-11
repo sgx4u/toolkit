@@ -117,7 +117,7 @@ parseBoolean({ value: "yss", lenient: true });
 
 ## Edge cases
 
-`true` and `false` return that boolean. `0` and `-0` return `false`. `1` and `1.0` return `true`. `"maybe"`, `""`, `"2"`, `null`, and `new Boolean(true)` return `undefined` unless `fallback` is set. `"  yes  "` with `trim: false`, and `"YES"` with `caseSensitive: true`, return `undefined`. `parseBoolean` throws `TypeError` when an option has the wrong type, such as `lenient: 1` or `locale: 1`. It throws `RangeError` when the folded truthy and falsy words share a word, including `truthyWords: ["no"]` in `"extend"` mode. The message names that word. The input is not mutated.
+`true` and `false` return that boolean. `0` and `-0` return `false`. `1` and `1.0` return `true`. `"maybe"`, `""`, `"2"`, `null`, and `new Boolean(true)` return `undefined` unless `fallback` is set. `"  yes  "` with `trim: false`, and `"YES"` with `caseSensitive: true`, return `undefined`. `parseBoolean` throws `TypeError` when an option has the wrong type, such as `lenient: 1` or `locale: 1`. It throws `RangeError` when a word in `truthyWords` or `falsyWords` is already on the other side after trim and case-folding, including `truthyWords: ["no"]` in `"extend"` mode, and `truthyWords: ["DISABLED"]` with `locale: "tr"`, because the English fold still reads it as `disabled`. The message names that list and the word as written. The input is not mutated.
 
 ## Related
 

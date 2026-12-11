@@ -3,7 +3,7 @@ id: boolean
 type: module
 code: [packages/boolean/]
 graph: [dir:packages/boolean]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -88,6 +88,8 @@ None are recorded for this package alone. The decisions that govern it are repo-
 <h2 id="verification">🔍 Verification status</h2>
 
 ✅ **Verified on 2026-12-03** ([#195](https://github.com/sgx4u/toolkit/pull/195), [#196](https://github.com/sgx4u/toolkit/pull/196)), by the Owner's seven review phases and the final gate on `develop`: 169 tests, 100% coverage. The full record is in [T-001](./T-001-verify-boolean.md). Do not review this package again from the start: the verification harness ([verification/T-003](../verification/T-003-behaviour-checks.md)) re-runs the checks that exist now, and a failure there opens a **new** task in this module.
+
+The Owner asked for another review on 2026-12-12. It is recorded in [T-002](./T-002-review-boolean.md): a `null` locale in `createBoolean` and a word-overlap clash under Turkish case rules were fixed, and the overlap error now names the custom list.
 
 The static scan of 2026-12-10 found one gap: the coverage threshold was lines 95, branches 90, functions 95, statements 95. It is now 100 on all four, the same as the measured coverage.
 

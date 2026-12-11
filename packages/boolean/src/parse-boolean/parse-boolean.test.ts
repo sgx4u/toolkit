@@ -178,14 +178,23 @@ describe("options", () => {
         ).toThrow(RangeError);
         expect(() =>
             parseBoolean({ value: "yes", truthyWords: ["no"] }),
-        ).toThrow(/not to overlap, but received "no"/);
+        ).toThrow(
+            'parseBoolean: expected "truthyWords" not to contain a falsy word, but received "no".',
+        );
+        expect(() =>
+            parseBoolean({ value: "yes", locale: "ro", falsyWords: ["DA"] }),
+        ).toThrow(
+            'parseBoolean: expected "falsyWords" not to contain a truthy word, but received "DA".',
+        );
         expect(() =>
             parseBoolean({
                 value: "a",
                 truthyWords: ["A"],
                 falsyWords: ["a"],
             }),
-        ).toThrow(RangeError);
+        ).toThrow(
+            'parseBoolean: expected "falsyWords" not to contain a truthy word, but received "a".',
+        );
         expect(() =>
             parseBoolean({
                 value: "no",
@@ -207,7 +216,9 @@ describe("options", () => {
                 truthyWords: ["maybe"],
                 falsyWords: ["Maybe"],
             }),
-        ).toThrow(/not to overlap, but received "maybe"/);
+        ).toThrow(
+            'parseBoolean: expected "falsyWords" not to contain a truthy word, but received "Maybe".',
+        );
         expect(() =>
             parseBoolean({
                 value: "hayır",
@@ -215,6 +226,71 @@ describe("options", () => {
                 truthyWords: ["HAYIR"],
             }),
         ).toThrow(RangeError);
+    });
+
+    it("throws when a custom word folds onto an English token of the other side", () => {
+        // Turkish rules lowercase `DISABLED` to `dısabled`, but the English fold
+        // still reads it as `disabled`, which would win at match time.
+        for (const locale of ["tr", "az-Latn"]) {
+            expect(() =>
+                parseBoolean({
+                    value: "DISABLED",
+                    locale,
+                    truthyWords: ["DISABLED"],
+                }),
+            ).toThrow(
+                'parseBoolean: expected "truthyWords" not to contain a falsy word, but received "DISABLED".',
+            );
+        }
+        // `dısabled` first: the two words share the Turkish fold, so a
+        // duplicate skip must not hide the clash of the second.
+        expect(() =>
+            parseBoolean({
+                value: "x",
+                locale: "tr",
+                trim: false,
+                truthyWords: ["dısabled", "DISABLED"],
+            }),
+        ).toThrow(
+            'parseBoolean: expected "truthyWords" not to contain a falsy word, but received "DISABLED".',
+        );
+        expect(() =>
+            isParseableBoolean({
+                value: "x",
+                locale: "tr",
+                falsyWords: [" ENABLE "],
+            }),
+        ).toThrow(
+            'isParseableBoolean: expected "falsyWords" not to contain a truthy word, but received " ENABLE ".',
+        );
+        expect(
+            parseBoolean({
+                value: "DISABLED",
+                locale: "tr",
+                wordListMode: "replace",
+                truthyWords: ["DISABLED"],
+            }),
+        ).toBe(true);
+        expect(
+            parseBoolean({ value: "İYİ", locale: "tr", truthyWords: ["iyi"] }),
+        ).toBe(true);
+    });
+
+    it("builds every locale's word lists under every case and trim setting", () => {
+        for (const locale of listBooleanLocales()) {
+            for (const caseSensitive of [false, true]) {
+                for (const trim of [false, true]) {
+                    expect(() =>
+                        parseBoolean({
+                            value: "x",
+                            locale,
+                            caseSensitive,
+                            trim,
+                        }),
+                    ).not.toThrow();
+                }
+            }
+        }
     });
 
     it("throws when an option has the wrong type", () => {

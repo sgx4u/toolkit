@@ -66,7 +66,7 @@ import type {
  * `formatCapitalization` `"lower"`.
  *
  * @throws {@link TypeError} When `config` is not an object, or an option has the wrong type.
- * @throws {@link RangeError} When the folded truthy and falsy words share a word. The message names that word.
+ * @throws {@link RangeError} When a word in `truthyWords` or `falsyWords` is already on the other side after trim and case-folding. The message names that list and the word.
  * @example
  * createBoolean({ locale: "fr" }).parseBoolean("oui"); // true
  */
@@ -83,7 +83,8 @@ export function createBoolean<
     }
 
     const source: BooleanConfigType = config ?? {};
-    const locale = source.locale ?? "en";
+    // Only `undefined` takes the default: `null` must reach validation and throw.
+    const locale = source.locale === undefined ? "en" : source.locale;
     const boundSettings = resolveParseSettings(
         {
             locale,
