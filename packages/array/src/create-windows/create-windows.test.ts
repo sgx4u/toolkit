@@ -139,3 +139,28 @@ describe("createWindows", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("createWindows item limit", () => {
+    it("builds exactly 10,000,000 items across the windows and rejects one more", () => {
+        // 10,000 full windows of 1,000 items, with no partial windows.
+        const array = new Array<number>(10_999).fill(0);
+        expect(
+            createWindows({ array, size: 1000, partial: false }),
+        ).toHaveLength(10_000);
+        expect(() =>
+            createWindows({ array: [...array, 0], size: 1000, partial: false }),
+        ).toThrow(
+            new RangeError(
+                'createWindows: expected "array" to be small enough to build at most 10000000 items in all windows, not 10001000, but received an array of length 11000.',
+            ),
+        );
+    });
+
+    it("counts the partial windows by default", () => {
+        // Overlapping windows over 100,000 items would hold about 5e9 items.
+        const array = new Array<number>(100_000).fill(0);
+        expect(() => createWindows({ array, size: 100_000 })).toThrow(
+            RangeError,
+        );
+    });
+});

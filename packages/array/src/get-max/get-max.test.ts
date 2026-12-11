@@ -61,3 +61,43 @@ describe("getMax option order", () => {
         },
     );
 });
+
+describe("getMax items that are not ordered against themselves", () => {
+    it.each([
+        { scenario: "NaN first", array: [Number.NaN, 1, 2] },
+        { scenario: "NaN in the middle", array: [3, Number.NaN, 1] },
+        { scenario: "NaN last", array: [1, 2, Number.NaN] },
+        { scenario: "a lone NaN", array: [Number.NaN] },
+        {
+            scenario: "an invalid Date",
+            array: [new Date(1), new Date(Number.NaN)],
+        },
+        { scenario: "undefined", array: [1, undefined] },
+        // eslint-disable-next-line no-sparse-arrays
+        { scenario: "a hole", array: [1, , 2] },
+    ])("throws TypeError for $scenario wherever it sits", ({ array }) => {
+        expect(() => getMax(array)).toThrow(
+            /^getMax: expected "items" to be values ordered by < when `by` is omitted/,
+        );
+    });
+
+    it("still compares strings and valid dates", () => {
+        expect(getMax(["b", "a", "c"])).toEqual("c");
+        expect(getMax([new Date(2), new Date(1)])).toEqual(new Date(2));
+    });
+});
+
+describe("getMax with one item that cannot be compared", () => {
+    it("throws the engine's TypeError even for a one-item array", () => {
+        // The engine words this error itself, so read its message first.
+        const symbol = Symbol("s");
+        let engineError: unknown;
+        try {
+            void ((symbol as unknown as number) <= 0);
+        } catch (error) {
+            engineError = error;
+        }
+        expect(engineError).toBeInstanceOf(TypeError);
+        expect(() => getMax([symbol])).toThrow(engineError as TypeError);
+    });
+});

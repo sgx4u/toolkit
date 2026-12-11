@@ -21,7 +21,8 @@ const maximumItemCount = 10_000_000;
 /**
  * @param count - The exact number of results the call would build.
  * @param results - The plural noun for one result, such as `"subsets"`.
- * @param received - The argument that decides the count, shown in the error.
+ * @param received - The value of `name`, the argument that drives the count.
+ * The error also shows the count, because several arguments can decide it.
  * @param itemsPerResult - How many items one result holds, on average, for a
  * result of arrays. Leave it out when each result is one value.
  * @throws {@link RangeError} When `count` is more than {@link maximumResultCount} or is `NaN`, or the results would hold more than 10,000,000 items in all.
@@ -46,32 +47,31 @@ export function assertResultCount({
         throw rangeError({
             functionName,
             name,
-            requirement: `small enough to build at most ${maximumResultCount} ${results}`,
+            requirement: `small enough to build at most ${maximumResultCount} ${results}, not ${count}`,
             received,
         });
     }
 
-    if (!(count * itemsPerResult <= maximumItemCount)) {
-        throw rangeError({
-            functionName,
-            name,
-            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}`,
-            received,
-        });
-    }
+    assertItemCount({
+        functionName,
+        name,
+        received,
+        itemCount: count * itemsPerResult,
+        results,
+    });
 }
 
 /**
- * Limits only the items, for a result of arrays whose count of arrays is not
- * itself a problem, such as sliding windows. It repeats the item check of
- * {@link assertResultCount} instead of being called from it, so the
- * combinatorics bundle does not grow.
+ * Limits only the items in a result of arrays. Sliding windows call it
+ * directly, because their count of arrays is not itself a problem, and
+ * {@link assertResultCount} calls it for its item check.
  *
  * @param itemCount - The exact number of items across all the arrays the
  * call would build.
  * @param results - The plural noun for one array, such as `"windows"`.
- * @param received - The argument that decides the count, shown in the error.
- * @throws {@link RangeError} When the arrays would hold more than 10,000,000 items in all.
+ * @param received - The value of `name`, the argument that drives the count. The
+ * error also shows the count, because several arguments can decide it.
+ * @throws {@link RangeError} When the arrays would hold more than 10,000,000 items in all, or the total is `NaN`.
  */
 export function assertItemCount({
     functionName,
@@ -86,11 +86,12 @@ export function assertItemCount({
     itemCount: number;
     results: string;
 }): void {
-    if (itemCount > maximumItemCount) {
+    // Negated, so a total that is NaN fails instead of passing.
+    if (!(itemCount <= maximumItemCount)) {
         throw rangeError({
             functionName,
             name,
-            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}`,
+            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}, not ${itemCount}`,
             received,
         });
     }

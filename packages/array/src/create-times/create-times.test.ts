@@ -35,7 +35,7 @@ describe("createTimes", () => {
         expect(createTimes({ count: 1000 })).toHaveLength(1000);
         expect(() => createTimes({ count: 1e9 })).toThrow(
             new RangeError(
-                'createTimes: expected "count" to be small enough to build at most 1000000 items, but received 1000000000.',
+                'createTimes: expected "count" to be small enough to build at most 1000000 items, not 1000000000, but received 1000000000.',
             ),
         );
     });

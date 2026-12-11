@@ -15,7 +15,7 @@ const conflictNames = ["first", "last", "throw"] as const;
  * Keeps one item for each string key.
  *
  * The key is `String(by(item))`. Distinct objects share
- * `"[object Object]"`. A symbol key uses `Symbol.prototype.toString`.
+ * `"[object Object]"`. A symbol key becomes its description text, such as `"Symbol(id)"`.
  * `onConflict` defaults to `"last"`. `"first"` keeps the earliest item.
  * `"throw"` throws when a key is repeated. Unknown `onConflict` names throw
  * before the array is read.

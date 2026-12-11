@@ -180,3 +180,31 @@ describe("mergeSorted sensitivity", () => {
         ).toEqual(["A", "a"]);
     });
 });
+
+describe("mergeSorted key reads", () => {
+    it("reads each compared item's key once", () => {
+        const seen: number[] = [];
+        expect(
+            mergeSorted({
+                first: [1, 3, 5],
+                second: [2, 4, 6],
+                by: (item: number) => {
+                    seen.push(item);
+                    return item;
+                },
+            }),
+        ).toEqual([1, 2, 3, 4, 5, 6]);
+        expect(seen).toEqual([1, 2, 3, 4, 5, 6]);
+    });
+
+    it("does not read the keys when either side is empty", () => {
+        const seen: number[] = [];
+        const by = (item: number) => {
+            seen.push(item);
+            return item;
+        };
+        expect(mergeSorted({ first: [], second: [1, 2], by })).toEqual([1, 2]);
+        expect(mergeSorted({ first: [1, 2], second: [], by })).toEqual([1, 2]);
+        expect(seen).toEqual([]);
+    });
+});

@@ -42,3 +42,16 @@ describe("getSum option order", () => {
         );
     });
 });
+
+describe("getSum overflow", () => {
+    it("returns Infinity when a partial sum passes Number.MAX_VALUE", () => {
+        expect(
+            getSum({
+                array: [Number.MAX_VALUE, Number.MAX_VALUE, -Number.MAX_VALUE],
+            }),
+        ).toBe(Infinity);
+        expect(getSum({ array: [-Number.MAX_VALUE, -Number.MAX_VALUE] })).toBe(
+            -Infinity,
+        );
+    });
+});

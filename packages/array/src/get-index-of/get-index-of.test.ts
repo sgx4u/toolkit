@@ -52,6 +52,30 @@ describe("getIndexOf", () => {
         ).toBeUndefined();
     });
 
+    it("clamps an infinite fromIndex as Array#indexOf does", () => {
+        const array = [1, 2, 1];
+        for (const fromIndex of [-Infinity, Infinity]) {
+            const native = array.indexOf(1, fromIndex);
+            expect(getIndexOf({ array, value: 1, fromIndex })).toBe(
+                native === -1 ? undefined : native,
+            );
+        }
+        expect(getIndexOf({ array, value: 1, fromIndex: -Infinity })).toBe(0);
+        expect(
+            getIndexOf({ array, value: 1, fromIndex: Infinity }),
+        ).toBeUndefined();
+        expect(
+            getIndexOf({ array, value: 1, fromIndex: Number.NaN }),
+        ).toBeUndefined();
+        expect(
+            getIndexOf({
+                array,
+                value: 1,
+                fromIndex: "1" as unknown as number,
+            }),
+        ).toBeUndefined();
+    });
+
     it("resolves a fromIndex of -0 to +0", () => {
         expect(
             Object.is(

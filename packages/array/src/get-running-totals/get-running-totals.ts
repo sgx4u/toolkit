@@ -9,6 +9,9 @@ import {
 /**
  * Returns the inclusive prefix sums of the numbers in the array.
  *
+ * A total past `Number.MAX_VALUE` is `Infinity` or `-Infinity`, not an
+ * error, and the totals after it stay infinite.
+ *
  * An empty array returns `undefined`, not an empty array. A value that is
  * not an arguments object, or whose `array` is not an array, returns `undefined`.
  *

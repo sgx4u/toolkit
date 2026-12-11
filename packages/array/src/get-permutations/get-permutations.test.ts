@@ -104,7 +104,7 @@ describe("getPermutations with a missing arguments object", () => {
         const array = Array.from({ length: 10 }, (_, index) => index);
         expect(() => getPermutations({ array })).toThrow(
             new RangeError(
-                'getPermutations: expected "size" to be small enough to build at most 1000000 permutations, but received 10.',
+                'getPermutations: expected "array" to be small enough to build at most 1000000 permutations, not 3628800, but received an array of length 10.',
             ),
         );
         const longArray = Array.from({ length: 1001 }, (_, index) => index);

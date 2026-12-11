@@ -193,3 +193,14 @@ describe("getStandardDeviation option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getStandardDeviation with values near Number.MAX_VALUE", () => {
+    it("stays finite where the variance overflows", () => {
+        expect(
+            getStandardDeviation({
+                array: [Number.MAX_VALUE, -Number.MAX_VALUE],
+                sample: false,
+            }),
+        ).toBe(Number.MAX_VALUE);
+    });
+});

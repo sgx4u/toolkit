@@ -54,4 +54,4 @@ Pass a bare array, or `{ array, defaultValue }`. An empty array returns `default
 
 For `[]` or `{ array: [] }`, the result is `undefined`. For `{ array: [], defaultValue: 0 }`, the result is `0`. For `{ array: [], defaultValue: false }`, the result is `false`. For a hole in the last position, the result is `undefined`, not `defaultValue`. For `[1]`, the result is `1`. For `null`, `{}`, or `"text"`, the result is `undefined`. For `new Uint8Array([1])`, `new Set([1])`, or a generator, the result is `undefined`.
 
-The function does not throw.
+Bad input does not throw. An error thrown by a getter or proxy on the value propagates.

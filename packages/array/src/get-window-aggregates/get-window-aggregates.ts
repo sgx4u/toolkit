@@ -16,6 +16,7 @@ import {
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
 import { assertItemCount } from "../utils/result-limit.util.js";
+import { countWindowItems } from "../utils/window.util.js";
 
 /** Names `getWindowAggregates` accepts besides a function. */
 const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
@@ -24,7 +25,8 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  * Returns a value for each sliding window.
  *
  * `end` is exclusive, so it is `start + items.length`. Each window's `items`
- * is a new array. Named aggregates require finite numbers. A function
+ * is a new array. Named aggregates require finite numbers. A `"sum"` past
+ * `Number.MAX_VALUE` is `Infinity` or `-Infinity`, not an error. A function
  * receives a copy of the window items, so changing it does not change the
  * stored `items`.
  *
@@ -94,8 +96,10 @@ export function getWindowAggregates(
 
     assertItemCount({
         functionName: "getWindowAggregates",
-        name: "size",
-        received: size,
+        // The windows hold at most length * length items, so the array's
+        // length always drives the count.
+        name: "array",
+        received: array,
         itemCount: countWindowItems({
             length: array.length,
             size,
@@ -133,39 +137,6 @@ function readAggregate(
         choices: windowAggregateNames,
     });
     return aggregate as WindowAggregateNameType;
-}
-
-/**
- * Each window copies its items, so with `partial` the result holds about
- * `length * min(size, length)` items. Counting them first, the same way
- * {@link slide} walks the windows, lets a call that would run out of memory
- * throw instead.
- *
- * @param length - The array length. More than 0.
- * @returns The number of items across all the windows.
- */
-function countWindowItems({
-    length,
-    size,
-    step,
-    partial,
-}: {
-    length: number;
-    size: number;
-    step: number;
-    partial: boolean;
-}): number {
-    let itemCount = 0;
-    for (let start = 0; start < length; start += step) {
-        const windowLength = Math.min(size, length - start);
-        if (windowLength < size && !partial) {
-            break;
-        }
-
-        itemCount += windowLength;
-    }
-
-    return itemCount;
 }
 
 /**

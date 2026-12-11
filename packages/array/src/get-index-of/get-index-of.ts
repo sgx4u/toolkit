@@ -11,8 +11,9 @@ import {
  *
  * Comparison is SameValueZero unless `equals` is set: `NaN` matches
  * `NaN`, and `-0` matches `0`. A negative `fromIndex` counts from the end
- * and is clamped to `0`. A non-integer `fromIndex` returns `undefined`.
- * A missing value returns `undefined`, not `-1`. A hole is read as
+ * and is clamped to `0`, so `-Infinity` searches from the start and
+ * `Infinity` finds nothing, as in `Array#indexOf`. Any other non-integer
+ * `fromIndex`, `NaN` included, returns `undefined`. A missing value returns `undefined`, not `-1`. A hole is read as
  * `undefined`. The array is not mutated. A non-array `array`, or a
  * non-object argument, returns `undefined`.
  *
@@ -57,7 +58,8 @@ export function getIndexOf(getIndexOfArguments: unknown): number | undefined {
  * Resolves a forward search start.
  *
  * An omitted index starts at `0`. A negative index counts from the end
- * and is clamped to `0`. A non-integer returns `undefined`.
+ * and is clamped to `0`. `Infinity` and `-Infinity` follow the same rules.
+ * Any other non-integer returns `undefined`.
  */
 function resolveForwardStart({
     fromIndex,
@@ -67,7 +69,9 @@ function resolveForwardStart({
     length: number;
 }): number | undefined {
     if (fromIndex === undefined) return 0;
-    if (typeof fromIndex !== "number" || !Number.isInteger(fromIndex)) {
+    if (typeof fromIndex !== "number") return undefined;
+    // An infinite index is clamped as the native method does.
+    if (!Number.isInteger(fromIndex) && Math.abs(fromIndex) !== Infinity) {
         return undefined;
     }
 

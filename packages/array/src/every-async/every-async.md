@@ -44,7 +44,7 @@ function everyAsync<Item>(
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. A value that is not an `AbortSignal` rejects with `TypeError`.
+- **Meaning:** An abort rejects with `signal.reason` at once, and no item starts after it. Calls already in flight are not cancelled, and their results are dropped. A value that is not an `AbortSignal` rejects with `TypeError`.
 
 ### `stopOnError`
 
@@ -72,6 +72,6 @@ A truthy predicate result counts as a match, as in `Array#every` and the synchro
 
 An empty array resolves to `true`. Unlike `Array#every`, a falsy result does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
 
-For an empty array, the result is `true`. When one predicate returns a falsy value, the result is `false`. When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError` is not a boolean, the promise rejects with `TypeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
+For an empty array, the result is `true`. When one predicate returns a falsy value, the result is `false`. When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError` is not a boolean, the promise rejects with `TypeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. `predicate`, `concurrency`, `stopOnError`, and `signal` are checked before `array`, so a bad option rejects even when `array` is missing.
 
 The input array is not mutated.

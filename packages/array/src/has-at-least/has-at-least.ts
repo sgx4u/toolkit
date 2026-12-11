@@ -6,7 +6,8 @@ import { readArgumentRecord } from "../utils/argument-record.util.js";
  *
  * `array.length >= count` decides the result. The array is not mutated.
  * A non-array `array`, a `count` that is not a finite number, and a
- * non-object argument all return `false`. This function does not throw.
+ * non-object argument all return `false`. Bad input does not throw;
+ * an error from a getter or proxy on the value propagates.
  */
 export function hasAtLeast(
     hasAtLeastArguments: HasAtLeastArgumentsType,

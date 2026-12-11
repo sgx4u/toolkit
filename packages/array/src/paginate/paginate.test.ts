@@ -123,3 +123,35 @@ describe("paginate with a missing arguments object", () => {
         expect(paginate(input as never)).toBeUndefined();
     });
 });
+
+describe("paginate offset beyond the safe integers", () => {
+    it.each([
+        { page: 1e308, pageSize: 10 },
+        { page: 2 ** 53, pageSize: 3 },
+        { page: 2 ** 52 + 1, pageSize: 2 },
+    ])("throws RangeError for page $page", ({ page, pageSize }) => {
+        expect(() =>
+            paginate({ array: null as never, page, pageSize }),
+        ).toThrow(
+            new RangeError(
+                `paginate: expected "page" to be small enough that (page - 1) * pageSize is a safe integer, but received ${page}.`,
+            ),
+        );
+    });
+
+    it("accepts the last page whose offset is still safe", () => {
+        const page = Number.MAX_SAFE_INTEGER;
+        expect(paginate({ array: [1], page, pageSize: 1 })?.offset).toBe(
+            Number.MAX_SAFE_INTEGER - 1,
+        );
+    });
+});
+
+describe("paginate offset at the safe-integer edge", () => {
+    it("accepts an offset of exactly Number.MAX_SAFE_INTEGER", () => {
+        expect(
+            paginate({ array: [1], page: 2, pageSize: Number.MAX_SAFE_INTEGER })
+                ?.offset,
+        ).toBe(Number.MAX_SAFE_INTEGER);
+    });
+});

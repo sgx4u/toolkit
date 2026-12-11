@@ -75,7 +75,7 @@ getWindowAggregates({
 
 `partial` defaults to `true`, so a short window at the end is kept. `false` drops a window shorter than `size`.
 
-Named aggregates are `"sum"`, `"mean"`, `"min"`, and `"max"`. They require finite numbers. A function receives a copy of the window items, so sorting or changing that copy does not change the stored `items`.
+Named aggregates are `"sum"`, `"mean"`, `"min"`, and `"max"`. They require finite numbers. A `"sum"` past `Number.MAX_VALUE` is `Infinity` or `-Infinity`, not an error; `"mean"` does not overflow. A function receives a copy of the window items, so sorting or changing that copy does not change the stored `items`.
 
 Each result is `{ start, end, items, value }`. `end` is exclusive (`start + items.length`). `items` is a new array.
 

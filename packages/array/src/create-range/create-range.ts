@@ -134,11 +134,16 @@ function buildRange({
             roundingTolerance({ start, end, step, steps });
     let length = Math.floor(steps) + 1;
     if (landsOnEnd) length = inclusive ? landingIndex + 1 : landingIndex;
+    // A unit step leaves the bounds to decide the count, and the one farther
+    // from zero is the likelier cause; any other step is the likelier cause.
+    const startDrives = Math.abs(start) > Math.abs(end);
+    const limitName =
+        Math.abs(step) !== 1 ? "step" : startDrives ? "start" : "end";
     // Also rejects an infinite count from a step far smaller than the span.
     assertResultCount({
         functionName: "createRange",
-        name: "end",
-        received: end,
+        name: limitName,
+        received: Math.abs(step) !== 1 ? step : startDrives ? start : end,
         count: length,
         results: "values",
     });

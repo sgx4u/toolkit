@@ -83,7 +83,7 @@ insertSorted({ array: [1, 3, 5], value: 4 });
 
 ## Edge cases
 
-A function `by` is called with the item, index `0`, and a one-element array.
+A function `by` is called with the item, index `0`, and a one-element array. A key that cannot become a primitive value, such as `Object.create(null)`, throws the engine's own `TypeError` from the comparison.
 
 Equal values are inserted before the existing matches. The array is assumed sorted in the order `direction`, `nulls`, and `sensitivity` describe, which by default is ascending with nullish keys, `NaN`, and invalid dates last. An array sorted by `sortBy` with one key and the same call-level `direction`, `nulls`, `locale`, `numeric`, and `sensitivity` can be searched. The input is not mutated.
 

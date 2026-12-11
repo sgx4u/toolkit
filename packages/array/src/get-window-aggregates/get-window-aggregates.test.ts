@@ -240,7 +240,7 @@ describe("getWindowAggregates item limit", () => {
             }),
         ).toThrow(
             new RangeError(
-                'getWindowAggregates: expected "size" to be small enough to build at most 10000000 items in all windows, but received 3015.',
+                'getWindowAggregates: expected "array" to be small enough to build at most 10000000 items in all windows, not 10000001, but received an array of length 8140.',
             ),
         );
     });
@@ -264,5 +264,19 @@ describe("getWindowAggregates item limit", () => {
                 aggregate: "sum",
             }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("getWindowAggregates overflow", () => {
+    it("returns Infinity for a sum past Number.MAX_VALUE and a finite mean", () => {
+        const array = [Number.MAX_VALUE, Number.MAX_VALUE];
+        expect(
+            getWindowAggregates({ array, size: 2, aggregate: "sum" })?.[0]
+                ?.value,
+        ).toBe(Infinity);
+        expect(
+            getWindowAggregates({ array, size: 2, aggregate: "mean" })?.[0]
+                ?.value,
+        ).toBe(Number.MAX_VALUE);
     });
 });

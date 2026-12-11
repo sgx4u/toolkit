@@ -14,7 +14,7 @@ import {
  *
  * The deepest level is an `Item[]`. An empty `keys` list returns a shallow
  * copy of `array`. Record keys are `String(key)`, so distinct objects share
- * `"[object Object]"`. A symbol key uses `Symbol.prototype.toString`. The
+ * `"[object Object]"`. A symbol key becomes its description text, such as `"Symbol(id)"`. The
  * return type is `unknown` because the depth follows `keys`.
  *
  * Each iteratee is called with the item, its index in the group being

@@ -51,3 +51,25 @@ describe("getProduct option order", () => {
         );
     });
 });
+
+describe("getProduct overflow", () => {
+    it("returns Infinity when a partial product passes Number.MAX_VALUE", () => {
+        expect(getProduct({ array: [1e200, 1e200, 1e-200] })).toBe(Infinity);
+        expect(getProduct({ array: [-1e200, 1e200] })).toBe(-Infinity);
+    });
+});
+
+describe("getProduct with a zero after an overflow", () => {
+    it("returns the signed zero, not NaN", () => {
+        expect(Object.is(getProduct({ array: [1e200, 1e200, 0] }), 0)).toBe(
+            true,
+        );
+        expect(Object.is(getProduct({ array: [1e200, 1e200, -0] }), -0)).toBe(
+            true,
+        );
+        expect(
+            Object.is(getProduct({ array: [-1e200, 1e200, 0, 2] }), -0),
+        ).toBe(true);
+        expect(Object.is(getProduct({ array: [-1, 0] }), -1 * 0)).toBe(true);
+    });
+});

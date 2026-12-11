@@ -11,7 +11,7 @@ import { assignOwnProperty, stringKey } from "../utils/record.util.js";
  * Counts items by a string key, in first-seen key order.
  *
  * The key is `String(by(item))`. Distinct objects share
- * `"[object Object]"`. A symbol key uses `Symbol.prototype.toString`.
+ * `"[object Object]"`. A symbol key becomes its description text, such as `"Symbol(id)"`.
  * `NaN` counts with `NaN` because both stringify to `"NaN"`. `-0` counts
  * with `0` because both stringify to `"0"`.
  *

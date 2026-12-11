@@ -56,3 +56,36 @@ describe("getPageItems with a missing arguments object", () => {
         expect(getPageItems(input as never)).toBeUndefined();
     });
 });
+
+describe("getPageItems offset beyond the safe integers", () => {
+    it.each([
+        { page: 1e308, pageSize: 10 },
+        { page: 2 ** 53, pageSize: 3 },
+        { page: 2 ** 52 + 1, pageSize: 2 },
+    ])("throws RangeError for page $page", ({ page, pageSize }) => {
+        expect(() =>
+            getPageItems({ array: null as never, page, pageSize }),
+        ).toThrow(
+            new RangeError(
+                `getPageItems: expected "page" to be small enough that (page - 1) * pageSize is a safe integer, but received ${page}.`,
+            ),
+        );
+    });
+
+    it("accepts the last page whose offset is still safe", () => {
+        const page = Number.MAX_SAFE_INTEGER;
+        expect(getPageItems({ array: [1], page, pageSize: 1 })).toEqual([]);
+    });
+});
+
+describe("getPageItems offset at the safe-integer edge", () => {
+    it("accepts an offset of exactly Number.MAX_SAFE_INTEGER", () => {
+        expect(
+            getPageItems({
+                array: [1],
+                page: 2,
+                pageSize: Number.MAX_SAFE_INTEGER,
+            }),
+        ).toEqual([]);
+    });
+});

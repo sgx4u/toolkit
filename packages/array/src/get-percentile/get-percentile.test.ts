@@ -128,3 +128,20 @@ describe("getPercentile option order", () => {
         },
     );
 });
+
+describe("getPercentile with values near Number.MAX_VALUE", () => {
+    it("interpolates without overflowing", () => {
+        expect(
+            getPercentile({
+                array: [Number.MAX_VALUE, Number.MAX_VALUE],
+                percentile: 50,
+            }),
+        ).toBe(Number.MAX_VALUE);
+        expect(
+            getPercentile({
+                array: [-Number.MAX_VALUE, Number.MAX_VALUE],
+                percentile: 50,
+            }),
+        ).toBe(0);
+    });
+});

@@ -44,7 +44,7 @@ function mapAsync<Item, Result>(
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. An already-aborted signal rejects with `signal.reason`. A value that is not an `AbortSignal` rejects with `TypeError`.
+- **Meaning:** An abort rejects with `signal.reason` at once, and no item starts after it. Calls already in flight are not cancelled, and their results are dropped. An already-aborted signal rejects with `signal.reason`. A value that is not an `AbortSignal` rejects with `TypeError`.
 
 ### `stopOnError`
 
@@ -75,6 +75,6 @@ The returned promise rejects when `array` is not an array, when `mapper` is not 
 
 At most `concurrency` mapper calls are in flight. The default concurrency is `Infinity`.
 
-When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `mapper` is not a function, the promise rejects with `TypeError`. When `concurrency` is not a positive integer or `Infinity`, the promise rejects with `TypeError` or `RangeError`. When `stopOnError` is not a boolean, the promise rejects with `TypeError`. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. When `stopOnError: true` and a mapper throws, the promise rejects with that error. When `stopOnError: false` and a mapper throws, the promise rejects with `AggregateError` after the other items settle. With `concurrency: 1`, mapper calls start one at a time, in input order. For an empty array, the promise resolves to `[]`.
+When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `mapper` is not a function, the promise rejects with `TypeError`. When `concurrency` is not a positive integer or `Infinity`, the promise rejects with `TypeError` or `RangeError`. When `stopOnError` is not a boolean, the promise rejects with `TypeError`. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. When `stopOnError: true` and a mapper throws, the promise rejects with that error. When `stopOnError: false` and a mapper throws, the promise rejects with `AggregateError` after the other items settle. With `concurrency: 1`, mapper calls start one at a time, in input order. For an empty array, the promise resolves to `[]`. `mapper`, `concurrency`, `stopOnError`, and `signal` are checked before `array`, so a bad option rejects even when `array` is missing.
 
 The input array is not mutated. The result is a new array.

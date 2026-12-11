@@ -73,9 +73,15 @@ export function meanOf(values: readonly number[]): number {
     if (Number.isFinite(total)) return total / values.length;
 
     let scaledTotal = 0;
+    let smallest = Infinity;
+    let largest = -Infinity;
     for (const value of values) {
         scaledTotal += value / values.length;
+        smallest = Math.min(smallest, value);
+        largest = Math.max(largest, value);
     }
 
-    return scaledTotal;
+    // Rounding in the scaled sum can step past the items, for example to
+    // `Infinity` for three `Number.MAX_VALUE` items; a mean lies between them.
+    return Math.min(Math.max(scaledTotal, smallest), largest);
 }

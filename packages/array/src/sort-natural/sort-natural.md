@@ -70,7 +70,7 @@ sortNatural({ array: ["item10", "item2", "item1"], locale: "en-US" });
 
 ## Edge cases
 
-A function `by` is called once per item, with the item, its original index, and the source array. Omit `by` to sort the items themselves.
+A function `by` is called once per item, with the item, its original index, and the source array. Omit `by` to sort the items themselves. An item or key that cannot become a primitive value, such as `Object.create(null)`, throws the engine's own `TypeError` from the comparison.
 
 Strings use a collator with `numeric: true`, so `"item2"` comes before `"item10"` for both `en-US` and `en-IN`. Real numbers still compare as numbers. `direction` defaults to `"ascending"`. `nulls` defaults to `"last"` and does not flip when the direction is descending. The sort is stable. Its output is searched with `numeric: true` and the same `direction`, `nulls`, `locale`, and `sensitivity`.
 

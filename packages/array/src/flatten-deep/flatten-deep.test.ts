@@ -85,3 +85,17 @@ describe("flattenDeep", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+describe("flattenDeep nesting deeper than the call stack", () => {
+    it("opens 100,000 levels in order", () => {
+        let nested: unknown[] = [99_999];
+        for (let value = 99_998; value >= 0; value -= 1) {
+            nested = [value, nested];
+        }
+
+        const flat = flattenDeep(nested);
+        expect(flat).toHaveLength(100_000);
+        expect(flat[0]).toBe(0);
+        expect(flat[99_999]).toBe(99_999);
+    });
+});
