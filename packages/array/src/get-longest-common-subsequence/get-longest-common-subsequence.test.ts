@@ -215,4 +215,36 @@ describe("getLongestCommonSubsequence with nothing in common", () => {
         const second = first.map((value) => -value - 1);
         expect(getLongestCommonSubsequence({ first, second })).toEqual([]);
     });
+
+    it("returns at once for large arrays that share one item", () => {
+        const first = Array.from({ length: 100_000 }, (_, index) => index);
+        const second = first.map((value) => -value - 1);
+        second[70_000] = 30_000;
+        expect(getLongestCommonSubsequence({ first, second })).toEqual([
+            30_000,
+        ]);
+    });
+
+    it("stays a longest common subsequence when many items appear on one side only", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer({ min: 0, max: 20 }), { maxLength: 30 }),
+                fc.array(fc.integer({ min: 0, max: 20 }), { maxLength: 30 }),
+                (first, second) => {
+                    const shared = getLongestCommonSubsequence({
+                        first,
+                        second,
+                    }) as number[];
+                    expect(shared).toHaveLength(tableLength({ first, second }));
+                    expect(isSubsequence({ items: shared, of: first })).toBe(
+                        true,
+                    );
+                    expect(isSubsequence({ items: shared, of: second })).toBe(
+                        true,
+                    );
+                },
+            ),
+            { numRuns: 2000, seed: 2 },
+        );
+    });
 });
