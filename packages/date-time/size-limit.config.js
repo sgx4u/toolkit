@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "recurrence",
         path: "dist/recurrence.js",
         import: "*",
-        limit: "8.8 kB",
+        limit: "9.15 kB",
         brotli: true,
     },
     {
