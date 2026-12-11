@@ -12,9 +12,11 @@ export function compactNullish<Item>(
     array: readonly Item[],
 ): Array<NonNullable<Item>> | undefined;
 export function compactNullish(
-    array:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    array: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function compactNullish(
+    array: object,
+): Array<NonNullable<unknown>> | undefined;
 export function compactNullish(
     array: unknown,
 ): Array<NonNullable<unknown>> | undefined {

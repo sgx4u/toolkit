@@ -23,8 +23,11 @@ export function rejectItems<Item>(
 ): Item[] | undefined;
 export function rejectItems(
     rejectItemsArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function rejectItems(
+    rejectItemsArguments: object,
+): unknown[] | undefined;
 export function rejectItems(
     rejectItemsArguments: unknown,
 ): unknown[] | undefined {

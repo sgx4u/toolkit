@@ -47,4 +47,8 @@ describe("getPairs", () => {
             { numRuns: 25, seed: 1 },
         );
     });
+
+    it("throws before building more than 1,000,000 pairs", () => {
+        expect(() => getPairs(new Array<number>(1415))).toThrow(RangeError);
+    });
 });

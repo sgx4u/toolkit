@@ -11,6 +11,7 @@ import { getPermutations } from "@sgx4u/array/combinatorics";
 ## Signature
 
 ```ts
+function getPermutations<Item>(array: readonly Item[]): Item[][] | undefined;
 function getPermutations<Item>(
     getPermutationsArguments: GetPermutationsArgumentsType<Item>,
 ): Item[][] | undefined;
@@ -23,7 +24,7 @@ function getPermutations<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to arrange.
+- **Meaning:** Items to arrange. A bare array is the same as `{ array }`.
 
 ### `size`
 
@@ -36,7 +37,7 @@ function getPermutations<Item>(
 
 ```ts
 getPermutations({ array: [1, 2, 3] });
-// [1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]
+// [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
 
 getPermutations({ array: [1, 2, 3], size: 0 });
 // [[]]
@@ -44,10 +45,10 @@ getPermutations({ array: [1, 2, 3], size: 0 });
 
 ## Edge cases
 
-Permutations of `n` items are `n!`. A prefix of length `size` has `n! / (n - size)!` permutations. This function does not throw when `n` is large; it builds every permutation. Callers should keep `n` small.
+Permutations of `n` items are `n!`. A prefix of length `size` has `n! / (n - size)!` permutations. The whole result is built at once, so when that number is more than 1,000,000 the function throws `RangeError` before building anything. Ten items already have 3,628,800 permutations.
 
 Arrangements are by index, so duplicate values can produce duplicate permutations.
 
-When `size` is omitted, the result is Permutations of the full length. There are `n!` of them. When `size` is `0`, the result is `[[]]`. When `size` is greater than the length, the result is `[]`. When `array` is not an array, the result is `undefined`. When duplicate values, the result is Permuted by index, so the same values can repeat. When `size` is not a finite integer greater than or equal to 0, the function throws `TypeError` or `RangeError`.
+When `size` is omitted, the result is every permutation of the full length. There are `n!` of them. When `size` is `0`, the result is `[[]]`. When `size` is greater than the length, the result is `[]`. When `array` is not an array, the result is `undefined`. Duplicate values are permuted by index, so the same values can repeat. When `size` is not a finite integer greater than or equal to 0, the function throws `TypeError` or `RangeError`.
 
 The input is not mutated. Each permutation is a new array.

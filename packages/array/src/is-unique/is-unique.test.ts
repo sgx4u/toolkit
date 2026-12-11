@@ -111,4 +111,10 @@ describe("isUnique with a custom equals", () => {
         ).toEqual(false);
         expect(isUnique({ array: ["a", "A"] })).toEqual(true);
     });
+
+    it("accepts a bare array", () => {
+        expect(isUnique([1, 2, 3])).toEqual(isUnique({ array: [1, 2, 3] }));
+        // A bare array used to read as an invalid argument and return false.
+        expect(isUnique([1, 2, 3])).toBe(true);
+    });
 });

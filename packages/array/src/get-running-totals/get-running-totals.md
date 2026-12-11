@@ -11,6 +11,7 @@ import { getRunningTotals } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getRunningTotals<Item>(array: readonly Item[]): number[] | undefined;
 function getRunningTotals<Item>(
     getRunningTotalsArguments: GetRunningTotalsArgumentsType<Item>,
 ): number[] | undefined;
@@ -23,7 +24,7 @@ function getRunningTotals<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to accumulate.
+- **Meaning:** Values to accumulate. A bare array is the same as `{ array }`.
 
 ### `by`
 

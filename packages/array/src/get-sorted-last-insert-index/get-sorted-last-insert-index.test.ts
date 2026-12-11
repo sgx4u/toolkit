@@ -98,4 +98,15 @@ describe("getSortedLastInsertIndex", () => {
             }),
         ).toThrow(TypeError);
     });
+
+    it("finds the last insert index in a descending array with nulls first", () => {
+        expect(
+            getSortedLastInsertIndex({
+                array: [null, 5, 3, 3, 1],
+                value: 3,
+                direction: "descending",
+                nulls: "first",
+            }),
+        ).toBe(4);
+    });
 });

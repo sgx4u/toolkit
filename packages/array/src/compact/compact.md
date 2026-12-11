@@ -42,6 +42,6 @@ compact([true, " ", 1n, {}]);
 
 Returns a new array without `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, and `NaN`. `-0` is removed because `-0 === 0`. A hole is `undefined` and is removed. `true`, non-zero numbers, non-empty strings, bigints other than `0n`, and objects are kept. The input is not mutated. A non-array returns `undefined`.
 
-When `[]`, the result is a new `[]`. When `[0]`, `[-0]`, `[0n]`, `[""]`, `[false]`, `[null]`, the result is a new `[]`. When `[Number.NaN]`, the result is a new `[]`. A hole is removed. `" "`, `1`, `-1`, `1n`, `{}`, `[]` is kept. When `null`, `{}`, `"text"`, the result is `undefined`. When `new Uint8Array([1])`, `new Set([1])`, a generator, the result is `undefined`.
+For `[]`, the result is a new `[]`. For `[0]`, `[-0]`, `[0n]`, `[""]`, `[false]`, or `[null]`, the result is a new `[]`. For `[Number.NaN]`, the result is a new `[]`. A hole is removed. `" "`, `1`, `-1`, `1n`, `{}`, and `[]` are kept. For `null`, `{}`, or `"text"`, the result is `undefined`. For `new Uint8Array([1])`, `new Set([1])`, or a generator, the result is `undefined`.
 
 The result is a new array. The input is not mutated.

@@ -1,6 +1,5 @@
 import type { DirectionType } from "../types/sort.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { SortDefaultsType } from "../utils/sort.util.js";
 import type { MergeSortedArgumentsType } from "./merge-sorted.type.js";
 import {
     readArray,
@@ -10,20 +9,21 @@ import {
     compareSortKeys,
     searchComparison,
     searchKeyReader,
+    sortDefaultsFrom,
 } from "../utils/sort.util.js";
 
 /**
  * Merges two sorted arrays into a new sorted array.
  *
- * Both inputs are assumed sorted ascending, with nullish keys and `NaN`
- * last. When the keys compare equal, the item from `first` is taken, so
+ * Both inputs are assumed sorted
+ * in the order `direction`, `nulls`, and `sensitivity` describe, which by default is ascending with nullish keys, `NaN`, and invalid dates last. When the keys compare equal, the item from `first` is taken, so
  * ties keep `first` ahead of `second`. Either side not being an array
  * returns `undefined`. The inputs are not mutated. A function `by` is
  * called with the item, index `0`, and a one-element array.
  *
  * @returns The merged array, or `undefined` when either side is not an array.
  * @throws {@link TypeError} When `by` is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
- * @throws {@link RangeError} When `locale` is not a valid BCP 47 tag.
+ * @throws {@link RangeError} When `locale` is not a valid BCP 47 tag, or `direction`, `nulls`, or `sensitivity` is not an allowed value.
  */
 export function mergeSorted<Item>(
     mergeSortedArguments: MergeSortedArgumentsType<Item>,
@@ -64,27 +64,9 @@ export function mergeSorted(
 }
 
 /**
- * Copies defined search options. DirectionType stays ascending.
- */
-function sortDefaultsFrom(
-    source: MergeSortedArgumentsType<unknown>,
-): SortDefaultsType {
-    const defaults: SortDefaultsType = {};
-    if (source.locale !== undefined) {
-        defaults.locale = source.locale;
-    }
-
-    if (source.numeric !== undefined) {
-        defaults.numeric = source.numeric;
-    }
-
-    return defaults;
-}
-
-/**
  * Merges two sorted arrays. A tie takes from `first`.
  *
- * @param direction - Always `"ascending"` for this merge.
+ * @param direction - The direction both inputs are sorted in.
  * @returns A new array.
  */
 function merge<Item>({

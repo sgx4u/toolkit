@@ -3,7 +3,7 @@ id: array
 type: module
 code: [packages/array/]
 graph: [dir:packages/array]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <div align="center">
@@ -84,7 +84,129 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-None are recorded for this package alone. The decisions that govern it are repo-wide and live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The six below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them and picked the recommended option for the other two. Retracting any of them is the Owner's call.
+
+<h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that helpers pass the two items to `equals` in different orders: "this should not happen, we should align the behavior throughout the package."
+
+**Context.** Most functions passed the item from the earlier input as `left`, but seven passed it the other way round: `getDifference`, `getIntersection`, `isDisjoint`, `isSubset`, `withoutValues`, `isPermutationOf` and `diffArrays`. An `equals` that is not symmetric gave answers that depended on the helper.
+
+**Decision.** `left` is always the item from the earlier input: `array` or `first` before `item`, `value`, `values`, `of`, `other`, `others` or `second`, an earlier array in `arrays` before a later one, and within one array the item at the lower index.
+
+**Options.**
+
+- **One rule for every function** — chosen.
+- **Leave the order unspecified** — rejected by the Owner.
+
+**Consequences.**
+
+- The seven functions were changed, and a contract test runs all 26 functions that take `equals` and checks the order of every call.
+- `EqualsType` and the README state the rule.
+
+<h3 id="d-002">⚖️ array/D-002 · Sorted search takes the ordering options that sorting takes</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that sorted search assumes nulls last and ignores the bound `sensitivity`: "Choose the option that you think is best." The reviewing agent chose the option below.
+
+**Context.** `binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted` and `mergeSorted` assumed an ascending array with nullish keys last and the default sensitivity. A `createArray` instance with `nulls` or `sensitivity` sorted one way and searched another.
+
+**Decision.** The five functions take `direction`, `nulls` and `sensitivity`, with the same defaults and errors as `sortBy`, and `createArray` binds `nulls` and `sensitivity` into them as it does for the sorts.
+
+**Options.**
+
+- **The same options as sorting** — chosen. Any array `sortBy` returns can be searched.
+- **Keep the fixed assumption and document it** — rejected: the bound toolkit would still disagree with itself.
+
+**Consequences.**
+
+- The five functions share one `sortDefaultsFrom` with the sorts.
+
+<h3 id="d-003">⚖️ array/D-003 · Statistics keep their own arithmetic and share `@sgx4u/number`'s defaults</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the overlap between this package's statistics and `@sgx4u/number`, whose `getVariance` default differs: "Choose the option that you think is best." The reviewing agent chose the option below.
+
+**Context.** Both packages export `getVariance` and `getStandardDeviation`. `@sgx4u/number` divided by `n - 1` by default and this package by `n`. `@sgx4u/number` rounds once from an exact sum, which was measured about ten times slower on a million values, and its functions take bare numbers where this package takes items with `by`.
+
+**Decision.** This package does not depend on `@sgx4u/number` for its statistics. It keeps fast floating-point arithmetic over items, and a name both packages export gives the same answer by default: `getVariance` and `getStandardDeviation` default to the sample variance. The README points to `@sgx4u/number` for correctly rounded results.
+
+**Options.**
+
+- **Own arithmetic, shared defaults** — chosen.
+- **Compute through `@sgx4u/number`** — rejected for the slowdown, about ten times on large arrays.
+- **Keep the defaults apart** — rejected: one name should give one answer across the toolkit.
+
+**Consequences.**
+
+- `sample` now defaults to `true` here; `sample: false` gives the population variance.
+- The mean stays finite when the running sum overflows, the one accuracy gap the comparison found.
+
+<h3 id="d-004">⚖️ array/D-004 · Async predicates count a truthy result, as the sync ones do</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that the async predicates count only a result that is exactly `true`: "I do not have much knowledge in this, so choose the best option that fits the package." The reviewing agent chose the option below.
+
+**Context.** `filterAsync`, `findAsync`, `someAsync` and `everyAsync` counted only `=== true`, while every synchronous predicate in this package, and every `Array` method, counts a truthy result. A JavaScript predicate that returned `1` or an object matched in `partition` and not in `filterAsync`.
+
+**Decision.** The async predicates count a truthy result.
+
+**Options.**
+
+- **Truthy, as the sync helpers and `Array` methods** — chosen.
+- **Exactly `true`** — rejected: the same predicate gave different answers in the sync and async helpers.
+- **Throw on a non-boolean result** — rejected: stricter than every other predicate in the package, and the types already ask for a boolean.
+
+**Consequences.**
+
+- A predicate result such as `1` or `"yes"` now counts as a match in the four functions.
+
+<h3 id="d-005">⚖️ array/D-005 · Functions that build a result from a count stop at 1,000,000 results</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that the combinatorics functions have no size cap: "I do not have much knowledge in this, so choose the best option that fits the package." The reviewing agent chose the option below.
+
+**Context.** `getCombinations`, `getPermutations`, `getPowerSet`, `getPairs` and `getCartesianProduct` build their whole result in memory. A power set of 40 items, or the permutations of 15, would stall the process or run out of memory before returning, and the count is known before any work starts. The same held for the functions that build items from a caller's number: `repeatItem`, `repeatArray`, `cycleItems` and `createTimes` with a `count` of 1e9 ran for seconds before the engine threw, and `padArrayEnd` with a `length` of 1e9 ended the Node process with an out-of-memory crash no caller could catch. `createRange` already stopped at 1,000,000 values.
+
+**Decision.** These functions compute how many items or arrays they would create, before creating any, and throw `RangeError` when it is more than 1,000,000, the same limit as `createRange`. For `padArrayStart` and `padArrayEnd` only the added pad items count, so padding a long array still works. `binItems` limits its bin count, and `sampleWeighted` limits `count` when `replacement` is true. `toArray` keeps its contract of returning `undefined`: an array-like object that is not iterable, such as `{ length: 1e9 }`, returns `undefined` above 1,000,000, because its length is only a number. The Owner chose this extension in the final review pass, after the class search found these three. A result of arrays is also limited to 10,000,000 items across all its arrays, because a million combinations of a million items each pass the first limit and still exhaust memory. The limits are shared constants.
+
+**Options.**
+
+- **One shared limit, checked before building** — chosen.
+- **No limit** — rejected: a mistaken or untrusted length hangs the caller instead of failing fast.
+- **Lazy generators instead of arrays** — rejected for now: a new API shape, and a caller who collects the generator meets the same problem.
+- **A caller-set limit** — rejected until a caller needs more than 1,000,000 results.
+
+**Consequences.**
+
+- A result of exactly 1,000,000 values or arrays is still built; one more throws. Of the combinatorics functions, only `getCombinations` and `getCartesianProduct` can reach the item limit before the result limit.
+- `getWindowAggregates`, `sampleWeighted` without replacement, and `toArray` given an array, a typed array, a string or another iterable are not capped: their output grows with an input the caller already holds.
+
+<h3 id="d-006">⚖️ array/D-006 · Every function whose only required field is `array` accepts a bare array</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** In the final review pass the Owner chose "Yes, all of them (Recommended)" for the question of whether the functions that need only `array` should accept a bare array.
+
+**Context.** The README promised only that "some functions" accept a bare array. Most functions that need only `array` did, but ten did not: `findDuplicateIndexes`, `findDuplicateItems`, `flattenTree`, `getPermutations`, `getUniqueSorted`, `isSorted`, `isUnique`, `joinItems`, `sliceArray` and `sortNatural`. For `isUnique` and `isSorted` the gap gave a silently wrong answer: `isUnique([1, 2])` returned `false`.
+
+**Decision.** Every function whose only required field is `array` reads a bare array as `{ array }`, bound versions on `createArray` included. The async helpers always need a worker, so they keep rejecting a bare array, with a `TypeError` that names the arguments object instead of reporting `array` as `undefined`.
+
+**Options.**
+
+- **A rule for every such function** — chosen.
+- **Only `isUnique` and `isSorted`** — rejected: it fixes the wrong answer but keeps the guesswork for the rest.
+- **No change** — rejected: the convention stays a list to memorize.
+
+**Consequences.**
+
+- The README states the rule. A new function that needs only `array` must accept a bare array.
 
 <br />
 
@@ -92,9 +214,10 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 ⬜ **Not verified yet.** [T-001](./T-001-verify-array.md) holds the checklist for this package and cannot start before [verification/T-003](../verification/T-003-behaviour-checks.md).
 
-Known gaps from the static scan of 2026-12-10:
+Known gaps from the static scan of 2026-12-10, updated by the review of 2026-12-11 (branch `review/array`):
 
-- coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
+- ~~coverage threshold is lines 90, branches 84~~: the threshold is now 100 on lines, branches, functions and statements, and coverage meets it
+- the rest of the checklist (`pnpm verify:package`, the options contract test, the large fuzz run, the browser smoke) still waits on [verification/T-001](../verification/T-001-verify-package-command.md) and [T-003](../verification/T-003-behaviour-checks.md)
 
 <br />
 

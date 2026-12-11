@@ -1,4 +1,3 @@
-import type { SortDefaultsType } from "../utils/sort.util.js";
 import type { CreateComparatorArgumentsType } from "./create-comparator.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
@@ -6,6 +5,7 @@ import {
     assertSortDefaults,
     comparatorForKeys,
     normalizeSortKeys,
+    sortDefaultsFrom,
 } from "../utils/sort.util.js";
 
 /**
@@ -45,36 +45,4 @@ export function createComparator<Item>(
         defaults,
     });
     return comparatorForKeys(keys);
-}
-
-/** Copies defined sort options into a defaults object. */
-function sortDefaultsFrom(source: {
-    direction?: CreateComparatorArgumentsType<unknown>["direction"];
-    locale?: string | readonly string[];
-    numeric?: boolean;
-    sensitivity?: CreateComparatorArgumentsType<unknown>["sensitivity"];
-    nulls?: "first" | "last";
-}): SortDefaultsType {
-    const defaults: SortDefaultsType = {};
-    if (source.direction !== undefined) {
-        defaults.direction = source.direction;
-    }
-
-    if (source.locale !== undefined) {
-        defaults.locale = source.locale;
-    }
-
-    if (source.numeric !== undefined) {
-        defaults.numeric = source.numeric;
-    }
-
-    if (source.sensitivity !== undefined) {
-        defaults.sensitivity = source.sensitivity;
-    }
-
-    if (source.nulls !== undefined) {
-        defaults.nulls = source.nulls;
-    }
-
-    return defaults;
 }

@@ -118,4 +118,19 @@ describe("insertItems", () => {
         expect(1 in (result ?? [])).toBe(true);
         expect(1 in array).toBe(false);
     });
+
+    it("inserts more items than fit in one call's arguments", () => {
+        const items = Array.from({ length: 200_000 }, (_, index) => index);
+        const result = insertItems<string | number>({
+            array: ["a", "b"],
+            index: 1,
+            items,
+        });
+
+        expect(result).toHaveLength(200_002);
+        expect(result?.[0]).toBe("a");
+        expect(result?.[1]).toBe(0);
+        expect(result?.[200_000]).toBe(199_999);
+        expect(result?.[200_001]).toBe("b");
+    });
 });

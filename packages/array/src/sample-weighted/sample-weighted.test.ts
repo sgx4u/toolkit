@@ -181,4 +181,106 @@ describe("sampleWeighted edge cases", () => {
             }),
         ).toEqual(["a"]);
     });
+
+    it("draws in proportion when the weights add up to more than the largest number", () => {
+        const counts = [0, 0];
+        for (let seed = 1; seed <= 200; seed += 1) {
+            const [picked] =
+                sampleWeighted({ array: [0, 1], weight: () => 1e308, seed }) ??
+                [];
+            counts[picked as number] = (counts[picked as number] ?? 0) + 1;
+        }
+        expect(counts[0]).toBeGreaterThan(60);
+        expect(counts[1]).toBeGreaterThan(60);
+    });
+
+    it("still draws a weight that scaling rounds to 0 once the larger ones are drawn", () => {
+        const array = ["large", "tiny", "larger"];
+        const weights = [Number.MAX_VALUE, Number.MIN_VALUE, Number.MAX_VALUE];
+        const drawn = sampleWeighted({
+            array,
+            weight: (_item, index) => weights[index] as number,
+            count: 3,
+            seed: 1,
+        });
+        expect([...(drawn ?? [])].sort()).toEqual(["large", "larger", "tiny"]);
+        expect(drawn?.[2]).toBe("tiny");
+    });
+
+    it("draws many items without replacement from a large array quickly", () => {
+        const array = Array.from({ length: 100_000 }, (_, index) => index);
+        const startedAt = performance.now();
+        const drawn = sampleWeighted({
+            array,
+            weight: (item) => item + 1,
+            count: 50_000,
+            seed: 7,
+        });
+        expect(performance.now() - startedAt).toBeLessThan(1000);
+        expect(new Set(drawn).size).toBe(50_000);
+    });
+
+    it("keeps small weights fair after a huge weight is drawn", () => {
+        const second = { B: 0, C: 0 };
+        for (let seed = 0; seed < 400; seed += 1) {
+            const drawn = sampleWeighted({
+                array: ["A", "B", "C"],
+                weight: (item) => (item === "A" ? 1e20 : 1),
+                count: 2,
+                seed,
+            });
+            second[drawn?.[1] as "B" | "C"] += 1;
+        }
+        expect(second.B).toBeGreaterThan(150);
+        expect(second.C).toBeGreaterThan(150);
+    });
+
+    it("draws every small weight after weights that overflowed the total", () => {
+        const seen = new Set<string>();
+        for (let seed = 0; seed < 200; seed += 1) {
+            const drawn = sampleWeighted({
+                array: ["A", "B", "C", "D"],
+                weight: (item) => (item === "A" || item === "B" ? 1e308 : 1),
+                count: 3,
+                seed,
+            });
+            seen.add(drawn?.[2] as string);
+        }
+        expect(seen).toEqual(new Set(["C", "D"]));
+    });
+
+    it("throws before drawing more than 1,000,000 items with replacement", () => {
+        expect(() =>
+            sampleWeighted({
+                array: [1, 2],
+                weight: () => 1,
+                count: 1_000_001,
+                replacement: true,
+            }),
+        ).toThrow(
+            new RangeError(
+                'sampleWeighted: expected "count" to be small enough to build at most 1000000 items, but received 1000001.',
+            ),
+        );
+        expect(() =>
+            sampleWeighted({
+                array: [1, 2],
+                weight: () => 1,
+                count: 1_000_001,
+            }),
+        ).toThrow(/positive weight/);
+    });
+
+    it("keeps undefined and weight errors ahead of the replacement limit", () => {
+        const huge = { count: 2_000_000, replacement: true };
+        expect(
+            sampleWeighted({ array: [], weight: () => 1, ...huge }),
+        ).toBeUndefined();
+        expect(
+            sampleWeighted({ array: [1, 2], weight: () => 0, ...huge }),
+        ).toBeUndefined();
+        expect(() =>
+            sampleWeighted({ array: [1], weight: () => -1, ...huge }),
+        ).toThrow(/"weight"/);
+    });
 });

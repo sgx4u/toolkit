@@ -183,4 +183,23 @@ describe("isSorted option handling", () => {
             } as never),
         ).toThrow(boom);
     });
+
+    it("reads chronologically ordered Date keys as sorted", () => {
+        expect(
+            isSorted({
+                array: [
+                    new Date("2023-06-05T00:00:00Z"),
+                    new Date("2024-01-01T00:00:00Z"),
+                    new Date("2024-01-02T00:00:00Z"),
+                ],
+                keys: [(date) => date],
+            }),
+        ).toBe(true);
+    });
+
+    it("accepts a bare array", () => {
+        expect(isSorted([1, 2, 3])).toEqual(isSorted({ array: [1, 2, 3] }));
+        // A bare array used to read as an invalid argument and return false.
+        expect(isSorted([1, 2, 3])).toBe(true);
+    });
 });

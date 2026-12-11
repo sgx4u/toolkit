@@ -48,6 +48,6 @@ isSuperset({ array: [1, 2, 2], of: [2, 1] });
 
 ## Edge cases
 
-An empty `of` is contained by any array. Multiplicity is ignored. The function never throws.
+An empty `of` is contained by any array. Multiplicity is ignored. Bad input never throws. An error thrown by your own `equals` propagates.
 
 `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. Either side not being an array returns `false`. A non-function `equals` returns `false`. `NaN` matches `NaN`, and `-0` matches `0`. Holes are `undefined`. The inputs are not mutated.

@@ -1,4 +1,5 @@
 import type { CreateWindowsArgumentsType } from "./create-windows.type.js";
+import { typeError } from "../utils/errors.util.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
 import {
     readArray,
@@ -8,12 +9,13 @@ import {
 /**
  * Copies fixed windows starting at `0`, `step`, `2 * step`, and so on.
  *
- * `step` defaults to `1` and `partial` defaults to `true`. A partial window
- * is shorter than `size` because it reaches the end of the array. Set
- * `partial` to `false` to drop it. The input is not mutated.
+ * `step` defaults to `1` when omitted (an explicit `null` throws) and
+ * `partial` defaults to `true`. A partial window is shorter than `size`
+ * because it reaches the end of the array. Set `partial` to `false` to drop
+ * it. The input is not mutated.
  *
  * @returns The windows, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `size` or `step` is not a number.
+ * @throws {@link TypeError} When `size` or `step` is not a number, or when `partial` is present and is not a boolean.
  * @throws {@link RangeError} When `size` or `step` is not a positive finite integer.
  */
 export function createWindows<Item>(
@@ -38,13 +40,29 @@ export function createWindows(
     const step = assertPositiveInteger({
         functionName: "createWindows",
         name: "step",
-        value: resolved.step ?? 1,
+        value: resolved.step === undefined ? 1 : resolved.step,
     });
-    const partial = resolved.partial ?? true;
+    if (
+        resolved.partial !== undefined &&
+        typeof resolved.partial !== "boolean"
+    ) {
+        throw typeError({
+            functionName: "createWindows",
+            name: "partial",
+            requirement: "a boolean",
+            received: resolved.partial,
+        });
+    }
+
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 
-    return collectWindows({ array, size, step, partial: partial !== false });
+    return collectWindows({
+        array,
+        size,
+        step,
+        partial: resolved.partial ?? true,
+    });
 }
 
 /** Copies each window that starts on a step boundary. */

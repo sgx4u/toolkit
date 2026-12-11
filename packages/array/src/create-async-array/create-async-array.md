@@ -30,28 +30,28 @@ function createAsyncArray(config?: ArrayConfigType): AsyncArrayToolkitType;
 - **Type:** `string | readonly string[]`
 - **Required:** no
 - **Default:** The runtime locale.
-- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and `createComparator`.
+- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, `createComparator`, and `isSorted`, and by `binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, and `mergeSorted`.
 
 ### `numeric`
 
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`).
+- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`). Used by the same functions as `locale`, except `sortNatural`, which always compares numbers in strings as numbers.
 
 ### `sensitivity`
 
 - **Type:** `"base" | "accent" | "case" | "variant"`
 - **Required:** no
 - **Default:** `"variant"`
-- **Meaning:** Collator sensitivity for locale-aware sorts.
+- **Meaning:** Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`).
 
 ### `nulls`
 
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where nullish sort keys, and `NaN` keys, go.
+- **Meaning:** Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`).
 
 ### `random`
 

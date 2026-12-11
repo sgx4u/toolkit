@@ -11,6 +11,7 @@ import { getMean } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getMean<Item>(array: readonly Item[]): number | undefined;
 function getMean<Item>(
     getMeanArguments: GetMeanArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getMean<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to average.
+- **Meaning:** Values to average. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -43,8 +44,8 @@ getMean({ array: [] });
 
 ## Edge cases
 
-Returns the arithmetic mean of the finite numbers in an array.
+Returns the arithmetic mean of the finite numbers in an array. When the running sum overflows but the mean does not, as for `[1e308, 1e308, -1e308]`, each value is divided by the count first, so the result stays finite. `@sgx4u/number` has a correctly rounded `mean`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When one item, the result is That number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The input array is not mutated.

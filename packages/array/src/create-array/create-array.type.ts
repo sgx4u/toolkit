@@ -170,7 +170,7 @@ export type ArrayToolkitType = {
     readonly diffArraySequence: typeof diffArraySequence;
     /** `diffArrays` with the instance defaults applied where that function reads them. */
     readonly diffArrays: typeof diffArrays;
-    /** `diffArraysByKey` with the instance defaults applied where that function reads them. */
+    /** `diffArraysByKey`, unchanged: its `equals` compares items that share a key, so the instance `equals` is not bound. */
     readonly diffArraysByKey: typeof diffArraysByKey;
     /** `drop` with the instance defaults applied where that function reads them. */
     readonly drop: typeof drop;

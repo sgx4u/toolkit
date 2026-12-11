@@ -90,4 +90,27 @@ describe("getPermutations with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getPermutations(input as never)).toBeUndefined();
     });
+
+    it("throws before building more than 1,000,000 permutations", () => {
+        const array = Array.from({ length: 10 }, (_, index) => index);
+        expect(() => getPermutations({ array })).toThrow(
+            new RangeError(
+                'getPermutations: expected "size" to be small enough to build at most 1000000 permutations, but received 10.',
+            ),
+        );
+        const longArray = Array.from({ length: 1001 }, (_, index) => index);
+        expect(() => getPermutations({ array: longArray, size: 2 })).toThrow(
+            RangeError,
+        );
+        expect(getPermutations({ array: longArray, size: 1 })).toHaveLength(
+            1001,
+        );
+        expect(getPermutations({ array, size: 11 })).toEqual([]);
+    });
+
+    it("accepts a bare array", () => {
+        expect(getPermutations([1, 2, 3])).toEqual(
+            getPermutations({ array: [1, 2, 3] }),
+        );
+    });
 });

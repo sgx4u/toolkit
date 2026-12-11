@@ -10,7 +10,7 @@ import {
     typeError,
 } from "../utils/errors.util.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
-import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { meanOf, readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -24,7 +24,8 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  *
  * `end` is exclusive, so it is `start + items.length`. Each window's `items`
  * is a new array. Named aggregates require finite numbers. A function
- * receives the window items as they are.
+ * receives a copy of the window items, so changing it does not change the
+ * stored `items`.
  *
  * An empty array returns `undefined`. A non-empty array that cannot fit a
  * window (`partial: false` and `length < size`) returns an empty array.
@@ -166,7 +167,9 @@ function aggregateWindow({
     aggregate: WindowAggregateNameType | ((items: unknown[]) => unknown);
     items: unknown[];
 }): unknown {
-    if (typeof aggregate === "function") return aggregate(items);
+    // A copy, so a callback that sorts or edits its argument cannot change
+    // the `items` stored in the window.
+    if (typeof aggregate === "function") return aggregate([...items]);
 
     const values = readFiniteNumbers({
         functionName: "getWindowAggregates",
@@ -174,7 +177,7 @@ function aggregateWindow({
         by: undefined,
     }).map((sample) => sample.value);
     if (aggregate === "sum") return sumValues(values);
-    if (aggregate === "mean") return sumValues(values) / values.length;
+    if (aggregate === "mean") return meanOf(values);
     if (aggregate === "min") return extreme({ values, direction: "min" });
 
     return extreme({ values, direction: "max" });

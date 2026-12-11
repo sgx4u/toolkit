@@ -17,7 +17,7 @@ import {
  * mapper failure rejects the promise with that failure. Order matches the
  * input.
  *
- * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @throws {AggregateError} When `stopOnError` is false and at least one mapper fails.
  */
@@ -26,6 +26,7 @@ export async function flatMapAsync<Item, Result>(
 ): Promise<Result[]> {
     const { items, work } = prepareAsyncWork<Item>({
         functionName: "flatMapAsync",
+        input: flatMapAsyncArguments,
         array: flatMapAsyncArguments?.array,
         workerName: "mapper",
         worker: flatMapAsyncArguments?.mapper,

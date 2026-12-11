@@ -16,7 +16,7 @@ import {
  * `signal.reason`. `stopOnError` defaults to true, so the first mapper
  * failure rejects the promise with that failure.
  *
- * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @throws {AggregateError} When `stopOnError` is false and at least one mapper fails.
  */
@@ -25,6 +25,7 @@ export async function mapAsync<Item, Result>(
 ): Promise<Result[]> {
     const { items, work } = prepareAsyncWork<Item>({
         functionName: "mapAsync",
+        input: mapAsyncArguments,
         array: mapAsyncArguments?.array,
         workerName: "mapper",
         worker: mapAsyncArguments?.mapper,

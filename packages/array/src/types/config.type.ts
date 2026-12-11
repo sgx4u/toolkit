@@ -10,28 +10,35 @@ import type { EqualsType } from "./equals.type.js";
 export type ArrayConfigType = {
     /**
      * Equality used by unique, set, search, diff, and toggle functions.
+     * `diffArraysByKey` does not read it, because its `equals` decides whether
+     * two items with the same key changed.
      * @defaultValue SameValueZero
      */
     equals?: EqualsType<unknown>;
     /**
-     * BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and
-     * `createComparator`.
+     * BCP 47 language tag or list, used by the sort functions and the
+     * sorted-search functions (`binarySearch`, `insertSorted`, ...).
      * @defaultValue the runtime locale
      */
     locale?: string | readonly string[];
     /**
      * When true, string keys that contain numbers are compared as numbers
-     * (`"item2"` before `"item10"`).
+     * (`"item2"` before `"item10"`). Used by the same functions as `locale`,
+     * except `sortNatural`, which always compares numbers in strings as
+     * numbers.
      * @defaultValue false
      */
     numeric?: boolean;
     /**
-     * Collator sensitivity for locale-aware sorts.
+     * Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`,
+     * `isSorted`, and the sorted-search functions.
      * @defaultValue "variant"
      */
     sensitivity?: "base" | "accent" | "case" | "variant";
     /**
-     * Where nullish sort keys, and `NaN` keys, go.
+     * Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`,
+     * `sortNatural`, `createComparator`, `isSorted`, and the sorted-search
+     * functions.
      * @defaultValue "last"
      */
     nulls?: "first" | "last";

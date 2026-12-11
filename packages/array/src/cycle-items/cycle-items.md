@@ -47,8 +47,8 @@ cycleItems({ array: [1], count: 0 });
 
 ## Edge cases
 
-An empty array returns `[]` for any valid `count`, including a count greater than `0`. A non-array `array` returns `undefined`. This is one of the two phase-8 functions that can return `undefined`.
+An empty array returns `[]` for any valid `count`, including a count greater than `0`. A non-array `array` returns `undefined`.
 
 Takes `count` items, wrapping back to the start, and returns a new array. The input is not mutated.
 
-`null`, a string, or another non-object returns `undefined`. A non-array `array` returns `undefined` when `count` is a valid integer. That includes `{}`, a typed array, a `Set`, and a generator passed as `array`. `{}` throws `TypeError` because `count` is missing. The check runs before `array` is read. A negative, fractional, or non-finite `count` throws `RangeError`, even when `array` is invalid. `count` of `0`, or an empty array with any valid `count`, returns a new `[]`. A hole becomes `undefined`. Item references are preserved. The input is not mutated.
+`null`, a string, or another non-object returns `undefined`. A non-array `array` returns `undefined` when `count` is a valid integer. That includes `{}`, a typed array, a `Set`, and a generator passed as `array`. `{}` throws `TypeError` because `count` is missing. The check runs before `array` is read. A negative, fractional, or non-finite `count` throws `RangeError`, even when `array` is invalid. `count` of `0`, or an empty array with any valid `count`, returns a new `[]`. The whole result is built at once, so a result of more than 1,000,000 items throws `RangeError` before anything is built. A hole becomes `undefined`. Item references are preserved. The input is not mutated.

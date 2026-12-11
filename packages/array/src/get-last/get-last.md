@@ -52,6 +52,6 @@ getLast({ array: [1, 0], defaultValue: 5 });
 
 Pass a bare array, or `{ array, defaultValue }`. An empty array returns `defaultValue` when that property is present, including `0` and `false`. When the property is absent, an empty array returns `undefined`. A hole in the last position is an item, so it returns `undefined` instead of `defaultValue`. The array is not mutated.
 
-When `[]`, `{ array: [] }`, the result is `undefined`. When `{ array: [], defaultValue: 0 }`, the result is `0`. When `{ array: [], defaultValue: false }`, the result is `false`. When a hole in the last position, the result is `undefined`, not `defaultValue`. When `[1]`, the result is `1`. When `null`, `{}`, `"text"`, the result is `undefined`. When `new Uint8Array([1])`, `new Set([1])`, a generator, the result is `undefined`.
+For `[]` or `{ array: [] }`, the result is `undefined`. For `{ array: [], defaultValue: 0 }`, the result is `0`. For `{ array: [], defaultValue: false }`, the result is `false`. For a hole in the last position, the result is `undefined`, not `defaultValue`. For `[1]`, the result is `1`. For `null`, `{}`, or `"text"`, the result is `undefined`. For `new Uint8Array([1])`, `new Set([1])`, or a generator, the result is `undefined`.
 
 The function does not throw.

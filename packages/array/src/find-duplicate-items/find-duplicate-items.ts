@@ -5,7 +5,7 @@ import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
@@ -29,9 +29,14 @@ type ItemCountType<Item> = {
  * occurrences. `by` wins over `equals` and compares keys with SameValueZero.
  * The stored value is the original item.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The first copy of each duplicate, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
+export function findDuplicateItems<Item>(
+    array: readonly Item[],
+): Item[] | undefined;
 export function findDuplicateItems<Item>(
     findDuplicateItemsArguments: FindDuplicateItemsArgumentsType<Item>,
 ): Item[] | undefined;
@@ -41,7 +46,7 @@ export function findDuplicateItems(
 export function findDuplicateItems(
     findDuplicateItemsArguments: unknown,
 ): unknown[] | undefined {
-    const resolved = readArgumentRecord<
+    const resolved = readArrayArguments<
         FindDuplicateItemsArgumentsType<unknown>
     >(findDuplicateItemsArguments);
     if (resolved === undefined) return undefined;

@@ -111,7 +111,6 @@ export function searchKeyReader<Item>(
     return (item: Item) => read(item, 0, [item]);
 }
 
-/** A collator and null placement for search and natural sort of one key. */
 /** Compares two items at known indexes. */
 export function comparePreparedItems<Item>({
     left,
@@ -142,6 +141,7 @@ export function comparePreparedItems<Item>({
     return 0;
 }
 
+/** A collator and null placement for search and natural sort of one key. */
 export function searchComparison({
     functionName,
     defaults,
@@ -310,6 +310,23 @@ export function compareSortKeys({
 }
 
 /**
+ * Copies the sort options a call set, leaving out the ones it omitted, so
+ * `assertSortDefaults` and the defaults below see only real choices.
+ */
+export function sortDefaultsFrom(source: SortDefaultsType): SortDefaultsType {
+    const defaults: SortDefaultsType = {};
+    if (source.direction !== undefined) defaults.direction = source.direction;
+    if (source.locale !== undefined) defaults.locale = source.locale;
+    if (source.numeric !== undefined) defaults.numeric = source.numeric;
+    if (source.sensitivity !== undefined) {
+        defaults.sensitivity = source.sensitivity;
+    }
+    if (source.nulls !== undefined) defaults.nulls = source.nulls;
+
+    return defaults;
+}
+
+/**
  * Validates call-level sort options and returns them unchanged when valid.
  *
  * @throws {@link RangeError} When a named option is not one of the allowed values.
@@ -406,23 +423,28 @@ function resolveKeyLocale({
 /**
  * Whether a sort key has no order of its own.
  *
- * `null`, `undefined`, and `NaN` use the `nulls` placement. `NaN` is
- * included because it does not compare as less than or greater than any
- * number.
+ * `null`, `undefined`, `NaN`, and an invalid `Date` use the `nulls`
+ * placement. `NaN` and an invalid date are included because they do not
+ * compare as less than or greater than any other value.
  */
 function isUnorderedKey(value: unknown): boolean {
     return (
         value === null ||
         value === undefined ||
-        (typeof value === "number" && Number.isNaN(value))
+        (typeof value === "number" && Number.isNaN(value)) ||
+        Number.isNaN(readDateTime(value))
     );
 }
 
 /**
  * Compares two keys that are already known to be ordered.
  *
- * Numbers and bigints use numeric order. Booleans use `false` then `true`.
- * Everything else is compared as text through `collator`.
+ * Keys of different kinds order by kind first: numbers and bigints, then
+ * dates, then booleans, then everything else. Without that step a number
+ * and a string would compare as text while two numbers compare by value,
+ * and three such keys could form a cycle. Numbers and bigints compare by
+ * value with each other, dates by time, and booleans `false` then
+ * `true`. Everything else is compared as text through `collator`.
  */
 function compareOrdered({
     left,
@@ -433,29 +455,66 @@ function compareOrdered({
     right: unknown;
     collator: Intl.Collator;
 }): -1 | 0 | 1 {
-    if (typeof left === "number" && typeof right === "number") {
-        if (left < right) return -1;
-        if (left > right) return 1;
+    const leftKind = keyKind(left);
+    const rightKind = keyKind(right);
+    if (leftKind !== rightKind) return leftKind < rightKind ? -1 : 1;
+
+    if (leftKind === "text") {
+        const result = collator.compare(String(left), String(right));
+        if (result < 0) return -1;
+        if (result > 0) return 1;
 
         return 0;
     }
 
-    if (typeof left === "bigint" && typeof right === "bigint") {
-        if (left < right) return -1;
-        if (left > right) return 1;
-
-        return 0;
-    }
-
-    if (typeof left === "boolean" && typeof right === "boolean") {
-        if (left === right) return 0;
-
-        return left ? 1 : -1;
-    }
-
-    const result = collator.compare(String(left), String(right));
-    if (result < 0) return -1;
-    if (result > 0) return 1;
+    const leftValue = orderedValue(left);
+    const rightValue = orderedValue(right);
+    if (leftValue < rightValue) return -1;
+    if (leftValue > rightValue) return 1;
 
     return 0;
+}
+
+/**
+ * The kind a key is ordered within. The letters sort in kind order.
+ */
+function keyKind(value: unknown): "a-number" | "b-date" | "c-boolean" | "text" {
+    if (typeof value === "number" || typeof value === "bigint") {
+        return "a-number";
+    }
+
+    if (readDateTime(value) !== undefined) return "b-date";
+    if (typeof value === "boolean") return "c-boolean";
+
+    return "text";
+}
+
+/**
+ * The value `<` compares for a number, bigint, date, or boolean key.
+ * A number and a bigint compare by value without conversion.
+ */
+function orderedValue(value: unknown): number | bigint {
+    if (typeof value === "boolean") return value ? 1 : 0;
+
+    return readDateTime(value) ?? (value as number | bigint);
+}
+
+/**
+ * Reads a date's time through the internal slot, not `instanceof`, so a
+ * `Date` from another realm (an iframe or `node:vm`) is still a date, and
+ * an object that only inherits from `Date.prototype` is not. The tag check
+ * skips the throw for ordinary objects; a forged tag still fails `getTime`.
+ *
+ * @returns The time, `NaN` for an invalid date, or `undefined` for a value that is not a date.
+ */
+function readDateTime(value: unknown): number | undefined {
+    if (Object.prototype.toString.call(value) !== "[object Date]") {
+        return undefined;
+    }
+
+    try {
+        return Date.prototype.getTime.call(value);
+    } catch {
+        return undefined;
+    }
 }

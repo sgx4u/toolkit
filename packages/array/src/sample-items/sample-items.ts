@@ -20,8 +20,8 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
  * not an array, returns `undefined`.
  *
  * @returns A new array of `count` items, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `count` is not a number, or when `random` is present and is not a function.
- * @throws {@link RangeError} When `count` is not a finite integer greater than or equal to 0, when `count` is greater than the array length, when `seed` is not finite, or when `random` returns a number outside `[0, 1)`.
+ * @throws {@link TypeError} When `count` is not a number, when `seed` is not a number, or when `random` is present and is not a function.
+ * @throws {@link RangeError} When `count` is not a finite integer greater than or equal to 0, when `count` is greater than the array length, when `seed` is not finite, or when `random` returns a value outside `[0, 1)`, `NaN` included.
  */
 export function sampleItems<Item>(
     sampleItemsArguments: SampleItemsArgumentsType<Item>,

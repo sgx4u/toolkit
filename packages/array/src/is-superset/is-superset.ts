@@ -9,9 +9,10 @@ import {
 /**
  * Reports whether `array` contains every item of `of`.
  *
- * An empty `of` is contained by any array, including an empty one.
- * Multiplicity is ignored. The function never throws. A non-array, or an
- * `equals` that is not a function, returns `false`.
+ * An empty `of` is contained by any array, including an empty one. Multiplicity
+ * is ignored. Bad input never throws. An error thrown by your own `equals`
+ * propagates. A non-array, or an `equals` that is not a function, returns
+ * `false`.
  */
 export function isSuperset<Item>(
     isSupersetArguments: IsSupersetArgumentsType<Item>,

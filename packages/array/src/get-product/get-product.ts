@@ -3,7 +3,7 @@ import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -12,16 +12,19 @@ import {
  * An empty array returns `1`. A value that is not an arguments object, or whose
  * `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The product, `1` for an empty array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
+export function getProduct<Item>(array: readonly Item[]): number | undefined;
 export function getProduct<Item>(
     getProductArguments: GetProductArgumentsType<Item>,
 ): number | undefined;
 export function getProduct(input: unknown): number | undefined;
 export function getProduct(input: unknown): number | undefined {
     const getProductArguments =
-        readArgumentRecord<GetProductArgumentsType<unknown>>(input);
+        readArrayArguments<GetProductArgumentsType<unknown>>(input);
     if (getProductArguments === undefined) return undefined;
 
     const array = readArray(getProductArguments.array);

@@ -59,6 +59,6 @@ A page past the end has `items: []` and still reports that metadata.
 
 `page` is 1-based.
 
-When `array` is not an array, the result is `undefined`. When empty source, the result is `pageCount` is `0`, `items` is `[]`, both neighbour flags are false. When page past the end, the result is `items` is `[]`. Metadata stays accurate. When `pageSize` is `1`, the result is One item per page, except a short last page. When `page` is less than 1, the function throws `RangeError`. When `page` is not a finite integer, the function throws `TypeError` or `RangeError`. When `pageSize` is not a positive integer, the function throws `TypeError` or `RangeError`. When a sparse hole, the result is the hole is an `undefined` element in a dense `items` array.
+When `array` is not an array, the result is `undefined`. For an empty source, `pageCount` is `0`, `items` is `[]`, and both neighbour flags are false. When `page` is past the end, `items` is `[]`. Metadata stays accurate. When `pageSize` is `1`, each page holds one item. When `page` is less than 1, the function throws `RangeError`. When `page` is not a finite integer, the function throws `TypeError` or `RangeError`. When `pageSize` is not a positive integer, the function throws `TypeError` or `RangeError`. A sparse hole is an `undefined` element in a dense `items` array.
 
 `items` is a new array. The input is not mutated.

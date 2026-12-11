@@ -9,6 +9,7 @@ import {
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
 import { resolveRandom } from "../utils/random.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Draws items with probability proportional to their weight.
@@ -20,14 +21,15 @@ import { resolveRandom } from "../utils/random.util.js";
  *
  * Without replacement, a drawn item's weight becomes 0 so it cannot be
  * drawn again. `count` may not exceed the number of items with a positive
- * weight. With replacement, weights stay and the same item can repeat.
+ * weight. With replacement, weights stay, the same item can repeat, and a
+ * `count` above 1,000,000 throws.
  *
  * The input array is not mutated. A value that is not an arguments object, or
  * whose `array` is not an array, returns `undefined`.
  *
  * @returns A new array of `count` items, or `undefined` when there is no positive weight or `array` is not an array.
- * @throws {@link TypeError} When `weight` is not a property key or a function, when `count` is not a number, when `replacement` is not a boolean, or when `random` is present and is not a function.
- * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, or when `random` returns a number outside `[0, 1)`.
+ * @throws {@link TypeError} When `weight` is not a property key or a function, when `count` is not a number, when `replacement` is not a boolean, when `seed` is not a number, or when `random` is present and is not a function.
+ * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, when `random` returns a value outside `[0, 1)`, `NaN` included, or when `count` is above 1,000,000 and `replacement` is true.
  */
 export function sampleWeighted<Item>(
     sampleWeightedArguments: SampleWeightedArgumentsType<Item>,
@@ -85,6 +87,15 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
         });
     }
 
+    // Without replacement, `count` is already bounded by the weights above.
+    // Checked last, so the documented `undefined` and weight errors win.
+    assertResultCount({
+        functionName: "sampleWeighted",
+        name: "count",
+        received: count,
+        count: replacement ? count : 0,
+        results: "items",
+    });
     return drawWeighted({ array, weights, count, replacement, random });
 }
 
@@ -149,7 +160,18 @@ function countPositive(weights: readonly number[]): number {
 }
 
 /**
- * @param replacement - When true, weights are left unchanged.
+ * Keeps the weights in a Fenwick tree, so each draw and each removal costs
+ * O(log n) instead of a walk over every weight. A draw picks the first item
+ * whose running total passes `random() * total`.
+ *
+ * Tree nodes add weights of very different sizes, and `1e20 + 1` is `1e20`,
+ * so removing a huge weight can erase the small ones that shared its nodes.
+ * When a removal shrinks the total below `2^-20` of the total at the last
+ * build, the tree is rebuilt from the remaining weights, which bounds that
+ * loss to about `2^-33` of the total. Even weights never trigger a rebuild.
+ *
+ * @param weights - Finite weights. At least `count` are greater than 0 when
+ * `replacement` is false. Drawn items are set to 0 in place.
  * @param random - A source of numbers in `[0, 1)`.
  * @returns The drawn items, in draw order.
  */
@@ -166,12 +188,36 @@ function drawWeighted<Item>({
     replacement: boolean;
     random: () => number;
 }): Item[] {
+    const length = weights.length;
+    let topStep = 1;
+    while (topStep * 2 <= length) topStep *= 2;
+
+    let built = buildTree(weights);
     const result: Item[] = [];
     for (let draw = 0; draw < count; draw += 1) {
-        const index = pickWeightedIndex({ weights, random });
+        const total = prefixTotal({ tree: built.tree, position: length });
+        const index = positiveIndexNear({
+            weights,
+            index: findPosition({
+                tree: built.tree,
+                topStep,
+                target: random() * total,
+            }),
+        });
         result.push(array[index] as Item);
-        if (!replacement) {
-            weights[index] = 0;
+        if (replacement) continue;
+
+        const removed = -(weights[index] as number) * built.scale;
+        for (
+            let position = index + 1;
+            position <= length;
+            position += position & -position
+        ) {
+            built.tree[position] = (built.tree[position] as number) + removed;
+        }
+        weights[index] = 0;
+        if (total + removed < built.total * 2 ** -20) {
+            built = buildTree(weights);
         }
     }
 
@@ -179,35 +225,105 @@ function drawWeighted<Item>({
 }
 
 /**
- * Picks an index with probability proportional to its current weight.
+ * Finite weights can still add up to `Infinity`. In that case every weight
+ * is divided by the largest one first, so every sum stays finite.
  *
- * @param weights - Finite weights. At least one is greater than 0.
- * @param random - A source of numbers in `[0, 1)`.
+ * @param weights - Finite weights greater than or equal to 0.
+ * @returns The tree, the scale applied to each weight, and the scaled total.
  */
-function pickWeightedIndex({
-    weights,
-    random,
-}: {
-    weights: readonly number[];
-    random: () => number;
-}): number {
+function buildTree(weights: readonly number[]): {
+    tree: Float64Array;
+    scale: number;
+    total: number;
+} {
+    const length = weights.length;
     let total = 0;
+    let largest = 0;
     for (const weight of weights) {
         total += weight;
+        if (weight > largest) largest = weight;
     }
 
-    const target = random() * total;
-    let cumulative = 0;
-    let lastPositive = 0;
-    for (let index = 0; index < weights.length; index += 1) {
-        const weight = weights[index] as number;
-        if (weight <= 0) {
-            continue;
+    const scale = Number.isFinite(total) ? 1 : 1 / largest;
+    // tree[position] sums the scaled weights of the 1-based positions
+    // (position - lowest set bit of position, position].
+    const tree = new Float64Array(length + 1);
+    for (let position = 1; position <= length; position += 1) {
+        tree[position] =
+            (tree[position] as number) +
+            (weights[position - 1] as number) * scale;
+        const parent = position + (position & -position);
+        if (parent <= length) {
+            tree[parent] =
+                (tree[parent] as number) + (tree[position] as number);
         }
-        lastPositive = index;
-        cumulative += weight;
-        if (cumulative > target) return index;
     }
 
-    return lastPositive;
+    return { tree, scale, total: prefixTotal({ tree, position: length }) };
+}
+
+/**
+ * @returns The sum of the scaled weights at 1-based positions 1 through `position`.
+ */
+function prefixTotal({
+    tree,
+    position,
+}: {
+    tree: Float64Array;
+    position: number;
+}): number {
+    let sum = 0;
+    for (; position > 0; position -= position & -position) {
+        sum += tree[position] as number;
+    }
+
+    return sum;
+}
+
+/**
+ * @param topStep - The largest power of 2 that is at most the tree length.
+ * @returns The 0-based index of the first item whose running total is greater than `target`.
+ */
+function findPosition({
+    tree,
+    topStep,
+    target,
+}: {
+    tree: Float64Array;
+    topStep: number;
+    target: number;
+}): number {
+    let position = 0;
+    let remaining = target;
+    for (let step = topStep; step > 0; step = Math.floor(step / 2)) {
+        const next = position + step;
+        if (next < tree.length && (tree[next] as number) <= remaining) {
+            position = next;
+            remaining -= tree[next] as number;
+        }
+    }
+
+    return position;
+}
+
+/**
+ * Rounding in the tree, or a weight too small to survive scaling, can land
+ * the search past the end or on an item with no weight left. The last item
+ * that still has weight is drawn instead.
+ *
+ * @param weights - At least one is greater than 0.
+ */
+function positiveIndexNear({
+    weights,
+    index,
+}: {
+    weights: readonly number[];
+    index: number;
+}): number {
+    if ((weights[index] ?? 0) > 0) return index;
+
+    let last = weights.length - 1;
+    while ((weights[last] as number) <= 0) last -= 1;
+
+    return last;
 }

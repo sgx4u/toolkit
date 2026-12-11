@@ -31,9 +31,9 @@ export function getFirst<Item>(
     getFirstArguments: GetFirstArgumentsType<Item>,
 ): Item | undefined;
 export function getFirst(
-    input:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    input: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getFirst(input: object): unknown;
 export function getFirst(input: unknown): unknown {
     const getFirstArguments =
         readArrayArguments<GetFirstArgumentsType<unknown>>(input);

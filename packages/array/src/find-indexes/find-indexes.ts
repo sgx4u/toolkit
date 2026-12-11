@@ -23,8 +23,9 @@ export function findIndexes<Item>(
 ): number[] | undefined;
 export function findIndexes(
     findIndexesArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function findIndexes(findIndexesArguments: object): number[] | undefined;
 export function findIndexes(
     findIndexesArguments: unknown,
 ): number[] | undefined {

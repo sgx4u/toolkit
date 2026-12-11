@@ -52,6 +52,6 @@ getPageItems({ array: ["a"], page: 3, pageSize: 1 });
 
 Returns only the items on one page. `page` is 1-based. A page past the end returns `[]` when the array is valid, not `undefined`.
 
-When `array` is not an array, the result is `undefined`. When page past the end, or an empty source, the result is `[]`. When `page` is less than 1, the function throws `RangeError`. When `page` is not a finite integer, the function throws `TypeError` or `RangeError`. When `pageSize` is not a positive integer, the function throws `TypeError` or `RangeError`. When a sparse hole, the result is the hole is `undefined` in a dense array.
+When `array` is not an array, the result is `undefined`. When `page` is past the end, or an empty source, the result is `[]`. When `page` is less than 1, the function throws `RangeError`. When `page` is not a finite integer, the function throws `TypeError` or `RangeError`. When `pageSize` is not a positive integer, the function throws `TypeError` or `RangeError`. A sparse hole is `undefined` in a dense array.
 
 The result is a new array. The input is not mutated.

@@ -1,9 +1,10 @@
 /**
  * Sets an own enumerable property on `target`.
  *
- * Bracket assignment uses the inherited `__proto__` setter. That setter
- * replaces the prototype and does not store the key, so a group or count
- * named `__proto__` would be missing from the result.
+ * On an ordinary object, such as the result of `zipToObject`, bracket
+ * assignment uses the inherited `__proto__` setter. That setter replaces the
+ * prototype and does not store the key. A null-prototype record has no such
+ * setter, but the define path is harmless there.
  */
 export function assignOwnProperty({
     target,

@@ -43,6 +43,6 @@ The product of `n` arrays whose lengths are `a`, `b`, and so on has `a * b * ...
 
 The last array varies fastest. Each tuple is a new array.
 
-When `arrays` is `[]`, the result is `[]`. When any input array is empty, the result is `[]`. When `arrays` is not an array, or a slot is not an array, the result is `undefined`.
+When `arrays` is `[]`, the result is `[]`. When any input array is empty, the result is `[]`. When `arrays` is not an array, or a slot is not an array, the result is `undefined`. The whole result is built at once, so a product of more than 1,000,000 tuples, or of more than 10,000,000 items across them, throws `RangeError` before anything is built.
 
 The inputs are not mutated.

@@ -11,6 +11,7 @@ import { flattenTree } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function flattenTree<Item>(array: readonly Item[]): Item[] | undefined;
 function flattenTree<Item>(
     flattenTreeArguments: FlattenTreeArgumentsType<Item>,
 ): Item[] | undefined;
@@ -23,7 +24,7 @@ function flattenTree<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Roots of the forest.
+- **Meaning:** Roots of the forest. A bare array is the same as `{ array }`.
 
 ### `childrenKey`
 

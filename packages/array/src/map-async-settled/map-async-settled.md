@@ -46,7 +46,7 @@ A fulfilled outcome is `{ status: "fulfilled", value }`. A rejected outcome is `
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. An abort still rejects the promise.
+- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. An abort still rejects the promise. A value that is not an `AbortSignal` rejects with `TypeError`.
 
 ### `stopOnError`
 
@@ -79,6 +79,6 @@ The promise still rejects when `array` is not an array, when `mapper` is not a f
 
 Maps every item and returns a settled outcome for each one, in input order. A mapper failure becomes `{ status: "rejected", reason }`. It does not reject the returned promise.
 
-When a mapper throws, the result is That slot is `{ status: "rejected", reason }` and the promise still resolves. When `array` is not an array, the result is Rejects with `TypeError`. When `mapper` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `signal` is already aborted, or aborts before every item settles, the result is Rejects with `signal.reason`. When an empty array, the result is Resolves to `[]`.
+When a mapper throws, that slot is `{ status: "rejected", reason }` and the promise still resolves. When `array` is not an array, the promise rejects with `TypeError`. When `mapper` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. For an empty array, the promise resolves to `[]`.
 
 The input array is not mutated. The result is a new array.

@@ -55,6 +55,6 @@ createWindows({ array: [1, 2, 3, 4], size: 3, step: 2 });
 
 ## Edge cases
 
-Copies windows that start at `0`, `step`, `2 * step`, and so on. `step` defaults to `1`. `partial` defaults to `true`, so a window that runs into the end of the array is kept. Set `partial` to `false` to drop a window shorter than `size`.
+Copies windows that start at `0`, `step`, `2 * step`, and so on. `step` defaults to `1` when omitted; an explicit `null` throws `TypeError`. `partial` defaults to `true`, so a window that runs into the end of the array is kept. Set `partial` to `false` to drop a window shorter than `size`.
 
-A non-object returns `undefined`. A non-array `array` returns `undefined` when `size` and `step` are valid. `size` and `step` are checked before `array`. `0`, a fraction, and a non-number throw. An empty array returns `[]`. A window that would be the whole array is still a new array. Holes are copied as `undefined`. The input is not mutated. Throws `TypeError` when `size` or `step` is not a number. Throws `RangeError` when `size` or `step` is not a positive finite integer.
+A non-object returns `undefined`. A non-array `array` returns `undefined` when `size` and `step` are valid. `size`, `step`, and `partial` are checked before `array`. `0`, a fraction, and a non-number throw. An empty array returns `[]`. A window that would be the whole array is still a new array. Holes are copied as `undefined`. The input is not mutated. Throws `TypeError` when `size` or `step` is not a number, or when `partial` is present and is not a boolean. Throws `RangeError` when `size` or `step` is not a positive finite integer.

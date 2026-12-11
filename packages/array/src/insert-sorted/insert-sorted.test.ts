@@ -85,4 +85,23 @@ describe("insertSorted", () => {
             }),
         ).toThrow(TypeError);
     });
+
+    it("keeps a descending, nulls-first array in that order", () => {
+        expect(
+            insertSorted({
+                array: [null, 5, 1],
+                value: 3,
+                direction: "descending",
+                nulls: "first",
+            }),
+        ).toEqual([null, 5, 3, 1]);
+        expect(
+            insertSorted({
+                array: ["a", "c"],
+                value: "B",
+                sensitivity: "base",
+                locale: "en",
+            }),
+        ).toEqual(["a", "B", "c"]);
+    });
 });

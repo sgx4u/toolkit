@@ -110,4 +110,32 @@ describe("createWindows", () => {
             createWindows({ array: "text" as never, size: 0 }),
         ).toThrow(RangeError);
     });
+
+    it("throws TypeError when partial is present and is not a boolean", () => {
+        expect(() =>
+            createWindows({
+                array: [1, 2, 3],
+                size: 2,
+                step: 2,
+                partial: "no" as never,
+            }),
+        ).toThrow(
+            'createWindows: expected "partial" to be a boolean, but received "no".',
+        );
+        expect(() =>
+            createWindows({
+                array: "not an array" as never,
+                size: 2,
+                partial: 0 as never,
+            }),
+        ).toThrow(
+            'createWindows: expected "partial" to be a boolean, but received 0.',
+        );
+    });
+
+    it("rejects a null step instead of using the default", () => {
+        expect(() =>
+            createWindows({ array: [1, 2, 3], size: 2, step: null as never }),
+        ).toThrow(TypeError);
+    });
 });

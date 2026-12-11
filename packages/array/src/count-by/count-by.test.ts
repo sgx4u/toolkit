@@ -20,7 +20,7 @@ describe("countBy", () => {
             by: (item: string) => item,
         });
 
-        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(Object.getPrototypeOf(result)).toBeNull();
         expect(
             Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
         ).toBe(2);
@@ -108,5 +108,18 @@ describe("countBy with a symbol key", () => {
         expect(countBy({ array: [1, 2], by: () => Symbol("tag") })).toEqual({
             "Symbol(tag)": 2,
         });
+    });
+
+    it("returns a null-prototype record that stores __proto__ as an own key", () => {
+        const counts = countBy({
+            array: ["__proto__", "__proto__", "a"],
+            by: (value) => value,
+        });
+
+        expect(Object.getPrototypeOf(counts)).toBeNull();
+        expect(Object.keys(counts ?? {})).toEqual(["__proto__", "a"]);
+        expect(counts?.["__proto__"]).toBe(2);
+        expect(counts?.["constructor"]).toBeUndefined();
+        expect("hasOwnProperty" in (counts ?? {})).toBe(false);
     });
 });

@@ -12,10 +12,11 @@ export type GetVarianceArgumentsType<Item> = {
      */
     by?: IterateeType<Item, number>;
     /**
-     * When true, divide by `n - 1` (sample variance).
+     * When true or omitted, divide by `n - 1` (sample variance), as
+     * `@sgx4u/number` does.
      *
-     * When false or omitted, divide by `n` (population variance).
-     * @defaultValue false
+     * When false, divide by `n` (population variance).
+     * @defaultValue true
      */
     sample?: boolean;
 };

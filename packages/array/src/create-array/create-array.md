@@ -21,35 +21,35 @@ function createArray(config?: ArrayConfigType): ArrayToolkitType;
 - **Type:** `EqualsType<unknown>`
 - **Required:** no
 - **Default:** SameValueZero
-- **Meaning:** Equality used by unique, set, search, diff, and toggle functions.
+- **Meaning:** Equality used by unique, set, search, diff, and toggle functions. `diffArraysByKey` does not read it, because its `equals` decides whether two items with the same key changed.
 
 ### `locale`
 
 - **Type:** `string | readonly string[]`
 - **Required:** no
 - **Default:** The runtime locale.
-- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and `createComparator`.
+- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, `createComparator`, and `isSorted`, and by `binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, and `mergeSorted`.
 
 ### `numeric`
 
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`).
+- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`). Used by the same functions as `locale`, except `sortNatural`, which always compares numbers in strings as numbers.
 
 ### `sensitivity`
 
 - **Type:** `"base" | "accent" | "case" | "variant"`
 - **Required:** no
 - **Default:** `"variant"`
-- **Meaning:** Collator sensitivity for locale-aware sorts.
+- **Meaning:** Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`).
 
 ### `nulls`
 
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where nullish sort keys, and `NaN` keys, go.
+- **Meaning:** Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`).
 
 ### `random`
 
@@ -83,6 +83,6 @@ A per-call value replaces the bound one. A per-call `seed` wins over a bound `ra
 
 Returns a frozen object of every root function, with shared defaults bound in. There is no global default. Two instances do not affect each other or the standalone functions.
 
-`createArray()` uses the built-in defaults. When `createArray({ concurrency: 0 })`, the function throws `RangeError`. When `createArray({ random: 1 })`, the function throws `TypeError`. When `createArray(null)`, the function throws `TypeError`.
+`createArray()` uses the built-in defaults. For `createArray({ concurrency: 0 })`, the function throws `RangeError`. For `createArray({ random: 1 })`, the function throws `TypeError`. For `createArray(null)`, the function throws `TypeError`.
 
 The returned object is frozen. It is not an array, and it does not include `createArray`.

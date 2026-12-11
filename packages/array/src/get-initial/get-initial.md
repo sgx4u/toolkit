@@ -40,6 +40,6 @@ getInitial("text");
 
 Returns every item except the last, in a new dense array. An empty array and a one-item array return a new empty array. A non-array returns `undefined`. Holes become `undefined`. The input is not mutated.
 
-When `[]`, `[1]`, the result is a new `[]`. When `[1, 2, 3]`, the result is `[1, 2]`, a new array. When a sparse array, the result is holes become `undefined`. When `null`, `{}`, `"text"`, the result is `undefined`. When `new Uint8Array([1])`, `new Set([1])`, a generator, the result is `undefined`.
+For `[]` or `[1]`, the result is a new `[]`. For `[1, 2, 3]`, the result is `[1, 2]`, a new array. In a sparse array, holes become `undefined`. For `null`, `{}`, or `"text"`, the result is `undefined`. For `new Uint8Array([1])`, `new Set([1])`, or a generator, the result is `undefined`.
 
 The result is never the input array. Object items are copied by reference.

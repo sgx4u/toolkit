@@ -5,10 +5,10 @@ import {
     compareSortKeys,
     searchComparison,
     searchKeyReader,
-    type SortDefaultsType,
+    sortDefaultsFrom,
 } from "./sort.util.js";
 
-/** The pieces of one ascending search over a sorted array. */
+/** The pieces of one search over a sorted array, in the array's sort order. */
 export type SortedSearchPlanType<Item> = {
     array: readonly Item[];
     value: Item;
@@ -25,6 +25,9 @@ type SortedSearchArgumentsType<Item> = {
     by?: IterateeType<Item>;
     locale?: string | readonly string[];
     numeric?: boolean;
+    direction?: DirectionType;
+    sensitivity?: "base" | "accent" | "case" | "variant";
+    nulls?: "first" | "last";
 };
 
 /**
@@ -32,7 +35,7 @@ type SortedSearchArgumentsType<Item> = {
  *
  * @returns A search plan, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` or `numeric` has the wrong type.
- * @throws {@link RangeError} When `locale` is invalid.
+ * @throws {@link RangeError} When `locale` is invalid, or `direction`, `nulls`, or `sensitivity` is not an allowed value.
  */
 export function readSortedSearch<Item>(
     searchArguments: unknown,
@@ -83,19 +86,6 @@ export function bisectLeft<Item>(plan: SortedSearchPlanType<Item>): number {
  */
 export function bisectRight<Item>(plan: SortedSearchPlanType<Item>): number {
     return bisect({ plan, isBefore: (comparison) => comparison <= 0 });
-}
-
-/** Copies defined search options. Direction stays ascending. */
-function sortDefaultsFrom(source: {
-    locale?: string | readonly string[];
-    numeric?: boolean;
-}): SortDefaultsType {
-    const defaults: SortDefaultsType = {};
-
-    if (source.locale !== undefined) defaults.locale = source.locale;
-    if (source.numeric !== undefined) defaults.numeric = source.numeric;
-
-    return defaults;
 }
 
 /**

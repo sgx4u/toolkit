@@ -1,6 +1,7 @@
 import type { CycleItemsArgumentsType } from "./cycle-items.type.js";
 import { readItem } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -11,19 +12,21 @@ import {
  *
  * An empty array returns `[]` for any valid `count`, including a count
  * greater than `0`. `count` is checked when the argument is an arguments
- * object, before `array` is read. A non-array `array` returns `undefined`.
+ * object, before `array` is read. A result of more than 1,000,000 items
+ * throws. A non-array `array` returns `undefined`.
  * A non-object argument returns `undefined`. The input is not mutated.
  *
  * @throws {@link TypeError} When `count` is not a number.
- * @throws {@link RangeError} When `count` is negative, fractional, or not finite.
+ * @throws {@link RangeError} When `count` is negative, fractional, or not finite, or when the result would have more than 1,000,000 items.
  */
 export function cycleItems<Item>(
     cycleItemsArguments: CycleItemsArgumentsType<Item>,
 ): Item[] | undefined;
 export function cycleItems(
     cycleItemsArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function cycleItems(cycleItemsArguments: object): unknown[] | undefined;
 export function cycleItems(
     cycleItemsArguments: unknown,
 ): unknown[] | undefined {
@@ -41,6 +44,13 @@ export function cycleItems(
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
 
+    assertResultCount({
+        functionName: "cycleItems",
+        name: "count",
+        received: count,
+        count: array.length === 0 ? 0 : count,
+        results: "items",
+    });
     return takeCycled({ array, count });
 }
 

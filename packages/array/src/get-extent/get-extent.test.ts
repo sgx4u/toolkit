@@ -76,4 +76,9 @@ describe("getExtent by iteratee across several items", () => {
             getExtent({ array: [{ n: 3 }, { n: 1 }, { n: 9 }], by: "n" }),
         ).toEqual({ min: { n: 1 }, max: { n: 9 } });
     });
+
+    it("accepts a bare array, as getMin and getMax do", () => {
+        expect(getExtent([2, 1, 3, 1])).toEqual({ min: 1, max: 3 });
+        expect(getExtent([])).toBeUndefined();
+    });
 });

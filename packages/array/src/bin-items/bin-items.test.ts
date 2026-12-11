@@ -138,4 +138,105 @@ describe("binItems validation and edge cases", () => {
         });
         expect(bins?.[0]?.items).toEqual([0.9999999999999999]);
     });
+
+    function expectItemsWithinTheirBins(
+        bins: ReturnType<typeof binItems<number>>,
+    ): void {
+        const list = bins ?? [];
+        list.forEach((bin, index) => {
+            const isLast = index === list.length - 1;
+            for (const item of bin.items) {
+                expect(item).toBeGreaterThanOrEqual(bin.start);
+                if (isLast) {
+                    expect(item).toBeLessThanOrEqual(bin.end);
+                } else {
+                    expect(item).toBeLessThan(bin.end);
+                }
+            }
+        });
+    }
+
+    it("puts a value on a rounded edge in the bin that starts there", () => {
+        const bins = binItems({ array: [0, 0.6, 10], binWidth: 0.1 });
+        expectItemsWithinTheirBins(bins);
+        bins?.slice(1).forEach((bin, index) => {
+            expect(bin.start).toBe(bins[index]?.end);
+        });
+
+        expectItemsWithinTheirBins(
+            binItems({ array: [0, 2.4, 10], binCount: 25 }),
+        );
+    });
+
+    it("does not add a bin for a span a rounding error over whole bins", () => {
+        const bins = binItems({ array: [0, 0.1 + 0.2], binWidth: 0.1 });
+        expect(bins).toHaveLength(3);
+        expect(bins?.[2]?.items).toEqual([0.1 + 0.2]);
+        expectItemsWithinTheirBins(bins);
+    });
+
+    it("keeps every item within its bin's edges", () => {
+        for (const width of [0.1, 0.3, 0.7, 1.1]) {
+            const array = Array.from({ length: 101 }, (_, index) => index / 10);
+            expectItemsWithinTheirBins(binItems({ array, binWidth: width }));
+        }
+
+        for (const binCount of [3, 7, 13, 25]) {
+            const array = Array.from({ length: 101 }, (_, index) => index / 10);
+            expectItemsWithinTheirBins(binItems({ array, binCount }));
+        }
+    });
+
+    it("bins values whose span overflows to Infinity", () => {
+        const bins = binItems({ array: [-1e308, 1e308], binCount: 2 });
+        expect(bins?.map((bin) => bin.items)).toEqual([[-1e308], [1e308]]);
+    });
+
+    it("puts values whose span overflows into a single bin", () => {
+        const bins = binItems({ array: [-1e308, 1e308], binCount: 1 });
+        expect(bins?.map((bin) => bin.items)).toEqual([[-1e308, 1e308]]);
+    });
+
+    it("keeps every edge finite and ordered when the span overflows across three or more bins", () => {
+        const bins = binItems({
+            array: [-1.7e308, 0, 3e307, 1.7e308, 1e308],
+            binCount: 3,
+        });
+        expect(bins?.map((bin) => bin.count)).toEqual([1, 2, 2]);
+        const edges = bins?.flatMap((bin) => [bin.start, bin.end]) ?? [];
+        expect(edges.every((edge) => Number.isFinite(edge))).toBe(true);
+        expect(edges).toEqual([...edges].sort((left, right) => left - right));
+        expect(bins?.at(-1)?.end).toBe(1.7e308);
+    });
+
+    it("keeps an extended last edge finite when a bin width would pass the largest number", () => {
+        const bins = binItems({ array: [0, 1.7e308], binWidth: 1e308 });
+        expect(bins?.map((bin) => bin.count)).toEqual([1, 1]);
+        expect(bins?.at(-1)?.end).toBe(1.7e308);
+    });
+
+    it("places values when the bin width rounds to 0", () => {
+        expect(
+            binItems({ array: [0, 5e-324], binCount: 2 })?.map(
+                (bin) => bin.count,
+            ),
+        ).toEqual([0, 2]);
+        expect(
+            binItems({ array: [1e-323, 0], binCount: 4 })?.reduce(
+                (total, bin) => total + bin.count,
+                0,
+            ),
+        ).toBe(2);
+    });
+
+    it("throws before building more than 1,000,000 bins", () => {
+        expect(() => binItems({ array: [0, 1], binCount: 1_000_001 })).toThrow(
+            new RangeError(
+                'binItems: expected "binCount" to be an integer number of bins from 1 through 1000000, but received 1000001.',
+            ),
+        );
+        expect(() => binItems({ array: [0, 1], binWidth: 1e-7 })).toThrow(
+            RangeError,
+        );
+    });
 });

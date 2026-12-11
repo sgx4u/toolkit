@@ -5,7 +5,7 @@ import { sameValueZero } from "../utils/equality.util.js";
 import { isIterateeValue, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
@@ -19,18 +19,21 @@ type ItemComparisonType<Item> =
 /**
  * Reports whether every item is distinct.
  *
- * An empty array is unique. `by` wins over `equals` and uses SameValueZero
- * on the key. The function never throws. A non-array returns `false`. A
- * non-empty array with an invalid `by`, or with an invalid `equals` when
- * `by` is omitted, returns `false`.
+ * An empty array is unique. `by` wins over `equals` and uses SameValueZero on
+ * the key. Bad input never throws. An error thrown by your own `by` or `equals`
+ * propagates. A non-array returns `false`. A non-empty array with an invalid
+ * `by`, or with an invalid `equals` when `by` is omitted, returns `false`.
+ *
+ * A bare array is the same as `{ array }`.
  */
+export function isUnique<Item>(array: readonly Item[]): boolean;
 export function isUnique<Item>(
     isUniqueArguments: IsUniqueArgumentsType<Item>,
 ): boolean;
 export function isUnique(isUniqueArguments: unknown): boolean;
 export function isUnique(isUniqueArguments: unknown): boolean {
     const resolved =
-        readArgumentRecord<IsUniqueArgumentsType<unknown>>(isUniqueArguments);
+        readArrayArguments<IsUniqueArgumentsType<unknown>>(isUniqueArguments);
     if (resolved === undefined) return false;
 
     const array = readArray<unknown>(resolved.array);

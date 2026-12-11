@@ -12,6 +12,9 @@ import { getFrequencies } from "@sgx4u/array";
 
 ```ts
 function getFrequencies<Item>(
+    array: readonly Item[],
+): FrequencyEntryType<Item>[] | undefined;
+function getFrequencies<Item>(
     getFrequenciesArguments: GetFrequenciesArgumentsType<Item>,
 ): FrequencyEntryType<Item>[] | undefined;
 ```
@@ -23,7 +26,7 @@ function getFrequencies<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to count.
+- **Meaning:** Items to count. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -49,6 +52,6 @@ getFrequencies({ array: [] });
 
 Each entry is `{ value, item, count }`. `value` is the item, or the `by` result when `by` is set. `item` is the first occurrence. Keys use SameValueZero. Numbers are not required.
 
-When `[]`, or `array` is not an array, the result is `undefined`, not `[]`. When a sparse hole, the result is Counted as `undefined`. When `NaN`, the result is `NaN` matches `NaN`. When `by` is not an iteratee, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`, not `[]`. A sparse hole is counted as `undefined`. `NaN` matches `NaN`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The result is a new array. The input is not mutated.

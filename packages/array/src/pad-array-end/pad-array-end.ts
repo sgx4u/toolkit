@@ -1,21 +1,26 @@
 import type { PadArrayEndArgumentsType } from "./pad-array-end.type.js";
 import { copyArray } from "../utils/array.util.js";
+import { rangeError } from "../utils/errors.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+
+/** The longest array the language allows, `2^32 - 1`. */
+const maximumArrayLength = 4_294_967_295;
 
 /**
  * Pads the end of a copy until it reaches `length`.
  *
  * A source that is already at least `length` returns a shallow copy.
  * A present `length` is checked before the source array is read. The
- * input is not mutated. Each pad slot stores the same `value` reference.
+ * input is not mutated. Adding more than 1,000,000 pad items throws. Each pad slot stores the same `value` reference.
  *
  * @returns The padded array, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `length` is present and is not a number, or when a real array omits `length`.
- * @throws {@link RangeError} When `length` is not a finite integer greater than or equal to 0.
+ * @throws {@link TypeError} When `length` is missing or is not a number, even when `array` is not an array.
+ * @throws {@link RangeError} When `length` is not a finite integer from 0 through `2^32 - 1`, the longest array allowed, or when it would add more than 1,000,000 pad items.
  */
 export function padArrayEnd<Item>(
     padArrayEndArguments: PadArrayEndArgumentsType<Item>,
@@ -31,9 +36,25 @@ export function padArrayEnd<Item>(
         name: "length",
         value: resolved.length,
     });
+    if (length > maximumArrayLength) {
+        throw rangeError({
+            functionName: "padArrayEnd",
+            name: "length",
+            requirement: `an integer from 0 through ${maximumArrayLength}`,
+            received: length,
+        });
+    }
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
 
+    assertResultCount({
+        functionName: "padArrayEnd",
+        name: "length",
+        received: length,
+        count: length - array.length,
+        results: "pad items",
+    });
     return padEnd({ array, length, value: resolved.value });
 }
 

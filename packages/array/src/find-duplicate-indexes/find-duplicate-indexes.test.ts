@@ -107,4 +107,10 @@ describe("findDuplicateIndexes with a custom equals", () => {
             findDuplicateIndexes({ array: ["a", "A", "b", "B", "c"] }),
         ).toEqual([]);
     });
+
+    it("accepts a bare array", () => {
+        expect(findDuplicateIndexes([1, 2, 1])).toEqual(
+            findDuplicateIndexes({ array: [1, 2, 1] }),
+        );
+    });
 });

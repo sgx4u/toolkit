@@ -51,6 +51,6 @@ isPermutationOf({ array: [1, 2, 1], other: [1, 1, 2] });
 
 ## Edge cases
 
-Reports whether two arrays hold the same items with the same multiplicities, in any order. `[1, 2, 2]` is a permutation of `[2, 1, 2]` and is not a permutation of `[1, 2]`. `NaN` equals `NaN` by default. The function never throws.
+Reports whether two arrays hold the same items with the same multiplicities, in any order. `[1, 2, 2]` is a permutation of `[2, 1, 2]` and is not a permutation of `[1, 2]`. `NaN` equals `NaN` by default. Bad input never throws. An error thrown by your own `equals` propagates.
 
 `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. Either side not being an array returns `false`. A non-function `equals` returns `false`. Different lengths return `false`. `-0` matches `0`. Holes are `undefined`. The inputs are not mutated. A custom `equals` compares against a copy of `other`.

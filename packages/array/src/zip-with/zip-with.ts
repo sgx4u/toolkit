@@ -25,8 +25,9 @@ export function zipWith<Result>(
 ): Result[] | undefined;
 export function zipWith(
     zipWithArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function zipWith(zipWithArguments: object): unknown[] | undefined;
 export function zipWith(zipWithArguments: unknown): unknown[] | undefined {
     const resolved =
         readArgumentRecord<ZipWithArgumentsType<unknown>>(zipWithArguments);

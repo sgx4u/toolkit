@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { diffArrays } from "./diff-arrays.js";
 
@@ -66,5 +67,40 @@ describe("diffArrays with a custom equals", () => {
             added: ["A", "c"],
             removed: ["a", "b"],
         });
+    });
+
+    it("diffs large arrays in linear time under the default equality", () => {
+        const first = Array.from({ length: 50_000 }, (_, index) => index);
+        const second = [...first].reverse();
+        second.push(-1);
+        const started = performance.now();
+        const diff = diffArrays({ first, second });
+        expect(performance.now() - started).toBeLessThan(1000);
+        expect(diff).toEqual({ added: [-1], removed: [] });
+    });
+
+    it("gives the same diff under the default equality as an explicit SameValueZero", () => {
+        const value = fc.oneof(
+            fc.integer({ min: 0, max: 4 }),
+            fc.constantFrom(Number.NaN, -0, 0),
+        );
+        fc.assert(
+            fc.property(
+                fc.array(value, { maxLength: 12 }),
+                fc.array(value, { maxLength: 12 }),
+                (first, second) => {
+                    expect(diffArrays({ first, second })).toEqual(
+                        diffArrays({
+                            first,
+                            second,
+                            equals: ({ left, right }) =>
+                                left === right ||
+                                (Number.isNaN(left) && Number.isNaN(right)),
+                        }),
+                    );
+                },
+            ),
+            { numRuns: 1000, seed: 1 },
+        );
     });
 });

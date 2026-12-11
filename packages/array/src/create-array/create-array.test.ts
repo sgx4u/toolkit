@@ -177,4 +177,117 @@ describe("createArray config", () => {
     ])("throws when $scenario", ({ config, errorClass }) => {
         expect(() => createArray(config as never)).toThrow(errorClass);
     });
+
+    it("applies bound sort options to the sort and sorted-search functions", () => {
+        const arrays = createArray({
+            numeric: true,
+            nulls: "first",
+            locale: "en",
+        });
+        expect(
+            arrays.sortBy({
+                array: ["item10", null, "item2"],
+                keys: [(value) => value],
+            }),
+        ).toEqual([null, "item2", "item10"]);
+        expect(arrays.isSorted({ array: [null, "item2", "item10"] })).toBe(
+            true,
+        );
+        expect(
+            arrays.insertSorted({ array: ["item2", "item10"], value: "item3" }),
+        ).toEqual(["item2", "item3", "item10"]);
+        expect(
+            arrays.getSortedInsertIndex({
+                array: [null, "item2", "item10"],
+                value: "item3",
+            }),
+        ).toBe(2);
+        expect(
+            arrays.binarySearch({
+                array: ["item2", "item10"],
+                value: "item10",
+            }),
+        ).toBe(1);
+        expect(
+            arrays.mergeSorted({ first: [null, "item2"], second: ["item10"] }),
+        ).toEqual([null, "item2", "item10"]);
+    });
+
+    it("keeps argument fields that the object inherits, as the standalone functions do", () => {
+        class Arguments {
+            get array(): number[] {
+                return [3, 1, 3];
+            }
+        }
+        const arrays = createArray({
+            equals: ({ left, right }) => left === right,
+        });
+        expect(arrays.getUniqueItems(new Arguments() as never)).toEqual([3, 1]);
+    });
+
+    it("binds defaults onto a frozen argument object with an explicit undefined field", () => {
+        const arrays = createArray({ locale: "en" });
+        const input = Object.freeze({
+            array: ["b", "a"],
+            locale: undefined,
+        });
+        expect(arrays.sortNatural(input)).toEqual(["a", "b"]);
+        expect(input.locale).toBeUndefined();
+    });
+
+    it("leaves diffArraysByKey's equals unbound, since there it compares items that share a key", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) =>
+                (left as { id: number }).id === (right as { id: number }).id,
+        });
+        expect(
+            arrays.diffArraysByKey({
+                first: [{ id: 1, name: "a" }],
+                second: [{ id: 1, name: "b" }],
+                key: "id",
+            })?.updated,
+        ).toEqual([
+            { previous: { id: 1, name: "a" }, next: { id: 1, name: "b" } },
+        ]);
+    });
+
+    it("binds nulls and sensitivity into sorted search, matching the bound sorts", () => {
+        const arrays = createArray({ nulls: "first", sensitivity: "base" });
+        const sorted = arrays.sortBy({
+            array: [2, null, 1],
+            keys: [(value) => value],
+        }) as (number | null)[];
+        expect(sorted).toEqual([null, 1, 2]);
+        expect(arrays.binarySearch({ array: sorted, value: 2 })).toBe(2);
+        expect(arrays.insertSorted({ array: sorted, value: 0 })).toEqual([
+            null,
+            0,
+            1,
+            2,
+        ]);
+        expect(
+            arrays.getSortedInsertIndex({ array: ["a", "c"], value: "A" }),
+        ).toBe(0);
+        expect(
+            arrays.getSortedLastInsertIndex({ array: ["a", "c"], value: "A" }),
+        ).toBe(1);
+        expect(
+            arrays.mergeSorted({ first: [null, 3], second: [null, 1] }),
+        ).toEqual([null, null, 1, 3]);
+    });
+
+    it("binds config into a bare array for the functions that accept one", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => String(left) === String(right),
+            numeric: true,
+        });
+        expect(arrays.isUnique([1, "1"])).toBe(false);
+        expect(arrays.findDuplicateItems([1, "1"])).toEqual([1]);
+        expect(arrays.findDuplicateIndexes([1, "1"])).toEqual([0, 1]);
+        expect(arrays.isSorted(["item2", "item10"])).toBe(true);
+        expect(arrays.sortNatural(["item10", "item2"])).toEqual([
+            "item2",
+            "item10",
+        ]);
+    });
 });

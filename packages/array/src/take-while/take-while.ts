@@ -23,8 +23,9 @@ export function takeWhile<Item>(
 ): Item[] | undefined;
 export function takeWhile(
     takeWhileArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function takeWhile(takeWhileArguments: object): unknown[] | undefined;
 export function takeWhile(takeWhileArguments: unknown): unknown[] | undefined {
     const parsed =
         readArgumentRecord<TakeWhileArgumentsType<unknown>>(takeWhileArguments);

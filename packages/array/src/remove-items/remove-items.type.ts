@@ -9,8 +9,8 @@ export type RemoveItemsArgumentsType<Item> = {
      * Keeps an item when this returns false.
      *
      * An item is removed when the predicate matches or the item equals one
-     * of `values`. At least one of `predicate` and `values` is required
-     * once `array` is an array.
+     * of `values`. At least one of `predicate` and `values` is required,
+     * even when `array` is not an array.
      */
     predicate?: PredicateType<Item>;
 

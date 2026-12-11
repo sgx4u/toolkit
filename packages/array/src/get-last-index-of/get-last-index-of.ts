@@ -25,8 +25,11 @@ export function getLastIndexOf<Item>(
 ): number | undefined;
 export function getLastIndexOf(
     getLastIndexOfArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getLastIndexOf(
+    getLastIndexOfArguments: object,
+): number | undefined;
 export function getLastIndexOf(
     getLastIndexOfArguments: unknown,
 ): number | undefined {

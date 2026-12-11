@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { filterAsync } from "./filter-async.js";
 
 describe("filterAsync", () => {
+    it("counts a truthy predicate result as a match", async () => {
+        // A JavaScript caller can return any value; truthy counts, as in Array methods.
+        const predicate = (async (item: number) => item % 2) as unknown as (
+            item: number,
+        ) => Promise<boolean>;
+        await expect(
+            filterAsync({ array: [1, 2, 3], predicate }),
+        ).resolves.toEqual([1, 3]);
+    });
+
     it("keeps items whose predicate is true, in order", async () => {
         const values = Object.freeze([1, 2, 3, 4]);
         await expect(
@@ -166,5 +176,13 @@ describe("filterAsync without an arguments object", () => {
         { scenario: "undefined", input: undefined },
     ])("rejects with a type error for $scenario", async ({ input }) => {
         await expect(filterAsync(input as never)).rejects.toThrow(TypeError);
+    });
+
+    it("asks for the arguments object when given a bare array", async () => {
+        await expect(filterAsync([1] as never)).rejects.toThrow(
+            new TypeError(
+                'filterAsync: expected "arguments" to be an arguments object such as { array, predicate }, not a bare array, but received an array of length 1.',
+            ),
+        );
     });
 });

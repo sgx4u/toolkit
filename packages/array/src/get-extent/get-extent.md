@@ -11,12 +11,13 @@ import { getExtent } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getExtent<Item>(array: readonly Item[]): ExtentType<Item> | undefined;
 function getExtent<Item>(
     getExtentArguments: GetExtentArgumentsType<Item>,
 ): ExtentType<Item> | undefined;
 ```
 
-`ExtentType` is `{ min: Item; max: Item }`.
+`GetExtentArgumentsType` is `{ array, by? }`. A bare array is the same as `{ array }`. `ExtentType` is `{ min: Item; max: Item }`.
 
 ## Parameters
 
@@ -39,6 +40,8 @@ function getExtent<Item>(
 ```ts
 getExtent({ array: [2, 1, 3, 1] });
 // { min: 1, max: 3 }
+getExtent([2, 1, 3]);
+// { min: 1, max: 3 }
 getExtent({ array: [] });
 // undefined
 ```
@@ -49,6 +52,6 @@ Ties keep the earlier item. When `by` is omitted, items are compared with `<` an
 
 Returns the first minimum item and the first maximum item as `{ min, max }`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When equal minimums or maximums, the result is the earlier item. When `by` is omitted and an item is not a number, the result is compared with `<` and `>`. No throw. When `by` is set and a value is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When minimums or maximums tie, the result is the earlier item. When `by` is omitted and an item is not a number, items are compared with `<` and `>`, and nothing throws. When `by` is set and a value is not a finite number, the function throws `TypeError`.
 
 The input array is not mutated.

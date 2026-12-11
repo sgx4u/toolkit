@@ -15,6 +15,9 @@ import {
 
 ```ts
 function findDuplicateIndexes<Item>(
+    array: readonly Item[],
+): number[] | undefined;
+function findDuplicateIndexes<Item>(
     findDuplicateIndexesArguments: FindDuplicateIndexesArgumentsType<Item>,
 ): number[] | undefined;
 ```
@@ -26,7 +29,7 @@ function findDuplicateIndexes<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to scan from left to right.
+- **Meaning:** Items to scan from left to right. A bare array is the same as `{ array }`.
 
 ### `by`
 

@@ -194,12 +194,9 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             fields: ["equals"],
             acceptsBareArray: false,
         }),
-        diffArraysByKey: bind({
-            implementation: diffArraysByKey,
-            config: resolved,
-            fields: ["equals"],
-            acceptsBareArray: false,
-        }),
+        // Not bound: here `equals` decides whether two items with the same
+        // key changed, not whether two values are the same value.
+        diffArraysByKey: diffArraysByKey,
         drop: drop,
         dropLast: dropLast,
         dropLastWhile: dropLastWhile,
@@ -210,13 +207,13 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             implementation: findDuplicateIndexes,
             config: resolved,
             fields: ["equals"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
         }),
         findDuplicateItems: bind({
             implementation: findDuplicateItems,
             config: resolved,
             fields: ["equals"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
         }),
         findIndexes: findIndexes,
         flatten: flatten,
@@ -359,7 +356,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             implementation: isSorted,
             config: resolved,
             fields: ["locale", "numeric", "sensitivity", "nulls"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
         }),
         isSubset: bind({
             implementation: isSubset,
@@ -378,7 +375,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             implementation: isUnique,
             config: resolved,
             fields: ["equals"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
         }),
         joinItems: joinItems,
         mergeSorted: bind({
@@ -447,7 +444,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
             implementation: sortNatural,
             config: resolved,
             fields: ["locale", "numeric", "sensitivity", "nulls"],
-            acceptsBareArray: false,
+            acceptsBareArray: true,
         }),
         splitAt: splitAt,
         splitWhen: splitWhen,
@@ -517,9 +514,12 @@ function bind<FunctionType extends (input: never) => unknown>({
             typeof input === "object" &&
             !Array.isArray(input)
         ) {
-            const callArguments: Record<string, unknown> = {
-                ...(input as Record<string, unknown>),
-            };
+            // A child of the input, not a spread copy, so fields the input
+            // inherits (a getter on a class, for example) are still read.
+            const callArguments = Object.create(input) as Record<
+                string,
+                unknown
+            >;
             assignConfigDefaults({ callArguments, config, fields });
 
             return call(callArguments);

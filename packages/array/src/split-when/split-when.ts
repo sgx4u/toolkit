@@ -23,8 +23,11 @@ export function splitWhen<Item>(
 ): [Item[], Item[]] | undefined;
 export function splitWhen(
     splitWhenArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function splitWhen(
+    splitWhenArguments: object,
+): [unknown[], unknown[]] | undefined;
 export function splitWhen(
     splitWhenArguments: unknown,
 ): [unknown[], unknown[]] | undefined {

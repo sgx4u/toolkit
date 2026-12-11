@@ -1,6 +1,10 @@
 import type { ArrayConfigType } from "../types/config.type.js";
 import type { AsyncArrayToolkitType } from "./create-async-array.type.js";
-import { resolveArrayConfig } from "../utils/config.util.js";
+import type { ResolvedArrayConfigType } from "../utils/config.util.js";
+import {
+    assignConfigDefaults,
+    resolveArrayConfig,
+} from "../utils/config.util.js";
 import { everyAsync } from "../every-async/every-async.js";
 import { filterAsync } from "../filter-async/filter-async.js";
 import { findAsync } from "../find-async/find-async.js";
@@ -27,36 +31,36 @@ export function createAsyncArray(
     const toolkit: AsyncArrayToolkitType = {
         everyAsync: bindConcurrency({
             implementation: everyAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         filterAsync: bindConcurrency({
             implementation: filterAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         findAsync: bindConcurrency({
             implementation: findAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         flatMapAsync: bindConcurrency({
             implementation: flatMapAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         forEachAsync: bindConcurrency({
             implementation: forEachAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         mapAsync: bindConcurrency({
             implementation: mapAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         mapAsyncSettled: bindConcurrency({
             implementation: mapAsyncSettled,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
         reduceAsync,
         someAsync: bindConcurrency({
             implementation: someAsync,
-            concurrency: resolved.concurrency,
+            config: resolved,
         }),
     };
 
@@ -66,12 +70,12 @@ export function createAsyncArray(
 /** Fills `concurrency` when the call omitted it. */
 function bindConcurrency<FunctionType extends (input: never) => unknown>({
     implementation,
-    concurrency,
+    config,
 }: {
     implementation: FunctionType;
-    concurrency: number | undefined;
+    config: ResolvedArrayConfigType;
 }): FunctionType {
-    if (concurrency === undefined) return implementation;
+    if (config.concurrency === undefined) return implementation;
 
     const call = implementation as unknown as (value: unknown) => unknown;
     return ((input: unknown) => {
@@ -80,12 +84,17 @@ function bindConcurrency<FunctionType extends (input: never) => unknown>({
             typeof input === "object" &&
             !Array.isArray(input)
         ) {
-            const callArguments: Record<string, unknown> = {
-                ...(input as Record<string, unknown>),
-            };
-            if (callArguments.concurrency === undefined) {
-                callArguments.concurrency = concurrency;
-            }
+            // A child of the input, not a spread copy, so fields the input
+            // inherits (a getter on a class, for example) are still read.
+            const callArguments = Object.create(input) as Record<
+                string,
+                unknown
+            >;
+            assignConfigDefaults({
+                callArguments,
+                config,
+                fields: ["concurrency"],
+            });
 
             return call(callArguments);
         }

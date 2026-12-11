@@ -34,4 +34,17 @@ describe("getMedian with a non-array array", () => {
             } as never),
         ).toBeUndefined();
     });
+
+    it("averages the two middle values without overflowing", () => {
+        expect(getMedian({ array: [1e308, 1.5e308] })).toBe(1.25e308);
+        expect(getMedian({ array: [-1e308, -1.5e308] })).toBe(-1.25e308);
+        expect(getMedian({ array: [-1.7e308, 1.7e308] })).toBe(0);
+        expect(getMedian({ array: [5e-324, 5e-324] })).toBe(5e-324);
+    });
+
+    it("accepts a bare array", () => {
+        expect(getMedian([1, 2, 3])).toEqual(2);
+        expect(getMedian([1, 2, 3])).toEqual(getMedian({ array: [1, 2, 3] }));
+        expect(getMedian([])).toBeUndefined();
+    });
 });

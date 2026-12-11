@@ -2,7 +2,7 @@ import type { EqualsType } from "../types/equals.type.js";
 import type { PredicateType } from "../types/iteratee.type.js";
 import type { RemoveItemsArgumentsType } from "./remove-items.type.js";
 import { typeError } from "../utils/errors.util.js";
-import { resolveEquals } from "../utils/equality.util.js";
+import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
 import {
     readArray,
@@ -12,14 +12,14 @@ import {
 /**
  * Removes items that match a predicate or equal one of a list of values.
  *
- * At least one of `predicate` and `values` is required when `array` is an
- * array. When both are set, an item is removed when either matches. A
+ * At least one of `predicate` and `values` is required, even when `array`
+ * is not an array. When both are set, an item is removed when either matches. A
  * present predicate that is not a function, a present `values` that is not
  * an array, and a present `equals` that is not a function throw before the
  * source array is read. `NaN` matches `NaN` under the default comparison.
  *
  * @returns The kept items, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When neither matcher is available for a real array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
+ * @throws {@link TypeError} When neither `predicate` nor `values` is given, even when `array` is not an array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
  */
 export function removeItems<Item>(
     removeItemsArguments: RemoveItemsArgumentsType<Item>,
@@ -89,14 +89,13 @@ function rejectMatches<Item>({
     values: readonly Item[] | undefined;
     equals: EqualsType<Item>;
 }): Item[] {
+    const isListed = listedValueTest({ values, equals });
     const result: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
         const matchesPredicate =
             predicate !== undefined && predicate(item, index, array);
-        const matchesValue =
-            values !== undefined &&
-            values.some((value) => equals({ left: item, right: value }));
+        const matchesValue = isListed !== undefined && isListed(item);
         if (matchesPredicate || matchesValue) {
             continue;
         }
@@ -105,4 +104,30 @@ function rejectMatches<Item>({
     }
 
     return result;
+}
+
+/**
+ * Builds the test for "`item` equals one of `values`".
+ *
+ * SameValueZero is what a native `Set` uses, so the default looks each item
+ * up in one `Set` instead of scanning `values` per item. A custom `equals`
+ * is called as `{ left: item, right: value }`: `array` is the earlier input.
+ *
+ * @returns The test, or `undefined` when no `values` were passed.
+ */
+function listedValueTest<Item>({
+    values,
+    equals,
+}: {
+    values: readonly Item[] | undefined;
+    equals: EqualsType<Item>;
+}): ((item: Item) => boolean) | undefined {
+    if (values === undefined) return undefined;
+    if (equals === sameValueZero) {
+        const listed = new Set(values);
+        return (item) => listed.has(item);
+    }
+
+    return (item) =>
+        values.some((value) => equals({ left: item, right: value }));
 }

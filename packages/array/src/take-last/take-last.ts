@@ -1,5 +1,5 @@
 import type { TakeLastArgumentsType } from "./take-last.type.js";
-import { readItem } from "../utils/array.util.js";
+import { copyRange } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {
     readArray,
@@ -23,8 +23,9 @@ export function takeLast<Item>(
 ): Item[] | undefined;
 export function takeLast(
     takeLastArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function takeLast(takeLastArguments: object): unknown[] | undefined;
 export function takeLast(takeLastArguments: unknown): unknown[] | undefined {
     const parsed =
         readArgumentRecord<TakeLastArgumentsType<unknown>>(takeLastArguments);
@@ -43,27 +44,4 @@ export function takeLast(takeLastArguments: unknown): unknown[] | undefined {
         start: Math.max(0, array.length - count),
         end: array.length,
     });
-}
-
-/**
- * Copies items from `start` inclusive to `end` exclusive.
- *
- * @param array - The source array. It is not mutated.
- * @returns A new dense array.
- */
-function copyRange({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const result: unknown[] = [];
-    for (let index = start; index < end; index += 1) {
-        result.push(readItem({ array, index }));
-    }
-
-    return result;
 }

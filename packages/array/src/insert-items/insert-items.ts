@@ -1,5 +1,5 @@
 import type { InsertItemsArgumentsType } from "./insert-items.type.js";
-import { copyArray, resolveInsertIndex } from "../utils/array.util.js";
+import { readItem, resolveInsertIndex } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
 import {
     readArray,
@@ -14,7 +14,7 @@ import {
  * before the source array is read. The inputs are not mutated.
  *
  * @returns The new array, or `undefined` when `array` is not an array or the index is out of range.
- * @throws {@link TypeError} When `items` is present and is not an array, or when `array` is an array and `items` is missing.
+ * @throws {@link TypeError} When `items` is missing or is not an array, even when `array` is not an array.
  */
 export function insertItems<Item>(
     insertItemsArguments: InsertItemsArgumentsType<Item>,
@@ -42,7 +42,21 @@ export function insertItems<Item>(
     });
     if (index === undefined) return undefined;
 
-    const copy = copyArray(array);
-    copy.splice(index, 0, ...copyArray(resolved.items));
-    return copy;
+    // A loop, not `splice(index, 0, ...items)`: spreading a long `items`
+    // array passes every item as an argument and overflows the call stack.
+    const items = resolved.items as readonly Item[];
+    const result: Item[] = [];
+    for (let position = 0; position < index; position += 1) {
+        result.push(readItem({ array, index: position }));
+    }
+
+    for (let position = 0; position < items.length; position += 1) {
+        result.push(readItem({ array: items, index: position }));
+    }
+
+    for (let position = index; position < array.length; position += 1) {
+        result.push(readItem({ array, index: position }));
+    }
+
+    return result;
 }

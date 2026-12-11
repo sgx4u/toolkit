@@ -1,8 +1,9 @@
 import type { IterateeType } from "../types/iteratee.type.js";
+import type { DirectionType } from "../types/sort.type.js";
 
 export type GetSortedInsertIndexArgumentsType<Item> = {
     /**
-     * A sorted array. The search assumes ascending order and `nulls: "last"`.
+     * A sorted array, in the order `direction`, `nulls`, and `sensitivity` describe.
      */
     array: readonly Item[];
     /**
@@ -24,4 +25,19 @@ export type GetSortedInsertIndexArgumentsType<Item> = {
      * @defaultValue false
      */
     numeric?: boolean;
+    /**
+     * The direction the array was sorted in.
+     * @defaultValue "ascending"
+     */
+    direction?: DirectionType;
+    /**
+     * The collator sensitivity the array was sorted with.
+     * @defaultValue "variant"
+     */
+    sensitivity?: "base" | "accent" | "case" | "variant";
+    /**
+     * Where `null`, `undefined`, `NaN`, and invalid-date keys sit. Direction does not flip this.
+     * @defaultValue "last"
+     */
+    nulls?: "first" | "last";
 };

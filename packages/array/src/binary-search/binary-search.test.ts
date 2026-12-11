@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { BinarySearchArgumentsType } from "./binary-search.type.js";
 import { binarySearch } from "./binary-search.js";
+import { sortBy } from "../sort-by/sort-by.js";
+import { sortNatural } from "../sort-natural/sort-natural.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -105,5 +107,78 @@ describe("binarySearch", () => {
                 locale: "en-US",
             }),
         ).toThrow(TypeError);
+    });
+
+    it("matches only a key that is SameValueZero to the value", () => {
+        expect(
+            binarySearch({ array: [1, 2, null, undefined], value: undefined }),
+        ).toBe(3);
+        expect(
+            binarySearch({
+                array: [1, 2, null, Number.NaN],
+                value: Number.NaN,
+            }),
+        ).toBe(3);
+        expect(
+            binarySearch({ array: [1, 2, null], value: undefined }),
+        ).toBeUndefined();
+        expect(
+            binarySearch({ array: [1, 2, 3], value: "2" as never }),
+        ).toBeUndefined();
+        expect(
+            binarySearch({ array: ["01", "1"], value: "1", numeric: true }),
+        ).toBe(1);
+    });
+
+    it("searches an array sorted with the same direction, nulls and sensitivity", () => {
+        const sorted = sortBy({
+            array: [3, null, 1, 2],
+            keys: [(value) => value],
+            direction: "descending",
+            nulls: "first",
+        }) as (number | null)[];
+        expect(sorted).toEqual([null, 3, 2, 1]);
+        expect(
+            binarySearch({
+                array: sorted,
+                value: 2,
+                direction: "descending",
+                nulls: "first",
+            }),
+        ).toBe(2);
+        expect(
+            binarySearch({
+                array: sorted,
+                value: null,
+                direction: "descending",
+                nulls: "first",
+            }),
+        ).toBe(0);
+        const caseless = sortNatural({
+            array: ["b", "A", "a"],
+            sensitivity: "base",
+        }) as string[];
+        expect(
+            binarySearch({
+                array: caseless,
+                value: "a",
+                numeric: true,
+                sensitivity: "base",
+            }),
+        ).toBe(caseless.indexOf("a"));
+    });
+
+    it("throws for an unusable direction, nulls or sensitivity", () => {
+        expect(() =>
+            binarySearch({ array: [1], value: 1, direction: "up" as never }),
+        ).toThrow(RangeError);
+        expect(() =>
+            binarySearch({ array: [1], value: 1, nulls: "middle" as never }),
+        ).toThrow(RangeError);
+        expect(() =>
+            binarySearch({ array: [1], value: 1, sensitivity: "x" as never }),
+        ).toThrow(
+            'binarySearch: expected "sensitivity" to be "base", "accent", "case", or "variant", but received "x".',
+        );
     });
 });

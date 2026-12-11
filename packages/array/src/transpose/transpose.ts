@@ -12,9 +12,9 @@ import { rowsToColumns } from "../utils/columns.util.js";
  */
 export function transpose(matrix: readonly unknown[]): unknown[][];
 export function transpose(
-    matrix:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    matrix: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function transpose(matrix: object): unknown[][] | undefined;
 export function transpose(matrix: unknown): unknown[][] | undefined {
     if (!Array.isArray(matrix)) return undefined;
 

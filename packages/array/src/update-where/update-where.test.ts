@@ -156,4 +156,17 @@ describe("updateWhere", () => {
         expect(result).toEqual([1, 0, 3]);
         expect(1 in array).toBe(false);
     });
+
+    it("rejects a non-boolean all instead of treating it as false", () => {
+        expect(() =>
+            updateWhere({
+                array: [1, 2],
+                predicate: () => true,
+                updater: () => 0,
+                all: "true" as never,
+            }),
+        ).toThrow(
+            'updateWhere: expected "all" to be a boolean, but received "true".',
+        );
+    });
 });

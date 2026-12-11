@@ -11,6 +11,7 @@ import { isSorted, type IsSortedArgumentsType } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function isSorted<Item>(array: readonly Item[]): boolean;
 function isSorted<Item>(
     isSortedArguments: IsSortedArgumentsType<Item>,
 ): boolean;
@@ -23,7 +24,7 @@ function isSorted<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to test.
+- **Meaning:** Items to test. A bare array is the same as `{ array }`.
 
 ### `keys`
 
@@ -65,7 +66,7 @@ function isSorted<Item>(
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where `null`, `undefined`, and `NaN` go. DirectionType does not flip this.
+- **Meaning:** Where `null`, `undefined`, and `NaN` go. Direction does not flip this.
 
 ## Examples
 
@@ -78,6 +79,6 @@ isSorted({ array: [1, 2, 3], locale: "en-US" });
 
 When `keys` is omitted, the items themselves are compared with the call-level direction, locale, numeric mode, sensitivity, and null placement.
 
-Reports whether each item is less than or equal to the next item under the same rules as `sortBy`. An empty array and a one-item array are sorted, even when `keys` or the options would be invalid. A non-array returns `false`. When the array is longer than one item and the keys or options are invalid, the result is `false`. This function does not throw for those mistakes.
+Reports whether each item is less than or equal to the next item under the same rules as `sortBy`. An empty array and a one-item array are sorted, even when `keys` or the options would be invalid. A non-array returns `false`. When the array is longer than one item and the keys or options are invalid, the result is `false`. This function does not throw for those mistakes. An error thrown by your own key function propagates.
 
 `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. A non-array `array` returns `false`. Invalid keys or options return `false` only when the array has more than one item. Equal neighbors are sorted. Holes are `undefined` and follow `nulls`. The input is not mutated. An iteratee that throws still throws.

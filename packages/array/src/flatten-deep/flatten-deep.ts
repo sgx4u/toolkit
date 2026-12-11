@@ -12,9 +12,9 @@ import { readItem } from "../utils/array.util.js";
  */
 export function flattenDeep(array: readonly unknown[]): unknown[];
 export function flattenDeep(
-    array:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    array: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function flattenDeep(array: object): unknown[] | undefined;
 export function flattenDeep(array: unknown): unknown[] | undefined {
     if (!Array.isArray(array)) return undefined;
 

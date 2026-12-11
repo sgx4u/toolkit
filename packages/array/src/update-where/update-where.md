@@ -44,7 +44,7 @@ function updateWhere<Item>(
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** Update every match instead of the first.
+- **Meaning:** Update every match instead of the first. A value that is not a boolean throws `TypeError`.
 
 ## Examples
 
@@ -69,4 +69,4 @@ updateWhere({
 
 Updates the first matching item, or every match when `all` is true, and returns a new array. The input is not mutated. `updater` is a function `(item, index) => item`. It is not a stored replacement value.
 
-`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. Nothing matched, including an empty array, returns a shallow copy. A present `predicate` or `updater` that is not a function throws `TypeError` before `array` is checked. A real array that omits `predicate` or `updater` throws `TypeError`. A frozen array is not mutated. The result is a new array. A hole is passed to the predicate as `undefined`. The predicate receives the source array. Earlier updates are not visible to later calls, including when `all` is true.
+When `array` is `null`, `{}`, a string, a typed array, a `Set`, or a generator, the result is `undefined`. An argument that is not an object, such as `null`, also returns `undefined`. Nothing matched, including an empty array, returns a shallow copy. A present `predicate` or `updater` that is not a function throws `TypeError` before `array` is checked. A missing `predicate` or `updater` throws `TypeError` too, even when `array` is not an array. A frozen array is not mutated. The result is a new array. A hole is passed to the predicate as `undefined`. The predicate receives the source array. Earlier updates are not visible to later calls, including when `all` is true.

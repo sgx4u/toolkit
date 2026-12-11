@@ -10,7 +10,7 @@ import {
 } from "../utils/argument-record.util.js";
 
 /**
- * Groups items once for each key, nesting one plain object per key.
+ * Groups items once for each key, nesting one null-prototype record per key.
  *
  * The deepest level is an `Item[]`. An empty `keys` list returns a shallow
  * copy of `array`. Record keys are `String(key)`, so distinct objects share
@@ -20,7 +20,7 @@ import {
  * Each iteratee is called with the item, its index in the group being
  * split, and that group. The first key sees the original array.
  *
- * @returns The nested groups, a shallow copy when `keys` is empty, or `undefined` when `array` is not an array.
+ * @returns The nested groups as null-prototype records, a shallow copy when `keys` is empty, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `keys` is not an array, or any entry is not an iteratee.
  */
 export function groupByKeys<Item>(
@@ -97,7 +97,7 @@ function nestGroups<Item>({
         existing.push(item);
     }
 
-    const result: Record<string, unknown> = {};
+    const result = Object.create(null) as Record<string, unknown>;
     const lastLevel = depth === readers.length - 1;
     for (const [key, items] of buckets) {
         assignOwnProperty({

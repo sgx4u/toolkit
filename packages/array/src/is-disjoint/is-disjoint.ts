@@ -9,9 +9,10 @@ import {
 /**
  * Reports whether two arrays share no item.
  *
- * Empty arrays are disjoint. The function never throws. A non-array, or an
- * `equals` that is not a function, returns `false`. `NaN` matches `NaN` by
- * default, so `[NaN]` and `[NaN]` are not disjoint.
+ * Empty arrays are disjoint. Bad input never throws. An error thrown by your
+ * own `equals` propagates. A non-array, or an `equals` that is not a function,
+ * returns `false`. `NaN` matches `NaN` by default, so `[NaN]` and `[NaN]` are
+ * not disjoint.
  */
 export function isDisjoint<Item>(
     isDisjointArguments: IsDisjointArgumentsType<Item>,
@@ -31,7 +32,11 @@ export function isDisjoint(isDisjointArguments: unknown): boolean {
         return false;
     }
 
-    const members = membershipFrom({ array: second, equals });
+    const members = membershipFrom({
+        array: second,
+        equals,
+        membersAreLater: true,
+    });
     for (let index = 0; index < first.length; index += 1) {
         if (members.has(first[index] as unknown)) return false;
     }

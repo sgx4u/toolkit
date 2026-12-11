@@ -66,8 +66,8 @@ removeItems({
 
 ## Edge cases
 
-At least one of `predicate` and `values` is required when `array` is an array.
+At least one of `predicate` and `values` is required, even when `array` is not an array.
 
 The input is not mutated. When both matchers are set, an item is removed when either matches.
 
-`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. A real array with neither `predicate` nor `values` throws `TypeError` with the message `removeItems: expected "predicate" or "values" to be provided, but received neither.`. A present `predicate` that is not a function throws `TypeError`. A present `values` that is not an array throws `TypeError`. A present `equals` that is not a function throws `TypeError`. Those type checks run even when `array` is invalid. Nothing matched returns a shallow copy, including an empty source. A frozen array is not mutated. The result is a new array. A hole is passed to the predicate as `undefined` and can be removed by a matching value.
+When `array` is `null`, `{}`, a string, a typed array, a `Set`, or a generator, the result is `undefined`. An argument that is not an object, such as `null`, also returns `undefined`. An argument object with neither `predicate` nor `values` throws `TypeError`, even when `array` is not an array, with the message `removeItems: expected "predicate" or "values" to be provided, but received neither.`. A present `predicate` that is not a function throws `TypeError`. A present `values` that is not an array throws `TypeError`. A present `equals` that is not a function throws `TypeError`. Those type checks run even when `array` is invalid. Nothing matched returns a shallow copy, including an empty source. A frozen array is not mutated. The result is a new array. A hole is passed to the predicate as `undefined` and can be removed by a matching value.

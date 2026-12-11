@@ -3,7 +3,7 @@ import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -12,16 +12,21 @@ import {
  * An empty array returns `undefined`, not an empty array. A value that is
  * not an arguments object, or whose `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns A new array of prefix sums, or `undefined` when there is nothing to add.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
+export function getRunningTotals<Item>(
+    array: readonly Item[],
+): number[] | undefined;
 export function getRunningTotals<Item>(
     getRunningTotalsArguments: GetRunningTotalsArgumentsType<Item>,
 ): number[] | undefined;
 export function getRunningTotals(input: unknown): number[] | undefined;
 export function getRunningTotals(input: unknown): number[] | undefined {
     const getRunningTotalsArguments =
-        readArgumentRecord<GetRunningTotalsArgumentsType<unknown>>(input);
+        readArrayArguments<GetRunningTotalsArgumentsType<unknown>>(input);
     if (getRunningTotalsArguments === undefined) return undefined;
 
     const array = readArray(getRunningTotalsArguments.array);

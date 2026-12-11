@@ -11,6 +11,7 @@ import { getSum } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getSum<Item>(array: readonly Item[]): number | undefined;
 function getSum<Item>(
     getSumArguments: GetSumArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getSum<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to add.
+- **Meaning:** Values to add. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -47,6 +48,6 @@ getSum({ array: [{ n: 1 }, { n: 2 }], by: "n" });
 
 Returns the sum of the finite numbers in an array. An empty array returns `0`.
 
-When `[]`, the result is `0`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not a property key or a function, the function throws `TypeError`. When `by` returns a non-finite value, the function throws `TypeError`. When a sparse hole, the result is the hole is `undefined` and throws `TypeError` when `by` is omitted.
+For `[]`, the result is `0`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not a property key or a function, the function throws `TypeError`. When `by` returns a non-finite value, the function throws `TypeError`. A sparse hole is `undefined` and throws `TypeError` when `by` is omitted.
 
 The input array is not mutated.

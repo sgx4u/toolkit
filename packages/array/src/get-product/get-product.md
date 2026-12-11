@@ -11,6 +11,7 @@ import { getProduct } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getProduct<Item>(array: readonly Item[]): number | undefined;
 function getProduct<Item>(
     getProductArguments: GetProductArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getProduct<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to multiply.
+- **Meaning:** Values to multiply. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -47,6 +48,6 @@ getProduct({ array: [0, 5] });
 
 Returns the product of the finite numbers in an array. An empty array returns `1`.
 
-When `[]`, the result is `1`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not an iteratee, or does not return a finite number, the function throws `TypeError`.
+For `[]`, the result is `1`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not an iteratee, or does not return a finite number, the function throws `TypeError`.
 
 The input array is not mutated.

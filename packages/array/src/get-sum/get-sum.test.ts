@@ -27,4 +27,10 @@ describe("getSum", () => {
         values[2] = 3;
         expect(() => getSum({ array: values })).toThrow(TypeError);
     });
+
+    it("accepts a bare array", () => {
+        expect(getSum([1, 2, 3])).toEqual(6);
+        expect(getSum([1, 2, 3])).toEqual(getSum({ array: [1, 2, 3] }));
+        expect(getSum([])).toBe(getSum({ array: [] }));
+    });
 });

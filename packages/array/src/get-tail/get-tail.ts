@@ -1,4 +1,4 @@
-import { readItem } from "../utils/array.util.js";
+import { copyRange } from "../utils/array.util.js";
 import { readArray } from "../utils/argument-record.util.js";
 
 /**
@@ -10,38 +10,13 @@ import { readArray } from "../utils/argument-record.util.js";
  */
 export function getTail<Item>(array: readonly Item[]): Item[] | undefined;
 export function getTail(
-    array:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+    array: null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getTail(array: object): unknown[] | undefined;
 export function getTail(array: unknown): unknown[] | undefined {
     const items = readArray(array);
     if (items === undefined) return undefined;
     if (items.length === 0) return [];
 
     return copyRange({ array: items, start: 1, end: items.length });
-}
-
-/**
- * Copies items from `start` inclusive to `end` exclusive.
- *
- * A hole is copied as `undefined`.
- *
- * @param array - The source array. It is not mutated.
- * @returns A new array.
- */
-function copyRange({
-    array,
-    start,
-    end,
-}: {
-    array: readonly unknown[];
-    start: number;
-    end: number;
-}): unknown[] {
-    const result: unknown[] = [];
-    for (let index = start; index < end; index += 1) {
-        result.push(readItem({ array, index }));
-    }
-
-    return result;
 }

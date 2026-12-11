@@ -61,4 +61,18 @@ describe("getMean error messages", () => {
             "Symbol(odd)",
         );
     });
+
+    it("stays finite when the running sum overflows but the mean does not", () => {
+        expect(getMean({ array: [1e308, 1e308, -1e308] })).toBeCloseTo(
+            1e308 / 3,
+            -295,
+        );
+        expect(getMean({ array: [1.7e308, 1.7e308] })).toBe(1.7e308);
+    });
+
+    it("accepts a bare array", () => {
+        expect(getMean([1, 2, 3])).toEqual(2);
+        expect(getMean([1, 2, 3])).toEqual(getMean({ array: [1, 2, 3] }));
+        expect(getMean([])).toBeUndefined();
+    });
 });

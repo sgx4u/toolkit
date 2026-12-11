@@ -151,4 +151,25 @@ describe("getWindowAggregates option validation", () => {
             }),
         ).toThrow(RangeError);
     });
+
+    it("gives a custom aggregate a copy, so sorting it leaves the window alone", () => {
+        const windows = getWindowAggregates({
+            array: [3, 1, 2],
+            size: 3,
+            aggregate: (items) => items.sort()[1],
+        });
+        expect(windows?.[0]?.items).toEqual([3, 1, 2]);
+        expect(windows?.[0]?.value).toBe(2);
+    });
+
+    it("keeps a window mean finite when the window sum overflows", () => {
+        expect(
+            getWindowAggregates({
+                array: [1.7e308, 1.7e308, 1.7e308],
+                size: 2,
+                aggregate: "mean",
+                partial: false,
+            })?.map((window) => window.value),
+        ).toEqual([1.7e308, 1.7e308]);
+    });
 });

@@ -11,6 +11,7 @@ import { sortNatural, type SortNaturalArgumentsType } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function sortNatural<Item>(array: readonly Item[]): Item[] | undefined;
 function sortNatural<Item>(
     sortNaturalArguments: SortNaturalArgumentsType<Item>,
 ): Item[] | undefined;
@@ -23,7 +24,7 @@ function sortNatural<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to sort. The array is not mutated.
+- **Meaning:** Items to sort. The array is not mutated. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -73,4 +74,4 @@ A function `by` is called once per item, with the item, its original index, and 
 
 Strings use a collator with `numeric: true`, so `"item2"` comes before `"item10"` for both `en-US` and `en-IN`. Real numbers still compare as numbers. `direction` defaults to `"ascending"`. `nulls` defaults to `"last"` and does not flip when the direction is descending. The sort is stable.
 
-A non-object, including `{}`, a `Uint8Array`, a `Set`, and a generator, returns `undefined`. A non-array `array` returns `undefined` when `by`, `direction`, `locale`, `nulls`, and `sensitivity` are valid. An unknown `direction`, `nulls`, or `sensitivity` throws `RangeError`. An invalid `by` throws `TypeError`. Both are checked before `array`. Holes are `undefined` and follow `nulls`. The result is a new array. `sensitivity` defaults to `"variant"`. `"base"` treats `"a"` and `"A"` as equal and keeps their input order.
+`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`. A non-array `array` returns `undefined` when `by`, `direction`, `locale`, `nulls`, and `sensitivity` are valid. An unknown `direction`, `nulls`, or `sensitivity` throws `RangeError`. An invalid `by` throws `TypeError`. Both are checked before `array`. Holes are `undefined` and follow `nulls`. The result is a new array. `sensitivity` defaults to `"variant"`. `"base"` treats `"a"` and `"A"` as equal and keeps their input order.

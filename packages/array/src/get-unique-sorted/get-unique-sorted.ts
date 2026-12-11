@@ -4,7 +4,7 @@ import { sameValueZero } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -15,9 +15,14 @@ import {
  * the item when `by` is omitted. `NaN` matches `NaN`, and `-0` matches `0`.
  * The input is not mutated.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns A new array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee.
  */
+export function getUniqueSorted<Item>(
+    array: readonly Item[],
+): Item[] | undefined;
 export function getUniqueSorted<Item>(
     getUniqueSortedArguments: GetUniqueSortedArgumentsType<Item>,
 ): Item[] | undefined;
@@ -27,7 +32,7 @@ export function getUniqueSorted(
 export function getUniqueSorted(
     getUniqueSortedArguments: unknown,
 ): unknown[] | undefined {
-    const resolved = readArgumentRecord<GetUniqueSortedArgumentsType<unknown>>(
+    const resolved = readArrayArguments<GetUniqueSortedArgumentsType<unknown>>(
         getUniqueSortedArguments,
     );
     if (resolved === undefined) return undefined;

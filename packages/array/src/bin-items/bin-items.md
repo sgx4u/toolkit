@@ -77,12 +77,12 @@ binItems({ array: [5, 5], binCount: 2 });
 
 ## Edge cases
 
-When the span is 0 and `binCount` is set, the width is 1, so every value falls in the first bin and the extra bins follow. When `binWidth` is set, the number of bins is 1 when the span is 0 and otherwise `Math.ceil(span / binWidth)`. A `binWidth` histogram may extend the last bin past `end` so every bin has that width; values greater than `end` are still excluded.
+When the span is 0 and `binCount` is set, the width is 1, so every value falls in the first bin and the extra bins follow. When `binWidth` is set, the number of bins is 1 when the span is 0 and otherwise `Math.ceil(span / binWidth)`, except that a ratio within a rounding error of a whole number, such as `0.30000000000000004 / 0.1`, counts as that whole number. Each bin ends exactly where the next one starts, every edge is a finite number even for bounds near the largest number, and a value goes in the bin whose edges hold it. A `binWidth` histogram may extend the last bin past `end` so every bin has that width; values greater than `end` are still excluded.
 
 `start` defaults to the minimum value and `end` defaults to the maximum. Every bin except the last is half-open: `start <= value < end`. The last bin is closed on the right. Values outside `[start, end]` are excluded.
 
 Provide exactly one of `binCount` and `binWidth`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When both `binCount` and `binWidth`, or neither, the function throws `RangeError`. When `binCount` is not a positive integer, the function throws `TypeError` or `RangeError`. When `binWidth` is not a positive finite number, the function throws `TypeError` or `RangeError`. When `start` or `end` is not finite, the function throws `TypeError` or `RangeError`. When `end` is less than `start`, the function throws `RangeError`. When an item or `by` result is not a finite number, the function throws `TypeError`. When a value outside `[start, end]`, the result is Excluded. When the computed bin count is not a safe integer, the function throws `RangeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When both `binCount` and `binWidth` are set, or neither, the function throws `RangeError`. When `binCount` is not a positive integer, the function throws `TypeError` or `RangeError`. When `binWidth` is not a positive finite number, the function throws `TypeError` or `RangeError`. When `start` or `end` is not finite, the function throws `TypeError` or `RangeError`. When `end` is less than `start`, the function throws `RangeError`. When an item or `by` result is not a finite number, the function throws `TypeError`. A value outside `[start, end]` is excluded. When the computed bin count is not an integer from 1 through 1,000,000, the function throws `RangeError`.
 
 Each bin's `items` is a new array. The input is not mutated.

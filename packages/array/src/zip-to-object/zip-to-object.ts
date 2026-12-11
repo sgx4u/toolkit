@@ -21,8 +21,11 @@ export function zipToObject(
 ): Record<string, unknown> | undefined;
 export function zipToObject(
     zipToObjectArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function zipToObject(
+    zipToObjectArguments: object,
+): Record<string, unknown> | undefined;
 export function zipToObject(
     zipToObjectArguments: unknown,
 ): Record<string, unknown> | undefined {

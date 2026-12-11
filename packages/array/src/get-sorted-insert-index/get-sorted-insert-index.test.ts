@@ -136,4 +136,15 @@ describe("getSortedInsertIndex", () => {
             }),
         ).toThrow(TypeError);
     });
+
+    it("finds the insert index in a descending array with nulls first", () => {
+        expect(
+            getSortedInsertIndex({
+                array: [null, 5, 3, 3, 1],
+                value: 3,
+                direction: "descending",
+                nulls: "first",
+            }),
+        ).toBe(2);
+    });
 });

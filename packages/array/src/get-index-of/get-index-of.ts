@@ -24,8 +24,9 @@ export function getIndexOf<Item>(
 ): number | undefined;
 export function getIndexOf(
     getIndexOfArguments:
-        null | undefined | string | number | boolean | bigint | symbol | object,
+        null | undefined | string | number | boolean | bigint | symbol,
 ): undefined;
+export function getIndexOf(getIndexOfArguments: object): number | undefined;
 export function getIndexOf(getIndexOfArguments: unknown): number | undefined {
     const parsed =
         readArgumentRecord<GetIndexOfArgumentsType<unknown>>(

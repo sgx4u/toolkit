@@ -2,13 +2,17 @@ import type { BinItemsArgumentsType } from "./bin-items.type.js";
 import type { HistogramBinType } from "../types/aggregate.type.js";
 import { rangeError, typeError } from "../utils/errors.util.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
-import { assertPositiveInteger } from "../utils/number.util.js";
+import {
+    assertFiniteNumber,
+    assertPositiveInteger,
+} from "../utils/number.util.js";
 import type { NumericSampleType } from "../utils/numbers.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { maximumResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Builds a numeric histogram.
@@ -21,14 +25,16 @@ import {
  * When the span is 0 and `binCount` is set, the width is 1, so every value
  * falls in the first bin and the extra bins follow. When `binWidth` is set,
  * the number of bins is 1 when the span is 0 and otherwise
- * `Math.ceil(span / binWidth)`.
+ * `Math.ceil(span / binWidth)`, except that a ratio within a rounding
+ * error of a whole number counts as that number. Each bin ends exactly
+ * where the next one starts.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
  * @returns The bins, or `undefined` when there is nothing to bin.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
- * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when either is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not a safe integer.
+ * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when either is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
  */
 export function binItems<Item>(
     binItemsArguments: BinItemsArgumentsType<Item>,
@@ -178,25 +184,8 @@ function readOptionalBound({
     value: unknown;
 }): number | undefined {
     if (value === undefined) return undefined;
-    if (typeof value !== "number") {
-        throw typeError({
-            functionName: "binItems",
-            name,
-            requirement: "a finite number",
-            received: value,
-        });
-    }
 
-    if (!Number.isFinite(value)) {
-        throw rangeError({
-            functionName: "binItems",
-            name,
-            requirement: "a finite number",
-            received: value,
-        });
-    }
-
-    return value;
+    return assertFiniteNumber({ functionName: "binItems", name, value });
 }
 
 /**
@@ -219,7 +208,7 @@ function buildBins({
     requestedWidth: number | undefined;
 }): HistogramBinType<unknown>[] {
     const span = end - start;
-    const planned = planBins({
+    const bins = planBins({
         start,
         end,
         span,
@@ -227,30 +216,22 @@ function buildBins({
         requestedWidth,
     });
     for (const sample of samples) {
-        const index = indexForValue({
-            value: sample.value,
-            start,
-            end,
-            width: planned.width,
-            binCount: planned.bins.length,
-            span,
-        });
-        if (index === undefined) {
-            continue;
-        }
+        if (sample.value < start || sample.value > end) continue;
 
-        const bin = planned.bins[index] as HistogramBinType<unknown>;
+        const bin = bins[
+            indexForValue({ value: sample.value, bins })
+        ] as HistogramBinType<unknown>;
         bin.items.push(sample.item);
         bin.count += 1;
     }
 
-    return planned.bins;
+    return bins;
 }
 
 /**
  * @param requestedCount - `binCount` when set.
  * @param requestedWidth - `binWidth` when set.
- * @returns The empty bins and the width used to place values.
+ * @returns The empty bins.
  */
 function planBins({
     start,
@@ -264,13 +245,16 @@ function planBins({
     span: number;
     requestedCount: number | undefined;
     requestedWidth: number | undefined;
-}): { bins: HistogramBinType<unknown>[]; width: number } {
+}): HistogramBinType<unknown>[] {
     let binCount: number;
     let width: number;
     let extendLast: boolean;
     if (requestedWidth !== undefined) {
         width = requestedWidth;
-        binCount = span === 0 ? 1 : Math.ceil(span / requestedWidth);
+        // A ratio a rounding error over a whole number, such as
+        // 0.30000000000000004 / 0.1, counts as that number.
+        binCount =
+            span === 0 ? 1 : Math.ceil((span / requestedWidth) * (1 - 1e-9));
         extendLast = span !== 0;
     } else {
         binCount = requestedCount as number;
@@ -278,60 +262,78 @@ function planBins({
             width = 1;
             extendLast = true;
         } else {
-            width = span / binCount;
+            // Two bounds near the largest number give a span of Infinity;
+            // dividing each bound first keeps the width finite.
+            width = Number.isFinite(span)
+                ? span / binCount
+                : end / binCount - start / binCount;
             extendLast = false;
         }
     }
 
-    if (!Number.isSafeInteger(binCount) || binCount < 1) {
+    if (
+        !Number.isSafeInteger(binCount) ||
+        binCount < 1 ||
+        binCount > maximumResultCount
+    ) {
         throw rangeError({
             functionName: "binItems",
             name: "binCount",
-            requirement: "a safe integer number of bins",
+            requirement: `an integer number of bins from 1 through ${maximumResultCount}`,
             received: binCount,
         });
     }
 
+    // Each bin ends where the next one starts, so the edges have no gap
+    // even when `start + index * width` rounds. The last bin reaches at
+    // least `end`, so the largest value is inside its edges.
     const bins: HistogramBinType<unknown>[] = [];
-    for (let index = 0; index < binCount; index += 1) {
-        const binStart = start + index * width;
-        const isLast = index === binCount - 1;
-        let binEnd = binStart + width;
-        if (isLast && !extendLast) {
-            binEnd = end;
+    let binStart = start;
+    for (let index = 1; index <= binCount; index += 1) {
+        let binEnd = start + index * width;
+        // Near the largest number `index * width` overflows; an inner edge
+        // is still finite at half scale, and the last edge stops at `end`.
+        if (!Number.isFinite(binEnd)) {
+            binEnd =
+                index === binCount
+                    ? end
+                    : (start / 2 + index * (width / 2)) * 2;
         }
+        if (index === binCount && !(extendLast && binEnd > end)) binEnd = end;
 
         bins.push({ start: binStart, end: binEnd, count: 0, items: [] });
+        binStart = binEnd;
     }
 
-    return { bins, width };
+    return bins;
 }
 
 /**
- * @returns The bin index, or `undefined` when `value` is outside the range.
+ * Finds the bin by its stored edges, so a value is placed exactly by the
+ * edges the caller sees. Dividing by the width instead can round a value
+ * across an edge, overflows near the largest number, and fails when the
+ * width of a tiny span rounds to 0.
+ *
+ * @param value - A value inside the first bin's start and the last bin's end.
+ * @returns The index of the last bin that starts at or before `value`.
  */
 function indexForValue({
     value,
-    start,
-    end,
-    width,
-    binCount,
-    span,
+    bins,
 }: {
     value: number;
-    start: number;
-    end: number;
-    width: number;
-    binCount: number;
-    span: number;
-}): number | undefined {
-    if (value < start || value > end) return undefined;
-    if (span === 0) return 0;
-    if (value === end) return binCount - 1;
+    bins: readonly HistogramBinType<unknown>[];
+}): number {
+    let low = 0;
+    let high = bins.length - 1;
+    while (low < high) {
+        const middle = Math.ceil((low + high) / 2);
+        if ((bins[middle] as HistogramBinType<unknown>).start <= value) {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
 
-    const index = Math.floor((value - start) / width);
-    if (index <= 0) return 0;
-    if (index >= binCount) return binCount - 1;
-
-    return index;
+    return low;
 }

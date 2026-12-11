@@ -169,4 +169,42 @@ describe("removeItems with a custom equals", () => {
             removeItems({ array: ["a", "B", "c"], values: ["A", "b"] }),
         ).toEqual(["a", "B", "c"]);
     });
+
+    it("removes a large list of values in linear time with the default equality", () => {
+        const array = Array.from({ length: 200_000 }, (_, index) => index);
+        const values = Array.from({ length: 200_000 }, (_, index) => index * 2);
+
+        const result = removeItems({ array, values });
+
+        expect(result).toHaveLength(100_000);
+        expect(result?.[0]).toBe(1);
+        expect(result?.at(-1)).toBe(199_999);
+    });
+
+    it("passes the item as left and the listed value as right to a custom equals", () => {
+        const startsWith = ({
+            left,
+            right,
+        }: {
+            left: string;
+            right: string;
+        }): boolean => left.startsWith(right);
+
+        expect(
+            removeItems({
+                array: ["apple", "banana"],
+                values: ["app"],
+                equals: startsWith,
+            }),
+        ).toEqual(["banana"]);
+    });
+
+    it("matches NaN and -0 under the default equality", () => {
+        expect(
+            removeItems({
+                array: [Number.NaN, 0, 1],
+                values: [Number.NaN, -0],
+            }),
+        ).toEqual([1]);
+    });
 });

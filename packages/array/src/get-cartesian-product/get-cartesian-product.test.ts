@@ -39,4 +39,30 @@ describe("getCartesianProduct with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getCartesianProduct(input as never)).toBeUndefined();
     });
+
+    it("throws before building more than 1,000,000 tuples", () => {
+        const array = Array.from({ length: 1001 }, (_, index) => index);
+        expect(() => getCartesianProduct({ arrays: [array, array] })).toThrow(
+            RangeError,
+        );
+        expect(getCartesianProduct({ arrays: [array, array, []] })).toEqual([]);
+        expect(getCartesianProduct({ arrays: [array, [1]] })).toHaveLength(
+            1001,
+        );
+    });
+
+    it("returns [] for an empty array after lengths whose product overflows", () => {
+        const arrays = [
+            ...Array.from({ length: 400 }, () => [
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+            ]),
+            [],
+        ];
+        expect(getCartesianProduct({ arrays })).toEqual([]);
+    });
+
+    it("throws before building more than 10,000,000 items across the tuples", () => {
+        const arrays = [...new Array<number[]>(5_000_001).fill([0]), [0, 1]];
+        expect(() => getCartesianProduct({ arrays })).toThrow(RangeError);
+    });
 });

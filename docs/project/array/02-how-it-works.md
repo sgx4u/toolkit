@@ -14,9 +14,13 @@
 <h2 id="behaviour">🧭 How it behaves</h2>
 
 - Every function that returns an array returns a new one; holes read as `undefined`.
-- A function takes one value directly, or one flat object when it needs several; some also accept the bare array when the other fields have defaults.
+- A function takes one value directly, or one flat object when it needs several; every function whose only required field is `array` also accepts the bare array ([array/D-006](../../brain/modules/array/README.md#d-006)).
 - A value that is not an array where one is required returns `undefined`; `is*` and `has*` return `false` and never throw; the README's throw list names every function that does throw.
-- Equality is SameValueZero unless the caller passes `equals`; `by` is one property key or a function, and dotted paths are not paths.
+- Equality is SameValueZero unless the caller passes `equals`, which always gets the item from the earlier input as `left` ([array/D-001](../../brain/modules/array/README.md#d-001)); `by` is one property key or a function, and dotted paths are not paths.
+- The sorted-search functions take the same `direction`, `nulls` and `sensitivity` as `sortBy`, so any sorted result can be searched ([array/D-002](../../brain/modules/array/README.md#d-002)).
+- The statistics use fast floating-point arithmetic over items; `getVariance` defaults to the sample variance, as `@sgx4u/number` does, and that package has the correctly rounded versions ([array/D-003](../../brain/modules/array/README.md#d-003)).
+- The async predicates count a truthy result, as the sync ones do ([array/D-004](../../brain/modules/array/README.md#d-004)).
+- Functions that build a result from a count (combinations, permutations, subsets, pairs, tuples, `createRange`, `createTimes`, `repeatItem`, `repeatArray`, `cycleItems` and the pad functions) throw `RangeError` before building more than 1,000,000 results, or more than 10,000,000 items across a result of arrays ([array/D-005](../../brain/modules/array/README.md#d-005)).
 - `createArray(config)` binds defaults into every root function; the root entry, `./async` and `./combinatorics` keep async iteration and combinatorics out of the bundle of a caller who does not use them.
 
 <br />

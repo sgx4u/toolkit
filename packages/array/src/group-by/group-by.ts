@@ -5,6 +5,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { typeError } from "../utils/errors.util.js";
 import { assignOwnProperty } from "../utils/record.util.js";
 
 /**
@@ -19,15 +20,18 @@ import { assignOwnProperty } from "../utils/record.util.js";
  * Integer-like record keys are still enumerated in numeric order by
  * JavaScript. Every other string key stays in first-seen order.
  *
- * @returns A map when `asMap` is `true`, otherwise a record. `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `by` is not a property key or a function.
+ * @returns A map when `asMap` is `true`, otherwise a null-prototype record. `undefined` when `array` is not an array.
+ * @throws {@link TypeError} When `by` is not a property key or a function, or when `asMap` is present and is not a boolean.
  */
 export function groupBy<Item>(
     groupByArguments: GroupByArgumentsType<Item> & { asMap: true },
 ): Map<unknown, Item[]> | undefined;
 export function groupBy<Item>(
-    groupByArguments: GroupByArgumentsType<Item>,
+    groupByArguments: GroupByArgumentsType<Item> & { asMap?: false },
 ): Record<string, Item[]> | undefined;
+export function groupBy<Item>(
+    groupByArguments: GroupByArgumentsType<Item>,
+): Map<unknown, Item[]> | Record<string, Item[]> | undefined;
 export function groupBy(
     groupByArguments: unknown,
 ): Map<unknown, unknown[]> | Record<string, unknown[]> | undefined;
@@ -39,6 +43,15 @@ export function groupBy(
     if (resolved === undefined) return undefined;
 
     assertIteratee({ functionName: "groupBy", name: "by", value: resolved.by });
+    if (resolved.asMap !== undefined && typeof resolved.asMap !== "boolean") {
+        throw typeError({
+            functionName: "groupBy",
+            name: "asMap",
+            requirement: "a boolean",
+            received: resolved.asMap,
+        });
+    }
+
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 
@@ -101,7 +114,7 @@ function groupIntoRecord<Item>({
         existing.push(item);
     }
 
-    const result: Record<string, Item[]> = {};
+    const result = Object.create(null) as Record<string, Item[]>;
     for (const [key, items] of groups) {
         assignOwnProperty({ target: result, key, value: items });
     }

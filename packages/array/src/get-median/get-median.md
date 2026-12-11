@@ -11,6 +11,7 @@ import { getMedian } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getMedian<Item>(array: readonly Item[]): number | undefined;
 function getMedian<Item>(
     getMedianArguments: GetMedianArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getMedian<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to rank.
+- **Meaning:** Values to rank. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -49,6 +50,6 @@ An odd count returns the middle number. An even count returns the mean of the tw
 
 Returns the median of the finite numbers in an array. The numbers are sorted on a copy.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When one item, the result is That number. When an item or `by` result is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`.
 
 The input array is not mutated. Sorting uses a copy.

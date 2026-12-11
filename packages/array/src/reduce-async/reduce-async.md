@@ -44,7 +44,7 @@ function reduceAsync<Item, Result>(
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Checked before the start and before each item.
+- **Meaning:** An abort rejects with `signal.reason` at once, even while a step is pending. No step starts after the abort, and a running step is not cancelled. A value that is not an `AbortSignal` rejects with `TypeError`.
 
 ## Examples
 
@@ -66,10 +66,10 @@ await reduceAsync({
 
 ## Edge cases
 
-`initialValue` is always required. An empty array resolves to that value. The signal is checked before the reduction starts and before each item. An aborted signal rejects with `signal.reason`.
+`initialValue` is always required. An empty array resolves to that value. An aborted signal rejects with `signal.reason`, before the start or as soon as it aborts during a step.
 
-Reduces the array from left to right. Each step waits for the previous step. There is no concurrency limit.
+Reduces the array from left to right. Each step waits for the previous step, so steps never run at the same time.
 
-When empty array, the result is Resolves to `initialValue`. When `array` is not an array, the result is Rejects with `TypeError`. When `reducer` is not a function, the result is Rejects with `TypeError`. When `initialValue` is missing, the result is Rejects with `TypeError`: `reduceAsync: expected "initialValue" to be provided, but received undefined.`. When `signal` is already aborted, including on an empty array, the result is Rejects with `signal.reason`. When `signal` aborts during an item, the result is the next item rejects with `signal.reason`.
+For an empty array, the promise resolves to `initialValue`. When `array` is not an array, the promise rejects with `TypeError`. When `reducer` is not a function, the promise rejects with `TypeError`. When `initialValue` is missing, the promise rejects with `TypeError`: `reduceAsync: expected "initialValue" to be provided, but received undefined.`. When `signal` is already aborted, including on an empty array, the promise rejects with `signal.reason`. When `signal` aborts during a step, the promise rejects with `signal.reason` at once.
 
 The input array is not mutated.

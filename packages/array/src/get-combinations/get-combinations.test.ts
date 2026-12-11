@@ -75,4 +75,65 @@ describe("getCombinations with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getCombinations(input as never)).toBeUndefined();
     });
+
+    it("does not walk branches that cannot reach size items", () => {
+        let reads = 0;
+        const values = new Proxy(
+            Array.from({ length: 20 }, (_, index) => index),
+            {
+                get(target, property, receiver) {
+                    if (
+                        typeof property === "string" &&
+                        /^\d+$/.test(property)
+                    ) {
+                        reads += 1;
+                    }
+                    return Reflect.get(target, property, receiver) as unknown;
+                },
+            },
+        );
+        const combinations = getCombinations({ array: values, size: 19 });
+        expect(combinations).toHaveLength(20);
+        expect(combinations?.[0]).toEqual(
+            Array.from({ length: 19 }, (_, index) => index),
+        );
+        expect(reads).toBeLessThan(1000);
+    });
+
+    it("builds a combination as long as a large array without deep recursion", () => {
+        const array = Array.from({ length: 20_000 }, (_, index) => index);
+        expect(getCombinations({ array, size: 20_000 })).toEqual([array]);
+    });
+
+    it("throws before building more than 1,000,000 combinations", () => {
+        const array = Array.from({ length: 25 }, (_, index) => index);
+        expect(() => getCombinations({ array, size: 12 })).toThrow(
+            new RangeError(
+                'getCombinations: expected "size" to be small enough to build at most 1000000 combinations, but received 12.',
+            ),
+        );
+        // The count is symmetric, so a size near the length is checked too.
+        const longArray = new Array<number>(1_000_001);
+        expect(() => getCombinations({ array: longArray, size: 1 })).toThrow(
+            RangeError,
+        );
+        expect(() =>
+            getCombinations({ array: longArray, size: 1_000_000 }),
+        ).toThrow(RangeError);
+    });
+
+    it("builds every combination below the limit", () => {
+        const array = Array.from({ length: 1000 }, (_, index) => index);
+        expect(getCombinations({ array, size: 1 })).toHaveLength(1000);
+        expect(getCombinations({ array, size: 1001 })).toEqual([]);
+    });
+
+    it("throws before building more than 10,000,000 items across the combinations", () => {
+        const array = new Array<number>(1_000_000);
+        expect(() => getCombinations({ array, size: 999_999 })).toThrow(
+            new RangeError(
+                'getCombinations: expected "size" to be small enough to build at most 10000000 items in all combinations, but received 999999.',
+            ),
+        );
+    });
 });

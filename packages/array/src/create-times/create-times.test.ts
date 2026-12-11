@@ -30,4 +30,13 @@ describe("createTimes", () => {
             'createTimes: expected "mapper" to be a function, but received "no".',
         );
     });
+
+    it("throws before building more than 1,000,000 items", () => {
+        expect(createTimes({ count: 1000 })).toHaveLength(1000);
+        expect(() => createTimes({ count: 1e9 })).toThrow(
+            new RangeError(
+                'createTimes: expected "count" to be small enough to build at most 1000000 items, but received 1000000000.',
+            ),
+        );
+    });
 });
