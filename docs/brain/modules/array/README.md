@@ -166,15 +166,15 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 - A predicate result such as `1` or `"yes"` now counts as a match in the four functions.
 
-<h3 id="d-005">⚖️ array/D-005 · Functions that build every result stop at 1,000,000 results</h3>
+<h3 id="d-005">⚖️ array/D-005 · Functions that build a result from a count stop at 1,000,000 results</h3>
 
 <img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
 
 **Source.** The Owner wrote, of the finding that the combinatorics functions have no size cap: "I do not have much knowledge in this, so choose the best option that fits the package." The reviewing agent chose the option below.
 
-**Context.** `getCombinations`, `getPermutations`, `getPowerSet`, `getPairs` and `getCartesianProduct` build their whole result in memory. A power set of 40 items, or the permutations of 15, would stall the process or run out of memory before returning, and the count is known before any work starts. `createRange` already stopped at 1,000,000 values.
+**Context.** `getCombinations`, `getPermutations`, `getPowerSet`, `getPairs` and `getCartesianProduct` build their whole result in memory. A power set of 40 items, or the permutations of 15, would stall the process or run out of memory before returning, and the count is known before any work starts. The same held for the functions that build items from a caller's number: `repeatItem`, `repeatArray`, `cycleItems` and `createTimes` with a `count` of 1e9 ran for seconds before the engine threw, and `padArrayEnd` with a `length` of 1e9 ended the Node process with an out-of-memory crash no caller could catch. `createRange` already stopped at 1,000,000 values.
 
-**Decision.** These functions compute the result count first and throw `RangeError` when it is more than 1,000,000, the same limit as `createRange`. The limit is one shared constant.
+**Decision.** These functions compute how many items or arrays they would create, before creating any, and throw `RangeError` when it is more than 1,000,000, the same limit as `createRange`. For `padArrayStart` and `padArrayEnd` only the added pad items count, so padding a long array still works. A result of arrays is also limited to 10,000,000 items across all its arrays, because a million combinations of a million items each pass the first limit and still exhaust memory. The limits are shared constants.
 
 **Options.**
 
@@ -185,8 +185,8 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Consequences.**
 
-- A result of exactly 1,000,000 arrays is still built; one more throws.
-- `getWindowAggregates` and `sampleWeighted` are not capped: their output grows with the input, which the caller already holds.
+- A result of exactly 1,000,000 values or arrays is still built; one more throws. Of the combinatorics functions, only `getCombinations` and `getCartesianProduct` can reach the item limit before the result limit.
+- `getWindowAggregates`, `sampleWeighted` and `toArray` are not capped: their output grows with an input the caller already holds. `toArray` keeps returning `undefined` for an array-like longer than `2^32 - 1`.
 
 <br />
 
