@@ -279,4 +279,28 @@ describe("binItems validation and edge cases", () => {
             ),
         );
     });
+
+    it("keeps every width bin when the bounds are large next to the width", () => {
+        expect(
+            binItems({ array: [1e12, 1e12 + 10.3], binWidth: 1 }),
+        ).toHaveLength(11);
+        expect(
+            binItems({
+                array: [-8_553_190, -8_553_179.339_49],
+                binWidth: 0.005_75,
+            }),
+        ).toHaveLength(1855);
+    });
+
+    it("rejects a width so small next to huge bounds that the count is not finite", () => {
+        expect(() =>
+            binItems({ array: [1e300, 2e300], binWidth: 1e-10 }),
+        ).toThrow(RangeError);
+        expect(() =>
+            binItems({
+                array: [1e300, 1.000_000_000_000_000_2e300],
+                binWidth: 5e-324,
+            }),
+        ).toThrow(RangeError);
+    });
 });

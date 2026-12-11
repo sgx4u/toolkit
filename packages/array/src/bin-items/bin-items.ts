@@ -250,20 +250,30 @@ function planBins({
     if (requestedWidth !== undefined) {
         width = requestedWidth;
         // A ratio within rounding error of a whole number, such as
-        // 0.30000000000000004 / 0.1, counts as that number. The error grows
-        // with the bounds over the width, as in createRange, and is capped at
-        // half a bin. Dividing each bound first keeps an infinite span
-        // finite, and a span of 0 still makes one bin.
+        // 0.30000000000000004 / 0.1, counts as that number. The tolerance is
+        // the one createRange uses, capped at half a bin. Two bounds near the
+        // largest number give a span of Infinity, so each is divided first.
+        // A count that is still not finite fails the check below.
+        const ratio = Number.isFinite(span)
+            ? span / requestedWidth
+            : end / requestedWidth - start / requestedWidth;
         binCount =
-            Math.ceil(
-                end / requestedWidth -
-                    start / requestedWidth -
-                    Math.min(
-                        0.5,
-                        (1e-12 * (Math.abs(start) + Math.abs(end))) /
-                            requestedWidth,
-                    ),
-            ) || 1;
+            span === 0
+                ? 1
+                : Math.max(
+                      1,
+                      Math.ceil(
+                          ratio -
+                              Math.min(
+                                  0.5,
+                                  8 *
+                                      Number.EPSILON *
+                                      (Math.abs(start / requestedWidth) +
+                                          Math.abs(end / requestedWidth) +
+                                          ratio),
+                              ),
+                      ),
+                  );
         extendLast = span !== 0;
     } else {
         binCount = requestedCount as number;

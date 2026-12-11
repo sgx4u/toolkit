@@ -209,4 +209,25 @@ describe("createRange limits and rounding", () => {
             createRange({ start: 0, end: -0.3, step: -0.1, inclusive: true }),
         ).toHaveLength(4);
     });
+
+    it("keeps every whole step when the bounds are large next to the step", () => {
+        expect(
+            createRange({ start: 1e12, end: 1e12 + 10.3, step: 1 }),
+        ).toHaveLength(11);
+        expect(
+            createRange({
+                start: 1e12,
+                end: 1e12 + 10.6,
+                step: 1,
+                inclusive: true,
+            }),
+        ).toHaveLength(11);
+        expect(
+            createRange({
+                start: 7_507_080,
+                end: 7_507_080.124_873,
+                step: 0.000_044,
+            }),
+        ).toHaveLength(2839);
+    });
 });

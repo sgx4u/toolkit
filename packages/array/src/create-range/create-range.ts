@@ -120,7 +120,7 @@ function buildRange({
     const landsOnEnd =
         landingIndex >= 1 &&
         Math.abs(steps - landingIndex) <=
-            roundingTolerance({ start, end, step });
+            roundingTolerance({ start, end, step, steps });
     let length = Math.floor(steps) + 1;
     if (landsOnEnd) length = inclusive ? landingIndex + 1 : landingIndex;
     // Also rejects an infinite count from a step far smaller than the span.
@@ -152,12 +152,13 @@ function finiteRangeError(end: number): RangeError {
 }
 
 /**
- * Rounding in `end - start` is at most a few units in the last place of the
- * larger bound, so the error in the step count grows with the bounds divided
- * by the step, not with the count itself. `1e-12` of each bound over the step
- * leaves a margin of about a thousand times that error and still tells
- * `99999.99995` from `100000`. Each bound is divided on its own, so bounds
- * near the largest number stay finite.
+ * Rounding in `end - start` is at most a unit in the last place of each
+ * bound, and the step itself, such as `0.1`, is off by a unit in its last
+ * place, which grows with the count. Eight times machine epsilon of each
+ * bound over the step plus the count covers both with room to spare, and
+ * still tells `99999.99995` from `100000` and `1e12 + 10.3` from
+ * `1e12 + 10`. Each bound is divided on its own, so bounds near the largest
+ * number stay finite.
  *
  * @returns How far the step count may sit from a whole number and still land on it.
  */
@@ -165,10 +166,16 @@ function roundingTolerance({
     start,
     end,
     step,
+    steps,
 }: {
     start: number;
     end: number;
     step: number;
+    steps: number;
 }): number {
-    return 1e-12 * Math.abs(start / step) + 1e-12 * Math.abs(end / step);
+    return (
+        8 *
+        Number.EPSILON *
+        (Math.abs(start / step) + Math.abs(end / step) + steps)
+    );
 }
