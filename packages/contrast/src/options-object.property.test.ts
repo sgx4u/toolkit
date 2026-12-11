@@ -43,3 +43,38 @@ describe("options-object array rejection", () => {
         );
     });
 });
+
+describe("wrong color type", () => {
+    it.each(optionsFunctions)(
+        "names $name, the function the caller used, in the message",
+        ({ name, fn }) => {
+            expect(() =>
+                fn({ foreground: 1, background: "white" } as never),
+            ).toThrow(
+                new TypeError(
+                    `${name}: expected "foreground" to be a string or an RGB color, but received 1.`,
+                ),
+            );
+            expect(() =>
+                fn({
+                    foreground: "black",
+                    background: { red: 1, green: 2 },
+                } as never),
+            ).toThrow(
+                new TypeError(
+                    `${name}: expected "background.red", "background.green", and "background.blue" to be numbers, but received an object.`,
+                ),
+            );
+            expect(() =>
+                fn({
+                    foreground: { red: 1, green: 2, blue: 3, alpha: "1" },
+                    background: "white",
+                } as never),
+            ).toThrow(
+                new TypeError(
+                    `${name}: expected "foreground.alpha" to be a number, but received "1".`,
+                ),
+            );
+        },
+    );
+});

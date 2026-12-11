@@ -15,28 +15,32 @@ const gamutEpsilon = 1e-6;
 /** Enough bisections to get chroma under the gamut epsilon. */
 const chromaSearchStepCount = 24;
 
-/** CSS Color 4 linear-sRGB to OKLab, then the cube root. */
+/**
+ * Linear sRGB to cone responses, before the cube root.
+ *
+ * All four tables are Björn Ottosson's published OKLab matrices.
+ */
 const linearSrgbToCone = {
     long: [0.4122214708, 0.5363325363, 0.0514459929],
     medium: [0.2119034982, 0.6806995451, 0.1073969566],
     short: [0.0883024619, 0.2817188376, 0.6299787005],
 } as const;
 
-/** CSS Color 4 cube-root cone responses to OKLab. */
+/** Cube-root cone responses to OKLab. */
 const coneToOklab = {
     lightness: [0.2104542553, 0.793617785, -0.0040720468],
     greenRed: [1.9779984951, -2.428592205, 0.4505937099],
     blueYellow: [0.0259040371, 0.7827717662, -0.808675766],
 } as const;
 
-/** CSS Color 4 OKLab to cube-root cone responses. */
+/** OKLab to cube-root cone responses. The lightness coefficient is always 1. */
 const oklabToCone = {
     greenRed: [0.3963377774, 0.2158037573],
     mediumGreenRed: [-0.1055613458, -0.0638541728],
     shortGreenRed: [-0.0894841775, -1.291485548],
 } as const;
 
-/** CSS Color 4 cone responses, cubed, to linear sRGB. */
+/** Cubed cone responses to linear sRGB. */
 const coneToLinearSrgb = {
     red: [4.0767416621, -3.3077115913, 0.2309699292],
     green: [-1.2684380046, 2.6097574011, -0.3413193965],
@@ -98,7 +102,8 @@ export function oklchFromSrgb(color: RgbColor): OklchColor {
  * Converts OKLCH to 8-bit sRGB.
  *
  * Chroma is reduced at constant lightness and hue until the color is inside
- * the sRGB gamut, which is the CSS Color 4 gamut mapping.
+ * the sRGB gamut. This is not the CSS Color 4 gamut mapping, which also clips
+ * a color that is close to the gamut, so its result can differ slightly.
  */
 export function srgbFromOklch(color: OklchColor): RgbColor & { alpha: number } {
     const chroma = chromaInsideGamut(color);

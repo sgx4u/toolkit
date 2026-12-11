@@ -3,7 +3,7 @@ id: contrast
 type: module
 code: [packages/contrast/]
 graph: [dir:packages/contrast]
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -80,7 +80,24 @@ Areas of the code, as they appear in the README: Parsing, Luminance and contrast
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-None are recorded for this package alone. The decisions that govern it are repo-wide and live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. One decision belongs to this package alone and is still open. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+
+<h3 id="d-001">⚖️ contrast/D-001 · A number past the JavaScript number range is not a color</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-12, waiting for the Owner
+
+**Context.** `parseColor` clamps a component outside the sRGB range, but returns `undefined` for one that overflows to `Infinity`, such as `rgb(1e309, 0, 0)` or `hsl(1e309, 100%, 50%)`. Existing tests pin that. Chrome clamps both and shows red. The guides did not mention the difference.
+
+**Decision.** Keep returning `undefined`, and say so in the README, the guide and the JSDoc. A hue that overflows when it is converted to degrees follows the same rule.
+
+**Options.**
+
+- **Return `undefined`** — recommended. No real stylesheet holds such a number, so it is more likely a bug in the caller.
+- **Clamp as Chrome does** — matches browsers exactly, but needs a chosen hue for an infinite angle, which CSS leaves to the implementation.
+
+**Consequences.**
+
+- If the Owner prefers clamping, `readCssNumber` and `readHueDegrees` change, with the tests and the three documented sentences.
 
 <br />
 
@@ -88,13 +105,15 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 ✅ **Verified on 2026-12-03** ([#197](https://github.com/sgx4u/toolkit/pull/197), [#203](https://github.com/sgx4u/toolkit/pull/203)), by the Owner's seven review phases and the final gate on `develop`: 93 tests, 100% coverage. The full record is in [T-001](./T-001-verify-contrast.md). Do not review this package again from the start: the verification harness ([verification/T-003](../verification/T-003-behaviour-checks.md)) re-runs the checks that exist now, and a failure there opens a **new** task in this module.
 
+**Second review pass, 2026-12-12** ([#258](https://github.com/sgx4u/toolkit/pull/258)). The Owner asked for a new review by the review manual. It found four wrong results in `parseColor` and a wrong function name in two error messages, all fixed with tests that fail on the old code: 104 tests, 100% coverage. The open choice is [D-001](#d-001).
+
 Known gaps from the static scan of 2026-12-10: none found.
 
 <br />
 
 <h2 id="history">📜 History</h2>
 
-What merged into `develop` for this package, from the pull request titles (5 pull requests). Read it for the story; the code and the decisions above are the truth.
+What merged into `develop` for this package, from the pull request titles (7 pull requests). Read it for the story; the code and the decisions above are the truth.
 
 | Date       | Pull request                                      | Title                                                                        |
 | ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -103,6 +122,8 @@ What merged into `develop` for this package, from the pull request titles (5 pul
 | 2026-12-03 | [#158](https://github.com/sgx4u/toolkit/pull/158) | refactor(contrast): declare callers before the helpers they call (move-only) |
 | 2026-12-03 | [#197](https://github.com/sgx4u/toolkit/pull/197) | Reject arrays as contrast options objects, and reorder helpers               |
 | 2026-12-03 | [#203](https://github.com/sgx4u/toolkit/pull/203) | Write abbreviations as ordinary words in @sgx4u/contrast names               |
+| 2026-12-11 | [#252](https://github.com/sgx4u/toolkit/pull/252) | Reject a CSS number that ends with a bare decimal point                      |
+| 2026-12-12 | [#258](https://github.com/sgx4u/toolkit/pull/258) | fix(contrast): second review pass of @sgx4u/contrast                         |
 
 <br />
 

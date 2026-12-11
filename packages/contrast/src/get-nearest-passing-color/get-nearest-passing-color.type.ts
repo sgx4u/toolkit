@@ -25,7 +25,8 @@ export type GetNearestPassingColorArgumentsType = {
     level?: WcagContrastLevelType;
 
     /**
-     * How the contrast is used. Large text is at least 18pt, or 14pt and bold.
+     * How the contrast is used. Large text is at least 18pt, or at least
+     * 14pt and bold.
      *
      * Non-text has no AAA criterion, so AAA non-text uses 3:1.
      *

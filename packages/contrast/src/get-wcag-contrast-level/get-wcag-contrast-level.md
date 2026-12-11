@@ -58,7 +58,7 @@ getWcagContrastLevel({
 
 ## Edge cases
 
-`"AAA"` means the ratio meets the AAA threshold for the usage. `"AA"` means it meets AA and not AAA. `"fail"` means it is below AA. The thresholds match `meetsWcagContrast`. Non-text uses 3:1 for both levels, so a non-text pass is `"AAA"`. An unrecognized color or a translucent background returns `undefined`. A value that is not a non-array object, or an unknown `usage`, throws `TypeError`. The message names the argument and the received value. The argument is not modified.
+`"AAA"` means the ratio meets the AAA threshold for the usage. `"AA"` means it meets AA and not AAA. `"fail"` means it is below AA. The thresholds match `meetsWcagContrast`. Non-text uses 3:1 for both levels, so a non-text pass is `"AAA"`. An unrecognized color or a translucent background returns `undefined`. A value that is not a non-array object, a color of the wrong type, or an unknown `usage`, throws `TypeError`. The message names the argument and the received value. The argument is not modified.
 
 ## Related
 
