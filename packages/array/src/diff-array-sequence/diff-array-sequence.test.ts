@@ -1,5 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { diffArraySequence } from "./diff-array-sequence.js";
+import { applyArrayPatch } from "../apply-array-patch/apply-array-patch.js";
+import { getLongestCommonSubsequence } from "../get-longest-common-subsequence/get-longest-common-subsequence.js";
 
 describe("diffArraySequence", () => {
     it("returns undefined when either side is not an array", () => {
@@ -55,8 +58,8 @@ describe("diffArraySequence with a custom equals", () => {
                 second: ["A", "c"],
             }),
         ).toEqual([
-            { type: "insert", items: ["A"] },
             { type: "remove", items: ["a", "b"] },
+            { type: "insert", items: ["A"] },
             { type: "keep", items: ["c"] },
         ]);
     });
@@ -115,8 +118,8 @@ describe("diffArraySequence shared prefix", () => {
             },
         });
         expect(patch).toEqual([
-            { type: "insert", items: [-1] },
             { type: "remove", items: [0] },
+            { type: "insert", items: [-1] },
             { type: "keep", items: first.slice(1) },
         ]);
         expect(calls).toBeLessThan(10 * first.length);
@@ -129,5 +132,32 @@ describe("diffArraySequence shared prefix", () => {
             type: "keep",
             items: first.slice(1),
         });
+    });
+
+    it("turns first into second, keeping a longest common subsequence", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer({ min: 0, max: 3 }), { maxLength: 14 }),
+                fc.array(fc.integer({ min: 0, max: 3 }), { maxLength: 14 }),
+                (first, second) => {
+                    const patch = diffArraySequence({ first, second }) ?? [];
+                    expect(applyArrayPatch({ array: first, patch })).toEqual(
+                        second,
+                    );
+                    const kept = patch
+                        .filter((run) => run.type === "keep")
+                        .flatMap((run) => run.items);
+                    expect(kept).toEqual(
+                        getLongestCommonSubsequence({ first, second }),
+                    );
+                    for (let index = 1; index < patch.length; index += 1) {
+                        expect(patch[index]?.type).not.toBe(
+                            patch[index - 1]?.type,
+                        );
+                    }
+                },
+            ),
+            { numRuns: 2000, seed: 1 },
+        );
     });
 });

@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getLongestCommonSubsequence } from "./get-longest-common-subsequence.js";
 
@@ -130,4 +131,80 @@ describe("getLongestCommonSubsequence shared prefix", () => {
         expect(result?.every((_item, index) => index in result)).toBe(true);
         expect(Object.keys(result ?? [])).toEqual(["0", "1", "2"]);
     });
+
+    it("finds a longest common subsequence, as long as a full table finds", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer({ min: 0, max: 3 }), { maxLength: 14 }),
+                fc.array(fc.integer({ min: 0, max: 3 }), { maxLength: 14 }),
+                (first, second) => {
+                    const shared = getLongestCommonSubsequence({
+                        first,
+                        second,
+                    }) as number[];
+                    expect(shared).toHaveLength(tableLength({ first, second }));
+                    expect(isSubsequence({ items: shared, of: first })).toBe(
+                        true,
+                    );
+                    expect(isSubsequence({ items: shared, of: second })).toBe(
+                        true,
+                    );
+                },
+            ),
+            { numRuns: 2000, seed: 1 },
+        );
+    });
+
+    it("matches two long arrays with few edits without a table of every pair", () => {
+        const first = Array.from({ length: 50_000 }, (_, index) => index);
+        const second = first.filter((value) => value % 5000 !== 2500);
+        second.splice(30_000, 0, -1, -2);
+        expect(getLongestCommonSubsequence({ first, second })).toHaveLength(
+            first.length - 10,
+        );
+    });
 });
+
+/** The LCS length from the full table, as a reference. */
+function tableLength({
+    first,
+    second,
+}: {
+    first: readonly number[];
+    second: readonly number[];
+}): number {
+    let previous = new Array<number>(second.length + 1).fill(0);
+    for (const left of first) {
+        const current = [0];
+        for (let column = 0; column < second.length; column += 1) {
+            current.push(
+                left === second[column]
+                    ? (previous[column] as number) + 1
+                    : Math.max(
+                          previous[column + 1] as number,
+                          current[column] as number,
+                      ),
+            );
+        }
+        previous = current;
+    }
+
+    return previous[second.length] as number;
+}
+
+function isSubsequence({
+    items,
+    of,
+}: {
+    items: readonly number[];
+    of: readonly number[];
+}): boolean {
+    let position = 0;
+    for (const value of of) {
+        if (position < items.length && items[position] === value) {
+            position += 1;
+        }
+    }
+
+    return position === items.length;
+}

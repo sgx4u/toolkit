@@ -11,9 +11,11 @@ import { longestCommonSubsequence } from "../utils/sequence.util.js";
  * Returns one longest common subsequence.
  *
  * Result items come from `first`. A shared prefix and a shared suffix are
- * always part of the result. Between them, when several subsequences have
- * the same length, earlier items of `first` are preferred. Either side not being an
- * array returns `undefined`. The inputs are not mutated.
+ * always part of the result. The part between them is matched with Myers'
+ * algorithm, in time that grows with the input length times the number of
+ * edits and memory that grows with the input length. When several
+ * subsequences have the same length, the choice is fixed for the same
+ * inputs. Either side not being an array returns `undefined`. The inputs are not mutated.
  *
  * @returns A new array of shared items, or `undefined` when either side is not an array.
  * @throws {@link TypeError} When `equals` is present and is not a function.

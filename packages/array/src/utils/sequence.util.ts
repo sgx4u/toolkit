@@ -3,13 +3,12 @@ import { copyRange } from "./array.util.js";
 import type { EqualsType } from "../types/equals.type.js";
 
 /**
- * One LCS, preferring earlier items of `first` when several exist.
+ * One longest common subsequence.
  *
- * A shared prefix and then a shared suffix are matched first, so the
- * quadratic table covers only the middle that differs. Inside that middle,
- * the walk takes a match when the items are equal. When they differ and
- * both skips preserve the same length, it skips `second`, which leaves the
- * earlier item of `first` available for a later match.
+ * A shared prefix and then a shared suffix are matched first, and Myers'
+ * algorithm matches the middle that differs, so the work grows with the
+ * size of the inputs times the number of edits, not with their product.
+ * When several longest subsequences exist, the choice is deterministic.
  *
  * @param first - The previous sequence. Result items come from here.
  */
@@ -28,29 +27,13 @@ export function longestCommonSubsequence<Item>({
         start: 0,
         end: middle.prefixLength,
     });
-    const table = suffixLengths({
+    const matches = matchMiddle({
         first: middle.first,
         second: middle.second,
         equals,
     });
-    let row = 0;
-    let column = 0;
-    while (row < middle.first.length && column < middle.second.length) {
-        const left = middle.first[row] as Item;
-        if (equals({ left, right: middle.second[column] as Item })) {
-            result.push(left);
-            row += 1;
-            column += 1;
-            continue;
-        }
-
-        const skipSecond = (table[row] as number[])[column + 1] as number;
-        const skipFirst = (table[row + 1] as number[])[column] as number;
-        if (skipSecond >= skipFirst) {
-            column += 1;
-        } else {
-            row += 1;
-        }
+    for (const firstIndex of matches.firstIndexes) {
+        result.push(middle.first[firstIndex] as Item);
     }
 
     for (const item of middle.firstSuffix) result.push(item);
@@ -61,8 +44,9 @@ export function longestCommonSubsequence<Item>({
  * A sequence diff as keep, insert, and remove runs.
  *
  * The runs turn `first` into `second`. Adjacent operations of the same kind
- * are one run. Items in a keep run come from `second`. A shared prefix and
- * a shared suffix are kept without building table rows for them.
+ * are one run, and in each changed stretch the removals come before the
+ * insertions. Items in a keep run come from `second`. The kept items are
+ * the longest common subsequence that `longestCommonSubsequence` finds.
  */
 export function sequencePatch<Item>({
     first,
@@ -74,7 +58,7 @@ export function sequencePatch<Item>({
     equals: EqualsType<Item>;
 }): ArrayPatchType<Item>[] {
     const middle = differingMiddle({ first, second, equals });
-    const table = suffixLengths({
+    const matches = matchMiddle({
         first: middle.first,
         second: middle.second,
         equals,
@@ -87,40 +71,34 @@ export function sequencePatch<Item>({
     );
     let row = 0;
     let column = 0;
-    while (row < middle.first.length && column < middle.second.length) {
-        const right = middle.second[column] as Item;
-        if (equals({ left: middle.first[row] as Item, right })) {
-            operations.push({ type: "keep", item: right });
-            row += 1;
-            column += 1;
-            continue;
-        }
-
-        const skipSecond = (table[row] as number[])[column + 1] as number;
-        const skipFirst = (table[row + 1] as number[])[column] as number;
-        if (skipSecond >= skipFirst) {
-            operations.push({ type: "insert", item: right });
-            column += 1;
-        } else {
+    const pushChangesUntil = (rowEnd: number, columnEnd: number): void => {
+        for (; row < rowEnd; row += 1) {
             operations.push({
                 type: "remove",
                 item: middle.first[row] as Item,
             });
-            row += 1;
         }
-    }
 
-    for (; row < middle.first.length; row += 1) {
-        operations.push({ type: "remove", item: middle.first[row] as Item });
-    }
-
-    for (; column < middle.second.length; column += 1) {
+        for (; column < columnEnd; column += 1) {
+            operations.push({
+                type: "insert",
+                item: middle.second[column] as Item,
+            });
+        }
+    };
+    for (let index = 0; index < matches.firstIndexes.length; index += 1) {
+        const matchRow = matches.firstIndexes[index] as number;
+        const matchColumn = matches.secondIndexes[index] as number;
+        pushChangesUntil(matchRow, matchColumn);
         operations.push({
-            type: "insert",
-            item: middle.second[column] as Item,
+            type: "keep",
+            item: middle.second[matchColumn] as Item,
         });
+        row += 1;
+        column += 1;
     }
 
+    pushChangesUntil(middle.first.length, middle.second.length);
     for (const item of middle.secondSuffix) {
         operations.push({ type: "keep", item });
     }
@@ -229,13 +207,28 @@ export function commonPrefix<Item>({
     return result;
 }
 
+/** Matched index pairs of one LCS, in increasing order. */
+type MatchesType = { firstIndexes: number[]; secondIndexes: number[] };
+
+/** Two sequences and the part of each still to match. */
+type StretchType<Item> = {
+    first: readonly Item[];
+    second: readonly Item[];
+    equals: EqualsType<Item>;
+    firstStart: number;
+    firstEnd: number;
+    secondStart: number;
+    secondEnd: number;
+};
+
 /**
- * LCS lengths of every suffix pair.
+ * Matches one LCS of two sequences with Myers' linear-space algorithm.
  *
- * `table[row][column]` is the length of an LCS of `first` from `row` onward
- * and `second` from `column` onward. The extra last row and column are zero.
+ * Time is O((n + m) * D) for D edits and memory is O(n + m). A table of
+ * every pair of items, the textbook method, needs O(n * m) of both, which
+ * runs out of memory for two arrays of a few tens of thousands of items.
  */
-function suffixLengths<Item>({
+function matchMiddle<Item>({
     first,
     second,
     equals,
@@ -243,39 +236,207 @@ function suffixLengths<Item>({
     first: readonly Item[];
     second: readonly Item[];
     equals: EqualsType<Item>;
-}): number[][] {
-    const rowCount = first.length + 1;
-    const columnCount = second.length + 1;
-    const table: number[][] = [];
-    for (let row = 0; row < rowCount; row += 1) {
-        table.push(new Array<number>(columnCount).fill(0));
+}): MatchesType {
+    const matches: MatchesType = { firstIndexes: [], secondIndexes: [] };
+    matchStretch({
+        stretch: {
+            first,
+            second,
+            equals,
+            firstStart: 0,
+            firstEnd: first.length,
+            secondStart: 0,
+            secondEnd: second.length,
+        },
+        matches,
+    });
+    return matches;
+}
+
+/**
+ * Finds the middle snake of a stretch, then solves the stretches on either
+ * side of it. Each side has at most half the edits, so the recursion is
+ * only about log2(D) deep.
+ */
+function matchStretch<Item>({
+    stretch,
+    matches,
+}: {
+    stretch: StretchType<Item>;
+    matches: MatchesType;
+}): void {
+    if (
+        stretch.firstStart === stretch.firstEnd ||
+        stretch.secondStart === stretch.secondEnd
+    ) {
+        return;
     }
 
-    for (let row = first.length - 1; row >= 0; row -= 1) {
-        for (let column = second.length - 1; column >= 0; column -= 1) {
-            const currentRow = table[row] as number[];
+    const snake = middleSnake(stretch);
+    if (snake.edits <= 1) {
+        matchNearlyEqual({ stretch, matches });
+        return;
+    }
+
+    matchStretch({
+        stretch: {
+            ...stretch,
+            firstEnd: snake.firstStart,
+            secondEnd: snake.secondStart,
+        },
+        matches,
+    });
+    for (
+        let offset = 0;
+        offset < snake.firstEnd - snake.firstStart;
+        offset += 1
+    ) {
+        matches.firstIndexes.push(snake.firstStart + offset);
+        matches.secondIndexes.push(snake.secondStart + offset);
+    }
+
+    matchStretch({
+        stretch: {
+            ...stretch,
+            firstStart: snake.firstEnd,
+            secondStart: snake.secondEnd,
+        },
+        matches,
+    });
+}
+
+/**
+ * Myers' middle snake: walks shortest edit paths from both corners at once
+ * until they overlap, and returns the run of equal items where they meet.
+ *
+ * Diagonal `k` holds the points where `x - y = k`. `forward[k]` is the
+ * furthest `x` the forward walk reached on it, and `backward[k]` the
+ * smallest `x` the backward walk reached.
+ *
+ * @returns The snake in absolute indexes and the length of the shortest edit script.
+ */
+function middleSnake<Item>(stretch: StretchType<Item>): {
+    firstStart: number;
+    firstEnd: number;
+    secondStart: number;
+    secondEnd: number;
+    edits: number;
+} {
+    const { first, second, equals, firstStart, secondStart } = stretch;
+    const firstLength = stretch.firstEnd - firstStart;
+    const secondLength = stretch.secondEnd - secondStart;
+    const delta = firstLength - secondLength;
+    const deltaIsOdd = delta % 2 !== 0;
+    const maximumSteps = Math.ceil((firstLength + secondLength) / 2);
+    const offset = maximumSteps + Math.abs(delta) + 1;
+    const forward = new Int32Array(2 * offset + 1);
+    const backward = new Int32Array(2 * offset + 1);
+    backward[offset + delta - 1] = firstLength;
+    const same = (x: number, y: number): boolean =>
+        equals({
+            left: first[firstStart + x] as Item,
+            right: second[secondStart + y] as Item,
+        });
+
+    for (let step = 0; ; step += 1) {
+        for (let k = -step; k <= step; k += 2) {
+            let x =
+                k === -step ||
+                (k !== step &&
+                    (forward[offset + k - 1] as number) <
+                        (forward[offset + k + 1] as number))
+                    ? (forward[offset + k + 1] as number)
+                    : (forward[offset + k - 1] as number) + 1;
+            let y = x - k;
+            const startX = x;
+            const startY = y;
+            while (x < firstLength && y < secondLength && same(x, y)) {
+                x += 1;
+                y += 1;
+            }
+            forward[offset + k] = x;
             if (
-                equals({
-                    left: first[row] as Item,
-                    right: second[column] as Item,
-                })
+                deltaIsOdd &&
+                k >= delta - (step - 1) &&
+                k <= delta + (step - 1) &&
+                x >= (backward[offset + k] as number)
             ) {
-                const diagonal = (table[row + 1] as number[])[
-                    column + 1
-                ] as number;
-                currentRow[column] = diagonal + 1;
-            } else {
-                const skipFirst = (table[row + 1] as number[])[
-                    column
-                ] as number;
-                const skipSecond = currentRow[column + 1] as number;
-                currentRow[column] =
-                    skipFirst > skipSecond ? skipFirst : skipSecond;
+                return {
+                    firstStart: firstStart + startX,
+                    firstEnd: firstStart + x,
+                    secondStart: secondStart + startY,
+                    secondEnd: secondStart + y,
+                    edits: 2 * step - 1,
+                };
+            }
+        }
+
+        for (let k = delta - step; k <= delta + step; k += 2) {
+            let x =
+                k === delta + step ||
+                (k !== delta - step &&
+                    (backward[offset + k - 1] as number) <
+                        (backward[offset + k + 1] as number))
+                    ? (backward[offset + k - 1] as number)
+                    : (backward[offset + k + 1] as number) - 1;
+            let y = x - k;
+            const endX = x;
+            const endY = y;
+            while (x > 0 && y > 0 && same(x - 1, y - 1)) {
+                x -= 1;
+                y -= 1;
+            }
+            backward[offset + k] = x;
+            if (
+                !deltaIsOdd &&
+                k >= -step &&
+                k <= step &&
+                x <= (forward[offset + k] as number)
+            ) {
+                return {
+                    firstStart: firstStart + x,
+                    firstEnd: firstStart + endX,
+                    secondStart: secondStart + y,
+                    secondEnd: secondStart + endY,
+                    edits: 2 * step,
+                };
             }
         }
     }
+}
 
-    return table;
+/**
+ * Matches a stretch whose shortest edit script has at most one edit: one
+ * side is the other with at most one extra item, so a single walk that
+ * skips the longer side at the first difference finds the LCS.
+ */
+function matchNearlyEqual<Item>({
+    stretch,
+    matches,
+}: {
+    stretch: StretchType<Item>;
+    matches: MatchesType;
+}): void {
+    const { first, second, equals, firstEnd, secondEnd } = stretch;
+    let firstIndex = stretch.firstStart;
+    let secondIndex = stretch.secondStart;
+    while (firstIndex < firstEnd && secondIndex < secondEnd) {
+        if (
+            equals({
+                left: first[firstIndex] as Item,
+                right: second[secondIndex] as Item,
+            })
+        ) {
+            matches.firstIndexes.push(firstIndex);
+            matches.secondIndexes.push(secondIndex);
+            firstIndex += 1;
+            secondIndex += 1;
+        } else if (firstEnd - firstIndex > secondEnd - secondIndex) {
+            firstIndex += 1;
+        } else {
+            secondIndex += 1;
+        }
+    }
 }
 
 /** Groups a flat list of operations into runs. */
