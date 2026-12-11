@@ -100,6 +100,7 @@ sortBy({
 
 - **Default:** `Math.random`
 - **Used by:** `shuffleItems`, `sampleItem`, `sampleItems`, `sampleWeighted`. Must return a number in `[0, 1)`
+- **Seeds:** a `seed` gives a sequence specific to this package; `@sgx4u/number`'s `createSeededRandom` gives a different sequence for the same seed
 
 ### `concurrency`
 
