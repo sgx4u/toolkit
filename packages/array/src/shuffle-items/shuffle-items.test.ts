@@ -159,3 +159,25 @@ describe("shuffleItems option order", () => {
         },
     );
 });
+
+describe("shuffleItems uniformity", () => {
+    it("draws all 24 orders of 4 items evenly over a fixed seed range", () => {
+        const counts = new Map<string, number>();
+        const runs = 12_000;
+        for (let seed = 1; seed <= runs; seed += 1) {
+            const order = shuffleItems({ array: [0, 1, 2, 3], seed }).join("");
+            counts.set(order, (counts.get(order) ?? 0) + 1);
+        }
+
+        const expected = runs / 24;
+        let chiSquare = 0;
+        for (const count of counts.values()) {
+            chiSquare += (count - expected) ** 2 / expected;
+        }
+
+        expect(counts.size).toBe(24);
+        // 23 degrees of freedom: the p = 0.001 critical value is 49.7. These
+        // seeds give about 19.8, and 100 leaves room so the test never flakes.
+        expect(chiSquare).toBeLessThan(100);
+    });
+});
