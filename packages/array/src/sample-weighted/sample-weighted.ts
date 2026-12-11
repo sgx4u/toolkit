@@ -70,14 +70,6 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
 
     const replacement = sampleWeightedArguments.replacement === true;
     const random = randomFrom(sampleWeightedArguments);
-    // Without replacement, `count` is bounded by the items below.
-    assertResultCount({
-        functionName: "sampleWeighted",
-        name: "count",
-        received: count,
-        count: replacement ? count : 0,
-        results: "items",
-    });
     const weights = readWeights({
         array,
         weight: sampleWeightedArguments.weight,
@@ -95,6 +87,15 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
         });
     }
 
+    // Without replacement, `count` is already bounded by the weights above.
+    // Checked last, so the documented `undefined` and weight errors win.
+    assertResultCount({
+        functionName: "sampleWeighted",
+        name: "count",
+        received: count,
+        count: replacement ? count : 0,
+        results: "items",
+    });
     return drawWeighted({ array, weights, count, replacement, random });
 }
 

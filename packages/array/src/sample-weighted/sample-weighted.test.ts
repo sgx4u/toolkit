@@ -270,4 +270,17 @@ describe("sampleWeighted edge cases", () => {
             }),
         ).toThrow(/positive weight/);
     });
+
+    it("keeps undefined and weight errors ahead of the replacement limit", () => {
+        const huge = { count: 2_000_000, replacement: true };
+        expect(
+            sampleWeighted({ array: [], weight: () => 1, ...huge }),
+        ).toBeUndefined();
+        expect(
+            sampleWeighted({ array: [1, 2], weight: () => 0, ...huge }),
+        ).toBeUndefined();
+        expect(() =>
+            sampleWeighted({ array: [1], weight: () => -1, ...huge }),
+        ).toThrow(/"weight"/);
+    });
 });
