@@ -111,3 +111,29 @@ describe("getCartesianProduct work", () => {
         expect(product?.[0]?.every((item) => item === 7)).toBe(true);
     });
 });
+
+describe("getCartesianProduct at the D-005 limits", () => {
+    const thousand = Array.from({ length: 1000 }, (_, index) => index);
+
+    it("builds 1000 x 1000 as 1,000,000 tuples and throws for 1000 x 1001", () => {
+        expect(
+            getCartesianProduct({ arrays: [thousand, thousand] }),
+        ).toHaveLength(1_000_000);
+        const larger = [...thousand, 1000];
+        expect(() =>
+            getCartesianProduct({ arrays: [thousand, larger] }),
+        ).toThrow(RangeError);
+    });
+
+    it("builds 10,000,000 items across the tuples and throws for 11,000,000", () => {
+        const ones = new Array<number[]>(9).fill([0]);
+        const product = getCartesianProduct({
+            arrays: [thousand, thousand, ...ones.slice(1)],
+        });
+        expect(product).toHaveLength(1_000_000);
+        expect(product?.[0]).toHaveLength(10);
+        expect(() =>
+            getCartesianProduct({ arrays: [thousand, thousand, ...ones] }),
+        ).toThrow(RangeError);
+    });
+});

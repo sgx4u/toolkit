@@ -60,3 +60,10 @@ describe("getPowerSet", () => {
         );
     });
 });
+
+describe("getPowerSet at the D-005 limits", () => {
+    it("builds the power set of 19 items as 524,288 subsets", () => {
+        const array = Array.from({ length: 19 }, (_, index) => index);
+        expect(getPowerSet(array)).toHaveLength(524_288);
+    });
+});
