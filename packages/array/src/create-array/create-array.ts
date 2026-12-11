@@ -157,7 +157,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         binarySearch: bind({
             implementation: binarySearch,
             config: resolved,
-            fields: ["locale", "numeric"],
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
             acceptsBareArray: false,
         }),
         chunk: chunk,
@@ -283,13 +283,13 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         getSortedInsertIndex: bind({
             implementation: getSortedInsertIndex,
             config: resolved,
-            fields: ["locale", "numeric"],
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
             acceptsBareArray: false,
         }),
         getSortedLastInsertIndex: bind({
             implementation: getSortedLastInsertIndex,
             config: resolved,
-            fields: ["locale", "numeric"],
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
             acceptsBareArray: false,
         }),
         getStandardDeviation: getStandardDeviation,
@@ -326,7 +326,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         insertSorted: bind({
             implementation: insertSorted,
             config: resolved,
-            fields: ["locale", "numeric"],
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
             acceptsBareArray: false,
         }),
         interleave: interleave,
@@ -381,7 +381,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         mergeSorted: bind({
             implementation: mergeSorted,
             config: resolved,
-            fields: ["locale", "numeric"],
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
             acceptsBareArray: false,
         }),
         moveItem: moveItem,

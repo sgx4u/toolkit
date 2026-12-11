@@ -31,14 +31,14 @@ export type ArrayConfigType = {
     numeric?: boolean;
     /**
      * Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`,
-     * and `isSorted`.
+     * `isSorted`, and the sorted-search functions.
      * @defaultValue "variant"
      */
     sensitivity?: "base" | "accent" | "case" | "variant";
     /**
      * Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`,
-     * `sortNatural`, `createComparator`, and `isSorted`. The sorted-search
-     * functions always assume `"last"`.
+     * `sortNatural`, `createComparator`, `isSorted`, and the sorted-search
+     * functions.
      * @defaultValue "last"
      */
     nulls?: "first" | "last";

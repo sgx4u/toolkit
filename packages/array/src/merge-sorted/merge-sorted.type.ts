@@ -1,4 +1,5 @@
 import type { IterateeType } from "../types/iteratee.type.js";
+import type { DirectionType } from "../types/sort.type.js";
 
 export type MergeSortedArgumentsType<Item> = {
     /**
@@ -22,4 +23,19 @@ export type MergeSortedArgumentsType<Item> = {
      * @defaultValue false
      */
     numeric?: boolean;
+    /**
+     * The direction the array was sorted in.
+     * @defaultValue "ascending"
+     */
+    direction?: DirectionType;
+    /**
+     * The collator sensitivity the array was sorted with.
+     * @defaultValue "variant"
+     */
+    sensitivity?: "base" | "accent" | "case" | "variant";
+    /**
+     * Where `null`, `undefined`, `NaN`, and invalid-date keys sit. Direction does not flip this.
+     * @defaultValue "last"
+     */
+    nulls?: "first" | "last";
 };

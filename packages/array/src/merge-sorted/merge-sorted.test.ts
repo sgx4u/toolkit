@@ -154,4 +154,15 @@ describe("mergeSorted", () => {
             { numRuns: 25, seed: 1 },
         );
     });
+
+    it("merges arrays sorted descending with nulls first", () => {
+        expect(
+            mergeSorted({
+                first: [null, 4, 2],
+                second: [null, 3, 1],
+                direction: "descending",
+                nulls: "first",
+            }),
+        ).toEqual([null, null, 4, 3, 2, 1]);
+    });
 });

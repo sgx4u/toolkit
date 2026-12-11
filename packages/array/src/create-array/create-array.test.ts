@@ -198,10 +198,10 @@ describe("createArray config", () => {
         ).toEqual(["item2", "item3", "item10"]);
         expect(
             arrays.getSortedInsertIndex({
-                array: ["item2", "item10", null],
+                array: [null, "item2", "item10"],
                 value: "item3",
             }),
-        ).toBe(1);
+        ).toBe(2);
         expect(
             arrays.binarySearch({
                 array: ["item2", "item10"],
@@ -209,8 +209,8 @@ describe("createArray config", () => {
             }),
         ).toBe(1);
         expect(
-            arrays.mergeSorted({ first: ["item2", null], second: ["item10"] }),
-        ).toEqual(["item2", "item10", null]);
+            arrays.mergeSorted({ first: [null, "item2"], second: ["item10"] }),
+        ).toEqual([null, "item2", "item10"]);
     });
 
     it("keeps argument fields that the object inherits, as the standalone functions do", () => {
@@ -249,5 +249,30 @@ describe("createArray config", () => {
         ).toEqual([
             { previous: { id: 1, name: "a" }, next: { id: 1, name: "b" } },
         ]);
+    });
+
+    it("binds nulls and sensitivity into sorted search, matching the bound sorts", () => {
+        const arrays = createArray({ nulls: "first", sensitivity: "base" });
+        const sorted = arrays.sortBy({
+            array: [2, null, 1],
+            keys: [(value) => value],
+        }) as (number | null)[];
+        expect(sorted).toEqual([null, 1, 2]);
+        expect(arrays.binarySearch({ array: sorted, value: 2 })).toBe(2);
+        expect(arrays.insertSorted({ array: sorted, value: 0 })).toEqual([
+            null,
+            0,
+            1,
+            2,
+        ]);
+        expect(
+            arrays.getSortedInsertIndex({ array: ["a", "c"], value: "A" }),
+        ).toBe(0);
+        expect(
+            arrays.getSortedLastInsertIndex({ array: ["a", "c"], value: "A" }),
+        ).toBe(1);
+        expect(
+            arrays.mergeSorted({ first: [null, 3], second: [null, 1] }),
+        ).toEqual([null, null, 1, 3]);
     });
 });

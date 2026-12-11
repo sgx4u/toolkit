@@ -310,6 +310,23 @@ export function compareSortKeys({
 }
 
 /**
+ * Copies the sort options a call set, leaving out the ones it omitted, so
+ * `assertSortDefaults` and the defaults below see only real choices.
+ */
+export function sortDefaultsFrom(source: SortDefaultsType): SortDefaultsType {
+    const defaults: SortDefaultsType = {};
+    if (source.direction !== undefined) defaults.direction = source.direction;
+    if (source.locale !== undefined) defaults.locale = source.locale;
+    if (source.numeric !== undefined) defaults.numeric = source.numeric;
+    if (source.sensitivity !== undefined) {
+        defaults.sensitivity = source.sensitivity;
+    }
+    if (source.nulls !== undefined) defaults.nulls = source.nulls;
+
+    return defaults;
+}
+
+/**
  * Validates call-level sort options and returns them unchanged when valid.
  *
  * @throws {@link RangeError} When a named option is not one of the allowed values.

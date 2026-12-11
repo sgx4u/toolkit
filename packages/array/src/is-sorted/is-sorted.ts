@@ -1,8 +1,5 @@
 import type { SortKeyType } from "../types/sort.type.js";
-import type {
-    PreparedSortKeyType,
-    SortDefaultsType,
-} from "../utils/sort.util.js";
+import type { PreparedSortKeyType } from "../utils/sort.util.js";
 import type { IsSortedArgumentsType } from "./is-sorted.type.js";
 import {
     readArray,
@@ -12,6 +9,7 @@ import {
     assertSortDefaults,
     comparePreparedItems,
     normalizeSortKeys,
+    sortDefaultsFrom,
 } from "../utils/sort.util.js";
 
 /**
@@ -85,32 +83,4 @@ function readKeys(
 
         throw error;
     }
-}
-
-/** Copies defined sort options into a defaults object. */
-function sortDefaultsFrom(
-    source: IsSortedArgumentsType<unknown>,
-): SortDefaultsType {
-    const defaults: SortDefaultsType = {};
-    if (source.direction !== undefined) {
-        defaults.direction = source.direction;
-    }
-
-    if (source.locale !== undefined) {
-        defaults.locale = source.locale;
-    }
-
-    if (source.numeric !== undefined) {
-        defaults.numeric = source.numeric;
-    }
-
-    if (source.sensitivity !== undefined) {
-        defaults.sensitivity = source.sensitivity;
-    }
-
-    if (source.nulls !== undefined) {
-        defaults.nulls = source.nulls;
-    }
-
-    return defaults;
 }

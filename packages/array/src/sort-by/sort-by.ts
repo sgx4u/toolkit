@@ -1,7 +1,4 @@
-import type {
-    PreparedSortKeyType,
-    SortDefaultsType,
-} from "../utils/sort.util.js";
+import type { PreparedSortKeyType } from "../utils/sort.util.js";
 import type { SortByArgumentsType } from "./sort-by.type.js";
 import { copyArray } from "../utils/array.util.js";
 import {
@@ -12,6 +9,7 @@ import {
     assertSortDefaults,
     compareSortKeys,
     normalizeSortKeys,
+    sortDefaultsFrom,
 } from "../utils/sort.util.js";
 
 /** One item, its original index, and the keys already read from it. */
@@ -55,38 +53,6 @@ export function sortBy(sortByArguments: unknown): unknown[] | undefined {
     if (array === undefined) return undefined;
 
     return sortStable({ array, keys });
-}
-
-/**
- * Copies defined sort options into a defaults object.
- *
- * Omitted options stay omitted so a default inside the sort helper can apply.
- */
-function sortDefaultsFrom(
-    source: SortByArgumentsType<unknown>,
-): SortDefaultsType {
-    const defaults: SortDefaultsType = {};
-    if (source.direction !== undefined) {
-        defaults.direction = source.direction;
-    }
-
-    if (source.locale !== undefined) {
-        defaults.locale = source.locale;
-    }
-
-    if (source.numeric !== undefined) {
-        defaults.numeric = source.numeric;
-    }
-
-    if (source.sensitivity !== undefined) {
-        defaults.sensitivity = source.sensitivity;
-    }
-
-    if (source.nulls !== undefined) {
-        defaults.nulls = source.nulls;
-    }
-
-    return defaults;
 }
 
 /**
