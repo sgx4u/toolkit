@@ -41,6 +41,9 @@ export function getCombinations(input: unknown): unknown[][] | undefined {
 }
 
 /**
+ * Walks the chosen indexes in place, without recursion, so a large `size`
+ * does not grow the call stack.
+ *
  * @param size - How many items to choose. Already validated.
  * @returns Combinations in lexicographic index order.
  */
@@ -52,40 +55,30 @@ function combinationsOf({
     size: number;
 }): unknown[][] {
     if (size === 0) return [[]];
-    if (size > array.length) return [];
 
+    const length = array.length;
+    if (size > length) return [];
+
+    const indexes = Array.from({ length: size }, (_, position) => position);
     const result: unknown[][] = [];
-    walkCombinations({ array, size, start: 0, chosen: [], result });
-    return result;
-}
+    for (;;) {
+        result.push(indexes.map((index) => array[index]));
 
-/**
- * @param chosen - The combination being built. Mutated only as a scratch list.
- */
-function walkCombinations({
-    array,
-    size,
-    start,
-    chosen,
-    result,
-}: {
-    array: readonly unknown[];
-    size: number;
-    start: number;
-    chosen: unknown[];
-    result: unknown[][];
-}): void {
-    if (chosen.length === size) {
-        result.push(chosen.slice());
-        return;
-    }
+        // Advance the rightmost index that still has room to move right,
+        // then set every index after it to follow on by one.
+        let position = size - 1;
+        while (
+            position >= 0 &&
+            indexes[position] === length - size + position
+        ) {
+            position -= 1;
+        }
+        if (position < 0) return result;
 
-    // Stop once too few items remain to fill the combination; without this
-    // bound the walk visits every subset, not only those of length `size`.
-    const lastStart = array.length - (size - chosen.length);
-    for (let index = start; index <= lastStart; index += 1) {
-        chosen.push(array[index] as unknown);
-        walkCombinations({ array, size, start: index + 1, chosen, result });
-        chosen.pop();
+        let nextIndex = (indexes[position] as number) + 1;
+        for (; position < size; position += 1) {
+            indexes[position] = nextIndex;
+            nextIndex += 1;
+        }
     }
 }

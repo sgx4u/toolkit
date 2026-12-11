@@ -99,4 +99,9 @@ describe("getCombinations with a missing arguments object", () => {
         );
         expect(reads).toBeLessThan(1000);
     });
+
+    it("builds a combination as long as a large array without deep recursion", () => {
+        const array = Array.from({ length: 20_000 }, (_, index) => index);
+        expect(getCombinations({ array, size: 20_000 })).toEqual([array]);
+    });
 });
