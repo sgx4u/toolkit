@@ -107,5 +107,7 @@ function percentileAt({
     if (lowerIndex === upperIndex) return lower;
 
     const fraction = rank - lowerIndex;
-    return lower * (1 - fraction) + upper * fraction;
+    // Written as a step from `lower`, so equal neighbours give that value
+    // back exactly and the result stays between them.
+    return lower + (upper - lower) * fraction;
 }

@@ -68,4 +68,10 @@ describe("getPercentile by iteratee", () => {
             getPercentile({ array: [1], by: 5 as never, percentile: 50 }),
         ).toThrow(TypeError);
     });
+
+    it("returns the value itself for constant data at every percentile", () => {
+        for (const percentile of [0, 10, 20, 30, 50, 70, 90, 100]) {
+            expect(getPercentile({ array: [0.1, 0.1], percentile })).toBe(0.1);
+        }
+    });
 });
