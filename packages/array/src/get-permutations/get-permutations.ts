@@ -119,9 +119,8 @@ function walkPermutations({
     }
 
     for (let index = 0; index < array.length; index += 1) {
-        if (used[index] === true) {
-            continue;
-        }
+        if (used[index]) continue;
+
         used[index] = true;
         chosen.push(array[index] as unknown);
         walkPermutations({ array, size, used, chosen, result });

@@ -32,4 +32,9 @@ describe("assertResultCount", () => {
             ),
         );
     });
+
+    it("rejects a count or an item total that is NaN", () => {
+        expect(() => call(Number.NaN)).toThrow(RangeError);
+        expect(() => call(1, Number.NaN)).toThrow(RangeError);
+    });
 });

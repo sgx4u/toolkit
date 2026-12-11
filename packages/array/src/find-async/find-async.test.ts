@@ -189,4 +189,12 @@ describe("findAsync without an arguments object", () => {
     ])("rejects with a type error for $scenario", async ({ input }) => {
         await expect(findAsync(input as never)).rejects.toThrow(TypeError);
     });
+
+    it("asks for the arguments object when given a bare array", async () => {
+        await expect(findAsync([1] as never)).rejects.toThrow(
+            new TypeError(
+                'findAsync: expected "arguments" to be an arguments object such as { array, predicate }, not a bare array, but received an array of length 1.',
+            ),
+        );
+    });
 });

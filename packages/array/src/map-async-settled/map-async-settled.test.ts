@@ -173,4 +173,12 @@ describe("mapAsyncSettled without an arguments object", () => {
             TypeError,
         );
     });
+
+    it("asks for the arguments object when given a bare array", async () => {
+        await expect(mapAsyncSettled([1] as never)).rejects.toThrow(
+            new TypeError(
+                'mapAsyncSettled: expected "arguments" to be an arguments object such as { array, mapper }, not a bare array, but received an array of length 1.',
+            ),
+        );
+    });
 });
