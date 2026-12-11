@@ -13,6 +13,29 @@ type MarkdownBlockBaseType = {
     headingPath: readonly string[];
 };
 
+/** What a fenced code block needs to be closed and reopened. */
+type FenceFieldsType = {
+    fenceMarker: string;
+    fenceRemainder: string;
+    hasClosingFence: boolean;
+    /**
+     * Text before the marker on the opening line: the fence's own indent,
+     * after any `> ` or list indent of the block that contains it. A
+     * reopened or closed fence repeats it so the code stays in place.
+     */
+    linePrefix: string;
+};
+
+/**
+ * A fenced code block with source offsets, at the top level or inside a
+ * list item or blockquote. `end` includes the closing line when there is one.
+ */
+export type MarkdownFenceType = FenceFieldsType & {
+    start: number;
+    end: number;
+    lineSpans: readonly MarkdownLineType[];
+};
+
 /**
  * A Markdown block with source offsets.
  *
@@ -28,26 +51,26 @@ export type MarkdownBlockType = MarkdownBlockBaseType &
               headingText: string;
           }
         | { kind: "paragraph" }
-        | { kind: "list-item" }
-        | { kind: "blockquote" }
+        | {
+              kind: "list-item";
+              /** Fences inside the item, in order. */
+              fences: readonly MarkdownFenceType[];
+          }
+        | {
+              kind: "blockquote";
+              /** Fences inside the quote, in order. */
+              fences: readonly MarkdownFenceType[];
+          }
         | { kind: "thematic-break" }
         | { kind: "table" }
-        | {
-              kind: "code-fence";
-              fenceMarker: string;
-              fenceRemainder: string;
-              hasClosingFence: boolean;
-          }
+        | ({ kind: "code-fence" } & FenceFieldsType)
     );
 
-type RawMarkdownBlockType = {
+type RawMarkdownBlockType = FenceFieldsType & {
     kind: MarkdownBlockType["kind"];
     lineSpans: readonly MarkdownLineType[];
     headingLevel: number;
     headingText: string;
-    fenceMarker: string;
-    fenceRemainder: string;
-    hasClosingFence: boolean;
 };
 
 /**
@@ -132,26 +155,21 @@ export function isProtectedMarkdownBlock(
 /** The opening fence line to put at the start of a later part of `fence`. */
 export function fenceOpening(
     markdown: string,
-    fence: MarkdownFenceBlockType,
+    fence: MarkdownFenceType,
 ): string {
-    return `${fence.fenceMarker}${fence.fenceRemainder}${fenceLineBreak(markdown, fence)}`;
+    return `${fence.linePrefix}${fence.fenceMarker}${fence.fenceRemainder}${fenceLineBreak(markdown, fence)}`;
 }
 
 /** `text` followed by the closing fence line, on a line of its own. */
 export function closeFence(
     markdown: string,
-    fence: MarkdownFenceBlockType,
+    fence: MarkdownFenceType,
     text: string,
 ): string {
     const lineBreak = fenceLineBreak(markdown, fence);
     const separator = /[\r\n]$/.test(text) ? "" : lineBreak;
-    return `${text}${separator}${fence.fenceMarker}${lineBreak}`;
+    return `${text}${separator}${fence.linePrefix}${fence.fenceMarker}${lineBreak}`;
 }
-
-type MarkdownFenceBlockType = Extract<
-    MarkdownBlockType,
-    { kind: "code-fence" }
->;
 
 function splitPhysicalLines(markdown: string): MarkdownLineType[] {
     const lines: MarkdownLineType[] = [];
@@ -205,6 +223,7 @@ function readFence(
             fenceMarker: opening.marker,
             fenceRemainder: opening.remainder,
             hasClosingFence,
+            linePrefix: opening.indent,
         },
         nextIndex,
     };
@@ -249,8 +268,8 @@ function readListItem(
     index: number,
 ): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
     const first = lines[index] as MarkdownLineType;
-    const markerIndent = listMarkerIndent(first.text);
-    if (markerIndent === undefined) return undefined;
+    const marker = readListMarker(first.text);
+    if (marker === undefined) return undefined;
 
     let nextIndex = index + 1;
     while (nextIndex < lines.length) {
@@ -261,15 +280,19 @@ function readListItem(
                 nextIndex = lines.length;
                 break;
             }
+            // After a blank line only text indented to the item's content
+            // stays in it, as in CommonMark. Anything less starts a new block.
+            const lookAheadLine = lines[lookAhead] as MarkdownLineType;
             if (
-                endsListItem(lines[lookAhead] as MarkdownLineType, markerIndent)
+                skipIndent(lookAheadLine.text, 0, 0).column <
+                marker.contentIndent
             ) {
                 break;
             }
-            nextIndex += 1;
+            nextIndex = lookAhead;
             continue;
         }
-        if (endsListItem(current, markerIndent)) break;
+        if (endsListItem(current, marker.indent)) break;
         nextIndex += 1;
     }
 
@@ -385,7 +408,7 @@ function placeBlocks(
  * for a split use the document's own style. A fence is only split when
  * more lines follow the opening line, so that line always has a break.
  */
-function fenceLineBreak(markdown: string, fence: MarkdownFenceBlockType) {
+function fenceLineBreak(markdown: string, fence: MarkdownFenceType): string {
     const opening = fence.lineSpans[0] as MarkdownLineType;
     return markdown.slice(opening.start + opening.text.length, opening.end);
 }
@@ -402,12 +425,13 @@ function nextContentLine(
 }
 
 function endsListItem(line: MarkdownLineType, markerIndent: number): boolean {
-    const indent = listMarkerIndent(line.text);
-    if (indent !== undefined && indent <= markerIndent) return true;
-    if (leadingWhitespaceLength(line.text) > markerIndent) return false;
+    const marker = readListMarker(line.text);
+    if (marker !== undefined && marker.indent <= markerIndent) return true;
+    if (skipIndent(line.text, 0, 0).column > markerIndent) return false;
     if (readFenceOpening(line.text) !== undefined) return true;
     if (readAtxHeading(line) !== undefined) return true;
     if (isThematicBreak(line.text)) return true;
+    if (isBlockquoteLine(line.text)) return true;
     return false;
 }
 
@@ -428,7 +452,7 @@ function startsNewBlock(
     if (readAtxHeading(line) !== undefined) return true;
     if (isThematicBreak(line.text)) return true;
     if (isBlockquoteLine(line.text)) return true;
-    if (listMarkerIndent(line.text) !== undefined) return true;
+    if (readListMarker(line.text) !== undefined) return true;
     if (isTableStart(lines, index)) return true;
     return false;
 }
@@ -447,14 +471,78 @@ function isTableStart(
     if (!header.text.includes("|")) return false;
     // Tables are read before lists, so a bullet that looks like a header
     // would otherwise be parsed as a table and repeated on a later chunk.
-    if (listMarkerIndent(header.text) !== undefined) return false;
-    return isTableSeparator(separator.text);
+    if (readListMarker(header.text) !== undefined) return false;
+    const separatorCells = tableSeparatorCellCount(separator.text);
+    return (
+        separatorCells !== undefined &&
+        separatorCells === tableCells(header.text).length
+    );
 }
 
-function listMarkerIndent(text: string): number | undefined {
-    const match = /^([ \t]{0,3})([-*+]|\d{1,9}[.)])[ \t]+/.exec(text);
+type ListMarkerType = {
+    /** Spaces before the marker. */
+    indent: number;
+    /** Column where the item's content starts, with tabs at stops of 4. */
+    contentIndent: number;
+    /** Index in the line's text where the item's content starts. */
+    contentStart: number;
+};
+
+/** The list marker on `text`, or `undefined` when the line has none. */
+function readListMarker(text: string): ListMarkerType | undefined {
+    const match = /^( {0,3})([-*+]|\d{1,9}[.)])[ \t]/.exec(text);
     if (match === null) return undefined;
-    return (match[1] as string).length;
+    const indent = (match[1] as string).length;
+    const markerEnd = match[0].length - 1;
+    const content = skipIndent(text, markerEnd, markerEnd);
+    // Five or more columns after the marker start indented code, so the
+    // content starts one column after the marker, as in CommonMark.
+    if (content.column - markerEnd > 4) {
+        return {
+            indent,
+            contentIndent: markerEnd + 1,
+            contentStart: markerEnd + 1,
+        };
+    }
+    return {
+        indent,
+        contentIndent: content.column,
+        contentStart: content.index,
+    };
+}
+
+/** Cell count of a GFM delimiter row, or `undefined` when `text` is not one. */
+function tableSeparatorCellCount(text: string): number | undefined {
+    if (!text.includes("|")) return undefined;
+    const cells = tableCells(text);
+    return cells.every((cell) => /^:?-+:?$/.test(cell))
+        ? cells.length
+        : undefined;
+}
+
+/**
+ * Trimmed cells of a table row. A pipe after an odd number of backslashes
+ * is escaped and does not split a cell; `\\|` is a backslash, then a split.
+ */
+function tableCells(text: string): string[] {
+    const trimmed = text.trim();
+    const row = trimmed.startsWith("|") ? trimmed.slice(1) : trimmed;
+    const cells: string[] = [];
+    let cellStart = 0;
+    let backslashes = 0;
+    for (let index = 0; index < row.length; index++) {
+        const character = row[index];
+        if (character === "|" && backslashes % 2 === 0) {
+            cells.push(row.slice(cellStart, index).trim());
+            cellStart = index + 1;
+        }
+        backslashes = character === "\\" ? backslashes + 1 : 0;
+    }
+    // A pipe that ends the row closes the last cell instead of opening one.
+    if (cellStart < row.length || cells.length === 0) {
+        cells.push(row.slice(cellStart).trim());
+    }
+    return cells;
 }
 
 function isThematicBreak(text: string): boolean {
@@ -517,6 +605,7 @@ function rawBlock(
         fenceMarker: "",
         fenceRemainder: "",
         hasClosingFence: false,
+        linePrefix: "",
     };
 }
 
@@ -529,15 +618,15 @@ function isBlankLine(text: string): boolean {
  *
  * A backtick fence whose info string contains a backtick is not an opening.
  */
-export function readFenceOpening(
+function readFenceOpening(
     text: string,
-): { marker: string; remainder: string } | undefined {
+): { indent: string; marker: string; remainder: string } | undefined {
     const match = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(text);
     if (match === null) return undefined;
     const marker = match[2] as string;
     const remainder = match[3] as string;
     if (marker.startsWith("`") && remainder.includes("`")) return undefined;
-    return { marker, remainder };
+    return { indent: match[1] as string, marker, remainder };
 }
 
 function toPublicBlock(
@@ -562,27 +651,128 @@ function toPublicBlock(
             fenceMarker: raw.fenceMarker,
             fenceRemainder: raw.fenceRemainder,
             hasClosingFence: raw.hasClosingFence,
+            linePrefix: raw.linePrefix,
         };
     }
     if (raw.kind === "table") return { ...base, kind: "table" };
-    if (raw.kind === "list-item") return { ...base, kind: "list-item" };
-    if (raw.kind === "blockquote") return { ...base, kind: "blockquote" };
+    if (raw.kind === "list-item" || raw.kind === "blockquote") {
+        return {
+            ...base,
+            kind: raw.kind,
+            fences: readContainedFences(raw.kind, raw.lineSpans, end),
+        };
+    }
     if (raw.kind === "thematic-break") {
         return { ...base, kind: "thematic-break" };
     }
     return { ...base, kind: "paragraph" };
 }
 
-function isTableSeparator(text: string): boolean {
-    const trimmed = text.trim();
-    if (!trimmed.includes("|")) return false;
-    const cells = trimmed.replace(/^\|/, "").replace(/\|$/, "").split("|");
-    return (
-        cells.length > 0 &&
-        cells.every((cell) => /^:?-{3,}:?$/.test(cell.trim()))
-    );
+/**
+ * Fences inside a list item or blockquote, read after the container markup
+ * of each line is set aside: the list indent, and the `>` of every quote,
+ * nested ones included. A fence that runs to the end of the block ends at
+ * `blockEnd`, with the blank lines that follow it.
+ */
+function readContainedFences(
+    kind: "list-item" | "blockquote",
+    lineSpans: readonly MarkdownLineType[],
+    blockEnd: number,
+): MarkdownFenceType[] {
+    // A list item's first line always holds its marker.
+    const marker =
+        kind === "list-item"
+            ? (readListMarker(
+                  (lineSpans[0] as MarkdownLineType).text,
+              ) as ListMarkerType)
+            : undefined;
+
+    const fences: MarkdownFenceType[] = [];
+    let index = 0;
+    while (index < lineSpans.length) {
+        const line = lineSpans[index] as MarkdownLineType;
+        const isMarkerLine = marker !== undefined && index === 0;
+        const prefix = containerPrefix(line.text, marker, isMarkerLine);
+        const opening = readFenceOpening(line.text.slice(prefix.length));
+        if (opening === undefined) {
+            index += 1;
+            continue;
+        }
+
+        let endIndex = index + 1;
+        let hasClosingFence = false;
+        while (endIndex < lineSpans.length) {
+            const candidate = (lineSpans[endIndex] as MarkdownLineType).text;
+            endIndex += 1;
+            const inner = candidate.slice(
+                containerPrefix(candidate, marker, false).length,
+            );
+            if (isFenceClosingLine(inner, opening.marker)) {
+                hasClosingFence = true;
+                break;
+            }
+        }
+        const fenceLines = lineSpans.slice(index, endIndex);
+        fences.push({
+            start: line.start,
+            end:
+                endIndex >= lineSpans.length
+                    ? blockEnd
+                    : (fenceLines[fenceLines.length - 1] as MarkdownLineType)
+                          .end,
+            lineSpans: fenceLines,
+            fenceMarker: opening.marker,
+            fenceRemainder: opening.remainder,
+            hasClosingFence,
+            // A reopened part of a fence that opens after the list marker is
+            // indented to the item's content instead of repeating the marker.
+            linePrefix:
+                (isMarkerLine
+                    ? " ".repeat(marker.contentIndent) +
+                      prefix.slice(marker.contentStart)
+                    : prefix) + opening.indent,
+        });
+        index = endIndex;
+    }
+    return fences;
 }
 
-function leadingWhitespaceLength(text: string): number {
-    return (/^[ \t]*/.exec(text) as RegExpExecArray)[0].length;
+/**
+ * Container markup before a line's content: the list item's marker on its
+ * first line, or up to its content indent on the others, then the `>` of
+ * each quote, nested ones included.
+ */
+function containerPrefix(
+    text: string,
+    marker: ListMarkerType | undefined,
+    isMarkerLine: boolean,
+): string {
+    let listEnd = 0;
+    if (marker !== undefined) {
+        listEnd = isMarkerLine
+            ? marker.contentStart
+            : skipIndent(text, 0, 0, marker.contentIndent).index;
+    }
+    const quotes = (
+        /^(?: {0,3}>[ \t]?)*/.exec(text.slice(listEnd)) as RegExpExecArray
+    )[0];
+    return text.slice(0, listEnd + quotes.length);
+}
+
+/**
+ * Index and column after the spaces and tabs from `index`, stopping once
+ * `maxColumn` is reached. A tab reaches the next column stop of 4, as in
+ * CommonMark.
+ */
+function skipIndent(
+    text: string,
+    index: number,
+    column: number,
+    maxColumn = Number.POSITIVE_INFINITY,
+): { index: number; column: number } {
+    while (column < maxColumn && isSpaceOrTab(text[index])) {
+        column = text[index] === "\t" ? column + 4 - (column % 4) : column + 1;
+        index += 1;
+    }
+    return { index, column };
 }

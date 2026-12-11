@@ -1,6 +1,7 @@
 import { chunkMarkdownWithOptions } from "../chunk-markdown/chunk-markdown.js";
 import { chunkTextWithOptions } from "../chunk-text/chunk-text.js";
 import type { ChunkArgumentsType } from "../chunk-text/chunk-text.type.js";
+import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import { truncateMarkdownToTokens } from "../truncate-markdown-to-tokens/truncate-markdown-to-tokens.js";
 import {
     assertOptionsRecord,
@@ -96,9 +97,13 @@ export function createChunker(
                     truncateArguments.locale !== undefined
                         ? truncateArguments.locale
                         : bound.locale,
-                ...(truncateArguments.countTokens !== undefined
-                    ? { countTokens: truncateArguments.countTokens }
-                    : { countTokens: bound.countTokens }),
+                // The stored counter, not `bound.countTokens`: that one is
+                // wrapped to report errors as `createChunker`, and the call
+                // wraps it again under its own name.
+                countTokens:
+                    truncateArguments.countTokens !== undefined
+                        ? truncateArguments.countTokens
+                        : (stored.countTokens ?? estimateTokenCount),
                 ...(truncateArguments.marker !== undefined
                     ? { marker: truncateArguments.marker }
                     : {}),

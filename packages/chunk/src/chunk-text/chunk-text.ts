@@ -86,13 +86,15 @@ export function chunkTextWithOptions(
         functionName: resolved.functionName,
         optionPrefix: resolved.optionPrefix,
     });
+    // A run of spaces too long for one chunk would otherwise be a chunk of
+    // its own with nothing in it.
     const packed = packTextSpans({
         text,
         spans: pieces,
         maxTokens: resolved.maxTokens,
         overlapTokens: resolved.overlapTokens,
         countTokens: resolved.countTokens,
-    });
+    }).filter((span) => !isWhitespaceOnly(text.slice(span.start, span.end)));
     const overlapped = applyOverlap(
         text,
         packed,

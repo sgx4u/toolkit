@@ -150,8 +150,8 @@ function firstDefined<ValueType>(
  *
  * @throws {TypeError} When `countTokens` is set and is not a function.
  */
-function readCountTokens(
-    countTokens: ChunkOptionLayerType["countTokens"],
+export function readCountTokens(
+    countTokens: unknown,
     functionName: string,
     optionPrefix: string,
 ): CountTokensType {
@@ -168,7 +168,7 @@ function readCountTokens(
             ),
         );
     }
-    return countTokens;
+    return countTokens as CountTokensType;
 }
 
 /**
@@ -176,8 +176,8 @@ function readCountTokens(
  *
  * @throws {TypeError} When `locale` is set and is not a string.
  */
-function readLocale(
-    locale: ChunkOptionLayerType["locale"],
+export function readLocale(
+    locale: unknown,
     functionName: string,
     optionPrefix: string,
 ): string {

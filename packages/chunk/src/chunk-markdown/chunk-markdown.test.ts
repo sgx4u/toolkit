@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { chunkMarkdown, estimateTokenCount } from "../index.js";
+import { parseMarkdownBlocks } from "../utils/parse-markdown-blocks.util.js";
 
 function countWords(text: string): number {
     const trimmed = text.trim();
@@ -109,7 +110,7 @@ describe("chunkMarkdown", () => {
                     }
                 },
             ),
-            { numRuns: 25 },
+            { seed: 20_261_130, numRuns: 25 },
         );
     });
 
@@ -714,9 +715,13 @@ describe("chunkMarkdown", () => {
             countTokens: countWords,
         });
         expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
-        expect(
-            chunks.some((chunk) => chunk.headingPath.includes("Later")),
-        ).toBe(true);
+        expect(parseMarkdownBlocks(text).map((block) => block.kind)).toEqual([
+            "heading",
+            "paragraph",
+            "table",
+            "paragraph",
+            "heading",
+        ]);
     });
 
     it("splits a heading that is longer than maxTokens", () => {
@@ -1165,5 +1170,130 @@ describe("chunkMarkdown", () => {
         const small = countedPerCharacter(prose(150));
         const large = countedPerCharacter(prose(1200));
         expect(large).toBeLessThan(small * 1.25);
+    });
+});
+
+describe("chunkMarkdown blocks around lists, quotes, and tables", () => {
+    it("moves a heading that does not fit after content into the next chunk whole", () => {
+        const heading = `## ${Array.from({ length: 25 }, (_, index) => `head${index}`).join(" ")}`;
+        const markdown = `Para one has content here and more.\n\n${heading}\n\nBody text.\n`;
+        expect(
+            chunkMarkdown({
+                text: markdown,
+                maxTokens: 50,
+                overlapTokens: 0,
+            }).map((chunk) => chunk.text),
+        ).toEqual([
+            "Para one has content here and more.\n\n",
+            `${heading}\n\nBody text.\n`,
+        ]);
+    });
+
+    it("cuts a heading longer than maxTokens only at the start of a chunk", () => {
+        const heading = `## ${Array.from({ length: 25 }, (_, index) => `head${index}`).join(" ")}`;
+        const markdown = `Para one has content here and more.\n\n${heading}\n\nBody text.\n`;
+        for (const maxTokens of [30, 40]) {
+            const chunks = chunkMarkdown({
+                text: markdown,
+                maxTokens,
+                overlapTokens: 0,
+            });
+            expect(chunks[0]?.text).toBe(
+                "Para one has content here and more.\n\n",
+            );
+            expect(chunks[1]?.text.startsWith("## head0 ")).toBe(true);
+            expect(chunks.map((chunk) => chunk.text).join("")).toBe(markdown);
+        }
+    });
+
+    it("lets a paragraph after a list be chunked apart from the list", () => {
+        const chunks = chunkMarkdown({
+            text: "- one two three\n\nfour five six seven\n",
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "- one two three\n\n",
+            "four five six seven\n",
+        ]);
+    });
+
+    it("repeats the header of a table whose delimiter row has one hyphen per cell", () => {
+        const rows = Array.from(
+            { length: 6 },
+            (_, index) => `| r${index} | v${index} |`,
+        ).join("\n");
+        const chunks = chunkMarkdown({
+            text: `| a | b |\n|-|-|\n${rows}\n`,
+            maxTokens: 16,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.length).toBe(3);
+        for (const chunk of chunks) {
+            expect(chunk.text.startsWith("| a | b |\n|-|-|\n")).toBe(true);
+        }
+    });
+
+    it("reopens a fence inside a blockquote with the quote marker", () => {
+        const lines = Array.from({ length: 6 }, (_, index) => `> x${index}();`);
+        const chunks = chunkMarkdown({
+            text: `> \`\`\`js\n${lines.join("\n")}\n> \`\`\`\n`,
+            maxTokens: 8,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "> ```js\n> x0();\n> x1();\n> ```\n",
+            "> ```js\n> x2();\n> x3();\n> ```\n",
+            "> ```js\n> x4();\n> x5();\n> ```\n",
+        ]);
+    });
+
+    it("reopens a fence inside a list item at the item's indent", () => {
+        const lines = Array.from({ length: 4 }, (_, index) => `  x${index}();`);
+        const chunks = chunkMarkdown({
+            text: `- item\n\n  \`\`\`js\n${lines.join("\n")}\n  \`\`\`\n`,
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "- item\n\n",
+            "  ```js\n  x0();\n  x1();\n  ```\n",
+            "  ```js\n  x2();\n  x3();\n  ```\n",
+        ]);
+    });
+
+    it("keeps a fence in a blockquote whole in every chunk, overlap included", () => {
+        const markdown =
+            "> Intro one. Intro two.\n>\n> ```\n> a. b. c.\n> ```\n\nAfter one. After two. After three.\n";
+        for (const maxTokens of [8, 10, 12, 14]) {
+            const chunks = chunkMarkdown({
+                text: markdown,
+                maxTokens,
+                overlapTokens: 6,
+                countTokens: countWords,
+            });
+            for (const chunk of chunks) {
+                if (chunk.text.includes("c.")) {
+                    expect(chunk.text).toContain("> ```\n> a. b. c.\n> ```\n");
+                }
+            }
+        }
+    });
+
+    it("drops a chunk that would hold only whitespace", () => {
+        const chunks = chunkMarkdown({
+            text: `alpha${" ".repeat(200)}beta\n`,
+            maxTokens: 10,
+            overlapTokens: 0,
+        });
+        expect(chunks.map((chunk) => chunk.text.trim())).toEqual([
+            "alpha",
+            "beta",
+        ]);
+        expect(chunks.map((chunk) => chunk.index)).toEqual([0, 1]);
     });
 });

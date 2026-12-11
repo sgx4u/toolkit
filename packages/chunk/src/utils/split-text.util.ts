@@ -57,17 +57,16 @@ export function longestNaturalEnd(longestArguments: {
             bestEnd = part.end;
             continue;
         }
-        // A gap between word parts is already a boundary and needs no finer cut.
-        if (bestEnd === undefined || part.start === bestEnd) {
-            const finerEnd = longestNaturalEnd({
-                text,
-                start: part.start,
-                end: part.end,
-                fits,
-                segmenters,
-            });
-            if (finerEnd !== undefined) bestEnd = finerEnd;
-        }
+        // The parts are contiguous, so a finer cut inside this one extends
+        // the prefix that already fits.
+        const finerEnd = longestNaturalEnd({
+            text,
+            start: part.start,
+            end: part.end,
+            fits,
+            segmenters,
+        });
+        if (finerEnd !== undefined) bestEnd = finerEnd;
         break;
     }
     return bestEnd;
@@ -106,25 +105,25 @@ export function sentenceOverlapStart(overlapArguments: {
 
     if (overlapTokens === 0 || rangeStart >= contentStart) return contentStart;
 
-    const region = text.slice(rangeStart, contentStart);
+    const boundaries: number[] = [];
+    for (const segment of sentenceSegmenter.segment(
+        text.slice(rangeStart, contentStart),
+    )) {
+        boundaries.push(rangeStart + segment.index);
+    }
+
+    // Nearest boundary first. A longer overlap never counts fewer tokens, so
+    // the first one over a limit ends the search and the cost stays in
+    // proportion to the overlap, not to the previous chunk.
     let bestStart = contentStart;
-    let bestLength = 0;
-
-    for (const segment of sentenceSegmenter.segment(region)) {
-        const boundary = rangeStart + segment.index;
-        if (boundary > contentStart) continue;
+    for (let index = boundaries.length - 1; index >= 0; index -= 1) {
+        const boundary = boundaries[index] as number;
         if (acceptBoundary !== undefined && !acceptBoundary(boundary)) continue;
-
-        const overlapCount = countTokens(text.slice(boundary, contentStart));
-        if (overlapCount > overlapTokens) continue;
-        const fullCount = countTokens(text.slice(boundary, contentEnd));
-        if (fullCount > maxTokens) continue;
-
-        const overlapLength = contentStart - boundary;
-        if (overlapLength > bestLength) {
-            bestStart = boundary;
-            bestLength = overlapLength;
+        if (countTokens(text.slice(boundary, contentStart)) > overlapTokens) {
+            break;
         }
+        if (countTokens(text.slice(boundary, contentEnd)) > maxTokens) break;
+        bestStart = boundary;
     }
 
     return bestStart;
@@ -230,10 +229,7 @@ function splitByMatches(
     let cursor = 0;
 
     for (const match of slice.matchAll(pattern)) {
-        const matchStart = match.index as number;
-        const matchEnd = matchStart + match[0].length;
-        // `matchAll` moves past a zero-length match. Skip it so the span is not empty.
-        if (matchEnd <= cursor) continue;
+        const matchEnd = (match.index as number) + match[0].length;
         spans.push({ start: start + cursor, end: start + matchEnd });
         cursor = matchEnd;
     }
@@ -257,10 +253,10 @@ function splitBySegmenter(
 
     for (const segment of segmenter.segment(slice)) {
         const segmentStart = start + segment.index;
-        const segmentEnd = segmentStart + segment.segment.length;
-        // Skip an empty segment so it is not stored as a span.
-        if (segmentEnd <= segmentStart) continue;
-        spans.push({ start: segmentStart, end: segmentEnd });
+        spans.push({
+            start: segmentStart,
+            end: segmentStart + segment.segment.length,
+        });
     }
 
     if (spans.length < 2) return undefined;

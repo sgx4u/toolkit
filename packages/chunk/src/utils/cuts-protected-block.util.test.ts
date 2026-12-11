@@ -9,8 +9,16 @@ function block(
     kind: MarkdownBlockType["kind"],
     start: number,
     end: number,
+    fences: readonly { start: number; end: number }[] = [],
 ): MarkdownBlockType {
-    return { kind, start, end, lineSpans: [], headingPath: [] } as never;
+    return {
+        kind,
+        start,
+        end,
+        lineSpans: [],
+        headingPath: [],
+        fences,
+    } as never;
 }
 
 /** The rule as a scan over every block, with no search. */
@@ -19,18 +27,24 @@ function cutsByScan(
     contentStart: number,
     blocks: readonly MarkdownBlockType[],
 ): boolean {
+    const ranges: { start: number; end: number }[] = [];
     for (const candidate of blocks) {
-        const isProtected =
+        if (
             candidate.kind === "code-fence" ||
             candidate.kind === "table" ||
-            candidate.kind === "list-item";
-        if (!isProtected) continue;
-        const overlaps =
-            boundary < candidate.end && contentStart > candidate.start;
+            candidate.kind === "list-item"
+        ) {
+            ranges.push(candidate);
+        } else if (candidate.kind === "blockquote") {
+            ranges.push(...candidate.fences);
+        }
+    }
+    for (const range of ranges) {
+        const overlaps = boundary < range.end && contentStart > range.start;
         if (!overlaps) continue;
-        const coversBlock =
-            boundary <= candidate.start && contentStart >= candidate.end;
-        if (!coversBlock) return true;
+        const coversRange =
+            boundary <= range.start && contentStart >= range.end;
+        if (!coversRange) return true;
     }
     return false;
 }
@@ -48,17 +62,29 @@ const blocksArbitrary = fc
             ),
             fc.integer({ min: 1, max: 12 }),
             fc.integer({ min: 0, max: 3 }),
+            fc.boolean(),
         ),
         { maxLength: 30 },
     )
     .map((items) => {
         let cursor = 0;
-        return items.map(([kind, length, gap]) => {
+        return items.map(([kind, length, gap, hasFence]) => {
             cursor += gap;
+            // A quote may hold a fence somewhere inside it.
+            const fences =
+                kind === "blockquote" && hasFence
+                    ? [
+                          {
+                              start: cursor + Math.floor(length / 3),
+                              end: cursor + length,
+                          },
+                      ]
+                    : [];
             const created = block(
                 kind as MarkdownBlockType["kind"],
                 cursor,
                 cursor + length,
+                fences,
             );
             cursor += length;
             return created;
@@ -75,6 +101,13 @@ describe("cutsProtectedBlock", () => {
         expect(cutsProtectedBlock(4, 12, blocks)).toBe(true);
         expect(cutsProtectedBlock(0, 12, blocks)).toBe(false);
         expect(cutsProtectedBlock(10, 12, blocks)).toBe(false);
+    });
+
+    it("cuts a fence inside a blockquote but not the rest of the quote", () => {
+        const blocks = [block("blockquote", 0, 30, [{ start: 10, end: 20 }])];
+        expect(cutsProtectedBlock(15, 25, blocks)).toBe(true);
+        expect(cutsProtectedBlock(5, 25, blocks)).toBe(false);
+        expect(cutsProtectedBlock(2, 8, blocks)).toBe(false);
     });
 
     it("ignores paragraphs and headings", () => {

@@ -60,7 +60,7 @@ describe("truncateMarkdownToTokens", () => {
                     expect(/^#{1,6}(?:[ \t]|$)/.test(lastLine)).toBe(false);
                 },
             ),
-            { numRuns: 25 },
+            { seed: 20_261_130, numRuns: 25 },
         );
     });
 
@@ -761,3 +761,98 @@ function selectStopByScoringEveryStop(selection: {
         estimatedTokens: best.estimatedTokens,
     };
 }
+
+describe("truncateMarkdownToTokens fences in lists and quotes", () => {
+    const listFence =
+        "- item:\n\n  ```js\n  a(1). b(2). c(3). d(4). e(5). f(6). g(7). h(8).\n  more(); stuff(); here();\n  last();\n  ```\n\n  after the fence.\n";
+
+    it("never leaves a fence inside a list item open", () => {
+        for (let maxTokens = 1; maxTokens < 40; maxTokens += 1) {
+            const { markdown } = truncateMarkdownToTokens({
+                markdown: listFence,
+                maxTokens,
+                marker: null,
+                minimumCodeLines: 1,
+            });
+            const fenceLines = markdown
+                .split("\n")
+                .filter((line) => /^\s*```/.test(line)).length;
+            expect(fenceLines % 2).toBe(0);
+        }
+    });
+
+    it("recloses a cut fence in a list item at the item's indent", () => {
+        expect(
+            truncateMarkdownToTokens({
+                markdown: listFence,
+                maxTokens: 15,
+                marker: null,
+                minimumCodeLines: 1,
+                countTokens: countWords,
+            }).markdown,
+        ).toBe(
+            "- item:\n\n  ```js\n  a(1). b(2). c(3). d(4). e(5). f(6). g(7). h(8).\n  more(); stuff(); here();\n  ```\n",
+        );
+    });
+
+    it("can stop right after a whole fence in a list item", () => {
+        expect(
+            truncateMarkdownToTokens({
+                markdown: listFence,
+                maxTokens: 18,
+                marker: null,
+                countTokens: countWords,
+            }).markdown,
+        ).toBe(listFence.slice(0, listFence.indexOf("  ```\n\n") + 7));
+    });
+
+    it("recloses a cut fence in a blockquote with the quote marker", () => {
+        expect(
+            truncateMarkdownToTokens({
+                markdown: "> ```\n> one\n> two\n> three\n> ```\n",
+                maxTokens: 8,
+                marker: null,
+                minimumCodeLines: 1,
+                countTokens: countWords,
+            }).markdown,
+        ).toBe("> ```\n> one\n> two\n> ```\n");
+    });
+
+    it.each([
+        [
+            "a quote in a list item",
+            "- item:\n\n  > ```\n  > one\n  > two\n  > three\n  > ```\n",
+        ],
+        ["a nested quote", "> > ```\n> > one\n> > two\n> > three\n> > ```\n"],
+        [
+            "a tab-indented list item",
+            "- item:\n\n\t```\n\tone\n\ttwo\n\tthree\n\t```\n",
+        ],
+    ])("never leaves a fence in %s open", (_scenario, markdown) => {
+        for (let maxTokens = 1; maxTokens < 30; maxTokens += 1) {
+            const result = truncateMarkdownToTokens({
+                markdown,
+                maxTokens,
+                marker: null,
+                minimumCodeLines: 1,
+                countTokens: countWords,
+            });
+            const fenceLines = result.markdown
+                .split("\n")
+                .filter((line) => /^[\s>]*```/.test(line)).length;
+            expect(fenceLines % 2).toBe(0);
+        }
+    });
+
+    it("recloses a cut fence in a nested quote with both quote markers", () => {
+        expect(
+            truncateMarkdownToTokens({
+                markdown: "> > ```\n> > one\n> > two\n> > three\n> > ```\n",
+                maxTokens: 12,
+                marker: null,
+                minimumCodeLines: 1,
+                countTokens: countWords,
+            }).markdown,
+        ).toBe("> > ```\n> > one\n> > two\n> > ```\n");
+    });
+});

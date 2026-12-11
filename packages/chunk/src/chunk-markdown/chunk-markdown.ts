@@ -9,12 +9,11 @@ import {
 } from "../utils/resolve-chunk-options.util.js";
 import {
     isProtectedMarkdownBlock,
-    isFenceClosingLine,
     closeFence,
     fenceOpening,
     parseMarkdownBlocks,
-    readFenceOpening,
     type MarkdownBlockType,
+    type MarkdownFenceType,
     type MarkdownLineType,
 } from "../utils/parse-markdown-blocks.util.js";
 import { countLeadingFits } from "../utils/count-leading-fits.util.js";
@@ -121,7 +120,11 @@ export function chunkMarkdownWithOptions(
         expandBlock(markdown, block, resolved, segmenters),
     );
     const packed = packPieces(pieces, markdown, resolved, segmenters);
-    const drafts = packed.map((group) => materialize(group, markdown));
+    // A run of spaces too long for one chunk would otherwise be a chunk of
+    // its own with nothing in it.
+    const drafts = packed
+        .map((group) => materialize(group, markdown))
+        .filter((draft) => !isWhitespaceOnly(draft.text));
     const overlapped = applyMarkdownOverlap(
         markdown,
         drafts,
@@ -158,14 +161,11 @@ function expandBlock(
     if (block.kind === "table") {
         return expandTable(markdown, block, resolved, segmenters);
     }
-    if (block.kind === "list-item" || block.kind === "blockquote") {
-        const carved = expandCarvedFences(
-            markdown,
-            block,
-            resolved,
-            segmenters,
-        );
-        if (carved !== undefined) return carved;
+    if (
+        (block.kind === "list-item" || block.kind === "blockquote") &&
+        block.fences.length > 0
+    ) {
+        return expandContainedFences(markdown, block, resolved, segmenters);
     }
     return plainPieces(
         markdown,
@@ -200,23 +200,19 @@ function packPieces(
 
             const next = pending[0] as MarkdownPieceType;
             const leading = joinPieceText(current);
-            const fitsWhole =
-                current.length === 0 ||
-                resolved.countTokens(leading + next.text) <= budget;
 
-            if (
-                fitsWhole &&
-                next.kind === "heading" &&
-                current.some((piece) => piece.kind !== "heading")
-            ) {
+            if (next.kind === "heading") {
+                // Headings after other pieces move in whole, with the start
+                // of their content, or open the next chunk. A heading larger
+                // than `maxTokens` is split into heading pieces, so it is
+                // only ever cut at the start of a chunk.
                 const run = consecutiveHeadings(pending);
-                const content = pending[run.length];
                 const headingText = joinPieceText(run);
+                if (resolved.countTokens(leading + headingText) > budget) break;
+                const content = pending[run.length];
                 if (content === undefined) {
-                    if (resolved.countTokens(leading + headingText) <= budget) {
-                        current.push(...run);
-                        pending.splice(0, run.length);
-                    }
+                    current.push(...run);
+                    pending.splice(0, run.length);
                     break;
                 }
                 if (
@@ -237,11 +233,8 @@ function packPieces(
                     budget,
                 );
                 if (prefix === undefined) break;
-                current.push(...run);
-                pending.splice(0, run.length);
-                current.push(prefix.prefix);
-                pending.shift();
-                if (prefix.rest !== undefined) pending.unshift(prefix.rest);
+                current.push(...run, prefix.prefix);
+                pending.splice(0, run.length + 1, prefix.rest);
                 break;
             }
 
@@ -255,8 +248,7 @@ function packPieces(
             );
             if (prefix !== undefined) {
                 current.push(prefix.prefix);
-                pending.shift();
-                if (prefix.rest !== undefined) pending.unshift(prefix.rest);
+                pending.splice(0, 1, prefix.rest);
             }
             break;
         }
@@ -348,137 +340,6 @@ function headingPathAt(
     return (blocks[index] as MarkdownBlockType).headingPath;
 }
 
-function expandTable(
-    markdown: string,
-    block: Extract<MarkdownBlockType, { kind: "table" }>,
-    resolved: ResolvedChunkOptionsType,
-    segmenters: TextSegmentersType,
-): MarkdownPieceType[] {
-    const bodyRows = block.lineSpans.slice(2);
-    if (bodyRows.length === 0) {
-        return plainPieces(
-            markdown,
-            block,
-            block.start,
-            block.end,
-            block.kind,
-            resolved,
-            segmenters,
-        );
-    }
-
-    const pieces: MarkdownPieceType[] = [];
-    let rowIndex = 0;
-    while (rowIndex < bodyRows.length) {
-        const fromRow = bodyRows[rowIndex] as MarkdownLineType;
-        const isFirst = pieces.length === 0;
-        const fitCount = countLeadingFits(
-            bodyRows.length - rowIndex,
-            (offset) => {
-                const endIndex = rowIndex + offset;
-                const toRow = bodyRows[endIndex] as MarkdownLineType;
-                const candidate = buildTablePiece(
-                    markdown,
-                    block,
-                    fromRow,
-                    toRow,
-                    isFirst,
-                    endIndex === bodyRows.length - 1,
-                );
-                return (
-                    resolved.countTokens(candidate.text) <= resolved.maxTokens
-                );
-            },
-        );
-        const bestIndex = rowIndex + fitCount - 1;
-
-        if (bestIndex < rowIndex) {
-            const isLast = rowIndex === bodyRows.length - 1;
-            pieces.push(
-                ...plainPieces(
-                    markdown,
-                    block,
-                    isFirst ? block.start : fromRow.start,
-                    isLast ? block.end : fromRow.end,
-                    "paragraph",
-                    resolved,
-                    segmenters,
-                ),
-            );
-            rowIndex += 1;
-            continue;
-        }
-
-        const toRow = bodyRows[bestIndex] as MarkdownLineType;
-        pieces.push(
-            buildTablePiece(
-                markdown,
-                block,
-                fromRow,
-                toRow,
-                isFirst,
-                bestIndex === bodyRows.length - 1,
-            ),
-        );
-        rowIndex = bestIndex + 1;
-    }
-
-    return pieces;
-}
-
-function expandCarvedFences(
-    markdown: string,
-    block: MarkdownBlockType,
-    resolved: ResolvedChunkOptionsType,
-    segmenters: TextSegmentersType,
-): MarkdownPieceType[] | undefined {
-    const regions = carveFenceRegions(block);
-    if (regions === undefined) return undefined;
-
-    const pieces: MarkdownPieceType[] = [];
-    for (const region of regions) {
-        if (region.kind === "text") {
-            pieces.push(
-                ...plainPieces(
-                    markdown,
-                    block,
-                    region.start,
-                    region.end,
-                    block.kind,
-                    resolved,
-                    segmenters,
-                ),
-            );
-            continue;
-        }
-        const fenceBlock: Extract<MarkdownBlockType, { kind: "code-fence" }> = {
-            kind: "code-fence",
-            start: region.start,
-            end: region.end,
-            lineSpans: region.lineSpans,
-            headingPath: block.headingPath,
-            fenceMarker: region.marker,
-            fenceRemainder: region.remainder,
-            hasClosingFence: region.hasClosingFence,
-        };
-        const slice = markdown.slice(region.start, region.end);
-        if (resolved.countTokens(slice) <= resolved.maxTokens) {
-            pieces.push(
-                exactPiece(
-                    markdown,
-                    block,
-                    region.start,
-                    region.end,
-                    "code-fence",
-                ),
-            );
-            continue;
-        }
-        pieces.push(...expandFence(markdown, fenceBlock, resolved, segmenters));
-    }
-    return pieces;
-}
-
 function expandFence(
     markdown: string,
     block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
@@ -557,6 +418,130 @@ function expandFence(
     return pieces;
 }
 
+function expandTable(
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "table" }>,
+    resolved: ResolvedChunkOptionsType,
+    segmenters: TextSegmentersType,
+): MarkdownPieceType[] {
+    const bodyRows = block.lineSpans.slice(2);
+    if (bodyRows.length === 0) {
+        return plainPieces(
+            markdown,
+            block,
+            block.start,
+            block.end,
+            block.kind,
+            resolved,
+            segmenters,
+        );
+    }
+
+    const pieces: MarkdownPieceType[] = [];
+    let rowIndex = 0;
+    while (rowIndex < bodyRows.length) {
+        const fromRow = bodyRows[rowIndex] as MarkdownLineType;
+        const isFirst = pieces.length === 0;
+        const fitCount = countLeadingFits(
+            bodyRows.length - rowIndex,
+            (offset) => {
+                const endIndex = rowIndex + offset;
+                const toRow = bodyRows[endIndex] as MarkdownLineType;
+                const candidate = buildTablePiece(
+                    markdown,
+                    block,
+                    fromRow,
+                    toRow,
+                    isFirst,
+                    endIndex === bodyRows.length - 1,
+                );
+                return (
+                    resolved.countTokens(candidate.text) <= resolved.maxTokens
+                );
+            },
+        );
+        const bestIndex = rowIndex + fitCount - 1;
+
+        if (bestIndex < rowIndex) {
+            const isLast = rowIndex === bodyRows.length - 1;
+            pieces.push(
+                ...plainPieces(
+                    markdown,
+                    block,
+                    isFirst ? block.start : fromRow.start,
+                    isLast ? block.end : fromRow.end,
+                    "paragraph",
+                    resolved,
+                    segmenters,
+                ),
+            );
+            rowIndex += 1;
+            continue;
+        }
+
+        const toRow = bodyRows[bestIndex] as MarkdownLineType;
+        pieces.push(
+            buildTablePiece(
+                markdown,
+                block,
+                fromRow,
+                toRow,
+                isFirst,
+                bestIndex === bodyRows.length - 1,
+            ),
+        );
+        rowIndex = bestIndex + 1;
+    }
+
+    return pieces;
+}
+
+function expandContainedFences(
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "list-item" | "blockquote" }>,
+    resolved: ResolvedChunkOptionsType,
+    segmenters: TextSegmentersType,
+): MarkdownPieceType[] {
+    const pieces: MarkdownPieceType[] = [];
+    let cursor = block.start;
+    for (const fence of block.fences) {
+        if (fence.start > cursor) {
+            pieces.push(
+                ...plainPieces(
+                    markdown,
+                    block,
+                    cursor,
+                    fence.start,
+                    block.kind,
+                    resolved,
+                    segmenters,
+                ),
+            );
+        }
+        const fenceBlock: Extract<MarkdownBlockType, { kind: "code-fence" }> = {
+            ...fence,
+            kind: "code-fence",
+            headingPath: block.headingPath,
+        };
+        pieces.push(...expandBlock(markdown, fenceBlock, resolved, segmenters));
+        cursor = fence.end;
+    }
+    if (cursor < block.end) {
+        pieces.push(
+            ...plainPieces(
+                markdown,
+                block,
+                cursor,
+                block.end,
+                block.kind,
+                resolved,
+                segmenters,
+            ),
+        );
+    }
+    return pieces;
+}
+
 function plainPieces(
     markdown: string,
     block: MarkdownBlockType,
@@ -576,14 +561,8 @@ function plainPieces(
         functionName: resolved.functionName,
         optionPrefix: resolved.optionPrefix,
     });
-    return spans.map((span, index) =>
-        exactPiece(
-            markdown,
-            block,
-            span.start,
-            span.end,
-            kind === "heading" && index > 0 ? "paragraph" : kind,
-        ),
+    return spans.map((span) =>
+        exactPiece(markdown, block, span.start, span.end, kind),
     );
 }
 
@@ -603,22 +582,6 @@ function exactPiece(
         reconstructed: false,
     };
 }
-
-type FenceRegionType = {
-    kind: "fence";
-    start: number;
-    end: number;
-    marker: string;
-    remainder: string;
-    hasClosingFence: boolean;
-    lineSpans: MarkdownLineType[];
-};
-
-type TextRegionType = {
-    kind: "text";
-    start: number;
-    end: number;
-};
 
 /**
  * Adds the longest prefix of pending pieces that can be packed without the
@@ -671,7 +634,7 @@ function takePrefix(
     resolved: ResolvedChunkOptionsType,
     segmenters: TextSegmentersType,
     budget: number,
-): { prefix: MarkdownPieceType; rest?: MarkdownPieceType } | undefined {
+): { prefix: MarkdownPieceType; rest: MarkdownPieceType } | undefined {
     // A protected piece already fits `maxTokens` on its own, so it waits for
     // the next chunk instead of being cut as plain text to fill this one.
     if (piece.reconstructed || isProtectedMarkdownBlock(piece)) {
@@ -687,36 +650,28 @@ function takePrefix(
             ) <= budget,
         segmenters,
     });
-    if (end === undefined || end <= piece.start) return undefined;
+    // The whole piece did not fit before this call. A counter that shrinks
+    // as text grows can still claim it fits here; the piece then waits for
+    // the next chunk rather than leaving an empty rest.
+    if (end === undefined || end <= piece.start || end >= piece.end) {
+        return undefined;
+    }
 
-    const prefix: MarkdownPieceType = {
-        ...piece,
-        end,
-        text: markdown.slice(piece.start, end),
-        reconstructed: false,
-    };
-    // A piece that fully fits is packed before this call. Returning here keeps
-    // a failed assumption from emitting an empty rest.
-    if (end >= piece.end) return { prefix };
     return {
-        prefix,
+        prefix: { ...piece, end, text: markdown.slice(piece.start, end) },
         rest: {
             ...piece,
             start: end,
             text: markdown.slice(end, piece.end),
-            kind: piece.kind === "heading" ? "paragraph" : piece.kind,
-            reconstructed: false,
         },
     };
 }
 
-function fenceInteriorLines(
-    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
-): MarkdownLineType[] {
-    const end = block.hasClosingFence
-        ? block.lineSpans.length - 1
-        : block.lineSpans.length;
-    return block.lineSpans.slice(1, end);
+function fenceInteriorLines(fence: MarkdownFenceType): MarkdownLineType[] {
+    const end = fence.hasClosingFence
+        ? fence.lineSpans.length - 1
+        : fence.lineSpans.length;
+    return fence.lineSpans.slice(1, end);
 }
 
 function buildFencePiece(
@@ -770,64 +725,6 @@ function buildTablePiece(
         kind: "table",
         reconstructed: text !== source,
     };
-}
-
-function carveFenceRegions(
-    block: MarkdownBlockType,
-): (FenceRegionType | TextRegionType)[] | undefined {
-    const regions: (FenceRegionType | TextRegionType)[] = [];
-    let foundFence = false;
-    let cursor = block.start;
-    let index = 0;
-
-    while (index < block.lineSpans.length) {
-        const line = block.lineSpans[index] as MarkdownLineType;
-        const opening = readFenceOpening(line.text);
-        if (opening === undefined) {
-            index += 1;
-            continue;
-        }
-        foundFence = true;
-        // A list or quote never starts on its fence, so the text before it exists.
-        if (line.start > cursor) {
-            regions.push({ kind: "text", start: cursor, end: line.start });
-        }
-        let endIndex = index + 1;
-        let hasClosingFence = false;
-        while (endIndex < block.lineSpans.length) {
-            const candidate = block.lineSpans[endIndex];
-            if (
-                candidate !== undefined &&
-                isFenceClosingLine(candidate.text, opening.marker)
-            ) {
-                hasClosingFence = true;
-                endIndex += 1;
-                break;
-            }
-            endIndex += 1;
-        }
-        const regionEnd =
-            endIndex >= block.lineSpans.length
-                ? block.end
-                : (block.lineSpans[endIndex - 1] as MarkdownLineType).end;
-        regions.push({
-            kind: "fence",
-            start: line.start,
-            end: regionEnd,
-            marker: opening.marker,
-            remainder: opening.remainder,
-            hasClosingFence,
-            lineSpans: [...block.lineSpans.slice(index, endIndex)],
-        });
-        cursor = regionEnd;
-        index = endIndex;
-    }
-
-    if (!foundFence) return undefined;
-    if (cursor < block.end) {
-        regions.push({ kind: "text", start: cursor, end: block.end });
-    }
-    return regions;
 }
 
 function countSafePackPieces(
