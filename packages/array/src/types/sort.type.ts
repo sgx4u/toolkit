@@ -17,7 +17,7 @@ export type SortKeyType<Item> =
           by: IterateeType<Item>;
           /**
            * Direction for this key.
-           * @defaultValue "ascending"
+           * @defaultValue the call-level direction, or "ascending"
            */
           direction?: DirectionType;
           /**
@@ -36,7 +36,7 @@ export type SortKeyType<Item> =
            */
           sensitivity?: "base" | "accent" | "case" | "variant";
           /**
-           * Where nullish keys, and `NaN` keys, go.
+           * Where `null`, `undefined`, `NaN`, and invalid-date keys go.
            * @defaultValue the call-level `nulls`, or "last"
            */
           nulls?: "first" | "last";

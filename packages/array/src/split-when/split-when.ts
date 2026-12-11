@@ -1,5 +1,5 @@
 import type { SplitWhenArgumentsType } from "./split-when.type.js";
-import { copyArray, readItem } from "../utils/array.util.js";
+import { copyRange, readItem } from "../utils/array.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
 import {
     readArray,
@@ -51,6 +51,8 @@ export function splitWhen(
         }
     }
 
-    const copy = copyArray(array);
-    return [copy.slice(0, splitIndex), copy.slice(splitIndex)];
+    return [
+        copyRange({ array, start: 0, end: splitIndex }),
+        copyRange({ array, start: splitIndex, end: array.length }),
+    ];
 }

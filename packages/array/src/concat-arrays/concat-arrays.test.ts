@@ -21,19 +21,19 @@ describe("concatArrays", () => {
         ]);
     });
 
-    it("ignores empty arrays when skipEmpty is true", () => {
-        expect(
-            concatArrays({ arrays: [[1], [], [2]], skipEmpty: true }),
-        ).toEqual([1, 2]);
-    });
-
-    it("keeps the same items when skipEmpty is omitted", () => {
+    it("adds no items for an empty array", () => {
         expect(concatArrays({ arrays: [[1], [], [2]] })).toEqual([1, 2]);
     });
 
     it("returns an empty array for an empty list", () => {
         expect(concatArrays({ arrays: [] })).toEqual([]);
-        expect(concatArrays({ arrays: [[]], skipEmpty: true })).toEqual([]);
+        expect(concatArrays({ arrays: [[]] })).toEqual([]);
+    });
+
+    it("treats a bare list of arrays as { arrays }", () => {
+        expect(concatArrays([[1], [2, 3]])).toEqual([1, 2, 3]);
+        expect(concatArrays([])).toEqual([]);
+        expect(concatArrays([[1], "no"] as never)).toBeUndefined();
     });
 
     it("returns undefined for a non-object", () => {

@@ -55,6 +55,16 @@ describe("padArrayStart", () => {
         expect(result).not.toBe(empty);
     });
 
+    it("types a primitive as undefined and accepts any object", () => {
+        const fromNull: undefined = padArrayStart(null);
+        const fromText: undefined = padArrayStart("text");
+        const record: object = { length: 1 };
+
+        expect(fromNull).toBeUndefined();
+        expect(fromText).toBeUndefined();
+        expect(padArrayStart(record)).toBeUndefined();
+    });
+
     it("returns undefined for a non-object", () => {
         expect(padArrayStart(null as never)).toBeUndefined();
         expect(padArrayStart("text" as never)).toBeUndefined();
@@ -130,5 +140,30 @@ describe("padArrayStart", () => {
                 'padArrayStart: expected "length" to be small enough to build at most 1000000 pad items, but received 1000000000.',
             ),
         );
+    });
+});
+
+describe("padArrayStart at the result limit", () => {
+    it("adds exactly 1,000,000 pad items and throws at 1,000,001", () => {
+        expect(
+            padArrayStart({ array: [1], length: 1_000_001, value: 0 }),
+        ).toHaveLength(1_000_001);
+        expect(() =>
+            padArrayStart({ array: [1], length: 1_000_002, value: 0 }),
+        ).toThrow(RangeError);
+    });
+
+    it("counts only the added pad items, not the source items", () => {
+        const array = new Array<number>(1_500_000);
+        expect(
+            padArrayStart({ array, length: 2_500_000, value: 0 }),
+        ).toHaveLength(2_500_000);
+        expect(() =>
+            padArrayStart({
+                array,
+                length: array.length + 1_000_001,
+                value: 0,
+            }),
+        ).toThrow(RangeError);
     });
 });

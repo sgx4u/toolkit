@@ -52,3 +52,10 @@ describe("getPairs", () => {
         expect(() => getPairs(new Array<number>(1415))).toThrow(RangeError);
     });
 });
+
+describe("getPairs at the D-005 limits", () => {
+    it("builds the pairs of 1414 items as 998,991 pairs", () => {
+        const array = Array.from({ length: 1414 }, (_, index) => index);
+        expect(getPairs(array)).toHaveLength(998_991);
+    });
+});

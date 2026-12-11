@@ -15,13 +15,17 @@ import {
  * Ties keep the earlier item: a candidate replaces the champion only when
  * `candidate < champion`. When `by` is set, that comparison uses the finite
  * numbers `by` returns, and the result is still the item. When `by` is
- * omitted, the items are compared with `<` and non-numbers do not throw.
+ * omitted, the items are compared with `<`. When two items are compared and
+ * that comparison itself throws (for a Symbol, or for an object with no
+ * primitive value), that error propagates.
  *
  * An empty array returns `undefined`. A value that is not an array, and an
  * arguments object whose `array` is not an array, returns `undefined`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The minimum item, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, when `by` is omitted and comparing two items with `<` throws (for example for a Symbol), that error.
  * @example
  * getMin([3, 1, 2])
  * @example
@@ -37,15 +41,18 @@ export function getMin(input: unknown): unknown {
         readArrayArguments<GetMinArgumentsType<unknown>>(input);
     if (getMinArguments === undefined) return undefined;
 
+    if (getMinArguments.by !== undefined) {
+        assertIteratee({
+            functionName: "getMin",
+            name: "by",
+            value: getMinArguments.by,
+        });
+    }
+
     const array = readArray(getMinArguments.array);
     if (array === undefined || array.length === 0) return undefined;
     if (getMinArguments.by === undefined) return minimumItem(array);
 
-    assertIteratee({
-        functionName: "getMin",
-        name: "by",
-        value: getMinArguments.by,
-    });
     const samples = readFiniteNumbers({
         functionName: "getMin",
         array,

@@ -104,3 +104,21 @@ describe("diffArrays with a custom equals", () => {
         );
     });
 });
+
+describe("diffArrays option order", () => {
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            diffArrays({ first: 5, second: 5, equals: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});
+
+describe("diffArrays with a sparse array", () => {
+    it("reads a hole as undefined", () => {
+        // eslint-disable-next-line no-sparse-arrays -- hole under test
+        expect(diffArrays({ first: [, 1], second: [undefined, 1] })).toEqual({
+            added: [],
+            removed: [],
+        });
+    });
+});

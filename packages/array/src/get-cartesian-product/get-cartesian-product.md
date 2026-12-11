@@ -12,6 +12,9 @@ import { getCartesianProduct } from "@sgx4u/array/combinatorics";
 
 ```ts
 function getCartesianProduct<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[][] | undefined;
+function getCartesianProduct<Item>(
     getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
 ): Item[][] | undefined;
 ```
@@ -23,7 +26,7 @@ function getCartesianProduct<Item>(
 - **Type:** `readonly (readonly Item[])[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** The arrays to combine.
+- **Meaning:** The arrays to combine. A bare list of arrays is the same as `{ arrays }`.
 
 ## Examples
 
@@ -35,6 +38,9 @@ getCartesianProduct({
     ],
 });
 // [[1, "a"], [1, "b"], [2, "a"], [2, "b"]]
+
+getCartesianProduct([[true, false], [0]]);
+// [[true, 0], [false, 0]]
 ```
 
 ## Edge cases

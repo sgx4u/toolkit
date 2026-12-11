@@ -76,3 +76,11 @@ describe("getMean error messages", () => {
         expect(getMean([])).toBeUndefined();
     });
 });
+
+describe("getMean option order", () => {
+    it("checks by before the array", () => {
+        expect(() => getMean({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

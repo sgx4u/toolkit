@@ -3,8 +3,8 @@ import type { IterateeType } from "../types/iteratee.type.js";
 import { assertChoice, typeError } from "./errors.util.js";
 import { assertIteratee, resolveIteratee } from "./iteratee.util.js";
 import {
-    assertLocale,
-    createCollator,
+    assertLocaleType,
+    cachedCollator,
     sortDirections,
     sortNullPlacements,
     sortSensitivities,
@@ -64,8 +64,13 @@ export function normalizeSortKeys<Item>({
     }
 
     // Array.from reads a hole as undefined, which then fails the key check.
-    return Array.from(keys, (key) =>
-        normalizeOneKey({ functionName, key, defaults }),
+    return Array.from(keys, (key, index) =>
+        normalizeOneKey({
+            functionName,
+            key,
+            name: `keys[${index}]`,
+            defaults,
+        }),
     );
 }
 
@@ -160,7 +165,7 @@ export function searchComparison({
 } {
     const validated = assertSortDefaults(defaults, functionName);
     return {
-        collator: createCollator({
+        collator: cachedCollator({
             functionName: functionName,
             locale: validated.locale,
             numeric,
@@ -171,13 +176,18 @@ export function searchComparison({
     };
 }
 
+/**
+ * @param name - The key's position for errors, such as `keys[0]`.
+ */
 function normalizeOneKey<Item>({
     functionName,
     key,
+    name,
     defaults,
 }: {
     functionName: string;
     key: SortKeyType<Item>;
+    name: string;
     defaults: SortDefaultsType;
 }): PreparedSortKeyType<Item> {
     if (isBareIteratee(key)) {
@@ -185,7 +195,7 @@ function normalizeOneKey<Item>({
             read: resolveIteratee(key),
             direction: defaults.direction ?? "ascending",
             nulls: defaults.nulls ?? "last",
-            collator: createCollator({
+            collator: cachedCollator({
                 functionName: functionName,
                 locale: defaults.locale,
                 numeric: defaults.numeric === true,
@@ -197,8 +207,8 @@ function normalizeOneKey<Item>({
     if (key === null || typeof key !== "object") {
         throw typeError({
             functionName: functionName,
-            name: "keys",
-            requirement: "an array of property keys, functions, or key objects",
+            name,
+            requirement: "a property key, a function, or a key object",
             received: key,
         });
     }
@@ -213,24 +223,24 @@ function normalizeOneKey<Item>({
     };
     assertIteratee({
         functionName: functionName,
-        name: "by",
+        name: `${name}.by`,
         value: keyObject.by,
     });
     assertChoice({
         functionName: functionName,
-        name: "direction",
+        name: `${name}.direction`,
         value: keyObject.direction,
         choices: sortDirections,
     });
     assertChoice({
         functionName: functionName,
-        name: "sensitivity",
+        name: `${name}.sensitivity`,
         value: keyObject.sensitivity,
         choices: sortSensitivities,
     });
     assertChoice({
         functionName: functionName,
-        name: "nulls",
+        name: `${name}.nulls`,
         value: keyObject.nulls,
         choices: sortNullPlacements,
     });
@@ -240,7 +250,7 @@ function normalizeOneKey<Item>({
     ) {
         throw typeError({
             functionName: functionName,
-            name: "numeric",
+            name: `${name}.numeric`,
             requirement: "a boolean",
             received: keyObject.numeric,
         });
@@ -248,6 +258,7 @@ function normalizeOneKey<Item>({
 
     const locale = resolveKeyLocale({
         functionName,
+        name: `${name}.locale`,
         keyLocale: keyObject.locale,
         defaultLocale: defaults.locale,
     });
@@ -266,8 +277,9 @@ function normalizeOneKey<Item>({
             (keyObject.nulls as "first" | "last" | undefined) ??
             defaults.nulls ??
             "last",
-        collator: createCollator({
+        collator: cachedCollator({
             functionName: functionName,
+            name: keyObject.locale === undefined ? "locale" : `${name}.locale`,
             locale,
             numeric: numeric === true,
             sensitivity,
@@ -369,7 +381,17 @@ export function assertSortDefaults(
         });
     }
 
-    assertLocale(defaults.locale, functionName);
+    assertLocaleType(defaults.locale, functionName, "locale");
+    if (defaults.locale !== undefined) {
+        // Built through the cache, so the call that uses it reuses it.
+        cachedCollator({
+            functionName: functionName,
+            locale: defaults.locale,
+            numeric: false,
+            sensitivity: "variant",
+        });
+    }
+
     return defaults;
 }
 
@@ -399,10 +421,12 @@ function isBareIteratee<Item>(
  */
 function resolveKeyLocale({
     functionName,
+    name,
     keyLocale,
     defaultLocale,
 }: {
     functionName: string;
+    name: string;
     keyLocale: unknown;
     defaultLocale: string | readonly string[] | undefined;
 }): string | readonly string[] | undefined {
@@ -418,7 +442,7 @@ function resolveKeyLocale({
 
     throw typeError({
         functionName: functionName,
-        name: "locale",
+        name,
         requirement: "a BCP 47 language tag or a list of tags",
         received: keyLocale,
     });

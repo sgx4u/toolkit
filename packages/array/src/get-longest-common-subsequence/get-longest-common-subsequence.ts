@@ -35,17 +35,14 @@ export function getLongestCommonSubsequence(
         );
     if (getLongestCommonSubsequenceArguments === undefined) return undefined;
 
+    const equals = resolveEquals(
+        getLongestCommonSubsequenceArguments.equals as
+            EqualsType<unknown> | undefined,
+        "getLongestCommonSubsequence",
+    );
     const first = readArray(getLongestCommonSubsequenceArguments.first);
     const second = readArray(getLongestCommonSubsequenceArguments.second);
     if (first === undefined || second === undefined) return undefined;
 
-    return longestCommonSubsequence({
-        first,
-        second,
-        equals: resolveEquals(
-            getLongestCommonSubsequenceArguments.equals as
-                EqualsType<unknown> | undefined,
-            "getLongestCommonSubsequence",
-        ),
-    });
+    return longestCommonSubsequence({ first, second, equals });
 }

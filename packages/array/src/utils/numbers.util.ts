@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 import { typeError } from "./errors.util.js";
-import { assertIteratee, resolveIteratee } from "./iteratee.util.js";
+import { resolveIteratee } from "./iteratee.util.js";
 
 /** One finite number and the item it came from. */
 export type NumericSampleType<Item> = {
@@ -12,12 +12,13 @@ export type NumericSampleType<Item> = {
  * Reads a finite number from each item.
  *
  * When `by` is omitted, the item itself must be a finite number. When `by`
- * is set, its result must be a finite number.
+ * is set, its result must be a finite number. The caller checks that `by`
+ * is an iteratee first, before it reads the array.
  *
  * @param functionName - Used when the message should name the function. The argument name stays `by` or `items`.
  * @param itemRequirement - What an item must be when `by` is omitted, for a
  * function that has no `by` to mention.
- * @throws {@link TypeError} When a value is not a finite number, or `by` is not an iteratee.
+ * @throws {@link TypeError} When a value is not a finite number.
  */
 export function readFiniteNumbers<Item>({
     functionName,
@@ -31,34 +32,18 @@ export function readFiniteNumbers<Item>({
     itemRequirement?: string;
 }): NumericSampleType<Item>[] {
     const samples: NumericSampleType<Item>[] = [];
-    if (by === undefined) {
-        for (let index = 0; index < array.length; index += 1) {
-            const item = array[index] as Item;
-            if (typeof item !== "number" || !Number.isFinite(item)) {
-                throw typeError({
-                    functionName: functionName,
-                    name: "items",
-                    requirement: itemRequirement,
-                    received: item,
-                });
-            }
-
-            samples.push({ item, value: item });
-        }
-
-        return samples;
-    }
-
-    assertIteratee({ functionName: functionName, name: "by", value: by });
-    const read = resolveIteratee(by);
+    const read = by === undefined ? undefined : resolveIteratee(by);
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
-        const value = read(item, index, array);
+        const value = read === undefined ? item : read(item, index, array);
         if (typeof value !== "number" || !Number.isFinite(value)) {
             throw typeError({
-                functionName: functionName,
-                name: "by",
-                requirement: "a function or key that returns a finite number",
+                functionName,
+                name: read === undefined ? "items" : "by",
+                requirement:
+                    read === undefined
+                        ? itemRequirement
+                        : "a function or key that returns a finite number",
                 received: value,
             });
         }

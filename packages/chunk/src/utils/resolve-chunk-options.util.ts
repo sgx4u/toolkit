@@ -14,7 +14,7 @@ import type {
 import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /** Sizes and counters after presets and explicit fields are applied. */
-export interface ResolvedChunkOptionsType {
+export type ResolvedChunkOptionsType = {
     maxTokens: number;
     overlapTokens: number;
     countTokens: CountTokensType;
@@ -24,16 +24,16 @@ export interface ResolvedChunkOptionsType {
     functionName: string;
     /** Option path prefix, such as `options` or `config`. */
     optionPrefix: string;
-}
+};
 
 /** Fields a factory or a call may set. `text` is ignored here. */
-export interface ChunkOptionLayerType {
+export type ChunkOptionLayerType = {
     maxTokens?: number;
     overlapTokens?: number;
     countTokens?: CountTokensType;
     locale?: string;
     preset?: ChunkPresetType;
-}
+};
 
 /**
  * Resolves a call, optionally starting from factory defaults.
@@ -75,12 +75,14 @@ export function resolveChunkOptions(
                 defaultOverlapTokens,
             ),
             countTokens: readCountTokens(
-                call.countTokens ?? stored.countTokens,
+                call.countTokens !== undefined
+                    ? call.countTokens
+                    : stored.countTokens,
                 functionName,
                 optionPrefix,
             ),
             locale: readLocale(
-                call.locale ?? stored.locale,
+                call.locale !== undefined ? call.locale : stored.locale,
                 functionName,
                 optionPrefix,
             ),

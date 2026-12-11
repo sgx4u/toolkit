@@ -7,9 +7,9 @@ export type UnzipWithArgumentsType<Result> = {
     array: readonly unknown[];
 
     /**
-     * Called with one column.
+     * Called with one column and its index.
      *
      * A short row contributes `undefined` for each missing cell.
      */
-    combine: (...columnItems: unknown[]) => Result;
+    combine: (items: unknown[], index: number) => Result;
 };

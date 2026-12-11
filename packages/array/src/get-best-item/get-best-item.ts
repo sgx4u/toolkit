@@ -13,6 +13,8 @@ import {
  * `undefined`. A value that is not an arguments object, or whose `array` is not
  * an array, returns `undefined`.
  *
+ * A non-function `isBetter` throws `TypeError` before the array is checked.
+ *
  * @returns The winning item, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `isBetter` is not a function.
  */
@@ -25,15 +27,13 @@ export function getBestItem(input: unknown): unknown {
         readArgumentRecord<GetBestItemArgumentsType<unknown>>(input);
     if (getBestItemArguments === undefined) return undefined;
 
-    const array = readArray(getBestItemArguments.array);
-    if (array === undefined) return undefined;
-
     assertFunction({
         functionName: "getBestItem",
         name: "isBetter",
         value: getBestItemArguments.isBetter,
     });
-    if (array.length === 0) return undefined;
+    const array = readArray(getBestItemArguments.array);
+    if (array === undefined || array.length === 0) return undefined;
 
     const isBetter = getBestItemArguments.isBetter as (
         candidate: unknown,

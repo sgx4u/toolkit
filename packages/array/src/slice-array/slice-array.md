@@ -53,7 +53,7 @@ sliceArray({ array: [0, 1, 2, 3, 4], start: 1.9, end: 4.2 });
 
 ## Edge cases
 
-Indexes follow `Array#slice`: a negative index counts from the end and is clamped, and a finite non-integer is truncated toward zero. Omitted `start` is `0`. Omitted `end` is the array length. The slice is taken from a dense copy, so a hole becomes `undefined`. The input is not mutated. When `start` or `end` is present, it is checked before `array`.
+Indexes follow `Array#slice`: a negative index counts from the end and is clamped, and a finite non-integer is truncated toward zero. Omitted `start` is `0`. Omitted `end` is the array length. A hole becomes `undefined`. The input is not mutated. When `start` or `end` is present, it is checked before `array`.
 
 When `start` and `end` are omitted, the result is a new dense copy. When `start` is past the end, the result is a new `[]`. A negative index before the start is clamped. For an empty array, the result is a new `[]`. In a sparse array, holes become `undefined`. For `null`, `{}`, `"text"`, a typed array, a `Set`, or a generator, the result is `undefined`. For `NaN` or an infinity, the function throws `RangeError`. For a non-number bound, the function throws `TypeError`.
 

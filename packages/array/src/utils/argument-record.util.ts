@@ -16,6 +16,21 @@ export function readArrayArguments<
 }
 
 /**
+ * Reads either a bare list of arrays or an argument object.
+ *
+ * A bare array becomes `{ arrays }`. Any other non-object returns
+ * `undefined`.
+ */
+export function readArraysArguments<
+    ArgumentRecord extends { arrays: readonly (readonly unknown[])[] },
+>(input: unknown): ArgumentRecord | undefined {
+    if (Array.isArray(input))
+        return { arrays: input } as unknown as ArgumentRecord;
+
+    return readArgumentRecord<ArgumentRecord>(input);
+}
+
+/**
  * Reads `array` from the argument object.
  *
  * @returns The same array, or `undefined` when it is not an array.

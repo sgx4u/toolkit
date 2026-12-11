@@ -1,5 +1,4 @@
 import type { FlatMapAsyncArgumentsType } from "./flat-map-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import {
     fulfilledValues,
     prepareAsyncWork,
@@ -31,49 +30,13 @@ export async function flatMapAsync<Item, Result>(
         array: flatMapAsyncArguments?.array,
         workerName: "mapper",
         worker: flatMapAsyncArguments?.mapper,
-        options: asyncOptions(flatMapAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     const outcomes = await runInPool({
         items,
         work,
         worker: flatMapAsyncArguments.mapper,
     });
     return flattenOne(fulfilledValues(outcomes));
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    flatMapAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (flatMapAsyncArguments === null || flatMapAsyncArguments === undefined)
-        return options;
-    if (flatMapAsyncArguments.concurrency !== undefined) {
-        options.concurrency = flatMapAsyncArguments.concurrency;
-    }
-
-    if (flatMapAsyncArguments.signal !== undefined) {
-        options.signal = flatMapAsyncArguments.signal;
-    }
-
-    if (flatMapAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = flatMapAsyncArguments.stopOnError;
-    }
-
-    return options;
 }
 
 function flattenOne<Result>(

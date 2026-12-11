@@ -52,6 +52,15 @@ describe("getIndexOf", () => {
         ).toBeUndefined();
     });
 
+    it("resolves a fromIndex of -0 to +0", () => {
+        expect(
+            Object.is(
+                getIndexOf({ array: [1, 2], value: 1, fromIndex: -0 }),
+                0,
+            ),
+        ).toBe(true);
+    });
+
     it("passes the item and the search value to equals", () => {
         const seen: unknown[][] = [];
         expect(

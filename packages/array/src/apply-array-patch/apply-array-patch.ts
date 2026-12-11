@@ -22,8 +22,9 @@ import {
  *
  * The patch must be an array of runs whose `type` is `"keep"`, `"insert"`,
  * or `"remove"` and whose `items` is an array. A value that is not an arguments
- * object, or whose `array` is not an array, returns `undefined`. Neither
- * input is mutated. Success returns a new array.
+ * object, or whose `array` is not an array, returns `undefined`. An invalid
+ * `patch` or `equals` throws before the array is checked. Neither input is
+ * mutated. Success returns a new array.
  *
  * @throws {@link TypeError} When `patch` is not an array, a run's `type` is not `"keep"`, `"insert"`, or `"remove"`, a run's `items` is not an array, or `equals` is present and is not a function.
  */
@@ -36,18 +37,15 @@ export function applyArrayPatch(input: unknown): unknown[] | undefined {
         readArgumentRecord<ApplyArrayPatchArgumentsType<unknown>>(input);
     if (applyArrayPatchArguments === undefined) return undefined;
 
+    const runs = readPatch(applyArrayPatchArguments.patch);
+    const equals = resolveEquals(
+        applyArrayPatchArguments.equals,
+        "applyArrayPatch",
+    );
     const array = readArray(applyArrayPatchArguments.array);
     if (array === undefined) return undefined;
 
-    const runs = readPatch(applyArrayPatchArguments.patch);
-    return applyRuns({
-        array,
-        runs,
-        equals: resolveEquals(
-            applyArrayPatchArguments.equals,
-            "applyArrayPatch",
-        ),
-    });
+    return applyRuns({ array, runs, equals });
 }
 
 type PatchRunType = {

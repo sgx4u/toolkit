@@ -73,5 +73,6 @@ function resolveForwardStart({
 
     if (fromIndex < 0) return Math.max(length + fromIndex, 0);
 
-    return fromIndex;
+    // `+ 0` turns `-0` into `0`.
+    return fromIndex + 0;
 }

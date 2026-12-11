@@ -7,7 +7,7 @@
  * `text` is longer than that slice. `start` and `end` still mark the
  * original span.
  */
-export interface ChunkType {
+export type ChunkType = {
     /** The chunk text, including overlap from the previous chunk when any. */
     text: string;
 
@@ -30,7 +30,7 @@ export interface ChunkType {
      * the `#` marks or a setext underline.
      */
     headingPath: string[];
-}
+};
 
 /**
  * Counts tokens in `text`.
@@ -50,7 +50,7 @@ export type CountTokensType = (text: string) => number;
 export type ChunkPresetType = "default" | "openai";
 
 /** Arguments for `chunkText` and `chunkMarkdown`. */
-export interface ChunkArgumentsType {
+export type ChunkArgumentsType = {
     /** The document to split. */
     text: string;
 
@@ -97,4 +97,4 @@ export interface ChunkArgumentsType {
      * @defaultValue "default"
      */
     preset?: ChunkPresetType;
-}
+};

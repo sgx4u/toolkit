@@ -1,5 +1,6 @@
 import type { FlattenTreeArgumentsType } from "./flatten-tree.type.js";
 import { readItem } from "../utils/array.util.js";
+import { typeError } from "../utils/errors.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
 import {
     readArray,
@@ -19,7 +20,7 @@ import {
  * A bare array is the same as `{ array }`.
  *
  * @returns The nodes in pre-order, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `getChildren` is present and is not a function.
+ * @throws {@link TypeError} When `getChildren` is present and is not a function, or when `childrenKey` is present and is not a string.
  */
 export function flattenTree<Item>(array: readonly Item[]): Item[] | undefined;
 export function flattenTree<Item>(
@@ -45,6 +46,17 @@ export function flattenTree(
             functionName: "flattenTree",
             name: "getChildren",
             value: resolved.getChildren,
+        });
+    }
+    if (
+        resolved.childrenKey !== undefined &&
+        typeof resolved.childrenKey !== "string"
+    ) {
+        throw typeError({
+            functionName: "flattenTree",
+            name: "childrenKey",
+            requirement: "a string",
+            received: resolved.childrenKey,
         });
     }
 

@@ -783,6 +783,162 @@ describe("chunkMarkdown", () => {
         }
     });
 
+    it("keeps trailing headings with the paragraph when they fit", () => {
+        const text = [
+            "Alpha beta gamma delta epsilon.",
+            "",
+            "Hi.",
+            "",
+            "# End",
+            "",
+        ].join("\n");
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 5,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        const last = chunks.at(-1);
+        expect(last?.text).toContain("Hi.");
+        expect(last?.text).toContain("# End");
+        expect(chunks.every((chunk) => chunk.tokenCount <= 5)).toBe(true);
+    });
+
+    it("closes the chunk before a run of headings that does not fit", () => {
+        const text = ["Alpha beta.", "", "# One", "", "# Two", ""].join("\n");
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks[0]?.text).toContain("Alpha beta.");
+        expect(chunks[0]?.text).not.toContain("# One");
+        expect(chunks.some((chunk) => chunk.text.includes("# Two"))).toBe(true);
+        expect(chunks.every((chunk) => chunk.tokenCount <= 4)).toBe(true);
+    });
+
+    it("keeps a list whose first line looks like a table header", () => {
+        const text = "- | a | b |\n| --- | --- |\n| c | d |\n| e | f |\n";
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 40,
+            overlapTokens: 0,
+            countTokens: countCodePoints,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks[1]?.text.startsWith("- | a | b |")).toBe(false);
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+        expect(chunks.every((chunk) => chunk.tokenCount <= 40)).toBe(true);
+    });
+
+    it("stops a list at a thematic break and a table at a fence or heading", () => {
+        const list = "- item\n---\nAfter.\n";
+        const fence = [
+            "| a | b |",
+            "| --- | --- |",
+            "```js | extra",
+            "code",
+            "```",
+            "",
+        ].join("\n");
+        const heading = "| a | b |\n| --- | --- |\n# Title | note\n";
+        for (const text of [list, fence, heading]) {
+            const chunks = chunkMarkdown({
+                text,
+                maxTokens: 40,
+                overlapTokens: 0,
+                countTokens: countWords,
+            });
+            expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+            expect(chunks.every((chunk) => chunk.tokenCount <= 40)).toBe(true);
+        }
+        expect(
+            chunkMarkdown({
+                text: list,
+                maxTokens: 4,
+                overlapTokens: 0,
+                countTokens: countWords,
+            }).some((chunk) => chunk.text.includes("---")),
+        ).toBe(true);
+    });
+
+    it("splits a later code line or table row that cannot fit its wrapper", () => {
+        const fence = ["```js", "x".repeat(40), "y".repeat(40), "```"].join(
+            "\n",
+        );
+        const table = [
+            "| h |",
+            "| --- |",
+            `| ${"a".repeat(40)} |`,
+            `| ${"b".repeat(40)} |`,
+        ].join("\n");
+        for (const text of [fence, table]) {
+            const chunks = chunkMarkdown({
+                text,
+                maxTokens: 16,
+                overlapTokens: 0,
+                countTokens: countCodePoints,
+            });
+            expect(chunks.length).toBeGreaterThan(1);
+            expect(
+                chunks.some((chunk) =>
+                    chunk.text.includes(text === fence ? "yyyy" : "bbbb"),
+                ),
+            ).toBe(true);
+            expect(chunks.every((chunk) => chunk.tokenCount <= 16)).toBe(true);
+        }
+    });
+
+    it("splits an unclosed fence that exceeds the budget", () => {
+        const text = `\`\`\`js\n${"word ".repeat(30)}`;
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 8,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks[0]?.text.startsWith("```js")).toBe(true);
+        expect(chunks.every((chunk) => chunk.tokenCount <= 8)).toBe(true);
+    });
+
+    it("ends a paragraph at a star thematic break", () => {
+        const text = "paragraph line\n***\nafter\n";
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+        expect(chunks.every((chunk) => chunk.tokenCount <= 4)).toBe(true);
+    });
+
+    it("uses the heading path at the overlapped start", () => {
+        const text = [
+            "# A",
+            "",
+            "Alpha beta. Gamma delta.",
+            "",
+            "# B",
+            "",
+            "Epsilon zeta. Eta theta.",
+            "",
+        ].join("\n");
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 8,
+            overlapTokens: 6,
+            countTokens: countWords,
+        });
+        const overlapped = chunks[1];
+        expect(overlapped?.text.startsWith("# A")).toBe(true);
+        expect(overlapped?.start).toBe(0);
+        expect(overlapped?.headingPath).toEqual(["A"]);
+        expect(overlapped?.tokenCount).toBeLessThanOrEqual(8);
+    });
+
     it("uses sentence overlap when both chunks are exact slices", () => {
         const text = "Alpha beta. Gamma delta. Epsilon zeta.\n";
         const chunks = chunkMarkdown({

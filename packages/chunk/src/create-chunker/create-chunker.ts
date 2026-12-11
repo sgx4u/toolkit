@@ -88,8 +88,14 @@ export function createChunker(
             );
             return truncateMarkdownToTokens({
                 markdown: truncateArguments.markdown,
-                maxTokens: truncateArguments.maxTokens ?? bound.maxTokens,
-                locale: truncateArguments.locale ?? bound.locale,
+                maxTokens:
+                    truncateArguments.maxTokens !== undefined
+                        ? truncateArguments.maxTokens
+                        : bound.maxTokens,
+                locale:
+                    truncateArguments.locale !== undefined
+                        ? truncateArguments.locale
+                        : bound.locale,
                 ...(truncateArguments.countTokens !== undefined
                     ? { countTokens: truncateArguments.countTokens }
                     : { countTokens: bound.countTokens }),

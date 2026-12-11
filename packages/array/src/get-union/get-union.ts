@@ -5,7 +5,7 @@ import { createMembership, resolveEquals } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArrayList,
-    readArgumentRecord,
+    readArraysArguments,
 } from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
@@ -24,16 +24,21 @@ type ItemComparisonType<Item> =
  * wins over `equals`: the key is compared with SameValueZero, and the
  * stored value is the original item. An empty list returns `[]`.
  *
+ * A bare list of arrays is the same as `{ arrays }`.
+ *
  * @returns The union, or `undefined` when `arrays` is not an array of arrays.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
+export function getUnion<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[] | undefined;
 export function getUnion<Item>(
     getUnionArguments: GetUnionArgumentsType<Item>,
 ): Item[] | undefined;
 export function getUnion(getUnionArguments: unknown): unknown[] | undefined;
 export function getUnion(getUnionArguments: unknown): unknown[] | undefined {
     const resolved =
-        readArgumentRecord<GetUnionArgumentsType<unknown>>(getUnionArguments);
+        readArraysArguments<GetUnionArgumentsType<unknown>>(getUnionArguments);
     if (resolved === undefined) return undefined;
 
     const comparison = readComparison<unknown>({

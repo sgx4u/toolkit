@@ -87,5 +87,6 @@ function resolveBackwardStart({
 
     if (start < 0) return undefined;
 
-    return start;
+    // `+ 0` turns `-0` into `0`.
+    return start + 0;
 }

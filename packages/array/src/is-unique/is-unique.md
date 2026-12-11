@@ -38,7 +38,7 @@ function isUnique<Item>(
 - **Type:** `EqualsType<Item>`
 - **Required:** no
 - **Default:** SameValueZero
-- **Meaning:** Used only when `by` is omitted. An invalid value returns `false` for a non-empty array.
+- **Meaning:** Used only when `by` is omitted. An invalid value returns `false`, even for an empty array.
 
 ## Examples
 
@@ -49,6 +49,6 @@ isUnique({ array: [1, 2, 3] });
 
 ## Edge cases
 
-An empty array is unique, even when `by` or `equals` would be invalid. `by` wins over `equals` and uses SameValueZero on the key. Bad input never throws. An error thrown by your own `by` or `equals` propagates.
+An empty array is unique. `by` wins over `equals` and uses SameValueZero on the key. Bad input never throws. An error thrown by your own `by` or `equals` propagates.
 
-`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. A non-empty array with an invalid `by`, or with an invalid `equals` when `by` is omitted, returns `false`. `NaN` is a duplicate of `NaN`. `-0` is a duplicate of `0`. Holes are `undefined`. The input is not mutated.
+`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. An invalid `by`, or an invalid `equals` when `by` is omitted, returns `false`, even for an empty array, because it is read before the array is checked. `NaN` is a duplicate of `NaN`. `-0` is a duplicate of `0`. Holes are `undefined`. The input is not mutated.

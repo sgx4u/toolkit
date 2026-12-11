@@ -87,7 +87,7 @@ french.formatBoolean({ value: false }); // "non"
 - [`isFalsy`](./src/is-falsy/is-falsy.md) reports whether a value is falsy.
 - [`isParseableBoolean`](./src/is-parseable-boolean/is-parseable-boolean.md) reports whether a value is a recognized boolean token.
 - [`parseBoolean`](./src/parse-boolean/parse-boolean.md) turns a recognized token into `true` or `false`.
-- [`getBooleanWords`](./src/get-boolean-words/get-boolean-words.md) returns the built-in yes and no vocabulary.
+- [`getBooleanWords`](./src/get-boolean-words/get-boolean-words.md) returns a new copy of the built-in boolean vocabulary.
 - [`listBooleanLocales`](./src/list-boolean-locales/list-boolean-locales.md) lists the language subtags in that vocabulary.
 
 ### Formatting

@@ -18,6 +18,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The modal items, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
  */
@@ -31,8 +33,6 @@ export function getMode(input: unknown): unknown[] | undefined {
         readArrayArguments<GetModeArgumentsType<unknown>>(input);
     if (getModeArguments === undefined) return undefined;
 
-    const array = readArray(getModeArguments.array);
-    if (array === undefined) return undefined;
     if (getModeArguments.by !== undefined) {
         assertIteratee({
             functionName: "getMode",
@@ -40,6 +40,9 @@ export function getMode(input: unknown): unknown[] | undefined {
             value: getModeArguments.by,
         });
     }
+
+    const array = readArray(getModeArguments.array);
+    if (array === undefined) return undefined;
 
     if (array.length === 0) return undefined;
 

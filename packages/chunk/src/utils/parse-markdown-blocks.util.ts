@@ -1,17 +1,17 @@
 /** One physical line, including its line break in `end` when it has one. */
-export interface MarkdownLineType {
+export type MarkdownLineType = {
     start: number;
     end: number;
     text: string;
-}
+};
 
-interface MarkdownBlockBaseType {
+type MarkdownBlockBaseType = {
     start: number;
     end: number;
     lineSpans: readonly MarkdownLineType[];
     /** Heading titles in force after this block, outermost first. */
     headingPath: readonly string[];
-}
+};
 
 /**
  * A Markdown block with source offsets.
@@ -40,7 +40,7 @@ export type MarkdownBlockType = MarkdownBlockBaseType &
           }
     );
 
-interface RawMarkdownBlockType {
+type RawMarkdownBlockType = {
     kind: MarkdownBlockType["kind"];
     lineSpans: readonly MarkdownLineType[];
     headingLevel: number;
@@ -48,7 +48,7 @@ interface RawMarkdownBlockType {
     fenceMarker: string;
     fenceRemainder: string;
     hasClosingFence: boolean;
-}
+};
 
 /**
  * Parses `markdown` into blocks in document order.
@@ -157,7 +157,7 @@ function splitPhysicalLines(markdown: string): MarkdownLineType[] {
     const lines: MarkdownLineType[] = [];
     let start = 0;
     for (const match of markdown.matchAll(/\r\n|\n|\r/g)) {
-        const matchIndex = match.index ?? 0;
+        const matchIndex = match.index as number;
         const end = matchIndex + match[0].length;
         lines.push({
             start,
@@ -180,8 +180,7 @@ function readFence(
     lines: readonly MarkdownLineType[],
     index: number,
 ): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
-    const openingLine = lines[index];
-    if (openingLine === undefined) return undefined;
+    const openingLine = lines[index] as MarkdownLineType;
     const opening = readFenceOpening(openingLine.text);
     if (opening === undefined) return undefined;
 
@@ -215,9 +214,9 @@ function readFence(
 export function isFenceClosingLine(text: string, marker: string): boolean {
     const match = /^( {0,3})([`~]+)[ \t]*$/.exec(text);
     if (match === null) return false;
-    const closing = match[2];
+    const closing = match[2] as string;
     const character = marker[0];
-    if (closing === undefined || character === undefined) return false;
+    if (character === undefined) return false;
     if (closing.length < marker.length) return false;
     for (const symbol of closing) {
         if (symbol !== character) return false;
@@ -232,11 +231,10 @@ function readTable(
     if (!isTableStart(lines, index)) return undefined;
     let nextIndex = index + 2;
     while (nextIndex < lines.length) {
-        const current = lines[nextIndex];
-        if (current === undefined || isBlankLine(current.text)) break;
+        const current = lines[nextIndex] as MarkdownLineType;
+        if (isBlankLine(current.text)) break;
         if (!current.text.includes("|")) break;
         if (readFenceOpening(current.text) !== undefined) break;
-        if (isThematicBreak(current.text)) break;
         if (readAtxHeading(current) !== undefined) break;
         nextIndex += 1;
     }
@@ -250,22 +248,24 @@ function readListItem(
     lines: readonly MarkdownLineType[],
     index: number,
 ): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
-    const first = lines[index];
-    if (first === undefined) return undefined;
+    const first = lines[index] as MarkdownLineType;
     const markerIndent = listMarkerIndent(first.text);
     if (markerIndent === undefined) return undefined;
 
     let nextIndex = index + 1;
     while (nextIndex < lines.length) {
-        const current = lines[nextIndex];
-        if (current === undefined) break;
+        const current = lines[nextIndex] as MarkdownLineType;
         if (isBlankLine(current.text)) {
             const lookAhead = nextContentLine(lines, nextIndex + 1);
             if (lookAhead === undefined) {
                 nextIndex = lines.length;
                 break;
             }
-            if (endsListItem(lines[lookAhead], markerIndent)) break;
+            if (
+                endsListItem(lines[lookAhead] as MarkdownLineType, markerIndent)
+            ) {
+                break;
+            }
             nextIndex += 1;
             continue;
         }
@@ -283,13 +283,12 @@ function readBlockquote(
     lines: readonly MarkdownLineType[],
     index: number,
 ): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
-    const first = lines[index];
-    if (first === undefined || !isBlockquoteLine(first.text)) return undefined;
+    const first = lines[index] as MarkdownLineType;
+    if (!isBlockquoteLine(first.text)) return undefined;
 
     let nextIndex = index + 1;
     while (nextIndex < lines.length) {
-        const current = lines[nextIndex];
-        if (current === undefined) break;
+        const current = lines[nextIndex] as MarkdownLineType;
         if (isBlankLine(current.text)) {
             const lookAhead = nextContentLine(lines, nextIndex + 1);
             const looked =
@@ -355,8 +354,7 @@ function placeBlocks(
     const headingStack: { level: number; text: string }[] = [];
 
     for (let index = 0; index < rawBlocks.length; index++) {
-        const raw = rawBlocks[index];
-        if (raw === undefined || raw.lineSpans.length === 0) continue;
+        const raw = rawBlocks[index] as RawMarkdownBlockType;
         const previous = placed[placed.length - 1];
         const start = previous === undefined ? 0 : previous.end;
         const next = rawBlocks[index + 1];
@@ -403,11 +401,7 @@ function nextContentLine(
     return undefined;
 }
 
-function endsListItem(
-    line: MarkdownLineType | undefined,
-    markerIndent: number,
-): boolean {
-    if (line === undefined) return true;
+function endsListItem(line: MarkdownLineType, markerIndent: number): boolean {
     const indent = listMarkerIndent(line.text);
     if (indent !== undefined && indent <= markerIndent) return true;
     if (leadingWhitespaceLength(line.text) > markerIndent) return false;
@@ -428,8 +422,8 @@ function startsNewBlock(
     lines: readonly MarkdownLineType[],
     index: number,
 ): boolean {
-    const line = lines[index];
-    if (line === undefined || isBlankLine(line.text)) return true;
+    const line = lines[index] as MarkdownLineType;
+    if (isBlankLine(line.text)) return true;
     if (readFenceOpening(line.text) !== undefined) return true;
     if (readAtxHeading(line) !== undefined) return true;
     if (isThematicBreak(line.text)) return true;
@@ -451,7 +445,8 @@ function isTableStart(
     const separator = lines[index + 1];
     if (header === undefined || separator === undefined) return false;
     if (!header.text.includes("|")) return false;
-    if (readFenceOpening(header.text) !== undefined) return false;
+    // Tables are read before lists, so a bullet that looks like a header
+    // would otherwise be parsed as a table and repeated on a later chunk.
     if (listMarkerIndent(header.text) !== undefined) return false;
     return isTableSeparator(separator.text);
 }
@@ -459,7 +454,7 @@ function isTableStart(
 function listMarkerIndent(text: string): number | undefined {
     const match = /^([ \t]{0,3})([-*+]|\d{1,9}[.)])[ \t]+/.exec(text);
     if (match === null) return undefined;
-    return (match[1] ?? "").length;
+    return (match[1] as string).length;
 }
 
 function isThematicBreak(text: string): boolean {
@@ -540,7 +535,7 @@ export function readFenceOpening(
     const match = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(text);
     if (match === null) return undefined;
     const marker = match[2] as string;
-    const remainder = match[3] ?? "";
+    const remainder = match[3] as string;
     if (marker.startsWith("`") && remainder.includes("`")) return undefined;
     return { marker, remainder };
 }
@@ -589,5 +584,5 @@ function isTableSeparator(text: string): boolean {
 }
 
 function leadingWhitespaceLength(text: string): number {
-    return /^[ \t]*/.exec(text)?.[0].length ?? 0;
+    return (/^[ \t]*/.exec(text) as RegExpExecArray)[0].length;
 }

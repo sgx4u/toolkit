@@ -33,22 +33,22 @@ import { formatExpectedError } from "@sgx4u/internal";
 
 import { isWhitespaceOnly } from "../utils/is-whitespace-only.util.js";
 
-interface MarkdownPieceType {
+type MarkdownPieceType = {
     text: string;
     start: number;
     end: number;
     headingPath: readonly string[];
     kind: MarkdownBlockType["kind"];
     reconstructed: boolean;
-}
+};
 
-interface ChunkDraftType {
+type ChunkDraftType = {
     text: string;
     start: number;
     end: number;
     headingPath: readonly string[];
     reconstructed: boolean;
-}
+};
 
 /**
  * Splits Markdown into token-bounded chunks with heading paths.
@@ -110,7 +110,7 @@ export function chunkMarkdownWithOptions(
                 start: 0,
                 end: markdown.length,
                 tokenCount,
-                headingPath: [...(blocks[0]?.headingPath ?? [])],
+                headingPath: [...(blocks[0] as MarkdownBlockType).headingPath],
             },
         ];
     }
@@ -261,10 +261,6 @@ function packPieces(
             break;
         }
 
-        if (current.length === 0) {
-            const forced = pending.shift() as MarkdownPieceType;
-            current.push(forced);
-        }
         chunks.push(current);
     }
 
@@ -329,14 +325,27 @@ function applyMarkdownOverlap(
             overlapped.push(current);
             continue;
         }
+        // Overlap moves `start` backward, so the path is the outline there.
         overlapped.push({
             ...current,
             start,
             text: markdown.slice(start, current.end),
+            headingPath: headingPathAt(start, blocks),
             reconstructed: false,
         });
     }
     return overlapped;
+}
+
+function headingPathAt(
+    offset: number,
+    blocks: readonly MarkdownBlockType[],
+): readonly string[] {
+    const index = countLeadingFits(
+        blocks.length,
+        (candidate) => (blocks[candidate] as MarkdownBlockType).end <= offset,
+    );
+    return (blocks[index] as MarkdownBlockType).headingPath;
 }
 
 function expandTable(
@@ -595,7 +604,7 @@ function exactPiece(
     };
 }
 
-interface FenceRegionType {
+type FenceRegionType = {
     kind: "fence";
     start: number;
     end: number;
@@ -603,13 +612,13 @@ interface FenceRegionType {
     remainder: string;
     hasClosingFence: boolean;
     lineSpans: MarkdownLineType[];
-}
+};
 
-interface TextRegionType {
+type TextRegionType = {
     kind: "text";
     start: number;
     end: number;
-}
+};
 
 /**
  * Adds the longest prefix of pending pieces that can be packed without the
@@ -625,8 +634,6 @@ function packFittingSafePieces(
     budget: number,
 ): number {
     const safeCount = countSafePackPieces(current, pending);
-    if (safeCount === 0) return 0;
-
     const leading = joinPieceText(current);
     const fitCount = countLeadingFits(safeCount, (index) => {
         if (current.length === 0 && index === 0) return true;
@@ -636,7 +643,7 @@ function packFittingSafePieces(
             ) <= budget
         );
     });
-    if (fitCount > 0) current.push(...pending.splice(0, fitCount));
+    current.push(...pending.splice(0, fitCount));
     return fitCount;
 }
 
@@ -688,6 +695,8 @@ function takePrefix(
         text: markdown.slice(piece.start, end),
         reconstructed: false,
     };
+    // A piece that fully fits is packed before this call. Returning here keeps
+    // a failed assumption from emitting an empty rest.
     if (end >= piece.end) return { prefix };
     return {
         prefix,
@@ -779,6 +788,7 @@ function carveFenceRegions(
             continue;
         }
         foundFence = true;
+        // A list or quote never starts on its fence, so the text before it exists.
         if (line.start > cursor) {
             regions.push({ kind: "text", start: cursor, end: line.start });
         }
@@ -799,7 +809,7 @@ function carveFenceRegions(
         const regionEnd =
             endIndex >= block.lineSpans.length
                 ? block.end
-                : (block.lineSpans[endIndex - 1]?.end ?? line.end);
+                : (block.lineSpans[endIndex - 1] as MarkdownLineType).end;
         regions.push({
             kind: "fence",
             start: line.start,

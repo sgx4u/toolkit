@@ -38,3 +38,14 @@ describe("repeatItem", () => {
         );
     });
 });
+
+describe("repeatItem at the result limit", () => {
+    it("builds exactly 1,000,000 items and throws at 1,000,001", () => {
+        expect(repeatItem({ item: 0, count: 1_000_000 })).toHaveLength(
+            1_000_000,
+        );
+        expect(() => repeatItem({ item: 0, count: 1_000_001 })).toThrow(
+            RangeError,
+        );
+    });
+});

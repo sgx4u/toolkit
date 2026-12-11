@@ -30,6 +30,14 @@ describe("interleave", () => {
         expect(interleave({ arrays: [[], []] })).toEqual([]);
     });
 
+    it("treats a bare list of arrays as { arrays }", () => {
+        expect(interleave([[1, 2, 3], [4], [5, 6]])).toEqual([
+            1, 4, 5, 2, 6, 3,
+        ]);
+        expect(interleave([])).toEqual([]);
+        expect(interleave([[1], "no"] as never)).toBeUndefined();
+    });
+
     it("returns undefined for a non-object", () => {
         expect(interleave(null as never)).toBeUndefined();
         expect(interleave("text" as never)).toBeUndefined();

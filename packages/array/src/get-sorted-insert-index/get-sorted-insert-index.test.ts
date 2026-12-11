@@ -148,3 +148,20 @@ describe("getSortedInsertIndex", () => {
         ).toBe(2);
     });
 });
+
+describe("getSortedInsertIndex sensitivity", () => {
+    it("lands on the leftmost key that the sensitivity treats as equal", () => {
+        const array = ["a", "A", "b"];
+        expect(getSortedInsertIndex({ array, value: "A", locale: "en" })).toBe(
+            1,
+        );
+        expect(
+            getSortedInsertIndex({
+                array,
+                value: "A",
+                locale: "en",
+                sensitivity: "base",
+            }),
+        ).toBe(0);
+    });
+});

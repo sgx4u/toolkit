@@ -215,3 +215,17 @@ describe("applyArrayPatch with a run that is not an object", () => {
         ).toEqual([2]);
     });
 });
+
+describe("applyArrayPatch option order", () => {
+    it("throws for an invalid patch before the array is checked", () => {
+        expect(() => applyArrayPatch({ array: 5, patch: 5 } as never)).toThrow(
+            TypeError,
+        );
+    });
+
+    it("throws for an invalid equals before the array is checked", () => {
+        expect(() =>
+            applyArrayPatch({ array: 5, patch: [], equals: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});

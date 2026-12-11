@@ -24,8 +24,18 @@ const maximumArrayLength = 4_294_967_295;
  */
 export function padArrayStart<Item>(
     padArrayStartArguments: PadArrayStartArgumentsType<Item>,
-): Item[] | undefined {
-    const resolved = readArgumentRecord<PadArrayStartArgumentsType<Item>>(
+): Item[] | undefined;
+export function padArrayStart(
+    padArrayStartArguments:
+        null | undefined | string | number | boolean | bigint | symbol,
+): undefined;
+export function padArrayStart(
+    padArrayStartArguments: object,
+): unknown[] | undefined;
+export function padArrayStart(
+    padArrayStartArguments: unknown,
+): unknown[] | undefined {
+    const resolved = readArgumentRecord<PadArrayStartArgumentsType<unknown>>(
         padArrayStartArguments,
     );
     if (resolved === undefined) return undefined;
@@ -44,7 +54,7 @@ export function padArrayStart<Item>(
         });
     }
 
-    const array = readArray<Item>(resolved.array);
+    const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 
     assertResultCount({

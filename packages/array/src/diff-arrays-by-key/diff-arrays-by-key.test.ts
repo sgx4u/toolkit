@@ -108,3 +108,41 @@ describe("diffArraysByKey with a missing arguments object", () => {
         expect(diffArraysByKey(input as never)).toBeUndefined();
     });
 });
+
+describe("diffArraysByKey option order", () => {
+    it("throws for an invalid key before the arrays are checked", () => {
+        expect(() =>
+            diffArraysByKey({ first: 5, second: 5, key: {} } as never),
+        ).toThrow(TypeError);
+    });
+
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            diffArraysByKey({
+                first: 5,
+                second: 5,
+                key: "id",
+                equals: 5,
+            } as never),
+        ).toThrow(TypeError);
+    });
+});
+
+describe("diffArraysByKey with a sparse array", () => {
+    it("reads a hole as undefined", () => {
+        expect(
+            diffArraysByKey({
+                // eslint-disable-next-line no-sparse-arrays -- hole under test
+                first: [, 1],
+                second: [undefined, 1],
+                key: (item) => String(item),
+            }),
+        ).toEqual({
+            added: [],
+            removed: [],
+            updated: [],
+            moved: [],
+            unchanged: [undefined, 1],
+        });
+    });
+});
