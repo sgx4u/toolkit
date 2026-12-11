@@ -92,39 +92,26 @@ function permutationsOf({
 }): unknown[][] {
     const result: unknown[][] = [];
     const used: boolean[] = new Array<boolean>(array.length).fill(false);
-    walkPermutations({ array, size, used, chosen: [], result });
+    // `chosen` is the permutation being built, and `used` marks the indexes
+    // already in it. `walk` recurses once per chosen item, at most `size`
+    // deep.
+    const chosen: unknown[] = [];
+    const walk = (): void => {
+        if (chosen.length === size) {
+            result.push(chosen.slice());
+            return;
+        }
+
+        for (let index = 0; index < array.length; index += 1) {
+            if (used[index]) continue;
+
+            used[index] = true;
+            chosen.push(array[index] as unknown);
+            walk();
+            chosen.pop();
+            used[index] = false;
+        }
+    };
+    walk();
     return result;
-}
-
-/**
- * @param used - Indexes already chosen.
- * @param chosen - The permutation being built. Mutated only as a scratch list.
- */
-function walkPermutations({
-    array,
-    size,
-    used,
-    chosen,
-    result,
-}: {
-    array: readonly unknown[];
-    size: number;
-    used: boolean[];
-    chosen: unknown[];
-    result: unknown[][];
-}): void {
-    if (chosen.length === size) {
-        result.push(chosen.slice());
-        return;
-    }
-
-    for (let index = 0; index < array.length; index += 1) {
-        if (used[index]) continue;
-
-        used[index] = true;
-        chosen.push(array[index] as unknown);
-        walkPermutations({ array, size, used, chosen, result });
-        chosen.pop();
-        used[index] = false;
-    }
 }
