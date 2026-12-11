@@ -126,4 +126,41 @@ describe("createRange limits and rounding", () => {
         expect(values).toHaveLength(152847);
         expect(values[152846]).toBeCloseTo(0.442904221489961, 4);
     });
+
+    it("keeps an inclusive end when the step count rounds just below a whole number", () => {
+        const values = createRange({
+            start: 0,
+            end: 0.3,
+            step: 0.1,
+            inclusive: true,
+        });
+        expect(values).toHaveLength(4);
+        expect(values[3]).toBeCloseTo(0.3, 12);
+        expect(
+            createRange({ start: 0, end: 0.6, step: 0.1, inclusive: true }),
+        ).toHaveLength(7);
+        expect(createRange({ start: 0, end: 0.3, step: 0.1 })).toHaveLength(3);
+    });
+
+    it("leaves out an exclusive end that rounding puts just below it", () => {
+        expect(createRange({ start: 0.7, end: 0.8, step: 0.1 })).toEqual([0.7]);
+        expect(createRange({ start: 1.4, end: 1.6, step: 0.1 })).toHaveLength(
+            2,
+        );
+    });
+
+    it("keeps start when end is a tiny fraction of a step away", () => {
+        expect(createRange({ start: 0, end: 1e-12 })).toEqual([0]);
+        expect(createRange({ start: 0, end: 1e-12, inclusive: true })).toEqual([
+            0,
+        ]);
+    });
+
+    it("builds a range whose bounds are further apart than the largest number", () => {
+        const values = createRange({ start: -1e308, end: 1e308, step: 1e303 });
+        expect(values).toHaveLength(200_000);
+        expect(values.every((value) => Number.isFinite(value))).toBe(true);
+        expect(values[0]).toBe(-1e308);
+        expect(values[199_999]).toBeCloseTo(1e308 - 1e303, -295);
+    });
 });

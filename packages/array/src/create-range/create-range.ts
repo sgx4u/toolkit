@@ -89,8 +89,13 @@ export function createRange(input: unknown): number[] {
 /**
  * Fills the range with index math.
  *
+ * The length comes from the step count, not from comparing each value with
+ * `end`: `0.1 * 3` lands just past `0.3`, and other values land just short.
+ * A count within a small tolerance of a whole number `n` makes value `n` the
+ * end, kept only when `inclusive` is true.
+ *
  * @param step - A non-zero finite distance.
- * @throws {@link RangeError} When the range is not finite or is longer than one million values.
+ * @throws {@link RangeError} When the range is longer than one million values.
  */
 function buildRange({
     start,
@@ -105,42 +110,32 @@ function buildRange({
 }): number[] {
     if (start === end) return inclusive ? [start] : [];
 
-    const steps = (end - start) / step;
+    const span = end - start;
+    // Bounds near the largest number overflow the subtraction, not the division.
+    const steps = Number.isFinite(span)
+        ? span / step
+        : end / step - start / step;
     if (steps < 0) return [];
-    if (!Number.isFinite(steps)) {
-        throw finiteRangeError(end);
-    }
 
-    const upperBound = Math.floor(steps) + 1;
-    if (!Number.isFinite(upperBound) || upperBound > maximumRangeLength + 1) {
-        throw finiteRangeError(end);
-    }
-
-    const stepsAreNearInteger = isNear({
-        left: steps,
-        right: Math.round(steps),
-    });
     const landingIndex = Math.round(steps);
-    const values: number[] = [];
-    for (let index = 0; index < upperBound; index += 1) {
-        const value = start + index * step;
-        if (isStrictlyBefore({ value, end, step })) {
-            values.push(value);
-            continue;
-        }
-
-        if (
-            inclusive &&
-            (isNear({ left: value, right: end }) ||
-                (stepsAreNearInteger && index === landingIndex))
-        ) {
-            values.push(value);
-        }
-        break;
+    const landsOnEnd =
+        landingIndex >= 1 && isNear({ left: steps, right: landingIndex });
+    let length = Math.floor(steps) + 1;
+    if (landsOnEnd) length = inclusive ? landingIndex + 1 : landingIndex;
+    // Also rejects an infinite count from a step far smaller than the span.
+    if (!(length <= maximumRangeLength)) {
+        throw finiteRangeError(end);
     }
 
-    if (values.length > maximumRangeLength) {
-        throw finiteRangeError(end);
+    const values: number[] = [];
+    for (let index = 0; index < length; index += 1) {
+        const value = start + index * step;
+        // index * step overflows first when the bounds are that far apart.
+        values.push(
+            Number.isFinite(value)
+                ? value
+                : (start / 2 + index * (step / 2)) * 2,
+        );
     }
 
     return values;
@@ -161,21 +156,4 @@ function finiteRangeError(end: number): RangeError {
 function isNear({ left, right }: { left: number; right: number }): boolean {
     const scale = Math.max(1, Math.abs(left), Math.abs(right));
     return Math.abs(left - right) <= 1e-9 * scale;
-}
-
-/**
- * @returns `true` when `value` has not reached `end`.
- */
-function isStrictlyBefore({
-    value,
-    end,
-    step,
-}: {
-    value: number;
-    end: number;
-    step: number;
-}): boolean {
-    if (step > 0) return value < end;
-
-    return value > end;
 }

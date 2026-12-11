@@ -62,8 +62,8 @@ createRange({ start: 0, end: 5, step: -1 });
 
 ## Edge cases
 
-Values are `start + index * step`. The walk stops before passing `end`. `inclusive: true` also keeps the last value when it is within a small tolerance of `end`, or when `(end - start) / step` is nearly an integer.
+Values are `start + index * step`, and the count of steps decides where the range stops, so float rounding in a value does not add or drop the end. When `(end - start) / step` is within a small tolerance of a whole number, the value at that index is `end`: `inclusive: true` keeps it and the default leaves it out. `createRange({ start: 0, end: 0.3, step: 0.1, inclusive: true })` has four values, the last about `0.3`.
 
 `createRange(3)` is `[0, 1, 2]`. The function never returns `undefined`. A bad argument throws.
 
-A step whose sign points away from `end` returns `[]`. `createRange(-3)` is `[]`. `start === end` returns `[]`, or `[start]` when `inclusive` is true. `step` of `0` throws `RangeError`. A bound that is not a number throws `TypeError`. `null`, `{}`, and a string take this path. `NaN` or an infinity throws `RangeError`. A range longer than `1_000_000` values throws `RangeError`, for example `createRange: expected "end" to be at most 1000000 steps from "start", but received 1000001.` Fractional steps use index multiplication, so `0.1` and `0.2` do not drift the way repeated addition does.
+A step whose sign points away from `end` returns `[]`. `createRange(-3)` is `[]`. `start === end` returns `[]`, or `[start]` when `inclusive` is true. `step` of `0` throws `RangeError`. A bound that is not a number throws `TypeError`. `null`, `{}`, and a string take this path. `NaN` or an infinity throws `RangeError`. A range longer than `1_000_000` values throws `RangeError`, for example `createRange: expected "end" to be at most 1000000 steps from "start", but received 1000001.` Fractional steps use index multiplication, so the error does not build up the way repeated addition does. Bounds further apart than the largest number still work when the count fits.
