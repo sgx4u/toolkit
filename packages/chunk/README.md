@@ -19,7 +19,7 @@
 
 `@sgx4u/chunk` splits text and Markdown into chunks that stay under a token ceiling, and it trims a Markdown document to that ceiling. Each chunk carries UTF-16 source offsets and, for Markdown, the heading path. You pass the tokenizer. The package does not bundle one.
 
-`estimateTokenCount` and `truncateMarkdownToTokens` are the toolkit's single home for token estimation and Markdown trimming. `@sgx4u/to-markdown` will import both from here.
+`estimateTokenCount` and `truncateMarkdownToTokens` are the toolkit's single home for token estimation and Markdown trimming. `@sgx4u/to-markdown` imports both from here.
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
@@ -80,7 +80,7 @@ chunker.chunkText({ text: "hello" });
 
 `chunkText` splits at the largest natural boundary that fits: a blank line, a line break, a sentence, a word, then a grapheme. A document that already fits is returned as one chunk. Adjacent pieces are packed up to `maxTokens` with a doubling search and a bisection, so a custom `countTokens` must never count fewer tokens for a longer text than for a prefix of it. Overlap starts on a sentence boundary, is never more than `overlapTokens`, and is shrunk so the chunk still fits. `text` is `input.slice(start, end)`. `headingPath` is empty.
 
-`chunkMarkdown` uses the same options. It keeps an ATX or setext heading with the content that follows it. It does not split a fenced code block, a GFM table, or a list item unless that block alone exceeds `maxTokens`. A fence then splits on lines and each part is reopened with the same fence and info string and the document's own line break. Prose is cut at a sentence or a word, and inside a word only when the word alone is longer than a chunk. A table splits on rows and repeats the header and separator. Those parts set `start` and `end` to the original span, so `text` is longer than the slice. `headingPath` is the outline at the start of the chunk.
+`chunkMarkdown` uses the same options. It keeps an ATX or setext heading with the content that follows it. It does not split a fenced code block, a GFM table, or a list item unless that block alone exceeds `maxTokens`. A fence then splits on lines and each part is reopened with the same fence and info string and the document's own line break. Prose is cut at a sentence or a word, and inside a word only when the word alone is longer than a chunk. A table splits on rows and repeats the header and separator. Those parts set `start` and `end` to the original span, so `text` is longer than the slice. `headingPath` is the outline at the start of the chunk. When overlap moves that start backward, the path follows the new start.
 
 `preset: "openai"` selects 800 and 400, the OpenAI file search `auto` pair. `"default"` is 800 and 120. An explicit size on the same call replaces the preset number. On a chunker, the token budget is `maxTokens` on the call, then a `maxTokens` stored at creation, then the call's `preset`, then the stored `preset`, then 800. `overlapTokens` uses the same order, so a later `preset` does not replace a size that was set explicitly.
 
@@ -127,7 +127,7 @@ These functions throw. The message names the argument and the value received.
 
 <h2 id="configuration">⚙️ Configuration</h2>
 
-`createChunker(config)` returns a `ChunkerType`. A value on a single call replaces the stored one. A later `preset` does not replace a `maxTokens` or `overlapTokens` that was set explicitly on the chunker; it still supplies the size that was not set explicitly. Instances do not share option objects, and creating one does not change the package functions.
+`createChunker(config)` returns a `ChunkerType`. A value on a single call replaces the stored one. Only an omitted option, or an explicit `undefined`, keeps the stored default. `null` throws for a size, `countTokens`, `locale`, or `preset`. `marker: null` still means no omission marker. A later `preset` does not replace a `maxTokens` or `overlapTokens` that was set explicitly on the chunker; it still supplies the size that was not set explicitly. Instances do not share option objects, and creating one does not change the package functions.
 
 ### `maxTokens`
 

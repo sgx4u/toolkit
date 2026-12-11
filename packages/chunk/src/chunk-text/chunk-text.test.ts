@@ -382,6 +382,25 @@ describe("chunkText", () => {
         ).toThrow(/expected "options.text" to be a string/);
     });
 
+    it("rejects null countTokens and locale instead of using the defaults", () => {
+        expect(() =>
+            chunkText({
+                text: "hello",
+                countTokens: null as unknown as (text: string) => number,
+            }),
+        ).toThrow(
+            /expected "options.countTokens" to be a function, but received null/,
+        );
+        expect(() =>
+            chunkText({
+                text: "hello",
+                locale: null as unknown as string,
+            }),
+        ).toThrow(
+            /expected "options.locale" to be a string, but received null/,
+        );
+    });
+
     it("counts a near-linear amount of text when packing many short paragraphs into a few large chunks", () => {
         const text = repeatedParagraphs(1024);
         const maxTokens = Math.max(1, Math.ceil(estimateTokenCount(text) / 2));

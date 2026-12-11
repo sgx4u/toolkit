@@ -221,6 +221,37 @@ describe("createChunker", () => {
         expect(fromBound.markdown).not.toBe(fromCall.markdown);
     });
 
+    it("rejects null where only undefined keeps a stored default", () => {
+        expect(() =>
+            createChunker({
+                countTokens: null as unknown as (text: string) => number,
+            }),
+        ).toThrow(
+            /expected "config.countTokens" to be a function, but received null/,
+        );
+        expect(() =>
+            createChunker({ locale: null as unknown as string }),
+        ).toThrow(/expected "config.locale" to be a string, but received null/);
+
+        const chunker = createChunker({ maxTokens: 20, overlapTokens: 0 });
+        expect(() =>
+            chunker.truncateMarkdownToTokens({
+                markdown: "Hello there.\n",
+                maxTokens: null as unknown as number,
+            }),
+        ).toThrow(
+            /expected "options.maxTokens" to be a positive integer, but received null/,
+        );
+        expect(() =>
+            chunker.truncateMarkdownToTokens({
+                markdown: "Hello there.\n",
+                locale: null as unknown as string,
+            }),
+        ).toThrow(
+            /expected "options.locale" to be a string, but received null/,
+        );
+    });
+
     it("throws at creation when the stored sizes cannot be used", () => {
         expect(() => createChunker({ maxTokens: 10 })).toThrow(RangeError);
         expect(() => createChunker([] as never)).toThrow(TypeError);

@@ -13,7 +13,7 @@
 
 <h2 id="behaviour">🧭 How it behaves</h2>
 
-- `chunkText` and `chunkMarkdown` return chunks under `maxTokens`, each with UTF-16 source offsets and, for Markdown, the heading path.
+- `chunkText` and `chunkMarkdown` return chunks under `maxTokens`, each with UTF-16 source offsets and, for Markdown, the heading path at that chunk's start.
 - The caller passes the tokenizer as `countTokens`; the package bundles none, and `estimateTokenCount` is the toolkit's one rough estimate.
 - `truncateMarkdownToTokens` trims a document to a budget and is the toolkit's single home for that job (`@sgx4u/to-markdown` imports it).
 - `createChunker` binds defaults; a `preset` and an explicit `maxTokens` follow the precedence fixed in #194.

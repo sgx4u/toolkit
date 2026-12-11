@@ -1,13 +1,13 @@
 import type { CountTokensType } from "../chunk-text/chunk-text.type.js";
 
 /** How much of the document a truncation marker should describe. */
-export interface TruncationOmittedType {
+export type TruncationOmittedType = {
     /** Blocks that were not included in full. A partial block counts. */
     blocks: number;
 
     /** `countTokens` of the source suffix that was not kept. */
     tokens: number;
-}
+};
 
 /**
  * Builds the marker appended after a truncated document.
@@ -18,7 +18,7 @@ export interface TruncationOmittedType {
 export type TruncationMarkerType = (omitted: TruncationOmittedType) => string;
 
 /** Arguments for `truncateMarkdownToTokens`. */
-export interface TruncateMarkdownToTokensArgumentsType {
+export type TruncateMarkdownToTokensArgumentsType = {
     /** The Markdown document to trim. */
     markdown: string;
 
@@ -66,10 +66,10 @@ export interface TruncateMarkdownToTokensArgumentsType {
      * @defaultValue 3
      */
     minimumCodeLines?: number;
-}
+};
 
 /** The trimmed document and what was dropped. */
-export interface TruncateMarkdownToTokensResultType {
+export type TruncateMarkdownToTokensResultType = {
     /** The kept Markdown, plus one marker when `truncated` is true and a marker is set. */
     markdown: string;
 
@@ -81,4 +81,4 @@ export interface TruncateMarkdownToTokensResultType {
 
     /** `countTokens` of the returned `markdown`. Always `<= maxTokens`. */
     estimatedTokens: number;
-}
+};

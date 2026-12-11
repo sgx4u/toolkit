@@ -350,6 +350,15 @@ describe("truncateMarkdownToTokens", () => {
             truncateMarkdownToTokens({
                 markdown: "hi",
                 maxTokens: 10,
+                minimumCodeLines: null as unknown as number,
+            }),
+        ).toThrow(
+            /expected "options.minimumCodeLines" to be a positive integer, but received null/,
+        );
+        expect(() =>
+            truncateMarkdownToTokens({
+                markdown: "hi",
+                maxTokens: 10,
                 countTokens: "nope" as unknown as (text: string) => number,
             }),
         ).toThrow(/countTokens/);
@@ -428,6 +437,52 @@ describe("truncateMarkdownToTokens", () => {
         expect(result.markdown).toBe(
             "```js\r\nconst a = 1;\r\nconst b = 2;\r\n```\r\n",
         );
+    });
+
+    it("prefers the source slice when a rebuilt stop ends at the same offset", () => {
+        const markdown = "Hello.\n";
+        const result = selectStop({
+            stops: [
+                {
+                    sourceEnd: 6,
+                    body: "Hello.",
+                    reconstructed: false,
+                },
+                {
+                    sourceEnd: 6,
+                    body: "Hello.\n```\n",
+                    reconstructed: true,
+                },
+            ],
+            blocks: [],
+            markdown,
+            maxTokens: 20,
+            countTokens: countCodePoints,
+            marker: null,
+        });
+        expect(result.markdown).toBe("Hello.");
+        expect(result.estimatedTokens).toBe(6);
+
+        const kept = selectStop({
+            stops: [
+                {
+                    sourceEnd: 6,
+                    body: "Hello.\n```\n",
+                    reconstructed: true,
+                },
+                {
+                    sourceEnd: 6,
+                    body: "Hello.",
+                    reconstructed: false,
+                },
+            ],
+            blocks: [],
+            markdown,
+            maxTokens: 20,
+            countTokens: countCodePoints,
+            marker: null,
+        });
+        expect(kept.markdown).toBe("Hello.");
     });
 });
 

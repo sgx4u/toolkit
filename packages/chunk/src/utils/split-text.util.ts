@@ -3,10 +3,10 @@ import { countLeadingFits } from "./count-leading-fits.util.js";
 import type { TextSegmentersType } from "./text-segmenters.util.js";
 
 /** A half-open UTF-16 range of the source string. */
-export interface TextSpanType {
+export type TextSpanType = {
     start: number;
     end: number;
-}
+};
 
 /**
  * Splits `[start, end)` into the largest natural pieces that each fit.
@@ -57,6 +57,7 @@ export function longestNaturalEnd(longestArguments: {
             bestEnd = part.end;
             continue;
         }
+        // A gap between word parts is already a boundary and needs no finer cut.
         if (bestEnd === undefined || part.start === bestEnd) {
             const finerEnd = longestNaturalEnd({
                 text,
@@ -229,8 +230,9 @@ function splitByMatches(
     let cursor = 0;
 
     for (const match of slice.matchAll(pattern)) {
-        const matchStart = match.index ?? 0;
+        const matchStart = match.index as number;
         const matchEnd = matchStart + match[0].length;
+        // `matchAll` moves past a zero-length match. Skip it so the span is not empty.
         if (matchEnd <= cursor) continue;
         spans.push({ start: start + cursor, end: start + matchEnd });
         cursor = matchEnd;
@@ -256,6 +258,7 @@ function splitBySegmenter(
     for (const segment of segmenter.segment(slice)) {
         const segmentStart = start + segment.index;
         const segmentEnd = segmentStart + segment.segment.length;
+        // Skip an empty segment so it is not stored as a span.
         if (segmentEnd <= segmentStart) continue;
         spans.push({ start: segmentStart, end: segmentEnd });
     }
