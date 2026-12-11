@@ -281,4 +281,24 @@ describe("createRange limits and rounding", () => {
             createRange({ start: 1e15, end: 1e15 + 9.625, step: 1 }).at(-1),
         ).toBe(1e15 + 9);
     });
+
+    it("returns end itself at the end of a range whose bounds are further apart than the largest number", () => {
+        const maximum = Number.MAX_VALUE;
+        expect(
+            createRange({
+                start: -maximum,
+                end: maximum,
+                step: maximum / 3,
+                inclusive: true,
+            }).at(-1),
+        ).toBe(maximum);
+        expect(
+            createRange({
+                start: maximum,
+                end: -maximum,
+                step: -maximum / 3,
+                inclusive: true,
+            }).at(-1),
+        ).toBe(-maximum);
+    });
 });

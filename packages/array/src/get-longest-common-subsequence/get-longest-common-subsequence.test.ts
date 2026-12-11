@@ -165,20 +165,25 @@ describe("getLongestCommonSubsequence shared prefix", () => {
     });
 });
 
+/** SameValueZero, the default comparison, written out for the reference. */
+function isSameValueZero(left: unknown, right: unknown): boolean {
+    return left === right || (left !== left && right !== right);
+}
+
 /** The LCS length from the full table, as a reference. */
 function tableLength({
     first,
     second,
 }: {
-    first: readonly number[];
-    second: readonly number[];
+    first: readonly unknown[];
+    second: readonly unknown[];
 }): number {
     let previous = new Array<number>(second.length + 1).fill(0);
     for (const left of first) {
         const current = [0];
         for (let column = 0; column < second.length; column += 1) {
             current.push(
-                left === second[column]
+                isSameValueZero(left, second[column])
                     ? (previous[column] as number) + 1
                     : Math.max(
                           previous[column + 1] as number,
@@ -192,16 +197,19 @@ function tableLength({
     return previous[second.length] as number;
 }
 
+/** Whether `items` appear in `of` in order, by `same` (SameValueZero by default). */
 function isSubsequence({
     items,
     of,
+    same = isSameValueZero,
 }: {
-    items: readonly number[];
-    of: readonly number[];
+    items: readonly unknown[];
+    of: readonly unknown[];
+    same?: (left: unknown, right: unknown) => boolean;
 }): boolean {
     let position = 0;
     for (const value of of) {
-        if (position < items.length && items[position] === value) {
+        if (position < items.length && same(items[position], value)) {
             position += 1;
         }
     }
@@ -226,19 +234,28 @@ describe("getLongestCommonSubsequence with nothing in common", () => {
     });
 
     it("stays a longest common subsequence when many items appear on one side only", () => {
+        const sharedObject = { id: 1 };
+        const item = fc.oneof(
+            fc.integer({ min: 0, max: 20 }),
+            fc.constantFrom(Number.NaN, -0, 0, undefined, sharedObject),
+        );
         fc.assert(
             fc.property(
-                fc.array(fc.integer({ min: 0, max: 20 }), { maxLength: 30 }),
-                fc.array(fc.integer({ min: 0, max: 20 }), { maxLength: 30 }),
+                fc.array(item, { maxLength: 30 }),
+                fc.array(item, { maxLength: 30 }),
                 (first, second) => {
                     const shared = getLongestCommonSubsequence({
                         first,
                         second,
-                    }) as number[];
+                    }) as unknown[];
                     expect(shared).toHaveLength(tableLength({ first, second }));
-                    expect(isSubsequence({ items: shared, of: first })).toBe(
-                        true,
-                    );
+                    expect(
+                        isSubsequence({
+                            items: shared,
+                            of: first,
+                            same: Object.is,
+                        }),
+                    ).toBe(true);
                     expect(isSubsequence({ items: shared, of: second })).toBe(
                         true,
                     );
