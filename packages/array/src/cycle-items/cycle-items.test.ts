@@ -84,4 +84,14 @@ describe("cycleItems", () => {
         expect(cycleItems({ array, count: 4 })).toEqual([1, undefined, 3, 1]);
         expect(1 in array).toBe(false);
     });
+
+    it("throws before building more than 1,000,000 items", () => {
+        expect(cycleItems({ array: [1, 2], count: 1000 })).toHaveLength(1000);
+        expect(() => cycleItems({ array: [1, 2], count: 1_000_001 })).toThrow(
+            new RangeError(
+                'cycleItems: expected "count" to be small enough to build at most 1000000 items, but received 1000001.',
+            ),
+        );
+        expect(cycleItems({ array: [], count: 1e9 })).toEqual([]);
+    });
 });

@@ -12,9 +12,10 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * If any input array is empty, the result is `[]`. A non-array slot, or a
  * list that is not an array, returns `undefined`. Each tuple is a new array.
  * The inputs are not mutated. The whole result is built at once, so a
- * product of more than 1,000,000 tuples throws instead.
+ * product of more than 1,000,000 tuples, or of more than 10,000,000 items
+ * across them, throws instead.
  *
- * @throws {@link RangeError} When the result would have more than 1,000,000 tuples.
+ * @throws {@link RangeError} When the result would have more than 1,000,000 tuples, or more than 10,000,000 items across them.
  */
 export function getCartesianProduct<Item>(
     getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
@@ -34,15 +35,19 @@ export function getCartesianProduct(input: unknown): unknown[][] | undefined {
         received: arrays,
         count: tupleCount(arrays),
         results: "tuples",
+        itemsPerResult: arrays.length,
     });
     return cartesian(arrays);
 }
 
 /**
- * @returns The product of the lengths, `0` when there are no arrays.
+ * An empty array is checked before multiplying: an overflowed count times 0
+ * would be `NaN`.
+ *
+ * @returns The product of the lengths, `0` when one is empty.
  */
 function tupleCount(arrays: readonly (readonly unknown[])[]): number {
-    if (arrays.length === 0) return 0;
+    if (arrays.some((array) => array.length === 0)) return 0;
 
     let count = 1;
     for (const array of arrays) {

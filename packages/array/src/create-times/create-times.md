@@ -48,4 +48,4 @@ createTimes({ count: 3, mapper: (index) => index * 2 });
 
 Builds `[0, 1, ..., count - 1]`, or the values returned by `mapper`. The function never returns `undefined`. `count` of `0` returns `[]`.
 
-`count` of `0` returns `[]`. A missing `count`, `null`, `{}`, or a string throws `TypeError`. A negative, fractional, or non-finite `count` throws `RangeError`. A present `mapper` that is not a function throws `TypeError`. The result is always a new array.
+`count` of `0` returns `[]`. A missing `count`, `null`, `{}`, or a string throws `TypeError`. A negative, fractional, or non-finite `count` throws `RangeError`. The whole result is built at once, so a result of more than 1,000,000 items throws `RangeError` before anything is built. A present `mapper` that is not a function throws `TypeError`. The result is always a new array.

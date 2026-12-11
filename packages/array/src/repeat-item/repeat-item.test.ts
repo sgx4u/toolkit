@@ -28,4 +28,13 @@ describe("repeatItem", () => {
             TypeError,
         );
     });
+
+    it("throws before building more than 1,000,000 items", () => {
+        expect(repeatItem({ item: 0, count: 1000 })).toHaveLength(1000);
+        expect(() => repeatItem({ item: 0, count: 1_000_001 })).toThrow(
+            new RangeError(
+                'repeatItem: expected "count" to be small enough to build at most 1000000 items, but received 1000001.',
+            ),
+        );
+    });
 });

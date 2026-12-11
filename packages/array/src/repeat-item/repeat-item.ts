@@ -1,15 +1,17 @@
 import type { RepeatItemArgumentsType } from "./repeat-item.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 
 /**
  * Returns `count` copies of the same item reference.
  *
- * `count` of `0` returns `[]`. Objects are not cloned. This function never
+ * `count` of `0` returns `[]`, and a `count` above 1,000,000 throws. Objects
+ * are not cloned. This function never
  * returns `undefined`.
  *
  * @throws {@link TypeError} When `count` is not a number, or when the argument is not an object.
- * @throws {@link RangeError} When `count` is negative, fractional, or not finite.
+ * @throws {@link RangeError} When `count` is negative, fractional, or not finite, or when the result would have more than 1,000,000 items.
  */
 export function repeatItem<Item>(
     repeatItemArguments: RepeatItemArgumentsType<Item>,
@@ -33,6 +35,13 @@ export function repeatItem(repeatItemArguments: unknown): unknown[] {
         functionName: "repeatItem",
         name: "count",
         value: resolved.count,
+    });
+    assertResultCount({
+        functionName: "repeatItem",
+        name: "count",
+        received: count,
+        count: count,
+        results: "items",
     });
     const result: unknown[] = [];
     for (let index = 0; index < count; index += 1) {

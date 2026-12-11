@@ -1,9 +1,6 @@
 import type { GetCombinationsArgumentsType } from "./get-combinations.type.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import {
-    assertResultCount,
-    maximumResultCount,
-} from "../utils/result-limit.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -15,14 +12,15 @@ import {
  * Each combination is a new array of items taken by increasing index, without
  * regard to order. Duplicate values are kept when they sit at different
  * indexes. The input is not mutated. The whole result is built at once,
- * so a call that would build more than 1,000,000 combinations throws instead.
+ * so a call that would build more than 1,000,000 combinations, or more than
+ * 10,000,000 items across them, throws instead.
  *
  * `size` of `0` returns `[[]]`. A size greater than the length returns `[]`.
  * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
  * @throws {@link TypeError} When `size` is not a number.
- * @throws {@link RangeError} When `size` is not a finite integer greater than or equal to 0, or when the result would have more than 1,000,000 combinations.
+ * @throws {@link RangeError} When `size` is not a finite integer greater than or equal to 0, or when the result would have more than 1,000,000 combinations or more than 10,000,000 items across them.
  */
 export function getCombinations<Item>(
     getCombinationsArguments: GetCombinationsArgumentsType<Item>,
@@ -47,13 +45,15 @@ export function getCombinations(input: unknown): unknown[][] | undefined {
         received: size,
         count: combinationCount({ length: array.length, size }),
         results: "combinations",
+        itemsPerResult: size,
     });
     return combinationsOf({ array, size });
 }
 
 /**
- * Stops multiplying once the count passes the result limit, so every
- * intermediate value is an exact integer.
+ * Each step is `C(length, chosen + 1)`, which only grows up to the smaller
+ * side, so once it passes the result limit it stays past it, `Infinity`
+ * included.
  *
  * @returns The number of ways to choose `size` of `length` items.
  */
@@ -68,11 +68,7 @@ function combinationCount({
 
     const smallerSide = Math.min(size, length - size);
     let count = 1;
-    for (
-        let chosen = 0;
-        chosen < smallerSide && count <= maximumResultCount;
-        chosen += 1
-    ) {
+    for (let chosen = 0; chosen < smallerSide; chosen += 1) {
         count = (count * (length - chosen)) / (chosen + 1);
     }
 

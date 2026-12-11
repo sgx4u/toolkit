@@ -10,10 +10,21 @@ import { rangeError } from "./errors.util.js";
 export const maximumResultCount = 1_000_000;
 
 /**
+ * The most items a function may place across all the arrays it returns.
+ *
+ * A million arrays of a million items each pass {@link maximumResultCount}
+ * and still exhaust memory, so a result of arrays is also limited by the
+ * items inside it.
+ */
+const maximumItemCount = 10_000_000;
+
+/**
  * @param count - The exact number of results the call would build.
  * @param results - The plural noun for one result, such as `"subsets"`.
  * @param received - The argument that decides the count, shown in the error.
- * @throws {@link RangeError} When `count` is more than {@link maximumResultCount}.
+ * @param itemsPerResult - How many items one result holds, on average, for a
+ * result of arrays. Leave it out when each result is one value.
+ * @throws {@link RangeError} When `count` is more than {@link maximumResultCount}, or the results would hold more than 10,000,000 items in all.
  */
 export function assertResultCount({
     functionName,
@@ -21,19 +32,30 @@ export function assertResultCount({
     received,
     count,
     results,
+    itemsPerResult = 1,
 }: {
     functionName: string;
     name: string;
     received: unknown;
     count: number;
     results: string;
+    itemsPerResult?: number;
 }): void {
-    if (count <= maximumResultCount) return;
+    if (count > maximumResultCount) {
+        throw rangeError({
+            functionName,
+            name,
+            requirement: `small enough to build at most ${maximumResultCount} ${results}`,
+            received,
+        });
+    }
 
-    throw rangeError({
-        functionName,
-        name,
-        requirement: `small enough to build at most ${maximumResultCount} ${results}`,
-        received,
-    });
+    if (count * itemsPerResult > maximumItemCount) {
+        throw rangeError({
+            functionName,
+            name,
+            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}`,
+            received,
+        });
+    }
 }

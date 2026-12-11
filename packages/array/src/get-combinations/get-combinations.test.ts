@@ -122,9 +122,18 @@ describe("getCombinations with a missing arguments object", () => {
         ).toThrow(RangeError);
     });
 
-    it("builds a result of exactly 1,000,000 combinations", () => {
-        const array = Array.from({ length: 1_000_000 }, (_, index) => index);
-        expect(getCombinations({ array, size: 1 })).toHaveLength(1_000_000);
-        expect(getCombinations({ array, size: 1_000_001 })).toEqual([]);
+    it("builds every combination below the limit", () => {
+        const array = Array.from({ length: 1000 }, (_, index) => index);
+        expect(getCombinations({ array, size: 1 })).toHaveLength(1000);
+        expect(getCombinations({ array, size: 1001 })).toEqual([]);
+    });
+
+    it("throws before building more than 10,000,000 items across the combinations", () => {
+        const array = new Array<number>(1_000_000);
+        expect(() => getCombinations({ array, size: 999_999 })).toThrow(
+            new RangeError(
+                'getCombinations: expected "size" to be small enough to build at most 10000000 items in all combinations, but received 999999.',
+            ),
+        );
     });
 });

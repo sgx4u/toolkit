@@ -118,4 +118,17 @@ describe("padArrayStart", () => {
             padArrayStart({ array: "x" as never, length: 2 ** 40, value: 0 }),
         ).toThrow(RangeError);
     });
+
+    it("throws before adding more than 1,000,000 pad items", () => {
+        expect(
+            padArrayStart({ array: [1], length: 1001, value: 0 }),
+        ).toHaveLength(1001);
+        expect(() =>
+            padArrayStart({ array: [1], length: 1e9, value: 0 }),
+        ).toThrow(
+            new RangeError(
+                'padArrayStart: expected "length" to be small enough to build at most 1000000 pad items, but received 1000000000.',
+            ),
+        );
+    });
 });

@@ -45,4 +45,4 @@ repeatItem({ item: 1, count: 0 });
 
 Objects are not cloned. The function never returns `undefined`. `count` of `0` returns `[]`.
 
-`count` of `0` returns `[]`. `null`, `{}`, a string, a typed array, or a `Set` throws `TypeError` because `count` is missing or the argument is not an arguments object. A negative, fractional, or non-finite `count` throws `RangeError`. Every slot is the same reference. The result is a new array.
+`count` of `0` returns `[]`. `null`, `{}`, a string, a typed array, or a `Set` throws `TypeError` because `count` is missing or the argument is not an arguments object. A negative, fractional, or non-finite `count` throws `RangeError`. The whole result is built at once, so a result of more than 1,000,000 items throws `RangeError` before anything is built. Every slot is the same reference. The result is a new array.

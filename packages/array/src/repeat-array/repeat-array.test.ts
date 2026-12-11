@@ -91,4 +91,14 @@ describe("repeatArray", () => {
         ]);
         expect(1 in array).toBe(false);
     });
+
+    it("throws before building more than 1,000,000 items", () => {
+        expect(repeatArray({ array: [1, 2], count: 500 })).toHaveLength(1000);
+        expect(() => repeatArray({ array: [1, 2], count: 500_001 })).toThrow(
+            new RangeError(
+                'repeatArray: expected "count" to be small enough to build at most 1000000 items, but received 500001.',
+            ),
+        );
+        expect(repeatArray({ array: [], count: 1e9 })).toEqual([]);
+    });
 });

@@ -44,7 +44,7 @@ getCombinations({ array: [1, 2, 3], size: 0 });
 
 ## Edge cases
 
-The number of combinations of `n` items taken `size` at a time is `n! / (size! * (n - size)!)`. The whole result is built at once, so when that number is more than 1,000,000 the function throws `RangeError` before building anything.
+The number of combinations of `n` items taken `size` at a time is `n! / (size! * (n - size)!)`. The whole result is built at once, so when that number is more than 1,000,000, or the combinations would hold more than 10,000,000 items in all, the function throws `RangeError` before building anything.
 
 Each combination is a new array of items taken by increasing index.
 

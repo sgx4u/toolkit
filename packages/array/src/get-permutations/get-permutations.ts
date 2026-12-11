@@ -1,9 +1,6 @@
 import type { GetPermutationsArgumentsType } from "./get-permutations.type.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import {
-    assertResultCount,
-    maximumResultCount,
-} from "../utils/result-limit.util.js";
+import { assertResultCount } from "../utils/result-limit.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -55,8 +52,6 @@ export function getPermutations(input: unknown): unknown[][] | undefined {
 }
 
 /**
- * Stops multiplying once the count passes the result limit.
- *
  * @returns The number of ordered arrangements of `size` of `length` items.
  */
 function permutationCount({
@@ -69,11 +64,7 @@ function permutationCount({
     if (size > length) return 0;
 
     let count = 1;
-    for (
-        let chosen = 0;
-        chosen < size && count <= maximumResultCount;
-        chosen += 1
-    ) {
+    for (let chosen = 0; chosen < size; chosen += 1) {
         count *= length - chosen;
     }
 
