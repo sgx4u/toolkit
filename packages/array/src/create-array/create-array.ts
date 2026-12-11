@@ -487,19 +487,22 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
 /**
  * Calls `implementation` with instance defaults filled in.
  *
- * A bare array becomes `{ array }` when the function has that overload.
- * Fields the call already set are left alone.
+ * A bare array becomes `{ array }`, or `{ arrays }` when `bareField` says
+ * so, when the function has that overload. Fields the call already set are
+ * left alone.
  */
 function bind<FunctionType extends (input: never) => unknown>({
     implementation,
     config,
     fields,
     acceptsBareArray,
+    bareField = "array",
 }: {
     implementation: FunctionType;
     config: ResolvedArrayConfigType;
     fields: readonly (keyof ResolvedArrayConfigType)[];
     acceptsBareArray: boolean;
+    bareField?: "array" | "arrays";
 }): FunctionType {
     if (!fields.some((field) => config[field] !== undefined)) {
         return implementation;
@@ -509,7 +512,9 @@ function bind<FunctionType extends (input: never) => unknown>({
 
     return ((input: unknown) => {
         if (acceptsBareArray && Array.isArray(input)) {
-            const callArguments: Record<string, unknown> = { array: input };
+            const callArguments: Record<string, unknown> = {
+                [bareField]: input,
+            };
             assignConfigDefaults({ callArguments, config, fields });
             return call(callArguments);
         }
