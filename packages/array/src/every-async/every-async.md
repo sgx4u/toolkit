@@ -1,6 +1,6 @@
 # `everyAsync`
 
-Returns true when every predicate returns true.
+Returns true when every predicate returns a truthy value.
 
 ## Import
 

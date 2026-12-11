@@ -3,7 +3,7 @@ import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
 /**
- * Returns the first item whose predicate is true, in input order.
+ * Returns the first item whose predicate returns a truthy value, in input order.
  *
  * A truthy predicate result counts as a match, as in `Array#find` and
  * the synchronous helpers of this package.

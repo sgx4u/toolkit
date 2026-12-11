@@ -241,4 +241,34 @@ describe("equals argument order", () => {
             }
         },
     );
+
+    it.each([
+        ["getUnion", getUnion],
+        ["getIntersection", getIntersection],
+        ["getSymmetricDifference", getSymmetricDifference],
+    ] as const)(
+        "%s passes the item from the earlier of three arrays as left",
+        (_name, call) => {
+            const arrays = tagInputs([3, 1, 2], [2, 3, 5], [5, 1, 3]);
+            const { equals, calls } = recordingEquals();
+            call({ arrays, equals });
+            expect(calls.length).toBeGreaterThan(0);
+            for (const [left, right] of calls) {
+                expect(left).toBeLessThan(right);
+            }
+        },
+    );
+
+    it("getDifference passes the item of array as left against every other", () => {
+        const [array, ...others] = tagInputs([3, 1, 2], [2, 9], [1, 3]) as [
+            TaggedType[],
+            ...TaggedType[][],
+        ];
+        const { equals, calls } = recordingEquals();
+        getDifference({ array, others, equals });
+        expect(calls.length).toBeGreaterThan(0);
+        for (const [left, right] of calls) {
+            expect(left).toBeLessThan(right);
+        }
+    });
 });

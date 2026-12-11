@@ -1,6 +1,6 @@
 # `findAsync`
 
-Returns the first item whose predicate is true, in input order.
+Returns the first item whose predicate returns a truthy value, in input order.
 
 ## Import
 

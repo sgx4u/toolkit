@@ -1,6 +1,6 @@
 # `filterAsync`
 
-Keeps the items whose predicate returns true, in input order.
+Keeps the items whose predicate returns a truthy value, in input order.
 
 ## Import
 

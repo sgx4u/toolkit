@@ -48,7 +48,7 @@ getLongestCommonSubsequence({ first: [1, 2, 3, 4], second: [2, 4, 6] });
 
 ## Edge cases
 
-Result items come from `first`. A shared prefix and a shared suffix are always part of the result, so the work grows only with the part in between. The middle is matched with Myers' algorithm: the work grows with the length of the inputs times the number of edits, and memory with their length, so two long arrays that differ in a few places are fast. When several subsequences have the same length, which one is returned is fixed for the same inputs.
+Result items come from `first`. A shared prefix and a shared suffix are always part of the result, so the work grows only with the part in between. The middle is matched with Myers' algorithm: the work grows with the length of the inputs times the number of edits, and memory with their length, so two long arrays that differ in a few places are fast. Arrays that differ almost everywhere are the slow case: two 20,000-item arrays with nothing in common take a few seconds. When several subsequences have the same length, which one is returned is fixed for the same inputs.
 
 When either side is not an array, the result is `undefined`. When nothing in common, or either side is empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 

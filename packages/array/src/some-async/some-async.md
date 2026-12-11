@@ -1,6 +1,6 @@
 # `someAsync`
 
-Returns true when any predicate returns true.
+Returns true when any predicate returns a truthy value.
 
 ## Import
 

@@ -46,14 +46,14 @@ These functions do not read the config. Invalid config still throws at creation,
 - **Type:** `"base" | "accent" | "case" | "variant"`
 - **Required:** no
 - **Default:** `"variant"`
-- **Meaning:** Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`, and `isSorted`.
+- **Meaning:** Collator sensitivity for `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`).
 
 ### `nulls`
 
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`, `sortNatural`, `createComparator`, and `isSorted`. The sorted-search functions always assume `"last"`.
+- **Meaning:** Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`, `sortNatural`, `createComparator`, `isSorted`, and the sorted-search functions (`binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted`, `mergeSorted`).
 
 ### `random`
 

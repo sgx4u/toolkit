@@ -3,7 +3,7 @@ import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
 /**
- * Returns true when any predicate returns true.
+ * Returns true when any predicate returns a truthy value.
  *
  * A truthy predicate result counts as a match, as in `Array#some` and
  * the synchronous helpers of this package.

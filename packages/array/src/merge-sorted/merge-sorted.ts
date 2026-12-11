@@ -66,7 +66,7 @@ export function mergeSorted(
 /**
  * Merges two sorted arrays. A tie takes from `first`.
  *
- * @param direction - Always `"ascending"` for this merge.
+ * @param direction - The direction both inputs are sorted in.
  * @returns A new array.
  */
 function merge<Item>({
