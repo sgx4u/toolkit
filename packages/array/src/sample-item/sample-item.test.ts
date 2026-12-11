@@ -69,4 +69,13 @@ describe("sampleItem", () => {
             sampleItem({ array: [1, 2], random: () => Number.NaN }),
         ).toThrow(RangeError);
     });
+
+    it("checks seed and random even for an empty array, as its siblings do", () => {
+        expect(() => sampleItem({ array: [], seed: "x" as never })).toThrow(
+            TypeError,
+        );
+        expect(() => sampleItem({ array: [], random: 5 as never })).toThrow(
+            TypeError,
+        );
+    });
 });
