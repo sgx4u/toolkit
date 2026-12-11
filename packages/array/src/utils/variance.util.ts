@@ -29,8 +29,6 @@ export function readVariance({
     }>(input);
     if (varianceArguments === undefined) return undefined;
 
-    const array = readArray(varianceArguments.array);
-    if (array === undefined) return undefined;
     if (varianceArguments.by !== undefined) {
         assertIteratee({
             functionName,
@@ -51,6 +49,9 @@ export function readVariance({
         });
     }
 
+    const array = readArray(varianceArguments.array);
+    if (array === undefined) return undefined;
+
     const sample = varianceArguments.sample !== false;
     const values = readFiniteNumbers({
         functionName,
@@ -61,13 +62,18 @@ export function readVariance({
 }
 
 /**
+ * The rounded mean leaves the distances a small total, `drift`, instead of
+ * 0. Subtracting `drift * drift / count` removes that error (the corrected
+ * two-pass formula). Without it, values that share a large offset, such as
+ * ids near 1e13, give a variance that is far off.
+ *
  * The square of a distance above about 1.3e154 overflows, and below about
  * 1e-154 it loses precision, even when the standard deviation is an
  * ordinary number.
  * Then every distance is divided by the largest before squaring, and the
  * scale comes back after the square root. Halving first keeps the distance
  * between two values near the largest number finite. Ordinary inputs take
- * the plain sum, so their results do not change.
+ * the plain sum.
  *
  * @param values - Finite numbers.
  * @param sample - When true, divide by `n - 1`.
@@ -90,10 +96,12 @@ function varianceOf({
     const mean = meanOf(values);
     const divisor = sample ? count - 1 : count;
     let squareTotal = 0;
+    let drift = 0;
     let largest = 0;
     for (const value of values) {
         const distance = value - mean;
         squareTotal += distance * distance;
+        drift += distance;
         largest = Math.max(largest, Math.abs(distance));
     }
 
@@ -101,7 +109,8 @@ function varianceOf({
         Number.isFinite(squareTotal) &&
         (largest === 0 || largest > 2 ** -500)
     ) {
-        const variance = squareTotal / divisor;
+        const variance =
+            Math.max(0, squareTotal - (drift * drift) / count) / divisor;
         return root ? Math.sqrt(variance) : variance;
     }
 
@@ -112,12 +121,16 @@ function varianceOf({
     }
 
     let scaledTotal = 0;
+    let scaledDrift = 0;
     for (const value of values) {
         const scaled = (value * half - mean * half) / largest;
         scaledTotal += scaled * scaled;
+        scaledDrift += scaled;
     }
 
-    const scaledVariance = scaledTotal / divisor;
+    const scaledVariance =
+        Math.max(0, scaledTotal - (scaledDrift * scaledDrift) / count) /
+        divisor;
     return root
         ? (Math.sqrt(scaledVariance) * largest) / half
         : (((scaledVariance * largest) / half) * largest) / half;

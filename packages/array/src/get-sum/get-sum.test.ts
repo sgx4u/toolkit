@@ -34,3 +34,11 @@ describe("getSum", () => {
         expect(getSum([])).toBe(getSum({ array: [] }));
     });
 });
+
+describe("getSum option order", () => {
+    it("checks by before the array", () => {
+        expect(() => getSum({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

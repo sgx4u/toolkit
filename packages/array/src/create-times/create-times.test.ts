@@ -40,3 +40,10 @@ describe("createTimes", () => {
         );
     });
 });
+
+describe("createTimes at the result limit", () => {
+    it("builds exactly 1,000,000 values and throws at 1,000,001", () => {
+        expect(createTimes({ count: 1_000_000 })).toHaveLength(1_000_000);
+        expect(() => createTimes({ count: 1_000_001 })).toThrow(RangeError);
+    });
+});

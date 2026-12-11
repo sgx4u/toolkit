@@ -52,6 +52,19 @@ describe("splitWhen", () => {
         ).toEqual([[1], [undefined, 3]]);
     });
 
+    it("copies holes on both sides as undefined", () => {
+        // eslint-disable-next-line no-sparse-arrays -- holes under test
+        const sparse = [, 2, , 4] as number[];
+        const result = splitWhen({
+            array: sparse,
+            predicate: (item) => item === 2,
+        });
+
+        expect(result).toStrictEqual([[undefined], [2, undefined, 4]]);
+        expect(0 in (result?.[0] ?? [])).toBe(true);
+        expect(1 in (result?.[1] ?? [])).toBe(true);
+    });
+
     it("returns undefined for a non-object or a non-array", () => {
         expect(splitWhen(null)).toBeUndefined();
         expect(splitWhen("text")).toBeUndefined();

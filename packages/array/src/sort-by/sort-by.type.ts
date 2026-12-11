@@ -28,7 +28,7 @@ export type SortByArgumentsType<Item> = {
      */
     sensitivity?: "base" | "accent" | "case" | "variant";
     /**
-     * Where `null`, `undefined`, and `NaN` keys go. Direction does not flip this.
+     * Where `null`, `undefined`, `NaN`, and invalid-date keys go. Direction does not flip this.
      * @defaultValue "last"
      */
     nulls?: "first" | "last";

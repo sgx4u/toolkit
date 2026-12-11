@@ -119,14 +119,12 @@ import type { takeLastWhile } from "../take-last-while/take-last-while.js";
 import type { takeWhile } from "../take-while/take-while.js";
 import type { toArray } from "../to-array/to-array.js";
 import type { toggleItem } from "../toggle-item/toggle-item.js";
-import type { transpose } from "../transpose/transpose.js";
 import type { unzip } from "../unzip/unzip.js";
 import type { unzipWith } from "../unzip-with/unzip-with.js";
 import type { updateAt } from "../update-at/update-at.js";
 import type { updateWhere } from "../update-where/update-where.js";
 import type { withoutValues } from "../without-values/without-values.js";
 import type { zip } from "../zip/zip.js";
-import type { zipToObject } from "../zip-to-object/zip-to-object.js";
 import type { zipWith } from "../zip-with/zip-with.js";
 
 /**
@@ -378,8 +376,6 @@ export type ArrayToolkitType = {
     readonly toArray: typeof toArray;
     /** `toggleItem` with the instance defaults applied where that function reads them. */
     readonly toggleItem: typeof toggleItem;
-    /** `transpose` with the instance defaults applied where that function reads them. */
-    readonly transpose: typeof transpose;
     /** `unzip` with the instance defaults applied where that function reads them. */
     readonly unzip: typeof unzip;
     /** `unzipWith` with the instance defaults applied where that function reads them. */
@@ -392,8 +388,6 @@ export type ArrayToolkitType = {
     readonly withoutValues: typeof withoutValues;
     /** `zip` with the instance defaults applied where that function reads them. */
     readonly zip: typeof zip;
-    /** `zipToObject` with the instance defaults applied where that function reads them. */
-    readonly zipToObject: typeof zipToObject;
     /** `zipWith` with the instance defaults applied where that function reads them. */
     readonly zipWith: typeof zipWith;
 };

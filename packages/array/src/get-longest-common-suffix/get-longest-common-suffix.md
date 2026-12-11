@@ -50,6 +50,6 @@ getLongestCommonSuffix({ first: [1, 2, 3], second: [9, 2, 3] });
 
 Result items come from `first`.
 
-When either side is not an array, the result is `undefined`. When the last items differ, or either side is empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
+When either side is not an array, the result is `undefined`. When the last items differ, or either side is empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError` before the arrays are checked.
 
 The result is a new array. The inputs are not mutated.

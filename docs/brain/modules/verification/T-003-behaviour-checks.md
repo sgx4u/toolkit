@@ -10,7 +10,7 @@ graph: []
 branch: null
 pr: null
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <div align="center">
@@ -39,7 +39,7 @@ updated: 2026-12-10
     - **Options contract (V-6).** A helper in `packages/config/vitest-config` ([Q-002](./README.md#open-questions)) that takes a list of functions that accept an options object and asserts that each rejects arrays, `null`, strings, numbers and functions with the shared expected-received error from `@sgx4u/internal`. Used first by the three packages that wrote it by hand, to prove it matches their existing tests.
     - **Fuzz runs (V-8).** One `FUZZ_RUNS` multiplier that the property tests of every package read (as `llm-json` does today with `LLM_JSON_FUZZ_RUNS`), and `pnpm verify:package <name> --fuzz` that runs the package's tests at 100 times with the committed seed and a fresh one, and prints the fresh seed.
     - **Browser smoke (V-11).** `scripts/browser-smoke.mjs` builds the package, serves the built ESM of each entry in `exports`, loads it in headless Chrome and runs a one-line call per entry from a small per-package list in `scripts/browser-smoke.json`. It skips with a message when no Chrome is found ([Q-004](./README.md#open-questions)).
-    - Then the calibration run: `pnpm verify:package` on boolean, india, contrast, to-markdown, llm-json and redact. Raising the coverage threshold from 95 to 100 in `boolean` and `india` (their measured coverage is already 100%) is part of this run and needs no new task. Any other failure opens a new task in that module.
+    - Then the calibration run: `pnpm verify:package` on boolean, india, contrast, to-markdown, llm-json and redact. Raising the coverage threshold from 95 to 100 in `india` (its measured coverage is already 100%) is part of this run and needs no new task. Boolean's gate is already 100 on all four. Any other failure opens a new task in that module.
 - **Out:** A CI job for the browser run (a protected file; [Q-004](./README.md#open-questions)), and the per-package function lists for V-6 (each verify task adds its own).
 
 <br />

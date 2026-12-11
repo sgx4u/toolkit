@@ -1,4 +1,5 @@
 import type { GetOffsetItemsArgumentsType } from "./get-offset-items.type.js";
+import { copyRange } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {
     readArray,
@@ -11,7 +12,8 @@ import {
  * `offset` of `0` is the start. `limit` of `0` returns `[]`. An offset past
  * the end returns `[]`, not `undefined`, when the array is valid. A sparse
  * hole becomes `undefined`. A value that is not an arguments object, or whose
- * `array` is not an array, returns `undefined`.
+ * `array` is not an array, returns `undefined`. An invalid `offset` or
+ * `limit` throws before the array is checked.
  *
  * @returns A new array, `[]` when nothing is in range, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `offset` or `limit` is not a number.
@@ -26,9 +28,6 @@ export function getOffsetItems(input: unknown): unknown[] | undefined {
         readArgumentRecord<GetOffsetItemsArgumentsType<unknown>>(input);
     if (getOffsetItemsArguments === undefined) return undefined;
 
-    const array = readArray(getOffsetItemsArguments.array);
-    if (array === undefined) return undefined;
-
     const offset = assertNonNegativeInteger({
         functionName: "getOffsetItems",
         name: "offset",
@@ -39,14 +38,14 @@ export function getOffsetItems(input: unknown): unknown[] | undefined {
         name: "limit",
         value: getOffsetItemsArguments.limit,
     });
+    const array = readArray(getOffsetItemsArguments.array);
+    if (array === undefined) return undefined;
+
     if (limit === 0) return [];
 
-    const items: unknown[] = [];
-    const end = offset + limit;
-    const last = end < array.length ? end : array.length;
-    for (let index = offset; index < last; index += 1) {
-        items.push(array[index] as unknown);
-    }
-
-    return items;
+    return copyRange({
+        array,
+        start: offset,
+        end: Math.min(offset + limit, array.length),
+    });
 }

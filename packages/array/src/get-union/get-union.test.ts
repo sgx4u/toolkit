@@ -153,3 +153,16 @@ describe("getUnion with a custom equals", () => {
         ).toEqual(["a", "b", "A", "c"]);
     });
 });
+
+describe("getUnion with a bare list of arrays", () => {
+    it("reads a bare list as { arrays }", () => {
+        expect(
+            getUnion([
+                [1, 2],
+                [2, 3],
+            ]),
+        ).toEqual([1, 2, 3]);
+        expect(getUnion([])).toEqual([]);
+        expect(getUnion([[1], 5] as never)).toBeUndefined();
+    });
+});

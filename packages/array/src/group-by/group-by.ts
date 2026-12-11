@@ -6,7 +6,7 @@ import {
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
 import { typeError } from "../utils/errors.util.js";
-import { assignOwnProperty } from "../utils/record.util.js";
+import { assignOwnProperty, stringKey } from "../utils/record.util.js";
 
 /**
  * Groups items by a key, keeping the first-seen group order.
@@ -120,15 +120,4 @@ function groupIntoRecord<Item>({
     }
 
     return result;
-}
-
-/**
- * Text used as a record key.
- *
- * @returns `String(key)`, or the symbol's own text when `key` is a symbol.
- */
-function stringKey(key: unknown): string {
-    if (typeof key === "symbol") return key.toString();
-
-    return String(key);
 }

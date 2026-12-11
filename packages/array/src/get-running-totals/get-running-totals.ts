@@ -14,6 +14,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns A new array of prefix sums, or `undefined` when there is nothing to add.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
@@ -29,8 +31,6 @@ export function getRunningTotals(input: unknown): number[] | undefined {
         readArrayArguments<GetRunningTotalsArgumentsType<unknown>>(input);
     if (getRunningTotalsArguments === undefined) return undefined;
 
-    const array = readArray(getRunningTotalsArguments.array);
-    if (array === undefined) return undefined;
     if (getRunningTotalsArguments.by !== undefined) {
         assertIteratee({
             functionName: "getRunningTotals",
@@ -38,6 +38,9 @@ export function getRunningTotals(input: unknown): number[] | undefined {
             value: getRunningTotalsArguments.by,
         });
     }
+
+    const array = readArray(getRunningTotalsArguments.array);
+    if (array === undefined) return undefined;
 
     const samples = readFiniteNumbers({
         functionName: "getRunningTotals",

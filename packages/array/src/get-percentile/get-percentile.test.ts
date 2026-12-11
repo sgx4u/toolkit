@@ -87,3 +87,44 @@ describe("getPercentile by iteratee", () => {
         expect(Math.abs(quarter / -0.85e308 - 1)).toBeLessThan(1e-15);
     });
 });
+
+describe("getPercentile rank", () => {
+    it("multiplies before dividing, so a whole rank stays whole", () => {
+        const array = Array.from({ length: 26 }, (_, index) =>
+            index < 8 ? index : 1e15,
+        );
+        expect(getPercentile({ array, percentile: 28 })).toBe(7);
+    });
+});
+
+describe("getPercentile option order", () => {
+    it.each([
+        {
+            scenario: "a percentile that is not a number",
+            options: { percentile: "50" },
+            error: TypeError,
+        },
+        {
+            scenario: "a percentile above 100",
+            options: { percentile: 101 },
+            error: RangeError,
+        },
+        {
+            scenario: "an unknown method",
+            options: { percentile: 50, method: "lower" },
+            error: RangeError,
+        },
+        {
+            scenario: "a by that is not an iteratee",
+            options: { percentile: 50, by: {} },
+            error: TypeError,
+        },
+    ])(
+        "throws for $scenario before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                getPercentile({ array: null, ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});

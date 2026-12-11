@@ -16,12 +16,11 @@ import {
  * Reports whether each item is less than or equal to the next item.
  *
  * The comparison uses the same rules as {@link sortBy}. An empty array and a
- * one-item array are sorted, even when `keys` or the options would be invalid.
- * A non-array returns `false`. When the array has more than one item and the
- * keys or options are invalid, the result is `false`. This function does not
- * throw for those mistakes. An error thrown by your own key function
- * propagates. When `keys` is omitted, the items themselves are compared with
- * the call-level direction.
+ * one-item array are sorted. A non-array returns `false`. Invalid keys or
+ * options return `false` before the array is checked, whatever its length.
+ * This function does not throw for those mistakes. An error thrown by your
+ * own key function propagates. When `keys` is omitted, the items themselves
+ * are compared with the call-level direction.
  *
  * A bare array is the same as `{ array }`.
  */
@@ -35,12 +34,11 @@ export function isSorted(isSortedArguments: unknown): boolean {
         readArrayArguments<IsSortedArgumentsType<unknown>>(isSortedArguments);
     if (resolved === undefined) return false;
 
-    const array = readArray<unknown>(resolved.array);
-    if (array === undefined) return false;
-    if (array.length <= 1) return true;
-
     const keys = readKeys(resolved);
     if (keys === undefined) return false;
+
+    const array = readArray<unknown>(resolved.array);
+    if (array === undefined) return false;
 
     for (let index = 1; index < array.length; index += 1) {
         const comparison = comparePreparedItems({

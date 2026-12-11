@@ -40,9 +40,6 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
         readArgumentRecord<SampleWeightedArgumentsType<unknown>>(input);
     if (sampleWeightedArguments === undefined) return undefined;
 
-    const array = readArray(sampleWeightedArguments.array);
-    if (array === undefined) return undefined;
-
     assertIteratee({
         functionName: "sampleWeighted",
         name: "weight",
@@ -70,6 +67,9 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
 
     const replacement = sampleWeightedArguments.replacement === true;
     const random = randomFrom(sampleWeightedArguments);
+    const array = readArray(sampleWeightedArguments.array);
+    if (array === undefined) return undefined;
+
     const weights = readWeights({
         array,
         weight: sampleWeightedArguments.weight,

@@ -453,7 +453,7 @@ describe("sortBy", () => {
         // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
         expect(() => sortBy({ array, keys: ["a", , "b"] })).toThrow(
             new TypeError(
-                'sortBy: expected "keys" to be an array of property keys, functions, or key objects, but received undefined.',
+                'sortBy: expected "keys[1]" to be a property key, a function, or a key object, but received undefined.',
             ),
         );
         expect(() =>
@@ -462,6 +462,66 @@ describe("sortBy", () => {
                 // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
                 keys: [{ by: (item: string) => item, locale: ["en", , "fr"] }],
             }),
-        ).toThrow(TypeError);
+        ).toThrow(
+            new TypeError(
+                'sortBy: expected "keys[0].locale" to be a BCP 47 language tag or a list of tags, but received an array of length 3.',
+            ),
+        );
+    });
+});
+
+describe("sortBy key errors", () => {
+    const by = (item: number): number => item;
+    it.each([
+        {
+            keys: [by, null],
+            error: new TypeError(
+                'sortBy: expected "keys[1]" to be a property key, a function, or a key object, but received null.',
+            ),
+        },
+        {
+            keys: [{}],
+            error: new TypeError(
+                'sortBy: expected "keys[0].by" to be a property key or a function, but received undefined.',
+            ),
+        },
+        {
+            keys: [by, { by, direction: "up" }],
+            error: new RangeError(
+                'sortBy: expected "keys[1].direction" to be "ascending" or "descending", but received "up".',
+            ),
+        },
+        {
+            keys: [{ by, sensitivity: "loose" }],
+            error: new RangeError(
+                'sortBy: expected "keys[0].sensitivity" to be "base", "accent", "case", or "variant", but received "loose".',
+            ),
+        },
+        {
+            keys: [{ by, nulls: "middle" }],
+            error: new RangeError(
+                'sortBy: expected "keys[0].nulls" to be "first" or "last", but received "middle".',
+            ),
+        },
+        {
+            keys: [{ by, numeric: 1 }],
+            error: new TypeError(
+                'sortBy: expected "keys[0].numeric" to be a boolean, but received 1.',
+            ),
+        },
+        {
+            keys: [{ by, locale: 1 }],
+            error: new TypeError(
+                'sortBy: expected "keys[0].locale" to be a BCP 47 language tag or a list of tags, but received 1.',
+            ),
+        },
+        {
+            keys: [{ by, locale: "not a tag" }],
+            error: new RangeError(
+                'sortBy: expected "keys[0].locale" to be a BCP 47 language tag or a list of tags, but received "not a tag".',
+            ),
+        },
+    ])("names the key position for $keys", ({ keys, error }) => {
+        expect(() => sortBy({ array: [1], keys } as never)).toThrow(error);
     });
 });

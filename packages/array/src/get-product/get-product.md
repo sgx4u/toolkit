@@ -48,6 +48,6 @@ getProduct({ array: [0, 5] });
 
 Returns the product of the finite numbers in an array. An empty array returns `1`.
 
-For `[]`, the result is `1`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not an iteratee, or does not return a finite number, the function throws `TypeError`.
+For `[]`, the result is `1`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not an iteratee, or does not return a finite number, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 
 The input array is not mutated.

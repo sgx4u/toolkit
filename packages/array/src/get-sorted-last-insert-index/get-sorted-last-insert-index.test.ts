@@ -110,3 +110,20 @@ describe("getSortedLastInsertIndex", () => {
         ).toBe(4);
     });
 });
+
+describe("getSortedLastInsertIndex sensitivity", () => {
+    it("lands after every key that the sensitivity treats as equal", () => {
+        const array = ["a", "A", "b"];
+        expect(
+            getSortedLastInsertIndex({ array, value: "a", locale: "en" }),
+        ).toBe(1);
+        expect(
+            getSortedLastInsertIndex({
+                array,
+                value: "a",
+                locale: "en",
+                sensitivity: "base",
+            }),
+        ).toBe(2);
+    });
+});

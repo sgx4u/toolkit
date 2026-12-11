@@ -3,7 +3,7 @@ id: boolean
 type: module
 code: [packages/boolean/]
 graph: [dir:packages/boolean]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <div align="center">
@@ -89,9 +89,7 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 ✅ **Verified on 2026-12-03** ([#195](https://github.com/sgx4u/toolkit/pull/195), [#196](https://github.com/sgx4u/toolkit/pull/196)), by the Owner's seven review phases and the final gate on `develop`: 169 tests, 100% coverage. The full record is in [T-001](./T-001-verify-boolean.md). Do not review this package again from the start: the verification harness ([verification/T-003](../verification/T-003-behaviour-checks.md)) re-runs the checks that exist now, and a failure there opens a **new** task in this module.
 
-Known gaps from the static scan of 2026-12-10:
-
-- coverage threshold is lines 95, branches 90, functions 95, statements 95; it must be 100 on all four
+The static scan of 2026-12-10 found one gap: the coverage threshold was lines 95, branches 90, functions 95, statements 95. It is now 100 on all four, the same as the measured coverage.
 
 <br />
 

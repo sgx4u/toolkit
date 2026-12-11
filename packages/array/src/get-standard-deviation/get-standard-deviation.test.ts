@@ -104,9 +104,12 @@ describe("getStandardDeviation", () => {
             Math.SQRT2 * 1e-170,
             184,
         );
+        // The population result for [0, 5e-324] is 2.5e-324, a tie that
+        // rounds to 0, so these inputs avoid the halfway point.
+        expect(getStandardDeviation([0, 5e-324])).toBe(5e-324);
         expect(
-            getStandardDeviation({ array: [0, 5e-324], sample: false }),
-        ).toBeGreaterThan(0);
+            getStandardDeviation({ array: [0, 1e-323], sample: false }),
+        ).toBe(5e-324);
     });
 
     it("matches the plain formula for ordinary values", () => {
@@ -116,5 +119,77 @@ describe("getStandardDeviation", () => {
                 sample: false,
             }),
         ).toBe(2);
+    });
+});
+
+describe("getStandardDeviation of a constant array", () => {
+    it("returns exactly 0", () => {
+        expect(Object.is(getStandardDeviation([0.1, 0.1, 0.1]), 0)).toBe(true);
+    });
+});
+
+describe("getStandardDeviation of offset data that takes the scaled path", () => {
+    // Each expected value is the exact result for the six double values below,
+    // computed with BigInt rational arithmetic (exact mean, exact squared
+    // distances) and rounded to the nearest double.
+    it("tiny distances, population", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e-200 + index * 1e-216,
+        );
+        const sample = false;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.6034971663182838e-216) /
+                1.6034971663182838e-216,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("tiny distances, sample", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e-200 + index * 1e-216,
+        );
+        const sample = true;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.7565431377762742e-216) /
+                1.7565431377762742e-216,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("huge distances, population", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e200 + index * 1e185,
+        );
+        const sample = false;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.700821474120017e185) / 1.700821474120017e185,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("huge distances, sample", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e200 + index * 1e185,
+        );
+        const sample = true;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.863156575329445e185) / 1.863156575329445e185,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+});
+
+describe("getStandardDeviation option order", () => {
+    it("checks by and sample before the array", () => {
+        expect(() =>
+            getStandardDeviation({ array: null, by: {} } as never),
+        ).toThrow(TypeError);
+        expect(() =>
+            getStandardDeviation({ array: null, sample: "yes" } as never),
+        ).toThrow(TypeError);
     });
 });

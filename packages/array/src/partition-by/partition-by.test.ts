@@ -92,3 +92,18 @@ describe("partitionBy", () => {
         expect(() => partitionBy({ array: [1] } as never)).toThrow(TypeError);
     });
 });
+
+describe("partitionBy with a bad predicate entry", () => {
+    it("names the entry, not the list", () => {
+        expect(() =>
+            partitionBy({
+                array: [1],
+                predicates: [() => true, 5] as never,
+            }),
+        ).toThrow(
+            new TypeError(
+                'partitionBy: expected "predicates[1]" to be a function, but received 5.',
+            ),
+        );
+    });
+});

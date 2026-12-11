@@ -5,7 +5,7 @@ import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArrayList,
-    readArgumentRecord,
+    readArraysArguments,
 } from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
@@ -31,9 +31,14 @@ type PresenceType<Item> = {
  * list returns `[]`. `by` wins over `equals`. The stored value is the first
  * item that produced the key.
  *
+ * A bare list of arrays is the same as `{ arrays }`.
+ *
  * @returns The symmetric difference, or `undefined` when `arrays` is not an array of arrays.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
+export function getSymmetricDifference<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[] | undefined;
 export function getSymmetricDifference<Item>(
     getSymmetricDifferenceArguments: GetSymmetricDifferenceArgumentsType<Item>,
 ): Item[] | undefined;
@@ -43,7 +48,7 @@ export function getSymmetricDifference(
 export function getSymmetricDifference(
     getSymmetricDifferenceArguments: unknown,
 ): unknown[] | undefined {
-    const resolved = readArgumentRecord<
+    const resolved = readArraysArguments<
         GetSymmetricDifferenceArgumentsType<unknown>
     >(getSymmetricDifferenceArguments);
     if (resolved === undefined) return undefined;

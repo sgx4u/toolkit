@@ -73,3 +73,106 @@ describe("getVariance by iteratee", () => {
         );
     });
 });
+
+describe("getVariance with a large offset", () => {
+    it("corrects the rounding error of the mean", () => {
+        const offset = 2 ** 52;
+        const variance = getVariance([
+            offset,
+            offset + 10,
+            offset + 5,
+            offset + 3,
+        ]) as number;
+        expect(Math.abs(variance - 53 / 3)).toBeLessThanOrEqual(
+            4 * Number.EPSILON * (53 / 3),
+        );
+    });
+
+    it("keeps ids near 1e13 accurate over many items", () => {
+        const offsets = Array.from(
+            { length: 10_000 },
+            (_, index) => Math.floor((index * 7919) / 13) % 11,
+        );
+        const exact = getVariance(offsets) as number;
+        const variance = getVariance(
+            offsets.map((offset) => 1e13 + offset),
+        ) as number;
+        expect(Math.abs(variance - exact) / exact).toBeLessThan(1e-9);
+    });
+
+    it("returns exactly 0 for a constant array", () => {
+        expect(Object.is(getVariance([0.1, 0.1, 0.1]), 0)).toBe(true);
+        expect(
+            Object.is(
+                getVariance({ array: [0.1, 0.1, 0.1], sample: false }),
+                0,
+            ),
+        ).toBe(true);
+    });
+});
+
+describe("getVariance of offset data that takes the scaled path", () => {
+    // Each expected value is the exact result for the six double values below,
+    // computed with BigInt rational arithmetic (exact mean, exact squared
+    // distances) and rounded to the nearest double.
+    it("tiny distances, population", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e-138 + index * 1e-152,
+        );
+        const sample = false;
+        const result = getVariance({ array, sample }) as number;
+        expect(
+            Math.abs(result - 2.9132706606613244e-304) /
+                2.9132706606613244e-304,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("tiny distances, sample", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e-138 + index * 1e-152,
+        );
+        const sample = true;
+        const result = getVariance({ array, sample }) as number;
+        expect(
+            Math.abs(result - 3.4959247927935895e-304) /
+                3.4959247927935895e-304,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("huge distances, population", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e168 + index * 5e153,
+        );
+        const sample = false;
+        const result = getVariance({ array, sample }) as number;
+        expect(
+            Math.abs(result - 7.233881283243162e307) / 7.233881283243162e307,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("huge distances, sample", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e168 + index * 5e153,
+        );
+        const sample = true;
+        const result = getVariance({ array, sample }) as number;
+        expect(
+            Math.abs(result - 8.680657539891795e307) / 8.680657539891795e307,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+});
+
+describe("getVariance option order", () => {
+    it("checks by and sample before the array", () => {
+        expect(() => getVariance({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+        expect(() =>
+            getVariance({ array: null, sample: "yes" } as never),
+        ).toThrow(TypeError);
+    });
+});

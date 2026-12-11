@@ -110,6 +110,59 @@ describe("createArray", () => {
         );
     });
 
+    it.each([
+        {
+            config: { equals: 1 },
+            error: new TypeError(
+                'createArray: expected "config.equals" to be a function, but received 1.',
+            ),
+        },
+        {
+            config: { locale: 1 },
+            error: new TypeError(
+                'createArray: expected "config.locale" to be a BCP 47 language tag or a list of tags, but received 1.',
+            ),
+        },
+        {
+            config: { locale: "not a tag" },
+            error: new RangeError(
+                'createArray: expected "config.locale" to be a BCP 47 language tag or a list of tags, but received "not a tag".',
+            ),
+        },
+        {
+            config: { numeric: 1 },
+            error: new TypeError(
+                'createArray: expected "config.numeric" to be a boolean, but received 1.',
+            ),
+        },
+        {
+            config: { sensitivity: "loose" },
+            error: new RangeError(
+                'createArray: expected "config.sensitivity" to be "base", "accent", "case", or "variant", but received "loose".',
+            ),
+        },
+        {
+            config: { nulls: "middle" },
+            error: new RangeError(
+                'createArray: expected "config.nulls" to be "first" or "last", but received "middle".',
+            ),
+        },
+        {
+            config: { random: 1 },
+            error: new TypeError(
+                'createArray: expected "config.random" to be a function, but received 1.',
+            ),
+        },
+        {
+            config: { concurrency: 0 },
+            error: new RangeError(
+                'createArray: expected "config.concurrency" to be a positive finite integer or Infinity, but received 0.',
+            ),
+        },
+    ])("prefixes the field with config. for $config", ({ config, error }) => {
+        expect(() => createArray(config as never)).toThrow(error);
+    });
+
     it("does not publish async or combinatorics helpers from the root", () => {
         expect("mapAsync" in root).toBe(false);
         expect("getPermutations" in root).toBe(false);
@@ -288,6 +341,27 @@ describe("createArray config", () => {
         expect(arrays.sortNatural(["item10", "item2"])).toEqual([
             "item2",
             "item10",
+        ]);
+    });
+
+    it("binds the config equals into a bare list of arrays", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => String(left) === String(right),
+        });
+        expect(arrays.getUnion([[1], ["1", 2]])).toEqual([1, 2]);
+        expect(arrays.getIntersection([[1, 2], ["1"]])).toEqual([1]);
+        expect(arrays.getSymmetricDifference([[1, 2], ["1"]])).toEqual([2]);
+    });
+
+    it("accepts a bare list of arrays in concatArrays, interleave and zip", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => left === right,
+        });
+        expect(arrays.concatArrays([[1], [2, 3]])).toEqual([1, 2, 3]);
+        expect(arrays.interleave([[1, 2], [3]])).toEqual([1, 3, 2]);
+        expect(arrays.zip([[1, 2], [3]])).toEqual([
+            [1, 3],
+            [2, undefined],
         ]);
     });
 

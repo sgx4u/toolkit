@@ -49,6 +49,6 @@ Permutations of `n` items are `n!`. A prefix of length `size` has `n! / (n - siz
 
 Arrangements are by index, so duplicate values can produce duplicate permutations.
 
-When `size` is omitted, the result is every permutation of the full length. There are `n!` of them. When `size` is `0`, the result is `[[]]`. When `size` is greater than the length, the result is `[]`. When `array` is not an array, the result is `undefined`. Duplicate values are permuted by index, so the same values can repeat. When `size` is not a finite integer greater than or equal to 0, the function throws `TypeError` or `RangeError`.
+When `size` is omitted, the result is every permutation of the full length. There are `n!` of them. When `size` is `0`, the result is `[[]]`. When `size` is greater than the length, the result is `[]`. When `array` is not an array, the result is `undefined`. Duplicate values are permuted by index, so the same values can repeat. When `size` is not a finite integer greater than or equal to 0, the function throws `TypeError` or `RangeError`. An invalid `size` throws before the array is checked.
 
 The input is not mutated. Each permutation is a new array.

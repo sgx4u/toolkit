@@ -54,7 +54,10 @@ export function membershipFrom<Item>({
 export type MembershipType<Item> = {
     /** Whether an equal item was added. */
     has: (item: Item) => boolean;
-    /** Records `item` when no equal item is already present. */
+    /**
+     * Records `item`. A custom comparer appends without looking for an equal
+     * member, so a caller that keeps members unique checks `has` first.
+     */
     add: (item: Item) => void;
 };
 
@@ -85,7 +88,7 @@ export function uniqueInOrder<Item>({
  * Builds an empty membership set.
  *
  * `equals` always gets the item from the earlier input as `left`. Members
- * are compared with each other in the order they were added.
+ * are never compared with each other.
  *
  * @param equals - The comparer. Pass `sameValueZero` to use a native `Set`.
  * @param membersAreLater - `true` when the members come from a later input than the items passed to `has`.
@@ -113,13 +116,7 @@ export function createMembership<Item>(
                     : equals({ left: candidate, right: item }),
             ),
         add: (item: Item) => {
-            if (
-                !items.some((candidate) =>
-                    equals({ left: candidate, right: item }),
-                )
-            ) {
-                items.push(item);
-            }
+            items.push(item);
         },
     };
 }

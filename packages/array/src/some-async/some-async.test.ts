@@ -104,6 +104,20 @@ describe("someAsync options and failures", () => {
         ).rejects.toBe(reason);
     });
 
+    it("rejects an empty array with the abort reason when the signal is already aborted", async () => {
+        const controller = new AbortController();
+        const reason = new Error("stopped before start");
+        controller.abort(reason);
+
+        await expect(
+            run({
+                array: [],
+                worker: alwaysTrue,
+                options: { signal: controller.signal },
+            }),
+        ).rejects.toBe(reason);
+    });
+
     it("never runs more workers at once than concurrency allows", async () => {
         let running = 0;
         let highestRunning = 0;
@@ -188,5 +202,35 @@ describe("someAsync without an arguments object", () => {
                 'someAsync: expected "arguments" to be an arguments object such as { array, predicate }, not a bare array, but received an array of length 1.',
             ),
         );
+    });
+});
+
+describe("someAsync when the predicate changes the array", () => {
+    it("uses the verdict on the item the predicate tested", async () => {
+        await expect(
+            someAsync({
+                array: [1, 2, 3],
+                concurrency: 1,
+                predicate: (item, index, array) => {
+                    if (index === 2) (array as unknown[])[0] = "X";
+                    return item === 1;
+                },
+            }),
+        ).resolves.toBe(true);
+    });
+
+    it("keeps a match when the array shrinks during the run", async () => {
+        await expect(
+            someAsync({
+                array: [1, 2, 3, 4],
+                predicate: async (_item, index, array) => {
+                    if (index === 3) {
+                        await Promise.resolve();
+                        (array as number[]).length = 1;
+                    }
+                    return index === 2;
+                },
+            }),
+        ).resolves.toBe(true);
     });
 });

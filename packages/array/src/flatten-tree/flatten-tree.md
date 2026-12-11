@@ -31,7 +31,7 @@ function flattenTree<Item>(
 - **Type:** `string`
 - **Required:** no
 - **Default:** `"children"`
-- **Meaning:** Property that holds children when `getChildren` is omitted.
+- **Meaning:** Property that holds children when `getChildren` is omitted. A value that is not a string throws.
 
 ### `getChildren`
 
@@ -63,4 +63,4 @@ flattenTree({
 
 Each node is emitted before its children. The input is not mutated.
 
-`null`, a string, or another non-object returns `undefined`. A non-array `array` returns `undefined`. That includes `{}`, a typed array, a `Set`, and a generator. An empty forest returns a new `[]`. A cycle is skipped: if an object node is already on the current path, that visit is not emitted and its children are not walked. The walk does not throw. Only object nodes are tracked. `null` is not tracked. The same child can appear twice when it is not an ancestor of itself. A present `getChildren` that is not a function throws `TypeError` before `array` is read. A hole in the forest is emitted as `undefined`. The input is not mutated.
+`null`, a string, or another non-object returns `undefined`. A non-array `array` returns `undefined`. That includes `{}`, a typed array, a `Set`, and a generator. An empty forest returns a new `[]`. A cycle is skipped: if an object node is already on the current path, that visit is not emitted and its children are not walked. The walk does not throw. Only object nodes are tracked. `null` is not tracked. The same child can appear twice when it is not an ancestor of itself. A present `getChildren` that is not a function, or a present `childrenKey` that is not a string, throws `TypeError` before `array` is read. A hole in the forest is emitted as `undefined`. The input is not mutated.

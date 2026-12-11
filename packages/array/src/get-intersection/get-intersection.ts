@@ -10,7 +10,7 @@ import {
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArrayList,
-    readArgumentRecord,
+    readArraysArguments,
 } from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
@@ -28,9 +28,14 @@ type ItemComparisonType<Item> =
  * that array's unique items. An empty list returns `[]`, not `undefined`.
  * `by` wins over `equals`. The stored value is the item from the first array.
  *
+ * A bare list of arrays is the same as `{ arrays }`.
+ *
  * @returns The intersection, or `undefined` when `arrays` is not an array of arrays.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
+export function getIntersection<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[] | undefined;
 export function getIntersection<Item>(
     getIntersectionArguments: GetIntersectionArgumentsType<Item>,
 ): Item[] | undefined;
@@ -40,7 +45,7 @@ export function getIntersection(
 export function getIntersection(
     getIntersectionArguments: unknown,
 ): unknown[] | undefined {
-    const resolved = readArgumentRecord<GetIntersectionArgumentsType<unknown>>(
+    const resolved = readArraysArguments<GetIntersectionArgumentsType<unknown>>(
         getIntersectionArguments,
     );
     if (resolved === undefined) return undefined;

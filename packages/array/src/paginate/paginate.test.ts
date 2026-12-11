@@ -103,6 +103,15 @@ describe("paginate", () => {
             paginate({ array: letters, page: 1, pageSize: 0 }),
         ).toThrow(RangeError);
     });
+
+    it("validates page and pageSize before the array", () => {
+        expect(() =>
+            paginate({ array: null, page: 0, pageSize: 1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            paginate({ array: null, page: 1, pageSize: "1" } as never),
+        ).toThrow(TypeError);
+    });
 });
 
 describe("paginate with a missing arguments object", () => {

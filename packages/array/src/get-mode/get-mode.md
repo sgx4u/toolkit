@@ -50,6 +50,6 @@ Keys use SameValueZero. When `by` is set, frequency is of the key and each mode 
 
 When every item appears once, every item is a mode.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When every item appears once, the result is a new array of every item, in order. `NaN` matches `NaN`. A sparse hole is counted as `undefined`. When `by` is not an iteratee, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When every item appears once, the result is a new array of every item, in order. `NaN` matches `NaN`. A sparse hole is counted as `undefined`. When `by` is not an iteratee, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 
 The result is a new array. The input is not mutated.

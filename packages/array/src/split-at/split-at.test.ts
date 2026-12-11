@@ -56,6 +56,19 @@ describe("splitAt", () => {
         ]);
     });
 
+    it("copies holes as undefined with a negative index", () => {
+        // eslint-disable-next-line no-sparse-arrays -- holes under test
+        const sparse = [1, , 3, , 5] as number[];
+        const result = splitAt({ array: sparse, index: -2 });
+
+        expect(result).toStrictEqual([
+            [1, undefined, 3],
+            [undefined, 5],
+        ]);
+        expect(1 in (result?.[0] ?? [])).toBe(true);
+        expect(0 in (result?.[1] ?? [])).toBe(true);
+    });
+
     it("returns undefined for a non-object or a non-array", () => {
         expect(splitAt(null)).toBeUndefined();
         expect(splitAt("text")).toBeUndefined();

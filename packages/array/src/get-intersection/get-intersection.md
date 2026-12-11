@@ -15,6 +15,9 @@ import {
 
 ```ts
 function getIntersection<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[] | undefined;
+function getIntersection<Item>(
     getIntersectionArguments: GetIntersectionArgumentsType<Item>,
 ): Item[] | undefined;
 ```
@@ -26,7 +29,7 @@ function getIntersection<Item>(
 - **Type:** `readonly (readonly Item[])[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** The first array supplies the result.
+- **Meaning:** The first array supplies the result. A bare list of arrays is the same as `{ arrays }`.
 
 ### `by`
 
@@ -53,6 +56,16 @@ getIntersection({
     ],
 });
 // [2]
+```
+
+A bare list of arrays is the same as `{ arrays }`:
+
+```ts
+getIntersection([
+    [1, 2, 3],
+    [2, 3, 4],
+]);
+// [2, 3]
 ```
 
 ## Edge cases

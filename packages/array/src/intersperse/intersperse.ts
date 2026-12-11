@@ -15,14 +15,24 @@ import {
  */
 export function intersperse<Item, Separator = Item>(
     intersperseArguments: IntersperseArgumentsType<Item, Separator>,
-): (Item | Separator)[] | undefined {
+): (Item | Separator)[] | undefined;
+export function intersperse(
+    intersperseArguments:
+        null | undefined | string | number | boolean | bigint | symbol,
+): undefined;
+export function intersperse(
+    intersperseArguments: object,
+): unknown[] | undefined;
+export function intersperse(
+    intersperseArguments: unknown,
+): unknown[] | undefined {
     const resolved =
-        readArgumentRecord<IntersperseArgumentsType<Item, Separator>>(
+        readArgumentRecord<IntersperseArgumentsType<unknown, unknown>>(
             intersperseArguments,
         );
     if (resolved === undefined) return undefined;
 
-    const array = readArray<Item>(resolved.array);
+    const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
     if (array.length <= 1) return copyArray(array);
 

@@ -1,6 +1,9 @@
 import type { FindAsyncArgumentsType } from "./find-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
-import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
+import {
+    fulfilledValues,
+    prepareAsyncWork,
+    runInPool,
+} from "../utils/async-pool.util.js";
 
 /**
  * Returns the first item whose predicate returns a truthy value, in input order.
@@ -32,54 +35,19 @@ export async function findAsync<Item>(
         array: findAsyncArguments?.array,
         workerName: "predicate",
         worker: findAsyncArguments?.predicate,
-        options: asyncOptions(findAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
+    // Each worker returns the item it tested, so an item the predicate
+    // replaces or removes later is never read back from the array.
+    const { predicate } = findAsyncArguments;
     const outcomes = await runInPool({
         items,
         work,
-        worker: findAsyncArguments.predicate,
+        worker: async (item: Item, index: number, array: readonly Item[]) =>
+            (await predicate(item, index, array)) ? { item } : undefined,
     });
-    for (let index = 0; index < items.length; index += 1) {
-        const outcome = outcomes[index];
-        if (outcome?.status === "fulfilled" && outcome.value) {
-            return items[index] as Item;
-        }
+    for (const match of fulfilledValues(outcomes)) {
+        if (match) return match.item;
     }
 
     return undefined;
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    findAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (findAsyncArguments === null || findAsyncArguments === undefined)
-        return options;
-    if (findAsyncArguments.concurrency !== undefined) {
-        options.concurrency = findAsyncArguments.concurrency;
-    }
-
-    if (findAsyncArguments.signal !== undefined) {
-        options.signal = findAsyncArguments.signal;
-    }
-
-    if (findAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = findAsyncArguments.stopOnError;
-    }
-
-    return options;
 }

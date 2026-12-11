@@ -12,7 +12,7 @@ graph: []
 branch: null
 pr: 195
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <div align="center">
@@ -45,7 +45,7 @@ Decide whether `@sgx4u/boolean` is good to go. This is the same checklist as eve
 <h2 id="acceptance">☑️ Acceptance</h2>
 
 - [✔] The seven Owner review phases ended with nothing left in the groups of [D-003](../verification/README.md#d-003).
-- [✔] Tests pass with 169 tests and 100% coverage on all four metrics (V-7). The threshold in `vitest.config.ts` is still lines 95, branches 90, functions 95, statements 95; raising it is part of the calibration in [verification/T-003](../verification/T-003-behaviour-checks.md).
+- [✔] Tests pass with 169 tests and 100% coverage on all four metrics (V-7). On 2026-12-03 the threshold was lines 95, branches 90, functions 95, statements 95. It is 100 on all four as of 2026-12-11.
 - [✔] Lint, typecheck, build, `publint`, `attw` and size limits pass (V-9), and the Node 22.12.0 job is green (V-10).
 - [✔] The final gate on `develop` after the merge passed: CI green on the merge commit, merged lines reread, headless Chrome run correct (V-11, V-13).
 - [✔] Names follow [D-001](../verification/README.md#d-001); types follow [D-002](../verification/README.md#d-002) where it applied.
@@ -66,13 +66,10 @@ Newest last, from the verification review chat and the pull requests named in ea
 - 2026-12-03 — [#195](https://github.com/sgx4u/toolkit/pull/195): linked the guides, aligned the error wording, rejected arrays as options objects and reordered helpers. [#196](https://github.com/sgx4u/toolkit/pull/196): property tests that every options-taking function rejects every kind of array.
 - 2026-12-03 — Final check on `develop` after the merge: CI green, 169 tests, 100% coverage, typecheck, lint, package checks and size limits pass, merged lines reread, headless Chrome run correct. Not checked: whether the 36 word lists read naturally to native speakers, and behaviour across iframes.
 - 2026-12-10 — Recorded as `done` in this docs layout from the pull requests and the verification review chat. Nothing was re-run.
+- 2026-12-11 — Coverage threshold raised to 100 on lines, branches, functions and statements. The package tests were 171, still at 100% coverage.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
-A static scan on 2026-12-10 still shows, in this verified package:
-
-- coverage threshold is lines 95, branches 90, functions 95, statements 95; it must be 100 on all four
-
-These are listed for [verification/T-002](../verification/T-002-static-rules-check.md)'s baseline. A check that fails on them is a new task here, not a reason to say the verification was wrong.
+The 2026-12-10 scan listed a coverage threshold of lines 95, branches 90, functions 95, statements 95. That gate is 100 on all four as of 2026-12-11. India still has the old gate; [verification/T-003](../verification/T-003-behaviour-checks.md) raises that one.

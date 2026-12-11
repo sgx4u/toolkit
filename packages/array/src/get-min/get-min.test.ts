@@ -34,3 +34,16 @@ describe("getMin by iteratee with a later smaller value", () => {
         ).toEqual({ n: 1 });
     });
 });
+
+describe("getMin option order", () => {
+    it.each([
+        { scenario: "a null array", array: null },
+        { scenario: "an empty array", array: [] },
+        { scenario: "one item", array: [1] },
+    ])(
+        "throws for a by that is not an iteratee with $scenario",
+        ({ array }) => {
+            expect(() => getMin({ array, by: {} } as never)).toThrow(TypeError);
+        },
+    );
+});
