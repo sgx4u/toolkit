@@ -9,7 +9,8 @@ export type ApplyArrayPatchArgumentsType<Item> = {
      *
      * `insert` appends items and consumes nothing. `keep` copies the next
      * source items when they match. `remove` skips the next source items
-     * when they match under `equals`.
+     * when each is the run item under SameValueZero or matches it under
+     * `equals`.
      */
     patch: readonly ArrayPatchType<Item>[];
     /**

@@ -217,7 +217,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Context.** `diffArraySequence` takes an `equals` and its guide says to apply the patch with `applyArrayPatch`, which matched only by SameValueZero. A diff of objects compared by id returned `undefined` when applied, even through `createArray`.
 
-**Decision.** `applyArrayPatch` takes an optional `equals`, called with the source item as `left` (D-001), and `createArray` binds the config `equals` into it. `keep` still copies the source items.
+**Decision.** `applyArrayPatch` takes an optional `equals`, called with the source item as `left` (D-001), and `createArray` binds the config `equals` into it. `keep` still copies the source items. A `remove` run first checks SameValueZero, because a diff stores the removed source items there, and then `equals`, so an `equals` that compares two different shapes still applies its own diff.
 
 **Options.**
 

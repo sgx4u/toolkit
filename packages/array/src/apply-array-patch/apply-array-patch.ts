@@ -1,7 +1,7 @@
 import type { ApplyArrayPatchArgumentsType } from "./apply-array-patch.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 import { typeError } from "../utils/errors.util.js";
-import { resolveEquals } from "../utils/equality.util.js";
+import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -14,8 +14,10 @@ import {
  * the next source items to match the run under `equals`, SameValueZero by
  * default, and copies those source items. `equals` receives the source item
  * as `left`, so a patch from `diffArraySequence` with a custom `equals`
- * applies with the same one. `remove` requires the same match and skips the
- * source items. A keep or remove that does not match returns `undefined`.
+ * applies with the same one. `remove` skips the next source items when
+ * each is the run item under SameValueZero or matches it under `equals`.
+ * A diff holds the removed source items themselves, so an `equals` that
+ * compares two different shapes still applies. A keep or remove that does not match returns `undefined`.
  * Source items left over after the patch also return `undefined`.
  *
  * The patch must be an array of runs whose `type` is `"keep"`, `"insert"`,
@@ -108,7 +110,8 @@ function readPatch(patch: unknown): PatchRunType[] {
 
 /**
  * @param runs - Validated patch runs.
- * @param equals - Called with the source item as `left`.
+ * @param equals - Called with the source item as `left`. A remove run
+ * tries SameValueZero first, because a diff stores the source items there.
  * @returns The next array, or `undefined` when a run does not match.
  */
 function applyRuns({
@@ -134,9 +137,10 @@ function applyRuns({
             if (cursor >= array.length) return undefined;
 
             const sourceItem = array[cursor] as unknown;
-            if (!equals({ left: sourceItem, right: run.items[index] })) {
-                return undefined;
-            }
+            const pair = { left: sourceItem, right: run.items[index] };
+            const isMatch =
+                (run.type === "remove" && sameValueZero(pair)) || equals(pair);
+            if (!isMatch) return undefined;
 
             if (run.type === "keep") {
                 result.push(sourceItem);

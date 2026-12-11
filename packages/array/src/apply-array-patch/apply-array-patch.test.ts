@@ -140,4 +140,45 @@ describe("applyArrayPatch with a run that is not an object", () => {
             ),
         );
     });
+
+    it("applies a remove run from a diff whose equals compares different shapes", () => {
+        type FirstItem = { id: number };
+        type SecondItem = { key: number };
+        const equals = ({
+            left,
+            right,
+        }: {
+            left: FirstItem | SecondItem;
+            right: FirstItem | SecondItem;
+        }): boolean => (left as FirstItem).id === (right as SecondItem).key;
+        const first: (FirstItem | SecondItem)[] = [
+            { id: 1 },
+            { id: 2 },
+            { id: 3 },
+        ];
+        const second: (FirstItem | SecondItem)[] = [
+            { key: 1 },
+            { key: 3 },
+            { key: 4 },
+        ];
+        const patch = diffArraySequence({ first, second, equals });
+        expect(applyArrayPatch({ array: first, patch, equals })).toEqual([
+            { id: 1 },
+            { id: 3 },
+            { key: 4 },
+        ]);
+    });
+
+    it("still matches a remove run by equals when its items are not the source items", () => {
+        expect(
+            applyArrayPatch({
+                array: [{ id: 1 }, { id: 2 }],
+                patch: [
+                    { type: "remove", items: [{ id: 1 }] },
+                    { type: "keep", items: [{ id: 2 }] },
+                ],
+                equals: ({ left, right }) => left.id === right.id,
+            }),
+        ).toEqual([{ id: 2 }]);
+    });
 });
