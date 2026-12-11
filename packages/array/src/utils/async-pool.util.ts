@@ -18,14 +18,16 @@ export type ResolvedAsyncWorkType = {
 };
 
 /**
- * Checks the array, the worker function, and the concurrency options.
+ * Checks the worker function and the concurrency options, then the array.
  *
- * `concurrency`, `signal` and `stopOnError` are read from `input`. An
- * already-aborted signal is reported through the returned options, and
- * {@link runInPool} rejects with `signal.reason` before it starts any work.
+ * `concurrency`, `signal` and `stopOnError` are read from `input`. They are
+ * checked before `array`, as every function in the package checks its
+ * options first. An already-aborted signal is reported through the returned
+ * options, and {@link runInPool} rejects with `signal.reason` before it
+ * starts any work.
  *
  * @param input - The caller's whole argument.
- * @throws {@link TypeError} When `array` is not an array, the worker is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
+ * @throws {@link TypeError} When the worker is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, `signal` is present and is not an `AbortSignal`, or `array` is not an array.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  */
 export function prepareAsyncWork<Item>({
@@ -42,21 +44,12 @@ export function prepareAsyncWork<Item>({
     worker: unknown;
 }): { items: readonly Item[]; work: ResolvedAsyncWorkType } {
     assertNotBareArray({ functionName, input, fieldName: workerName });
-    if (!Array.isArray(array)) {
-        throw typeError({
-            functionName: functionName,
-            name: "array",
-            requirement: "an array",
-            received: array,
-        });
-    }
-
     assertFunction({
         functionName: functionName,
         name: workerName,
         value: worker,
     });
-    // `array` was read from `input`, so `input` is an object here.
+    // A valid worker was read from `input`, so `input` is an object here.
     const options = input as AsyncWorkOptionsType;
     const concurrency =
         assertConcurrency({
@@ -76,11 +69,21 @@ export function prepareAsyncWork<Item>({
         });
     }
 
+    const signal = readSignal({ functionName, signal: options.signal });
+    if (!Array.isArray(array)) {
+        throw typeError({
+            functionName: functionName,
+            name: "array",
+            requirement: "an array",
+            received: array,
+        });
+    }
+
     return {
         items: array as readonly Item[],
         work: {
             concurrency,
-            signal: readSignal({ functionName, signal: options.signal }),
+            signal,
             stopOnError: options.stopOnError ?? true,
         },
     };
