@@ -136,3 +136,24 @@ describe("padArrayEnd", () => {
         );
     });
 });
+
+describe("padArrayEnd at the result limit", () => {
+    it("adds exactly 1,000,000 pad items and throws at 1,000,001", () => {
+        expect(
+            padArrayEnd({ array: [1], length: 1_000_001, value: 0 }),
+        ).toHaveLength(1_000_001);
+        expect(() =>
+            padArrayEnd({ array: [1], length: 1_000_002, value: 0 }),
+        ).toThrow(RangeError);
+    });
+
+    it("counts only the added pad items, not the source items", () => {
+        const array = new Array<number>(1_500_000);
+        expect(
+            padArrayEnd({ array, length: 2_500_000, value: 0 }),
+        ).toHaveLength(2_500_000);
+        expect(() =>
+            padArrayEnd({ array, length: array.length + 1_000_001, value: 0 }),
+        ).toThrow(RangeError);
+    });
+});
