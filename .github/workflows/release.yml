@@ -14,9 +14,9 @@
 # This workflow stays separate from ci.yml. Pull requests must not receive
 # id-token: write or the release environment, and a publish must not be
 # cancelled when a later push starts.
-# The publish job is one sequence: checkout, install, build, pack review, publish.
+# The publish-packages job is one sequence: checkout, install, build, pack review, publish.
 # Version and publish stay separate jobs so the GitHub App token and the npm
-# OIDC token are not in the same job. The snapshot check stays its own job so an
+# OIDC token are not in the same job. The check-snapshot job stays its own job so an
 # empty beta push does not wait on the release environment.
 name: release
 
@@ -59,8 +59,8 @@ jobs:
               id: select-mode
               uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
 
-    version:
-        name: version
+    version-packages:
+        name: version-packages
         needs: select-mode
         if: github.repository == 'sgx4u/toolkit' && needs.select-mode.outputs.mode == 'version'
         runs-on: ubuntu-latest
@@ -99,8 +99,8 @@ jobs:
               env:
                   LEFTHOOK: "0"
 
-    publish:
-        name: publish
+    publish-packages:
+        name: publish-packages
         needs: select-mode
         if: github.repository == 'sgx4u/toolkit' && needs.select-mode.outputs.mode == 'publish'
         runs-on: ubuntu-latest
@@ -127,7 +127,7 @@ jobs:
               run: node scripts/check-pack.mjs
 
             # production -> latest, release/** -> previous, inside the publish script.
-            # beta does not use this job. It publishes uncommitted snapshots from the snapshot job.
+            # beta does not use this job. It publishes uncommitted snapshots from the publish-snapshot job.
             # develop is not a trigger. It does not publish.
             # No NPM_TOKEN and no registry-url: setup-node writes an empty auth token
             # when registry-url is set, and that token skips trusted publishing.
@@ -144,8 +144,8 @@ jobs:
 
     sync-develop:
         name: sync-develop
-        needs: publish
-        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/production' && needs.publish.result == 'success'
+        needs: publish-packages
+        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/production' && needs.publish-packages.result == 'success'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -217,8 +217,8 @@ jobs:
                     --title "chore: drop changesets already released from production" \
                     --body "Squash-merge this into develop before the next promotion. It deletes only changeset files that production removed since the two branches diverged. Changesets added on develop after that split stay. The head is a new branch, not production, because develop squash-merges and does not record production as an ancestor."
 
-    snapshot-check:
-        name: snapshot-check
+    check-snapshot:
+        name: check-snapshot
         if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/beta'
         runs-on: ubuntu-latest
         timeout-minutes: 5
@@ -242,10 +242,10 @@ jobs:
                     echo "has_changesets=false" >> "${GITHUB_OUTPUT}"
                   fi
 
-    snapshot:
-        name: snapshot
-        needs: snapshot-check
-        if: github.repository == 'sgx4u/toolkit' && needs.snapshot-check.outputs.has_changesets == 'true'
+    publish-snapshot:
+        name: publish-snapshot
+        needs: check-snapshot
+        if: github.repository == 'sgx4u/toolkit' && needs.check-snapshot.outputs.has_changesets == 'true'
         runs-on: ubuntu-latest
         timeout-minutes: 20
         environment: release

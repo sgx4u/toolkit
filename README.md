@@ -142,22 +142,18 @@ Install Node 24 (`.nvmrc`) and pnpm 11.25.0 (the `packageManager` field in `pack
 
 ```sh
 pnpm install
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
 pnpm check
 ```
 
-| Command             | What it runs                                                                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`          | `turbo run dev`. The task stays running. A library that builds with tsdown runs `tsdown --watch`.                                                                                           |
-| `pnpm lint`         | Package lint tasks, then root ESLint. The root config ignores `packages/**`, so package sources are linted once.                                                                            |
-| `pnpm typecheck`    | Package typecheck tasks, then `tsc --noEmit` for the generator.                                                                                                                             |
-| `pnpm test`         | Package tests, then `node --test` on `scripts/*.test.mjs`.                                                                                                                                  |
-| `pnpm build`        | `turbo run build`.                                                                                                                                                                          |
-| `pnpm check`        | `turbo boundaries`, sherif, `scripts/check-links.mjs`, `turbo run typecheck`, `tsc --noEmit` for the generator, `turbo run check:package` (publint and attw), and `scripts/check-pack.mjs`. |
-| `pnpm format:check` | Prettier. `pnpm format` writes the same format.                                                                                                                                             |
+| Command          | What it runs                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`       | `turbo run dev`. The task stays running. A library that builds with tsdown runs `tsdown --watch`.                                                                                                      |
+| `pnpm lint`      | Package lint tasks, then `pnpm lint:repo`: root ESLint, Prettier, `turbo boundaries`, sherif and `scripts/check-links.mjs`. The root ESLint config ignores `packages/**`, so each file is linted once. |
+| `pnpm typecheck` | Package typecheck tasks, then `tsc --noEmit` for the generator.                                                                                                                                        |
+| `pnpm test`      | Package tests, then `node --test` on `scripts/*.test.mjs`.                                                                                                                                             |
+| `pnpm build`     | `turbo run build`.                                                                                                                                                                                     |
+| `pnpm check`     | Everything CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, then `turbo run check:package` (publint, attw, size limits) and `scripts/check-pack.mjs`.                                              |
+| `pnpm format`    | Prettier write. `pnpm lint` runs the Prettier check.                                                                                                                                                   |
 
 Changesets start with the first public release. Until then, pull requests do not add a release note. The format remains in [.changeset/README.md](./.changeset/README.md).
 
@@ -174,7 +170,7 @@ Changesets start with the first public release. Until then, pull requests do not
 
 Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release.yml`](./.github/workflows/release.yml).
 
-- `beta` publishes with `changeset version --snapshot beta`. The version is `0.0.0-beta-<timestamp>` and stays uncommitted. The snapshot job has `contents: read`, and `scripts/publish-beta-snapshot.mjs` builds after it writes the snapshot versions, so a package that prints its own version reports the snapshot, then restores the checkout. A committed prerelease could ride a graduation onto `develop`, and the rebase into `production` would publish it as `latest`.
+- `beta` publishes with `changeset version --snapshot beta`. The version is `0.0.0-beta-<timestamp>` and stays uncommitted. The publish-snapshot job has `contents: read`, and `scripts/publish-beta-snapshot.mjs` builds after it writes the snapshot versions, so a package that prints its own version reports the snapshot, then restores the checkout. A committed prerelease could ride a graduation onto `develop`, and the rebase into `production` would publish it as `latest`.
 - `production` opens a **Version Packages** pull request through the release GitHub App. Merging it publishes `latest` from the `release` environment with npm trusted publishing and provenance, and creates GitHub releases. The workflow then opens `sync/consumed-changesets-*` into `develop`. Squash-merge that pull request before the next promotion. The branch only deletes changeset files `production` already consumed. A pull request whose head is `production` would list commits already on `develop`, because a squash merge is not an ancestor.
 - `release/**` publishes the `previous` dist-tag.
 
@@ -198,7 +194,7 @@ What shipped for people using the libraries is in [CHANGELOG.md](./CHANGELOG.md)
 
 Security fixes are in [SECURITY.md](./SECURITY.md).
 
-Pull requests run the `pkg-pr-new` job, which publishes preview tarballs. Those previews are separate from npm releases.
+Pull requests run the `preview-packages` job, which publishes preview tarballs. Those previews are separate from npm releases.
 
 <br />
 

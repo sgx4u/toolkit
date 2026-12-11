@@ -93,7 +93,7 @@ The same list as numbered checks (V-1 to V-14), with where each came from and ho
 
 **Already automated:**
 
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` (with coverage), `pnpm build` and `pnpm format:check` for every package, in CI on pull requests and on every push to `develop`.
+- `pnpm lint` (which includes the Prettier check), `pnpm typecheck`, `pnpm test` (with coverage) and `pnpm check` (which builds) for every package, in CI on pull requests into `develop`, `beta`, `production` and `release/**`.
 - `publint`, `attw` (node16) and `size-limit` for every package through `check:package`, plus `scripts/check-pack.mjs` and `scripts/check-links.mjs`, `turbo boundaries` and `sherif`, in `pnpm check`.
 - A Node 22.12.0 job (`test-node-22-12`) and the seven-time-zone job for `date-time` (`test-time-zones`).
 - The protected-files check for pull requests from outside contributors.

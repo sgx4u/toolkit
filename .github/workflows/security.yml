@@ -2,13 +2,13 @@
 # security-events: write, and the weekly schedule should not rerun lint,
 # tests, and package builds.
 #
-# Do not rename this file or the analyze job, and do not set a CodeQL
-# category. Code scanning keys each configuration by the workflow path, the
+# Do not rename this file or the analyze job id (its display name, codeql,
+# can change), and do not set a CodeQL category. Code scanning keys each configuration by the workflow path, the
 # job id (.github/workflows/security.yml:analyze), and the category. A new key
 # leaves the old results on develop as an orphaned configuration, and every
 # pull request then shows "1 configuration not found" until it is deleted.
 #
-# Optional check names: security / analyze, security / secrets.
+# Optional check names: security / codeql, security / secrets-scan.
 name: security
 
 on:
@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
     analyze:
-        name: analyze
+        name: codeql
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -61,8 +61,8 @@ jobs:
             - name: Analyze
               uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
-    secrets:
-        name: secrets
+    secrets-scan:
+        name: secrets-scan
         runs-on: ubuntu-latest
         timeout-minutes: 15
         permissions:

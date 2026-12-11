@@ -16,7 +16,7 @@ const repositoryRoot = path.resolve(scriptDirectory, "..");
 /**
  * Allows a beta snapshot publish only from the beta branch or a local run.
  *
- * The snapshot job calls this with `GITHUB_REF_NAME` before it rewrites
+ * The publish-snapshot job calls this with `GITHUB_REF_NAME` before it rewrites
  * versions. `develop` and `production` throw because a committed prerelease
  * on those branches would later ship as `latest`. An empty or missing branch
  * name is a local dry run: GitHub Actions sets `GITHUB_REF_NAME` on every
@@ -105,7 +105,7 @@ export function readPackageVersions(rootDirectory) {
 /**
  * Packages whose version string changed between two {@link readPackageVersions} maps.
  *
- * The snapshot job uses this to decide what to publish. A package that
+ * The publish-snapshot job uses this to decide what to publish. A package that
  * exists only in `versionsBefore` is omitted, because a removed package has
  * nothing to publish. Order follows `versionsAfter`.
  *
