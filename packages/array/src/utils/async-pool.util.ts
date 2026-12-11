@@ -1,5 +1,6 @@
 import { assertFunction } from "./iteratee.util.js";
 import { assertConcurrency } from "./number.util.js";
+import { assertNotBareArray } from "./argument-record.util.js";
 import { typeError } from "./errors.util.js";
 
 /** Options shared by the concurrent async helpers. */
@@ -40,7 +41,7 @@ export function prepareAsyncWork<Item>({
     worker: unknown;
     options: AsyncWorkOptionsType;
 }): { items: readonly Item[]; work: ResolvedAsyncWorkType } {
-    assertNotBareArray({ functionName, input, workerName });
+    assertNotBareArray({ functionName, input, fieldName: workerName });
     if (!Array.isArray(array)) {
         throw typeError({
             functionName: functionName,
@@ -81,33 +82,6 @@ export function prepareAsyncWork<Item>({
             stopOnError: options.stopOnError ?? true,
         },
     };
-}
-
-/**
- * The async helpers always need a worker, so a bare array can never be valid.
- * Naming the arguments object beats reporting `array` as `undefined`.
- *
- * @param input - The caller's whole argument.
- * @param workerName - The worker field, such as `"mapper"`, for the message.
- * @throws {@link TypeError} When `input` is an array.
- */
-export function assertNotBareArray({
-    functionName,
-    input,
-    workerName,
-}: {
-    functionName: string;
-    input: unknown;
-    workerName: string;
-}): void {
-    if (!Array.isArray(input)) return;
-
-    throw typeError({
-        functionName,
-        name: "arguments",
-        requirement: `an arguments object such as { array, ${workerName} }, not a bare array`,
-        received: input,
-    });
 }
 
 /**

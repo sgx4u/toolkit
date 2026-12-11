@@ -195,4 +195,22 @@ describe("reduceAsync without an arguments object", () => {
             ),
         );
     });
+
+    it("accepts an explicit undefined initialValue", async () => {
+        await expect(
+            reduceAsync({
+                array: [1, 2],
+                reducer: (accumulator: number | undefined, item: number) =>
+                    (accumulator ?? 0) + item,
+                initialValue: undefined,
+            }),
+        ).resolves.toBe(3);
+        await expect(
+            reduceAsync({
+                array: [],
+                reducer: (accumulator: undefined) => accumulator,
+                initialValue: undefined,
+            }),
+        ).resolves.toBeUndefined();
+    });
 });

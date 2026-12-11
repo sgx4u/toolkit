@@ -9,15 +9,18 @@ import { meanOf, readFiniteNumbers } from "./numbers.util.js";
  * `getStandardDeviation` validates the same way and names itself in errors.
  *
  * @param input - A bare array, or `{ array, by?, sample? }`.
+ * @param root - When true, return the standard deviation instead.
  * @returns The variance, or `undefined` when the input is unusable or too short.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when `sample` is not a boolean, or when an item or `by` result is not a finite number.
  */
 export function readVariance({
     functionName,
     input,
+    root = false,
 }: {
     functionName: string;
     input: unknown;
+    root?: boolean;
 }): number | undefined {
     const varianceArguments = readArrayArguments<{
         array: readonly unknown[];
@@ -54,32 +57,68 @@ export function readVariance({
         array,
         by: varianceArguments.by as IterateeType<unknown, number> | undefined,
     }).map((entry) => entry.value);
-    return varianceOf({ values, sample });
+    return varianceOf({ values, sample, root });
 }
 
 /**
+ * The square of a distance above about 1.3e154 overflows, and below about
+ * 1e-154 it loses precision, even when the standard deviation is an
+ * ordinary number.
+ * Then every distance is divided by the largest before squaring, and the
+ * scale comes back after the square root. Halving first keeps the distance
+ * between two values near the largest number finite. Ordinary inputs take
+ * the plain sum, so their results do not change.
+ *
  * @param values - Finite numbers.
  * @param sample - When true, divide by `n - 1`.
- * @returns The variance, or `undefined` when the divisor is not available.
+ * @param root - When true, return the square root of the variance.
+ * @returns The variance or its root, or `undefined` when the divisor is not available.
  */
 function varianceOf({
     values,
     sample,
+    root,
 }: {
     values: readonly number[];
     sample: boolean;
+    root: boolean;
 }): number | undefined {
     const count = values.length;
     if (count === 0) return undefined;
     if (sample && count < 2) return undefined;
 
     const mean = meanOf(values);
+    const divisor = sample ? count - 1 : count;
     let squareTotal = 0;
+    let largest = 0;
     for (const value of values) {
         const distance = value - mean;
         squareTotal += distance * distance;
+        largest = Math.max(largest, Math.abs(distance));
     }
 
-    const divisor = sample ? count - 1 : count;
-    return squareTotal / divisor;
+    if (
+        Number.isFinite(squareTotal) &&
+        (largest === 0 || largest > 2 ** -500)
+    ) {
+        const variance = squareTotal / divisor;
+        return root ? Math.sqrt(variance) : variance;
+    }
+
+    const half = Number.isFinite(largest) ? 1 : 0.5;
+    largest = 0;
+    for (const value of values) {
+        largest = Math.max(largest, Math.abs(value * half - mean * half));
+    }
+
+    let scaledTotal = 0;
+    for (const value of values) {
+        const scaled = (value * half - mean * half) / largest;
+        scaledTotal += scaled * scaled;
+    }
+
+    const scaledVariance = scaledTotal / divisor;
+    return root
+        ? (Math.sqrt(scaledVariance) * largest) / half
+        : (((scaledVariance * largest) / half) * largest) / half;
 }

@@ -207,4 +207,23 @@ describe("removeItems with a custom equals", () => {
             }),
         ).toEqual([1]);
     });
+
+    it("reads a hole in values as undefined with a custom equals", () => {
+        expect(
+            removeItems({
+                array: [1, undefined, 2],
+                // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+                values: [1, ,],
+                equals: ({ left, right }) => left === right,
+            }),
+        ).toEqual([2]);
+    });
+
+    it("asks for the arguments object when given a bare array", () => {
+        expect(() => removeItems([1, 2] as never)).toThrow(
+            new TypeError(
+                'removeItems: expected "arguments" to be an arguments object such as { array, values }, not a bare array, but received an array of length 2.',
+            ),
+        );
+    });
 });

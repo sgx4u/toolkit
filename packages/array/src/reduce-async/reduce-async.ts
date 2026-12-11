@@ -1,17 +1,18 @@
 import type { ReduceAsyncArgumentsType } from "./reduce-async.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
-import { assertNotBareArray, readSignal } from "../utils/async-pool.util.js";
+import { assertNotBareArray } from "../utils/argument-record.util.js";
+import { readSignal } from "../utils/async-pool.util.js";
 
 /**
  * Reduces the array from left to right, waiting for each step.
  *
- * Steps run one at a time. `initialValue` is required. An empty array resolves
- * to that value. The returned promise rejects when the arguments are a bare
- * array, when `array` is not an array, when `reducer` is not a function, when
- * `initialValue` is missing, when `signal` is not an `AbortSignal`, or as soon
- * as `signal` aborts, even while a step is still pending. A step that is
- * already running is not cancelled.
+ * Steps run one at a time. `initialValue` is required, though it may be
+ * `undefined`. An empty array resolves to that value. The returned promise
+ * rejects when the arguments are a bare array, when `array` is not an array,
+ * when `reducer` is not a function, when `initialValue` is missing, when
+ * `signal` is not an `AbortSignal`, or as soon as `signal` aborts, even while a
+ * step is still pending. A step that is already running is not cancelled.
  *
  * @throws {@link TypeError} When the arguments are a bare array instead of an object, `array` is not an array, `reducer` is not a function, `initialValue` is missing, or `signal` is present and is not an `AbortSignal`.
  */
@@ -21,7 +22,7 @@ export async function reduceAsync<Item, Result>(
     assertNotBareArray({
         functionName: "reduceAsync",
         input: reduceAsyncArguments,
-        workerName: "reducer",
+        fieldName: "reducer",
     });
     if (reduceAsyncArguments === undefined || reduceAsyncArguments === null) {
         throw typeError({
@@ -48,7 +49,9 @@ export async function reduceAsync<Item, Result>(
         name: "reducer",
         value: received.reducer,
     });
-    if (received.initialValue === undefined) {
+    // Present but undefined is a valid accumulator, as in Array#reduce;
+    // `in` also sees an inherited field.
+    if (!("initialValue" in received)) {
         throw typeError({
             functionName: "reduceAsync",
             name: "initialValue",

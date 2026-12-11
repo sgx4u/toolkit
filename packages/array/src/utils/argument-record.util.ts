@@ -1,3 +1,5 @@
+import { typeError } from "./errors.util.js";
+
 /**
  * Reads either a bare array or an argument object.
  *
@@ -54,4 +56,32 @@ export function readArgumentRecord<ArgumentRecord extends object>(
     if (typeof input !== "object" || Array.isArray(input)) return undefined;
 
     return input as ArgumentRecord;
+}
+
+/**
+ * For a function that always needs a field besides `array`, such as an
+ * async worker or binItems' bin size, a bare array can never be valid.
+ * Naming the arguments object beats reporting a missing field.
+ *
+ * @param input - The caller's whole argument.
+ * @param fieldName - The other field, such as `"mapper"`, for the message.
+ * @throws {@link TypeError} When `input` is an array.
+ */
+export function assertNotBareArray({
+    functionName,
+    input,
+    fieldName,
+}: {
+    functionName: string;
+    input: unknown;
+    fieldName: string;
+}): void {
+    if (!Array.isArray(input)) return;
+
+    throw typeError({
+        functionName,
+        name: "arguments",
+        requirement: `an arguments object such as { array, ${fieldName} }, not a bare array`,
+        received: input,
+    });
 }

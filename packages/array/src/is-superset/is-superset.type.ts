@@ -7,7 +7,7 @@ export type IsSupersetArgumentsType<Item> = {
     of: readonly Item[];
     /**
      * Equality for a member of `of` and an item. An invalid value makes the result `false`.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
 };

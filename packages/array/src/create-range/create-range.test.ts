@@ -163,4 +163,142 @@ describe("createRange limits and rounding", () => {
         expect(values[0]).toBe(-1e308);
         expect(values[199_999]).toBeCloseTo(1e308 - 1e303, -295);
     });
+
+    it("does not stretch to a whole number that is a real gap away", () => {
+        expect(
+            createRange({
+                start: 0,
+                end: 99_999.999_95,
+                step: 1,
+                inclusive: true,
+            }).at(-1),
+        ).toBe(99_999);
+        expect(
+            createRange({ start: 0, end: 100_000.000_05, step: 1 }).at(-1),
+        ).toBe(100_000);
+    });
+
+    it("lands on the end of a decimal range far from 0", () => {
+        expect(
+            createRange({
+                start: 999_999.444,
+                end: 999_999.489,
+                step: 0.045,
+                inclusive: true,
+            }),
+        ).toHaveLength(2);
+        expect(
+            createRange({
+                start: -999_999.045,
+                end: -999_999.041,
+                step: 0.004,
+            }),
+        ).toHaveLength(1);
+    });
+
+    it("keeps the tolerance for a descending range", () => {
+        expect(
+            createRange({
+                start: -999_999.444,
+                end: -999_999.489,
+                step: -0.045,
+                inclusive: true,
+            }),
+        ).toHaveLength(2);
+        expect(
+            createRange({ start: 0, end: -0.3, step: -0.1, inclusive: true }),
+        ).toHaveLength(4);
+    });
+
+    it("keeps every whole step when the bounds are large next to the step", () => {
+        expect(
+            createRange({ start: 1e12, end: 1e12 + 10.3, step: 1 }),
+        ).toHaveLength(11);
+        expect(
+            createRange({
+                start: 1e12,
+                end: 1e12 + 10.6,
+                step: 1,
+                inclusive: true,
+            }),
+        ).toHaveLength(11);
+        expect(
+            createRange({
+                start: 7_507_080,
+                end: 7_507_080.124_873,
+                step: 0.000_044,
+            }),
+        ).toHaveLength(2839);
+    });
+
+    it("keeps a count that is a few hundredths of a step from whole at large bounds", () => {
+        expect(
+            createRange({ start: 1e12, end: 1e12 + 10.003, step: 1 }),
+        ).toHaveLength(11);
+        expect(
+            createRange({ start: 1000, end: 1000 + 10.003e-9, step: 1e-9 }),
+        ).toHaveLength(11);
+        const inclusive = createRange({
+            start: 1e12,
+            end: 1e12 + 9.997,
+            step: 1,
+            inclusive: true,
+        });
+        expect(inclusive).toHaveLength(10);
+        expect(inclusive.at(-1)).toBeLessThanOrEqual(1e12 + 9.997);
+        const descending = createRange({
+            start: -1e12,
+            end: -1e12 - 9.997,
+            step: -1,
+            inclusive: true,
+        });
+        expect(descending).toHaveLength(10);
+        expect(descending.at(-1)).toBeGreaterThanOrEqual(-1e12 - 9.997);
+    });
+
+    it("returns end itself as the last value of an inclusive range that lands on it", () => {
+        expect(
+            createRange({ start: 0, end: 0.3, step: 0.1, inclusive: true }),
+        ).toEqual([0, 0.1, 0.2, 0.3]);
+        expect(
+            createRange({ start: 1, end: 0.7, step: -0.1, inclusive: true }).at(
+                -1,
+            ),
+        ).toBe(0.7);
+        expect(createRange({ start: 0, end: 0.3, step: 0.1 })).toHaveLength(3);
+    });
+
+    it("never passes end when the bounds are so large that the count rounds", () => {
+        const roundedUp = createRange({
+            start: 1e15,
+            end: 1e15 + 9.625,
+            step: 1,
+            inclusive: true,
+        });
+        expect(roundedUp).toHaveLength(11);
+        expect(roundedUp.at(-1)).toBe(1e15 + 9.625);
+        expect(
+            createRange({ start: 1e15, end: 1e15 + 9.625, step: 1 }).at(-1),
+        ).toBe(1e15 + 9);
+    });
+
+    it("returns end itself at the end of a range whose bounds are further apart than the largest number", () => {
+        const maximum = Number.MAX_VALUE;
+        expect(
+            createRange({
+                start: -maximum,
+                end: maximum,
+                step: maximum / 3,
+                inclusive: true,
+            }).at(-1),
+        ).toBe(maximum);
+        expect(
+            createRange({
+                start: maximum,
+                end: -maximum,
+                step: -maximum / 3,
+                inclusive: true,
+            }).at(-1),
+        ).toBe(-maximum);
+    });
 });

@@ -77,14 +77,13 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 - Follow the toolkit's package rules in [AGENTS.md](../../../../AGENTS.md#project-rules) and the `sgx4u-package-development` skill: universal runtime, one folder per function with `.ts`, `.type.ts`, `.test.ts` and `.md`, a row in `FUNCTIONS.md`, declarations in top-down order.
 - Names and types follow [verification/D-001](../verification/README.md#d-001) and [D-002](../verification/README.md#d-002): abbreviations are ordinary words, public shapes are `type`.
 - Do not add a changeset, bump the version or edit `release.yml`: changesets start with the first public release.
-- ⚠️ Its README says standard abbreviations stay in ALL CAPS; the naming decision of 2026-12-03 says the opposite. The static scan found no exported name that breaks the new rule, so only the README sentence needs correcting during verification.
 - Invariants that apply here: I-12, I-13 → [product](../../product.md#invariants).
 
 <br />
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The six below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them and picked the recommended option for the other two. Retracting any of them is the Owner's call.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The eight below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for four of them and picked the recommended option for the other four. Retracting any of them is the Owner's call.
 
 <h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
 
@@ -188,7 +187,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 - A result of exactly 1,000,000 values or arrays is still built; one more throws. Of the combinatorics functions, only `getCombinations` and `getCartesianProduct` can reach the item limit before the result limit.
 - `getWindowAggregates`, `sampleWeighted` without replacement, and `toArray` given an array, a typed array, a string or another iterable are not capped: their output grows with an input the caller already holds.
 
-<h3 id="d-006">⚖️ array/D-006 · Every function whose only required field is `array` accepts a bare array</h3>
+<h3 id="d-006">⚖️ array/D-006 · Every function that needs only `array` accepts a bare array</h3>
 
 <img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
 
@@ -207,6 +206,46 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - The README states the rule. A new function that needs only `array` must accept a bare array.
+
+**Amended 2026-12-11.** The next review found two functions whose only formally required field is `array` but which always need one more: `binItems` (`binCount` or `binWidth`) and `removeItems` (`predicate` or `values`). Both returned `undefined` for a bare array. The Owner chose "Reject with a TypeError (Recommended)", so the rule now covers functions whose other fields all have defaults. `binItems` and `removeItems` reject a bare array with the same `TypeError` as the async helpers. A function whose type requires another field, such as `chunk` or `sortBy`, still returns `undefined` for a bare array, as for any argument that is not an arguments object. That check pushed `binItems` past its 1.5 kB size budget, and the Owner chose "Raise binItems budget to 1.6 kB (Recommended)" over keeping `binItems` as an exception.
+
+<h3 id="d-007">⚖️ array/D-007 · `applyArrayPatch` takes the `equals` its patch was built with</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** In the review of 2026-12-11 the Owner chose "Add equals to applyArrayPatch (Recommended)".
+
+**Context.** `diffArraySequence` takes an `equals` and its guide says to apply the patch with `applyArrayPatch`, which matched only by SameValueZero. A diff of objects compared by id returned `undefined` when applied, even through `createArray`.
+
+**Decision.** `applyArrayPatch` takes an optional `equals`, called with the source item as `left` (D-001), and `createArray` binds the config `equals` into it. `keep` still copies the source items. A `remove` run first checks that the source item is the run item itself (`Object.is`), because a diff stores the removed source items there, and then `equals`, so an `equals` that compares two different shapes still applies its own diff.
+
+**Options.**
+
+- **Add `equals`** — chosen.
+- **Document the limit** — rejected: the documented diff-then-apply round trip would still fail for objects.
+
+**Consequences.**
+
+- A patch and its application use the same equality. Removing the field later is a breaking change.
+
+<h3 id="d-008">⚖️ array/D-008 · `reduceAsync` accepts an explicit `undefined` start</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** In the review of 2026-12-11 the Owner chose "Accept explicit undefined (Recommended)".
+
+**Context.** `reduceAsync` rejected `initialValue: undefined` as missing, though its type allows an accumulator type that includes `undefined`.
+
+**Decision.** Only a missing `initialValue` field rejects; a present `undefined`, own or inherited, is the starting accumulator, as with `Array#reduce`.
+
+**Options.**
+
+- **Check presence** — chosen.
+- **Document "missing or `undefined`"** — rejected: it keeps a valid accumulator type unusable.
+
+**Consequences.**
+
+- Callers that relied on the rejection for `undefined` now get a result instead.
 
 <br />
 

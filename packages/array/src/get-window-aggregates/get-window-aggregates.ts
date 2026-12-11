@@ -175,6 +175,7 @@ function aggregateWindow({
         functionName: "getWindowAggregates",
         array: items,
         by: undefined,
+        itemRequirement: "finite numbers for a named aggregate",
     }).map((sample) => sample.value);
     if (aggregate === "sum") return sumValues(values);
     if (aggregate === "mean") return meanOf(values);

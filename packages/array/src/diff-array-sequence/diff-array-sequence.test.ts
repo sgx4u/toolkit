@@ -160,4 +160,24 @@ describe("diffArraySequence shared prefix", () => {
             { numRuns: 2000, seed: 1 },
         );
     });
+
+    it("returns at once for large arrays with nothing in common", () => {
+        const first = Array.from({ length: 100_000 }, (_, index) => index);
+        const second = first.map((value) => -value - 1);
+        expect(diffArraySequence({ first, second })).toEqual([
+            { type: "remove", items: first },
+            { type: "insert", items: second },
+        ]);
+    });
+
+    it("returns at once for large arrays that share one item", () => {
+        const first = Array.from({ length: 100_000 }, (_, index) => index);
+        const second = first.map((value) => -value - 1);
+        second[70_000] = 30_000;
+        const patch = diffArraySequence({ first, second }) ?? [];
+        expect(patch.filter((run) => run.type === "keep")).toEqual([
+            { type: "keep", items: [30_000] },
+        ]);
+        expect(applyArrayPatch({ array: first, patch })).toEqual(second);
+    });
 });

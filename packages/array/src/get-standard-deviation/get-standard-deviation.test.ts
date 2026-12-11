@@ -74,4 +74,47 @@ describe("getStandardDeviation", () => {
             getStandardDeviation({ array: [1, 2], sample: "yes" as never }),
         ).toThrow(/^getStandardDeviation: /);
     });
+
+    it("stays finite when the squared deviations overflow", () => {
+        expect(getStandardDeviation([1e160, -1e160])).toBeCloseTo(
+            Math.SQRT2 * 1e160,
+            -146,
+        );
+        expect(
+            getStandardDeviation({
+                array: [{ v: 1e155 }, { v: -1e155 }],
+                by: "v",
+                sample: false,
+            }),
+        ).toBe(1e155);
+        expect(
+            getStandardDeviation({ array: [1.7e308, -1.7e308], sample: false }),
+        ).toBe(1.7e308);
+        // value - mean itself overflows for the first item here.
+        expect(
+            getStandardDeviation({
+                array: [1.7e308, -1.7e308, -1.7e308],
+                sample: false,
+            }),
+        ).toBeCloseTo(Math.sqrt(8 / 9) * 1.7e308, -294);
+    });
+
+    it("stays above 0 when the squared deviations underflow", () => {
+        expect(getStandardDeviation([1e-170, 3e-170])).toBeCloseTo(
+            Math.SQRT2 * 1e-170,
+            184,
+        );
+        expect(
+            getStandardDeviation({ array: [0, 5e-324], sample: false }),
+        ).toBeGreaterThan(0);
+    });
+
+    it("matches the plain formula for ordinary values", () => {
+        expect(
+            getStandardDeviation({
+                array: [2, 4, 4, 4, 5, 5, 7, 9],
+                sample: false,
+            }),
+        ).toBe(2);
+    });
 });

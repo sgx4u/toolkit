@@ -157,4 +157,11 @@ describe("sortNatural", () => {
             sortNatural({ array: ["item10", "item2"] }),
         );
     });
+
+    it("reads a hole in a locale list as undefined", () => {
+        expect(() =>
+            // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+            sortNatural({ array: ["b", "a"], locale: ["en", , "fr"] }),
+        ).toThrow(TypeError);
+    });
 });

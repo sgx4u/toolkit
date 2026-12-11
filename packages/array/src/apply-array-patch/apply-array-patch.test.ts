@@ -113,4 +113,105 @@ describe("applyArrayPatch with a run that is not an object", () => {
             applyArrayPatch({ array: [1], patch: [run] as never }),
         ).toThrow(TypeError);
     });
+
+    it("applies a patch built with a custom equals when given the same equals", () => {
+        const equals = ({
+            left,
+            right,
+        }: {
+            left: { id: number };
+            right: { id: number };
+        }): boolean => left.id === right.id;
+        const first = [{ id: 1 }, { id: 2 }];
+        const second = [{ id: 1 }, { id: 3 }];
+        const patch = diffArraySequence({ first, second, equals });
+        expect(applyArrayPatch({ array: first, patch })).toBeUndefined();
+        const next = applyArrayPatch({ array: first, patch, equals });
+        expect(next).toEqual(second);
+        expect(next?.[0]).toBe(first[0]);
+    });
+
+    it("rejects an equals that is not a function", () => {
+        expect(() =>
+            applyArrayPatch({ array: [1], patch: [], equals: 1 as never }),
+        ).toThrow(
+            new TypeError(
+                'applyArrayPatch: expected "equals" to be a function, but received 1.',
+            ),
+        );
+    });
+
+    it("applies a remove run from a diff whose equals compares different shapes", () => {
+        type FirstItem = { id: number };
+        type SecondItem = { key: number };
+        const equals = ({
+            left,
+            right,
+        }: {
+            left: FirstItem | SecondItem;
+            right: FirstItem | SecondItem;
+        }): boolean => (left as FirstItem).id === (right as SecondItem).key;
+        const first: (FirstItem | SecondItem)[] = [
+            { id: 1 },
+            { id: 2 },
+            { id: 3 },
+        ];
+        const second: (FirstItem | SecondItem)[] = [
+            { key: 1 },
+            { key: 3 },
+            { key: 4 },
+        ];
+        const patch = diffArraySequence({ first, second, equals });
+        expect(applyArrayPatch({ array: first, patch, equals })).toEqual([
+            { id: 1 },
+            { id: 3 },
+            { key: 4 },
+        ]);
+    });
+
+    it("still matches a remove run by equals when its items are not the source items", () => {
+        expect(
+            applyArrayPatch({
+                array: [{ id: 1 }, { id: 2 }],
+                patch: [
+                    { type: "remove", items: [{ id: 1 }] },
+                    { type: "keep", items: [{ id: 2 }] },
+                ],
+                equals: ({ left, right }) => left.id === right.id,
+            }),
+        ).toEqual([{ id: 2 }]);
+    });
+
+    it("matches a remove run by identity, not by SameValueZero", () => {
+        const equals = ({
+            left,
+            right,
+        }: {
+            left: number;
+            right: number;
+        }): boolean => Object.is(left, right);
+        expect(
+            applyArrayPatch({
+                array: [-0],
+                patch: [{ type: "remove", items: [0] }],
+                equals,
+            }),
+        ).toBeUndefined();
+        const strictEquals = ({
+            left,
+            right,
+        }: {
+            left: number;
+            right: number;
+        }): boolean => left === right;
+        const first = [Number.NaN, 2];
+        const patch = diffArraySequence({
+            first,
+            second: [2],
+            equals: strictEquals,
+        });
+        expect(
+            applyArrayPatch({ array: first, patch, equals: strictEquals }),
+        ).toEqual([2]);
+    });
 });

@@ -59,12 +59,12 @@ describe("binItems", () => {
 });
 
 describe("binItems validation and edge cases", () => {
-    it.each([
-        { scenario: "null arguments", input: null },
-        { scenario: "a bare array instead of an arguments object", input: [1] },
-    ])("returns undefined for $scenario", ({ input }) => {
-        expect(binItems(input as never)).toBeUndefined();
-    });
+    it.each([{ scenario: "null arguments", input: null }])(
+        "returns undefined for $scenario",
+        ({ input }) => {
+            expect(binItems(input as never)).toBeUndefined();
+        },
+    );
 
     it("reads the numbers to bin through the by iteratee", () => {
         const bins = binItems({
@@ -232,11 +232,94 @@ describe("binItems validation and edge cases", () => {
     it("throws before building more than 1,000,000 bins", () => {
         expect(() => binItems({ array: [0, 1], binCount: 1_000_001 })).toThrow(
             new RangeError(
-                'binItems: expected "binCount" to be an integer number of bins from 1 through 1000000, but received 1000001.',
+                'binItems: expected "binCount" to be a value that gives from 1 through 1000000 bins, but received 1000001.',
             ),
         );
         expect(() => binItems({ array: [0, 1], binWidth: 1e-7 })).toThrow(
             RangeError,
         );
+    });
+
+    it("gives every bin the requested width when the span is a real gap past a whole number", () => {
+        const bins = binItems({ array: [0, 100_000.000_05], binWidth: 1 });
+        expect(bins).toHaveLength(100_001);
+        expect(bins?.at(-1)).toMatchObject({ start: 100_000, end: 100_001 });
+    });
+
+    it("bins by width when the bounds are near the largest number", () => {
+        const bins = binItems({
+            array: [-1.7e308, 1.7e308],
+            binWidth: 1.7e308,
+        });
+        expect(bins?.map((bin) => [bin.start, bin.end, bin.count])).toEqual([
+            [-1.7e308, 0, 1],
+            [0, 1.7e308, 1],
+        ]);
+    });
+
+    it("keeps the bin count for a tiny width far from 0", () => {
+        expect(
+            binItems({
+                array: [1e6, 1e6 + 1e-7],
+                binWidth: 1e-9,
+            }),
+        ).toHaveLength(100);
+    });
+
+    it("counts width bins exactly for decimal bounds far from 0", () => {
+        expect(
+            binItems({ array: [999_999.662, 999_999.67], binWidth: 0.002 }),
+        ).toHaveLength(4);
+    });
+
+    it("asks for the arguments object when given a bare array", () => {
+        expect(() => binItems([1, 2] as never)).toThrow(
+            new TypeError(
+                'binItems: expected "arguments" to be an arguments object such as { array, binCount }, not a bare array, but received an array of length 2.',
+            ),
+        );
+    });
+
+    it("keeps every width bin when the bounds are large next to the width", () => {
+        expect(
+            binItems({ array: [1e12, 1e12 + 10.3], binWidth: 1 }),
+        ).toHaveLength(11);
+        expect(
+            binItems({
+                array: [-8_553_190, -8_553_179.339_49],
+                binWidth: 0.005_75,
+            }),
+        ).toHaveLength(1855);
+    });
+
+    it("rejects a width so small next to huge bounds that the count is not finite", () => {
+        expect(() =>
+            binItems({ array: [1e300, 2e300], binWidth: 1e-10 }),
+        ).toThrow(
+            new RangeError(
+                'binItems: expected "binWidth" to be a value that gives from 1 through 1000000 bins, but received 1e-10.',
+            ),
+        );
+        expect(() =>
+            binItems({
+                array: [1e300, 1.000_000_000_000_000_2e300],
+                binWidth: 5e-324,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("keeps a bin for a few hundredths of a width at large bounds", () => {
+        const bins = binItems({ array: [1e12, 1e12 + 10.003], binWidth: 1 });
+        expect(bins).toHaveLength(11);
+        expect(bins?.at(-2)?.end).toBe(1e12 + 10);
+    });
+
+    it("counts width bins as createRange counts steps at the edge of the tolerance", () => {
+        expect(
+            binItems({
+                array: [-0.003_186_84, 3.426_778_160_000_003],
+                binWidth: 0.000_295,
+            }),
+        ).toHaveLength(11_628);
     });
 });

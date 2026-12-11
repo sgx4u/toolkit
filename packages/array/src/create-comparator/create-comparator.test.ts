@@ -147,4 +147,19 @@ describe("createComparator across value kinds and key shapes", () => {
             }),
         ).toThrow(TypeError);
     });
+
+    it("rejects a hole in keys when it is created", () => {
+        // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+        expect(() => createComparator({ keys: ["a", , "b"] as never })).toThrow(
+            TypeError,
+        );
+    });
+
+    it("asks for the arguments object when given a bare array of keys", () => {
+        expect(() => createComparator(["a"] as never)).toThrow(
+            new TypeError(
+                'createComparator: expected "arguments" to be an arguments object such as { keys }, but received an array of length 1.',
+            ),
+        );
+    });
 });

@@ -9,7 +9,7 @@ export type GetUniqueItemsArgumentsType<Item> = {
     array: readonly Item[];
     /**
      * Equality for two items.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
     /**

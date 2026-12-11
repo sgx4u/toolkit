@@ -1,5 +1,6 @@
 import type { ArrayPatchType } from "../types/patch.type.js";
 import { copyRange } from "./array.util.js";
+import { sameValueZero } from "./equality.util.js";
 import type { EqualsType } from "../types/equals.type.js";
 
 /**
@@ -227,8 +228,68 @@ type StretchType<Item> = {
  * Time is O((n + m) * D) for D edits and memory is O(n + m). A table of
  * every pair of items, the textbook method, needs O(n * m) of both, which
  * runs out of memory for two arrays of a few tens of thousands of items.
+ *
+ * D is large when most items appear in only one sequence, and such an item
+ * can never be part of an LCS. Under the default SameValueZero, two Sets,
+ * which use the same equality, drop those items in O(n + m) first, Myers
+ * matches the shared items that remain, and their indexes are mapped back.
+ * Two sequences that share one item out of 40,000 then match at once. A
+ * custom `equals` cannot be hashed, so it runs Myers on the full middles.
  */
 function matchMiddle<Item>({
+    first,
+    second,
+    equals,
+}: {
+    first: readonly Item[];
+    second: readonly Item[];
+    equals: EqualsType<Item>;
+}): MatchesType {
+    if (equals === sameValueZero) {
+        const firstShared = sharedIndexes({ items: first, other: second });
+        const secondShared = sharedIndexes({ items: second, other: first });
+        if (
+            firstShared.length < first.length ||
+            secondShared.length < second.length
+        ) {
+            const shared = matchWithMyers({
+                first: firstShared.map((index) => first[index] as Item),
+                second: secondShared.map((index) => second[index] as Item),
+                equals,
+            });
+            return {
+                firstIndexes: shared.firstIndexes.map(
+                    (index) => firstShared[index] as number,
+                ),
+                secondIndexes: shared.secondIndexes.map(
+                    (index) => secondShared[index] as number,
+                ),
+            };
+        }
+    }
+
+    return matchWithMyers({ first, second, equals });
+}
+
+/** Indexes of the items in `items` that also appear in `other`, by SameValueZero. */
+function sharedIndexes<Item>({
+    items,
+    other,
+}: {
+    items: readonly Item[];
+    other: readonly Item[];
+}): number[] {
+    const otherItems = new Set(other);
+    const indexes: number[] = [];
+    for (let index = 0; index < items.length; index += 1) {
+        if (otherItems.has(items[index] as Item)) indexes.push(index);
+    }
+
+    return indexes;
+}
+
+/** Runs Myers' algorithm over two whole sequences. */
+function matchWithMyers<Item>({
     first,
     second,
     equals,

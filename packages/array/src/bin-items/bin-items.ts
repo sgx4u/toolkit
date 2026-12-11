@@ -9,6 +9,7 @@ import {
 import type { NumericSampleType } from "../utils/numbers.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
+    assertNotBareArray,
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
@@ -30,10 +31,11 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  * where the next one starts.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
- * or whose `array` is not an array, returns `undefined`.
+ * or whose `array` is not an array, returns `undefined`, but a bare array
+ * throws, because `binCount` or `binWidth` is always needed.
  *
  * @returns The bins, or `undefined` when there is nothing to bin.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
+ * @throws {@link TypeError} When the argument is a bare array, when `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
  * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when `binCount` is not a positive integer or `binWidth` is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
  */
 export function binItems<Item>(
@@ -45,6 +47,11 @@ export function binItems(
 export function binItems(
     input: unknown,
 ): HistogramBinType<unknown>[] | undefined {
+    assertNotBareArray({
+        functionName: "binItems",
+        input,
+        fieldName: "binCount",
+    });
     const binItemsArguments =
         readArgumentRecord<BinItemsArgumentsType<unknown>>(input);
     if (binItemsArguments === undefined) return undefined;
@@ -66,21 +73,10 @@ export function binItems(
         );
     }
 
-    const start = readOptionalBound({
-        name: "start",
-        value: binItemsArguments.start,
-    });
-    const end = readOptionalBound({
-        name: "end",
-        value: binItemsArguments.end,
-    });
+    const start = readOptionalBound("start", binItemsArguments.start);
+    const end = readOptionalBound("end", binItemsArguments.end);
     if (start !== undefined && end !== undefined && end < start) {
-        throw rangeError({
-            functionName: "binItems",
-            name: "end",
-            requirement: "greater than or equal to `start`",
-            received: end,
-        });
+        throw endBeforeStart(end);
     }
 
     if (binItemsArguments.by !== undefined) {
@@ -114,12 +110,7 @@ export function binItems(
     const rangeStart = start ?? dataMin;
     const rangeEnd = end ?? dataMax;
     if (rangeEnd < rangeStart) {
-        throw rangeError({
-            functionName: "binItems",
-            name: "end",
-            requirement: "greater than or equal to `start`",
-            received: rangeEnd,
-        });
+        throw endBeforeStart(rangeEnd);
     }
 
     return buildBins({
@@ -128,6 +119,18 @@ export function binItems(
         end: rangeEnd,
         requestedCount: binCount,
         requestedWidth: binWidth,
+    });
+}
+
+/**
+ * @param received - The `end` that is less than `start`.
+ */
+function endBeforeStart(received: number): RangeError {
+    return rangeError({
+        functionName: "binItems",
+        name: "end",
+        requirement: "greater than or equal to `start`",
+        received,
     });
 }
 
@@ -173,16 +176,11 @@ function readOptionalBinWidth(value: unknown): number | undefined {
 }
 
 /**
+ * @param name - `"start"` or `"end"`.
  * @param value - The caller's bound, when present.
  * @returns A finite number, or `undefined` when it was omitted.
  */
-function readOptionalBound({
-    name,
-    value,
-}: {
-    name: string;
-    value: unknown;
-}): number | undefined {
+function readOptionalBound(name: string, value: unknown): number | undefined {
     if (value === undefined) return undefined;
 
     return assertFiniteNumber({ functionName: "binItems", name, value });
@@ -219,7 +217,7 @@ function buildBins({
         if (sample.value < start || sample.value > end) continue;
 
         const bin = bins[
-            indexForValue({ value: sample.value, bins })
+            indexForValue(sample.value, bins)
         ] as HistogramBinType<unknown>;
         bin.items.push(sample.item);
         bin.count += 1;
@@ -251,10 +249,31 @@ function planBins({
     let extendLast: boolean;
     if (requestedWidth !== undefined) {
         width = requestedWidth;
-        // A ratio a rounding error over a whole number, such as
-        // 0.30000000000000004 / 0.1, counts as that number.
+        // A ratio within rounding error of a whole number, such as
+        // 0.30000000000000004 / 0.1, counts as that number, by the same test
+        // createRange uses. The distance to the nearest count is compared
+        // with the tolerance directly; subtracting the tolerance from the
+        // ratio would round and could miss it. Two bounds near the largest
+        // number give a span of Infinity, so each is divided first. A count
+        // that is still not finite fails the check below.
+        const ratio = Number.isFinite(span)
+            ? span / requestedWidth
+            : end / requestedWidth - start / requestedWidth;
+        const nearestCount = Math.round(ratio);
         binCount =
-            span === 0 ? 1 : Math.ceil((span / requestedWidth) * (1 - 1e-9));
+            span === 0
+                ? 1
+                : Math.max(
+                      1,
+                      Math.abs(ratio - nearestCount) <=
+                          2 *
+                              Number.EPSILON *
+                              (Math.abs(start / requestedWidth) +
+                                  Math.abs(end / requestedWidth) +
+                                  ratio)
+                          ? nearestCount
+                          : Math.ceil(ratio),
+                  );
         extendLast = span !== 0;
     } else {
         binCount = requestedCount as number;
@@ -272,15 +291,15 @@ function planBins({
     }
 
     if (
-        !Number.isSafeInteger(binCount) ||
+        !Number.isInteger(binCount) ||
         binCount < 1 ||
         binCount > maximumResultCount
     ) {
         throw rangeError({
             functionName: "binItems",
-            name: "binCount",
-            requirement: `an integer number of bins from 1 through ${maximumResultCount}`,
-            received: binCount,
+            name: requestedWidth === undefined ? "binCount" : "binWidth",
+            requirement: `a value that gives from 1 through ${maximumResultCount} bins`,
+            received: requestedWidth ?? binCount,
         });
     }
 
@@ -317,17 +336,15 @@ function planBins({
  * @param value - A value inside the first bin's start and the last bin's end.
  * @returns The index of the last bin that starts at or before `value`.
  */
-function indexForValue({
-    value,
-    bins,
-}: {
-    value: number;
-    bins: readonly HistogramBinType<unknown>[];
-}): number {
+function indexForValue(
+    value: number,
+    bins: readonly HistogramBinType<unknown>[],
+): number {
     let low = 0;
     let high = bins.length - 1;
     while (low < high) {
-        const middle = Math.ceil((low + high) / 2);
+        // At most 1,000,000 bins, so the shift cannot overflow.
+        const middle = (low + high + 1) >> 1;
         if ((bins[middle] as HistogramBinType<unknown>).start <= value) {
             low = middle;
         } else {

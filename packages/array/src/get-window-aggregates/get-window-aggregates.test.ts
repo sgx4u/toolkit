@@ -172,4 +172,14 @@ describe("getWindowAggregates option validation", () => {
             })?.map((window) => window.value),
         ).toEqual([1.7e308, 1.7e308]);
     });
+
+    it("names the aggregate, not a by it does not have, for a bad item", () => {
+        expect(() =>
+            getWindowAggregates({ array: ["x"], size: 1, aggregate: "sum" }),
+        ).toThrow(
+            new TypeError(
+                'getWindowAggregates: expected "items" to be finite numbers for a named aggregate, but received "x".',
+            ),
+        );
+    });
 });

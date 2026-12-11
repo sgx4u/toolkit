@@ -9,7 +9,7 @@ export type CountOccurrencesArgumentsType<Item> = {
     value: Item;
     /**
      * Equality for `value` and an item.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
 };

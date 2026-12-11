@@ -23,11 +23,9 @@ export function getStandardDeviation<Item>(
 ): number | undefined;
 export function getStandardDeviation(input: unknown): number | undefined;
 export function getStandardDeviation(input: unknown): number | undefined {
-    const variance = readVariance({
+    return readVariance({
         functionName: "getStandardDeviation",
         input,
+        root: true,
     });
-    if (variance === undefined) return undefined;
-
-    return Math.sqrt(variance);
 }

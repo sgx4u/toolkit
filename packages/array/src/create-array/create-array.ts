@@ -152,7 +152,12 @@ import { zipWith } from "../zip-with/zip-with.js";
 export function createArray(config?: ArrayConfigType): ArrayToolkitType {
     const resolved = resolveArrayConfig(config, "createArray");
     const toolkit: ArrayToolkitType = {
-        applyArrayPatch: applyArrayPatch,
+        applyArrayPatch: bind({
+            implementation: applyArrayPatch,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         binItems: binItems,
         binarySearch: bind({
             implementation: binarySearch,

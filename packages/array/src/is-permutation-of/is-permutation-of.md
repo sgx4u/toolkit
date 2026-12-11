@@ -39,7 +39,7 @@ function isPermutationOf<Item>(
 
 - **Type:** `EqualsType<Item>`
 - **Required:** no
-- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+- **Default:** SameValueZero
 - **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
