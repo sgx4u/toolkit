@@ -1,5 +1,4 @@
 import type { FilterAsyncArgumentsType } from "./filter-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import {
     fulfilledValues,
     prepareAsyncWork,
@@ -32,12 +31,7 @@ export async function filterAsync<Item>(
         array: filterAsyncArguments?.array,
         workerName: "predicate",
         worker: filterAsyncArguments?.predicate,
-        options: asyncOptions(filterAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     // Each worker returns the item it tested, so an item the predicate
     // replaces or removes later is never read back from the array.
     const { predicate } = filterAsyncArguments;
@@ -53,35 +47,4 @@ export async function filterAsync<Item>(
     }
 
     return kept;
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    filterAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (filterAsyncArguments === null || filterAsyncArguments === undefined)
-        return options;
-    if (filterAsyncArguments.concurrency !== undefined) {
-        options.concurrency = filterAsyncArguments.concurrency;
-    }
-
-    if (filterAsyncArguments.signal !== undefined) {
-        options.signal = filterAsyncArguments.signal;
-    }
-
-    if (filterAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = filterAsyncArguments.stopOnError;
-    }
-
-    return options;
 }

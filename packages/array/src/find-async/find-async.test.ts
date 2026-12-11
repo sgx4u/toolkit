@@ -112,6 +112,20 @@ describe("findAsync options and failures", () => {
         ).rejects.toBe(reason);
     });
 
+    it("rejects an empty array with the abort reason when the signal is already aborted", async () => {
+        const controller = new AbortController();
+        const reason = new Error("stopped before start");
+        controller.abort(reason);
+
+        await expect(
+            run({
+                array: [],
+                worker: alwaysTrue,
+                options: { signal: controller.signal },
+            }),
+        ).rejects.toBe(reason);
+    });
+
     it("never runs more workers at once than concurrency allows", async () => {
         let running = 0;
         let highestRunning = 0;

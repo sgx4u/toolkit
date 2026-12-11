@@ -1,5 +1,4 @@
 import type { FindAsyncArgumentsType } from "./find-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import {
     fulfilledValues,
     prepareAsyncWork,
@@ -36,12 +35,7 @@ export async function findAsync<Item>(
         array: findAsyncArguments?.array,
         workerName: "predicate",
         worker: findAsyncArguments?.predicate,
-        options: asyncOptions(findAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     // Each worker returns the item it tested, so an item the predicate
     // replaces or removes later is never read back from the array.
     const { predicate } = findAsyncArguments;
@@ -56,35 +50,4 @@ export async function findAsync<Item>(
     }
 
     return undefined;
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    findAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (findAsyncArguments === null || findAsyncArguments === undefined)
-        return options;
-    if (findAsyncArguments.concurrency !== undefined) {
-        options.concurrency = findAsyncArguments.concurrency;
-    }
-
-    if (findAsyncArguments.signal !== undefined) {
-        options.signal = findAsyncArguments.signal;
-    }
-
-    if (findAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = findAsyncArguments.stopOnError;
-    }
-
-    return options;
 }

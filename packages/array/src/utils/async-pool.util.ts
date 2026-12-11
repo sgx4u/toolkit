@@ -20,9 +20,11 @@ export type ResolvedAsyncWorkType = {
 /**
  * Checks the array, the worker function, and the concurrency options.
  *
- * An already-aborted signal is reported through the returned options. The
- * caller rejects with `signal.reason`.
+ * `concurrency`, `signal` and `stopOnError` are read from `input`. An
+ * already-aborted signal is reported through the returned options, and
+ * {@link runInPool} rejects with `signal.reason` before it starts any work.
  *
+ * @param input - The caller's whole argument.
  * @throws {@link TypeError} When `array` is not an array, the worker is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  */
@@ -32,14 +34,12 @@ export function prepareAsyncWork<Item>({
     array,
     workerName,
     worker,
-    options,
 }: {
     functionName: string;
     input: unknown;
     array: unknown;
     workerName: string;
     worker: unknown;
-    options: AsyncWorkOptionsType;
 }): { items: readonly Item[]; work: ResolvedAsyncWorkType } {
     assertNotBareArray({ functionName, input, fieldName: workerName });
     if (!Array.isArray(array)) {
@@ -56,6 +56,8 @@ export function prepareAsyncWork<Item>({
         name: workerName,
         value: worker,
     });
+    // `array` was read from `input`, so `input` is an object here.
+    const options = input as AsyncWorkOptionsType;
     const concurrency =
         assertConcurrency({
             functionName: functionName,

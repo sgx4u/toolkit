@@ -1,5 +1,4 @@
 import type { ForEachAsyncArgumentsType } from "./for-each-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
 /**
@@ -25,42 +24,6 @@ export async function forEachAsync<Item>(
         array: forEachAsyncArguments?.array,
         workerName: "visitor",
         worker: forEachAsyncArguments?.visitor,
-        options: asyncOptions(forEachAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     await runInPool({ items, work, worker: forEachAsyncArguments.visitor });
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    forEachAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (forEachAsyncArguments === null || forEachAsyncArguments === undefined)
-        return options;
-    if (forEachAsyncArguments.concurrency !== undefined) {
-        options.concurrency = forEachAsyncArguments.concurrency;
-    }
-
-    if (forEachAsyncArguments.signal !== undefined) {
-        options.signal = forEachAsyncArguments.signal;
-    }
-
-    if (forEachAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = forEachAsyncArguments.stopOnError;
-    }
-
-    return options;
 }
