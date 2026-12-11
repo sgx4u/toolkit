@@ -255,4 +255,30 @@ describe("createRange limits and rounding", () => {
         expect(descending).toHaveLength(10);
         expect(descending.at(-1)).toBeGreaterThanOrEqual(-1e12 - 9.997);
     });
+
+    it("returns end itself as the last value of an inclusive range that lands on it", () => {
+        expect(
+            createRange({ start: 0, end: 0.3, step: 0.1, inclusive: true }),
+        ).toEqual([0, 0.1, 0.2, 0.3]);
+        expect(
+            createRange({ start: 1, end: 0.7, step: -0.1, inclusive: true }).at(
+                -1,
+            ),
+        ).toBe(0.7);
+        expect(createRange({ start: 0, end: 0.3, step: 0.1 })).toHaveLength(3);
+    });
+
+    it("never passes end when the bounds are so large that the count rounds", () => {
+        const roundedUp = createRange({
+            start: 1e15,
+            end: 1e15 + 9.625,
+            step: 1,
+            inclusive: true,
+        });
+        expect(roundedUp).toHaveLength(11);
+        expect(roundedUp.at(-1)).toBe(1e15 + 9.625);
+        expect(
+            createRange({ start: 1e15, end: 1e15 + 9.625, step: 1 }).at(-1),
+        ).toBe(1e15 + 9);
+    });
 });

@@ -8,10 +8,9 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  *
  * `createRange(3)` is `[0, 1, 2]`. `start` defaults to `0` and `step`
  * defaults to `1`. The end is excluded unless `inclusive` is true. Values
- * use `start + index * step` and stop before passing the end, except that
- * once the bounds are about 5e14 times the step, rounding can pass it by up
- * to half a step. A step whose sign points away from `end` returns `[]`.
- * This function never returns `undefined`.
+ * use `start + index * step` and never pass the end; an inclusive end that
+ * a step lands on is `end` exactly. A step whose sign points away from
+ * `end` returns `[]`. This function never returns `undefined`.
  *
  * @throws {@link TypeError} When a bound is not a number.
  * @throws {@link RangeError} When a bound is not finite, when `step` is `0`, or when the range would be longer than one million values.
@@ -140,6 +139,9 @@ function buildRange({
         );
     }
 
+    // The step that lands on `end` is `end` itself, not a rounded
+    // neighbour such as 0.30000000000000004, so it never passes `end`.
+    if (landsOnEnd && inclusive) values[length - 1] = end;
     return values;
 }
 
