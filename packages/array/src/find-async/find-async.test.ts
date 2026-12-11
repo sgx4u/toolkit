@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { findAsync } from "./find-async.js";
 
 describe("findAsync", () => {
+    it("counts a truthy predicate result as a match", async () => {
+        // A JavaScript caller can return any value; truthy counts, as in Array methods.
+        const predicate = (async (item: number) => item % 2) as unknown as (
+            item: number,
+        ) => Promise<boolean>;
+        await expect(findAsync({ array: [2, 4, 5], predicate })).resolves.toBe(
+            5,
+        );
+    });
+
     it("returns the first match in input order", async () => {
         await expect(
             findAsync({

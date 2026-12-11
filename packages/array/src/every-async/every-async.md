@@ -68,7 +68,7 @@ await everyAsync({ array: [], predicate: async () => false });
 
 ## Edge cases
 
-Only a predicate result that is exactly `true` counts as a match. A truthy value such as `1` or `"yes"` does not, unlike `Array#every`. The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
+A truthy predicate result counts as a match, as in `Array#every` and the synchronous helpers of this package. The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
 
 An empty array resolves to `true`. Unlike `Array#every`, a `false` result does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
 

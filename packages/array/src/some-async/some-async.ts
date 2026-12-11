@@ -5,8 +5,8 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Returns true when any predicate returns true.
  *
- * Only a predicate result that is exactly `true` counts as a match. A truthy
- * value such as `1` or `"yes"` does not, unlike `Array#some`.
+ * A truthy predicate result counts as a match, as in `Array#some` and
+ * the synchronous helpers of this package.
  *
  * An empty array resolves to `false`. Unlike `Array#some`, a `true`
  * result does not stop the remaining predicates. Every item is visited
@@ -41,7 +41,7 @@ export async function someAsync<Item>(
         worker: someAsyncArguments.predicate,
     });
     for (const outcome of outcomes) {
-        if (outcome?.status === "fulfilled" && outcome.value === true) {
+        if (outcome?.status === "fulfilled" && outcome.value) {
             return true;
         }
     }

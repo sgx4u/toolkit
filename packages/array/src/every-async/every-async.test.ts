@@ -2,6 +2,19 @@ import { describe, expect, it } from "vitest";
 import { everyAsync } from "./every-async.js";
 
 describe("everyAsync", () => {
+    it("counts a truthy predicate result as a match", async () => {
+        // A JavaScript caller can return any value; truthy counts, as in Array methods.
+        const predicate = (async (item: number) => item % 2) as unknown as (
+            item: number,
+        ) => Promise<boolean>;
+        await expect(everyAsync({ array: [1, 3], predicate })).resolves.toBe(
+            true,
+        );
+        await expect(everyAsync({ array: [1, 2], predicate })).resolves.toBe(
+            false,
+        );
+    });
+
     it("returns true when every predicate is true", async () => {
         await expect(
             everyAsync({

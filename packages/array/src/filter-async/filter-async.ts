@@ -5,8 +5,8 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Keeps the items whose predicate returns true, in input order.
  *
- * Only a predicate result that is exactly `true` counts as a match. A truthy
- * value such as `1` or `"yes"` does not, unlike `Array#filter`.
+ * A truthy predicate result counts as a match, as in `Array#filter` and
+ * the synchronous helpers of this package.
  *
  * The returned promise rejects when `array` is not an array, when
  * `predicate` is not a function, when `concurrency` is unusable, or when
@@ -40,7 +40,7 @@ export async function filterAsync<Item>(
     const kept: Item[] = [];
     for (let index = 0; index < items.length; index += 1) {
         const outcome = outcomes[index];
-        if (outcome?.status === "fulfilled" && outcome.value === true) {
+        if (outcome?.status === "fulfilled" && outcome.value) {
             kept.push(items[index] as Item);
         }
     }

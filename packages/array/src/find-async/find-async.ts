@@ -5,8 +5,8 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Returns the first item whose predicate is true, in input order.
  *
- * Only a predicate result that is exactly `true` counts as a match. A truthy
- * value such as `1` or `"yes"` does not, unlike `Array#find`.
+ * A truthy predicate result counts as a match, as in `Array#find` and
+ * the synchronous helpers of this package.
  *
  * Later predicates may finish first. The result is still the earliest match.
  * Unlike `Array#find`, a match does not stop the remaining predicates. Every
@@ -43,7 +43,7 @@ export async function findAsync<Item>(
     });
     for (let index = 0; index < items.length; index += 1) {
         const outcome = outcomes[index];
-        if (outcome?.status === "fulfilled" && outcome.value === true) {
+        if (outcome?.status === "fulfilled" && outcome.value) {
             return items[index] as Item;
         }
     }
