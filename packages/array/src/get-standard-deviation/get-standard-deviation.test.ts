@@ -128,6 +128,61 @@ describe("getStandardDeviation of a constant array", () => {
     });
 });
 
+describe("getStandardDeviation of offset data that takes the scaled path", () => {
+    // Each expected value is the exact result for the six double values below,
+    // computed with BigInt rational arithmetic (exact mean, exact squared
+    // distances) and rounded to the nearest double.
+    it("tiny distances, population", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e-200 + index * 1e-216,
+        );
+        const sample = false;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.6034971663182838e-216) /
+                1.6034971663182838e-216,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("tiny distances, sample", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e-200 + index * 1e-216,
+        );
+        const sample = true;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.7565431377762742e-216) /
+                1.7565431377762742e-216,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("huge distances, population", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e200 + index * 1e185,
+        );
+        const sample = false;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.700821474120017e185) / 1.700821474120017e185,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+
+    it("huge distances, sample", () => {
+        const array = Array.from(
+            { length: 6 },
+            (_, index) => 1e200 + index * 1e185,
+        );
+        const sample = true;
+        const result = getStandardDeviation({ array, sample }) as number;
+        expect(
+            Math.abs(result - 1.863156575329445e185) / 1.863156575329445e185,
+        ).toBeLessThanOrEqual(4 * Number.EPSILON);
+    });
+});
+
 describe("getStandardDeviation option order", () => {
     it("checks by and sample before the array", () => {
         expect(() =>
