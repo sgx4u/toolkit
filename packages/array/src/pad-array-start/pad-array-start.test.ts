@@ -55,6 +55,16 @@ describe("padArrayStart", () => {
         expect(result).not.toBe(empty);
     });
 
+    it("types a primitive as undefined and accepts any object", () => {
+        const fromNull: undefined = padArrayStart(null);
+        const fromText: undefined = padArrayStart("text");
+        const record: object = { length: 1 };
+
+        expect(fromNull).toBeUndefined();
+        expect(fromText).toBeUndefined();
+        expect(padArrayStart(record)).toBeUndefined();
+    });
+
     it("returns undefined for a non-object", () => {
         expect(padArrayStart(null as never)).toBeUndefined();
         expect(padArrayStart("text" as never)).toBeUndefined();

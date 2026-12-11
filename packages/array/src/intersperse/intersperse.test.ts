@@ -16,6 +16,16 @@ const invalidInputs: readonly (readonly [string, unknown])[] = [
 ];
 
 describe("intersperse", () => {
+    it("types a primitive as undefined and accepts any object", () => {
+        const fromNull: undefined = intersperse(null);
+        const fromText: undefined = intersperse("text");
+        const record: object = { separator: 0 };
+
+        expect(fromNull).toBeUndefined();
+        expect(fromText).toBeUndefined();
+        expect(intersperse(record)).toBeUndefined();
+    });
+
     it("inserts the separator between items", () => {
         expect(intersperse({ array: [1, 2, 3], separator: 0 })).toEqual([
             1, 0, 2, 0, 3,
