@@ -15,16 +15,20 @@ export type NumericSampleType<Item> = {
  * is set, its result must be a finite number.
  *
  * @param functionName - Used when the message should name the function. The argument name stays `by` or `items`.
+ * @param itemRequirement - What an item must be when `by` is omitted, for a
+ * function that has no `by` to mention.
  * @throws {@link TypeError} When a value is not a finite number, or `by` is not an iteratee.
  */
 export function readFiniteNumbers<Item>({
     functionName,
     array,
     by,
+    itemRequirement = "finite numbers when `by` is omitted",
 }: {
     functionName: string;
     array: readonly Item[];
     by: IterateeType<Item, number> | undefined;
+    itemRequirement?: string;
 }): NumericSampleType<Item>[] {
     const samples: NumericSampleType<Item>[] = [];
     if (by === undefined) {
@@ -34,7 +38,7 @@ export function readFiniteNumbers<Item>({
                 throw typeError({
                     functionName: functionName,
                     name: "items",
-                    requirement: "finite numbers when `by` is omitted",
+                    requirement: itemRequirement,
                     received: item,
                 });
             }
