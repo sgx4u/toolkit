@@ -13,7 +13,7 @@ import { assertNotBareArray, readSignal } from "../utils/async-pool.util.js";
  * aborts, even while a step is still pending. A step that is already
  * running is not cancelled.
  *
- * @throws {@link TypeError} When `array` is not an array, `reducer` is not a function, `initialValue` is missing, or `signal` is present and is not an `AbortSignal`.
+ * @throws {@link TypeError} When the arguments are a bare array instead of an object, `array` is not an array, `reducer` is not a function, `initialValue` is missing, or `signal` is present and is not an `AbortSignal`.
  */
 export async function reduceAsync<Item, Result>(
     reduceAsyncArguments: ReduceAsyncArgumentsType<Item, Result>,
