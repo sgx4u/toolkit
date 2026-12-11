@@ -174,3 +174,16 @@ describe("getIntersection with a custom equals and repeats in a later array", ()
         ).toEqual(["a"]);
     });
 });
+
+describe("getIntersection with a bare list of arrays", () => {
+    it("reads a bare list as { arrays }", () => {
+        expect(
+            getIntersection([
+                [1, 2, 3],
+                [2, 3, 4],
+            ]),
+        ).toEqual([2, 3]);
+        expect(getIntersection([])).toEqual([]);
+        expect(getIntersection([[1], 5] as never)).toBeUndefined();
+    });
+});

@@ -184,3 +184,16 @@ describe("getSymmetricDifference with repeats inside one array", () => {
         ).toEqual(["a"]);
     });
 });
+
+describe("getSymmetricDifference with a bare list of arrays", () => {
+    it("reads a bare list as { arrays }", () => {
+        expect(
+            getSymmetricDifference([
+                [1, 2],
+                [2, 3],
+            ]),
+        ).toEqual([1, 3]);
+        expect(getSymmetricDifference([])).toEqual([]);
+        expect(getSymmetricDifference([[1], 5] as never)).toBeUndefined();
+    });
+});

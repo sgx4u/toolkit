@@ -15,6 +15,9 @@ import {
 
 ```ts
 function getSymmetricDifference<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[] | undefined;
+function getSymmetricDifference<Item>(
     getSymmetricDifferenceArguments: GetSymmetricDifferenceArgumentsType<Item>,
 ): Item[] | undefined;
 ```
@@ -26,7 +29,7 @@ function getSymmetricDifference<Item>(
 - **Type:** `readonly (readonly Item[])[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Arrays whose presence is counted once per array.
+- **Meaning:** Arrays whose presence is counted once per array. A bare list of arrays is the same as `{ arrays }`.
 
 ### `by`
 
@@ -51,6 +54,16 @@ getSymmetricDifference({
         [2, 3],
     ],
 });
+// [1, 3]
+```
+
+A bare list of arrays is the same as `{ arrays }`:
+
+```ts
+getSymmetricDifference([
+    [1, 2],
+    [2, 3],
+]);
 // [1, 3]
 ```
 

@@ -291,6 +291,15 @@ describe("createArray config", () => {
         ]);
     });
 
+    it("binds the config equals into a bare list of arrays", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => String(left) === String(right),
+        });
+        expect(arrays.getUnion([[1], ["1", 2]])).toEqual([1, 2]);
+        expect(arrays.getIntersection([[1, 2], ["1"]])).toEqual([1]);
+        expect(arrays.getSymmetricDifference([[1, 2], ["1"]])).toEqual([2]);
+    });
+
     it("binds the config equals into both diffArraySequence and applyArrayPatch", () => {
         const arrays = createArray({
             equals: ({ left, right }) =>
