@@ -36,4 +36,10 @@ describe("getProduct with a non-array array", () => {
             } as never),
         ).toBeUndefined();
     });
+
+    it("accepts a bare array", () => {
+        expect(getProduct([1, 2, 3])).toEqual(6);
+        expect(getProduct([1, 2, 3])).toEqual(getProduct({ array: [1, 2, 3] }));
+        expect(getProduct([])).toBe(getProduct({ array: [] }));
+    });
 });

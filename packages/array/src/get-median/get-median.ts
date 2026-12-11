@@ -3,7 +3,7 @@ import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -14,9 +14,12 @@ import {
  * returns `undefined`. A value that is not an arguments object, or whose `array`
  * is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The median, or `undefined` when there is nothing to rank.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
+export function getMedian<Item>(array: readonly Item[]): number | undefined;
 export function getMedian<Item>(
     getMedianArguments: GetMedianArgumentsType<Item>,
 ): number | undefined;
@@ -42,7 +45,7 @@ export function getMedian(input: unknown): number | undefined {
  */
 function finiteValues(input: unknown): number[] | undefined {
     const getMedianArguments =
-        readArgumentRecord<GetMedianArgumentsType<unknown>>(input);
+        readArrayArguments<GetMedianArgumentsType<unknown>>(input);
     if (getMedianArguments === undefined) return undefined;
 
     const array = readArray(getMedianArguments.array);

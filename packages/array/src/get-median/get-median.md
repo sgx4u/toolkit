@@ -11,6 +11,7 @@ import { getMedian } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getMedian<Item>(array: readonly Item[]): number | undefined;
 function getMedian<Item>(
     getMedianArguments: GetMedianArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getMedian<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to rank.
+- **Meaning:** Values to rank. A bare array is the same as `{ array }`.
 
 ### `by`
 

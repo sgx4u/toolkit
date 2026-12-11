@@ -47,4 +47,11 @@ describe("getFrequencies with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getFrequencies(input as never)).toBeUndefined();
     });
+
+    it("accepts a bare array", () => {
+        expect(getFrequencies([1, 2, 3])).toEqual(
+            getFrequencies({ array: [1, 2, 3] }),
+        );
+        expect(getFrequencies([])).toBeUndefined();
+    });
 });

@@ -3,7 +3,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -16,16 +16,19 @@ import {
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The modal items, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
  */
+export function getMode<Item>(array: readonly Item[]): Item[] | undefined;
 export function getMode<Item>(
     getModeArguments: GetModeArgumentsType<Item>,
 ): Item[] | undefined;
 export function getMode(input: unknown): unknown[] | undefined;
 export function getMode(input: unknown): unknown[] | undefined {
     const getModeArguments =
-        readArgumentRecord<GetModeArgumentsType<unknown>>(input);
+        readArrayArguments<GetModeArgumentsType<unknown>>(input);
     if (getModeArguments === undefined) return undefined;
 
     const array = readArray(getModeArguments.array);

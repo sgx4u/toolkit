@@ -11,6 +11,7 @@ import { getMean } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getMean<Item>(array: readonly Item[]): number | undefined;
 function getMean<Item>(
     getMeanArguments: GetMeanArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getMean<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to average.
+- **Meaning:** Values to average. A bare array is the same as `{ array }`.
 
 ### `by`
 

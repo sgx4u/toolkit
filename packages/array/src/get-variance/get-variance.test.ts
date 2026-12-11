@@ -56,4 +56,12 @@ describe("getVariance by iteratee", () => {
     it("measures spread around a mean whose running sum overflows", () => {
         expect(getVariance({ array: [1e308, 1e308] })).toBe(0);
     });
+
+    it("accepts a bare array", () => {
+        expect(getVariance([1, 2, 3])).toEqual(1);
+        expect(getVariance([1, 2, 3])).toEqual(
+            getVariance({ array: [1, 2, 3] }),
+        );
+        expect(getVariance([])).toBeUndefined();
+    });
 });

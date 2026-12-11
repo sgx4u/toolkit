@@ -11,6 +11,7 @@ import { getMode } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getMode<Item>(array: readonly Item[]): Item[] | undefined;
 function getMode<Item>(
     getModeArguments: GetModeArgumentsType<Item>,
 ): Item[] | undefined;
@@ -23,7 +24,7 @@ function getMode<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to count.
+- **Meaning:** Items to count. A bare array is the same as `{ array }`.
 
 ### `by`
 

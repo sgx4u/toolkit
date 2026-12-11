@@ -11,6 +11,7 @@ import { getStandardDeviation } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getStandardDeviation<Item>(array: readonly Item[]): number | undefined;
 function getStandardDeviation<Item>(
     getStandardDeviationArguments: GetStandardDeviationArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getStandardDeviation<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to measure.
+- **Meaning:** Values to measure. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -36,7 +37,7 @@ function getStandardDeviation<Item>(
 
 - **Type:** `boolean`
 - **Required:** no
-- **Default:** `false`
+- **Default:** `true`
 - **Meaning:** When `true` or omitted, use the sample variance. When `false`, use the population variance. Defaults to `true`, as in `@sgx4u/number`.
 
 ## Examples

@@ -11,6 +11,7 @@ import { getSum } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getSum<Item>(array: readonly Item[]): number | undefined;
 function getSum<Item>(
     getSumArguments: GetSumArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getSum<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to add.
+- **Meaning:** Values to add. A bare array is the same as `{ array }`.
 
 ### `by`
 

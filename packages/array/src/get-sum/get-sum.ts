@@ -3,7 +3,7 @@ import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -12,9 +12,12 @@ import {
  * An empty array returns `0`. A value that is not an arguments object, or whose
  * `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The sum, `0` for an empty array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
+export function getSum<Item>(array: readonly Item[]): number | undefined;
 export function getSum<Item>(
     getSumArguments: GetSumArgumentsType<Item>,
 ): number | undefined;
@@ -45,7 +48,7 @@ function readNumericArguments<
 >(
     input: unknown,
 ): (ArgumentRecord & { array: readonly unknown[] }) | undefined {
-    const getSumArguments = readArgumentRecord<ArgumentRecord>(input);
+    const getSumArguments = readArrayArguments<ArgumentRecord>(input);
     if (getSumArguments === undefined) return undefined;
 
     const array = readArray(getSumArguments.array);

@@ -6,7 +6,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -18,9 +18,14 @@ import {
  * An empty array returns `undefined`, not an empty array. A value that is
  * not an arguments object, or whose `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The frequencies, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
  */
+export function getFrequencies<Item>(
+    array: readonly Item[],
+): FrequencyEntryType<Item>[] | undefined;
 export function getFrequencies<Item>(
     getFrequenciesArguments: GetFrequenciesArgumentsType<Item>,
 ): FrequencyEntryType<Item>[] | undefined;
@@ -31,7 +36,7 @@ export function getFrequencies(
     input: unknown,
 ): FrequencyEntryType<unknown>[] | undefined {
     const getFrequenciesArguments =
-        readArgumentRecord<GetFrequenciesArgumentsType<unknown>>(input);
+        readArrayArguments<GetFrequenciesArgumentsType<unknown>>(input);
     if (getFrequenciesArguments === undefined) return undefined;
 
     const array = readArray(getFrequenciesArguments.array);

@@ -3,7 +3,7 @@ import { assertIteratee } from "../utils/iteratee.util.js";
 import { meanOf, readFiniteNumbers } from "../utils/numbers.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -12,16 +12,19 @@ import {
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The mean, or `undefined` when there is nothing to average.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
+export function getMean<Item>(array: readonly Item[]): number | undefined;
 export function getMean<Item>(
     getMeanArguments: GetMeanArgumentsType<Item>,
 ): number | undefined;
 export function getMean(input: unknown): number | undefined;
 export function getMean(input: unknown): number | undefined {
     const getMeanArguments =
-        readArgumentRecord<GetMeanArgumentsType<unknown>>(input);
+        readArrayArguments<GetMeanArgumentsType<unknown>>(input);
     if (getMeanArguments === undefined) return undefined;
 
     const array = readArray(getMeanArguments.array);

@@ -40,4 +40,12 @@ describe("getRunningTotals with a non-array array", () => {
             } as never),
         ).toBeUndefined();
     });
+
+    it("accepts a bare array", () => {
+        expect(getRunningTotals([1, 2, 3])).toEqual([1, 3, 6]);
+        expect(getRunningTotals([1, 2, 3])).toEqual(
+            getRunningTotals({ array: [1, 2, 3] }),
+        );
+        expect(getRunningTotals([])).toBeUndefined();
+    });
 });

@@ -12,6 +12,9 @@ import { getFrequencies } from "@sgx4u/array";
 
 ```ts
 function getFrequencies<Item>(
+    array: readonly Item[],
+): FrequencyEntryType<Item>[] | undefined;
+function getFrequencies<Item>(
     getFrequenciesArguments: GetFrequenciesArgumentsType<Item>,
 ): FrequencyEntryType<Item>[] | undefined;
 ```
@@ -23,7 +26,7 @@ function getFrequencies<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to count.
+- **Meaning:** Items to count. A bare array is the same as `{ array }`.
 
 ### `by`
 

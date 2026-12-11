@@ -60,4 +60,18 @@ describe("getStandardDeviation", () => {
             { numRuns: 25, seed: 1 },
         );
     });
+
+    it("accepts a bare array", () => {
+        expect(getStandardDeviation([1, 2, 3])).toEqual(1);
+        expect(getStandardDeviation([1, 2, 3])).toEqual(
+            getStandardDeviation({ array: [1, 2, 3] }),
+        );
+        expect(getStandardDeviation([])).toBeUndefined();
+    });
+
+    it("names itself when sample is not a boolean", () => {
+        expect(() =>
+            getStandardDeviation({ array: [1, 2], sample: "yes" as never }),
+        ).toThrow(/^getStandardDeviation: /);
+    });
 });

@@ -11,6 +11,7 @@ import { getVariance } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getVariance<Item>(array: readonly Item[]): number | undefined;
 function getVariance<Item>(
     getVarianceArguments: GetVarianceArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getVariance<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to measure.
+- **Meaning:** Values to measure. A bare array is the same as `{ array }`.
 
 ### `by`
 
@@ -36,7 +37,7 @@ function getVariance<Item>(
 
 - **Type:** `boolean`
 - **Required:** no
-- **Default:** `false`
+- **Default:** `true`
 - **Meaning:** When `true` or omitted, divide by `n - 1`. When `false`, divide by `n`. Defaults to `true`, as in `@sgx4u/number`.
 
 ## Examples

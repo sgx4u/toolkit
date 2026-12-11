@@ -11,6 +11,7 @@ import { getProduct } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function getProduct<Item>(array: readonly Item[]): number | undefined;
 function getProduct<Item>(
     getProductArguments: GetProductArgumentsType<Item>,
 ): number | undefined;
@@ -23,7 +24,7 @@ function getProduct<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Values to multiply.
+- **Meaning:** Values to multiply. A bare array is the same as `{ array }`.
 
 ### `by`
 

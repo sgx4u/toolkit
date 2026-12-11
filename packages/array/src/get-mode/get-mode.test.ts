@@ -42,4 +42,10 @@ describe("getMode with a missing arguments object", () => {
     ])("returns undefined for $scenario", ({ input }) => {
         expect(getMode(input as never)).toBeUndefined();
     });
+
+    it("accepts a bare array", () => {
+        expect(getMode([1, 2, 3])).toEqual([1, 2, 3]);
+        expect(getMode([1, 2, 3])).toEqual(getMode({ array: [1, 2, 3] }));
+        expect(getMode([])).toBeUndefined();
+    });
 });
