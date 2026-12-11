@@ -27,8 +27,11 @@ export function groupBy<Item>(
     groupByArguments: GroupByArgumentsType<Item> & { asMap: true },
 ): Map<unknown, Item[]> | undefined;
 export function groupBy<Item>(
-    groupByArguments: GroupByArgumentsType<Item>,
+    groupByArguments: GroupByArgumentsType<Item> & { asMap?: false },
 ): Record<string, Item[]> | undefined;
+export function groupBy<Item>(
+    groupByArguments: GroupByArgumentsType<Item>,
+): Map<unknown, Item[]> | Record<string, Item[]> | undefined;
 export function groupBy(
     groupByArguments: unknown,
 ): Map<unknown, unknown[]> | Record<string, unknown[]> | undefined;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import type { GroupByArgumentsType } from "./group-by.type.js";
 import { groupBy } from "./group-by.js";
 
@@ -151,5 +151,17 @@ describe("groupBy with a symbol key", () => {
 
         expect(Object.getPrototypeOf(groups)).toBeNull();
         expect(groups?.["constructor"]).toBeUndefined();
+    });
+
+    it("types a boolean asMap as either result shape", () => {
+        const asMap = Math.random() < 2;
+        const groups = groupBy({ array: [1, 2], by: (value) => value, asMap });
+        expectTypeOf(groups).toEqualTypeOf<
+            Map<unknown, number[]> | Record<string, number[]> | undefined
+        >();
+        expect(groups).toBeInstanceOf(Map);
+        expectTypeOf(
+            groupBy({ array: [1], by: (value) => value, asMap: false }),
+        ).toEqualTypeOf<Record<string, number[]> | undefined>();
     });
 });
