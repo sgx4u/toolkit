@@ -198,3 +198,33 @@ describe("findAsync without an arguments object", () => {
         );
     });
 });
+
+describe("findAsync when the predicate changes the array", () => {
+    it("returns the item the predicate tested, not a later replacement", async () => {
+        await expect(
+            findAsync({
+                array: [1, 2, 3],
+                concurrency: 1,
+                predicate: (item, index, array) => {
+                    if (index === 2) (array as unknown[])[0] = "X";
+                    return item === 1;
+                },
+            }),
+        ).resolves.toBe(1);
+    });
+
+    it("keeps a match when the array shrinks during the run", async () => {
+        await expect(
+            findAsync({
+                array: [1, 2, 3, 4],
+                predicate: async (_item, index, array) => {
+                    if (index === 3) {
+                        await Promise.resolve();
+                        (array as number[]).length = 1;
+                    }
+                    return index === 2;
+                },
+            }),
+        ).resolves.toBe(3);
+    });
+});

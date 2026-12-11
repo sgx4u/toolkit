@@ -186,3 +186,33 @@ describe("filterAsync without an arguments object", () => {
         );
     });
 });
+
+describe("filterAsync when the predicate changes the array", () => {
+    it("keeps the item the predicate tested, not a later replacement", async () => {
+        await expect(
+            filterAsync({
+                array: [1, 2, 3],
+                concurrency: 1,
+                predicate: (item, index, array) => {
+                    if (index === 2) (array as unknown[])[0] = "X";
+                    return item !== 2;
+                },
+            }),
+        ).resolves.toEqual([1, 3]);
+    });
+
+    it("keeps every match when the array shrinks during the run", async () => {
+        await expect(
+            filterAsync({
+                array: [1, 2, 3, 4],
+                predicate: async (_item, index, array) => {
+                    if (index === 3) {
+                        await Promise.resolve();
+                        (array as number[]).length = 1;
+                    }
+                    return true;
+                },
+            }),
+        ).resolves.toEqual([1, 2, 3, 4]);
+    });
+});

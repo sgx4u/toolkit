@@ -1,6 +1,10 @@
 import type { FilterAsyncArgumentsType } from "./filter-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
-import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
+import {
+    fulfilledValues,
+    prepareAsyncWork,
+    runInPool,
+} from "../utils/async-pool.util.js";
 
 /**
  * Keeps the items whose predicate returns a truthy value, in input order.
@@ -34,17 +38,18 @@ export async function filterAsync<Item>(
         throw work.signal.reason;
     }
 
+    // Each worker returns the item it tested, so an item the predicate
+    // replaces or removes later is never read back from the array.
+    const { predicate } = filterAsyncArguments;
     const outcomes = await runInPool({
         items,
         work,
-        worker: filterAsyncArguments.predicate,
+        worker: async (item: Item, index: number, array: readonly Item[]) =>
+            (await predicate(item, index, array)) ? { item } : undefined,
     });
     const kept: Item[] = [];
-    for (let index = 0; index < items.length; index += 1) {
-        const outcome = outcomes[index];
-        if (outcome?.status === "fulfilled" && outcome.value) {
-            kept.push(items[index] as Item);
-        }
+    for (const match of fulfilledValues(outcomes)) {
+        if (match) kept.push(match.item);
     }
 
     return kept;

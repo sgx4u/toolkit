@@ -190,3 +190,33 @@ describe("someAsync without an arguments object", () => {
         );
     });
 });
+
+describe("someAsync when the predicate changes the array", () => {
+    it("uses the verdict on the item the predicate tested", async () => {
+        await expect(
+            someAsync({
+                array: [1, 2, 3],
+                concurrency: 1,
+                predicate: (item, index, array) => {
+                    if (index === 2) (array as unknown[])[0] = "X";
+                    return item === 1;
+                },
+            }),
+        ).resolves.toBe(true);
+    });
+
+    it("keeps a match when the array shrinks during the run", async () => {
+        await expect(
+            someAsync({
+                array: [1, 2, 3, 4],
+                predicate: async (_item, index, array) => {
+                    if (index === 3) {
+                        await Promise.resolve();
+                        (array as number[]).length = 1;
+                    }
+                    return index === 2;
+                },
+            }),
+        ).resolves.toBe(true);
+    });
+});
