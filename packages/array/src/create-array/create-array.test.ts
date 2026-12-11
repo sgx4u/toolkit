@@ -301,4 +301,11 @@ describe("createArray config", () => {
         const patch = arrays.diffArraySequence({ first, second });
         expect(arrays.applyArrayPatch({ array: first, patch })).toEqual(second);
     });
+
+    it("keeps rejecting a bare array in the bound removeItems", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => left === right,
+        });
+        expect(() => arrays.removeItems([1] as never)).toThrow(TypeError);
+    });
 });

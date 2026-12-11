@@ -218,4 +218,12 @@ describe("removeItems with a custom equals", () => {
             }),
         ).toEqual([2]);
     });
+
+    it("asks for the arguments object when given a bare array", () => {
+        expect(() => removeItems([1, 2] as never)).toThrow(
+            new TypeError(
+                'removeItems: expected "arguments" to be an arguments object such as { array, values }, not a bare array, but received an array of length 2.',
+            ),
+        );
+    });
 });

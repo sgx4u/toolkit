@@ -5,6 +5,7 @@ import { typeError } from "../utils/errors.util.js";
 import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
 import {
+    assertNotBareArray,
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
@@ -17,13 +18,19 @@ import {
  * present predicate that is not a function, a present `values` that is not
  * an array, and a present `equals` that is not a function throw before the
  * source array is read. `NaN` matches `NaN` under the default comparison.
+ * A bare array throws, because `predicate` or `values` is always needed.
  *
  * @returns The kept items, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When neither `predicate` nor `values` is given, even when `array` is not an array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
+ * @throws {@link TypeError} When the argument is a bare array, when neither `predicate` nor `values` is given, even when `array` is not an array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
  */
 export function removeItems<Item>(
     removeItemsArguments: RemoveItemsArgumentsType<Item>,
 ): Item[] | undefined {
+    assertNotBareArray({
+        functionName: "removeItems",
+        input: removeItemsArguments,
+        fieldName: "values",
+    });
     const resolved =
         readArgumentRecord<RemoveItemsArgumentsType<Item>>(
             removeItemsArguments,

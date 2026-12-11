@@ -40,7 +40,7 @@ const sizeLimitConfig = [
         name: "binItems",
         path: "dist/index.js",
         import: "{ binItems }",
-        limit: "1.5 kB",
+        limit: "1.6 kB",
     },
     {
         name: "root",

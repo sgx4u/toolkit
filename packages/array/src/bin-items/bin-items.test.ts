@@ -59,12 +59,12 @@ describe("binItems", () => {
 });
 
 describe("binItems validation and edge cases", () => {
-    it.each([
-        { scenario: "null arguments", input: null },
-        { scenario: "a bare array instead of an arguments object", input: [1] },
-    ])("returns undefined for $scenario", ({ input }) => {
-        expect(binItems(input as never)).toBeUndefined();
-    });
+    it.each([{ scenario: "null arguments", input: null }])(
+        "returns undefined for $scenario",
+        ({ input }) => {
+            expect(binItems(input as never)).toBeUndefined();
+        },
+    );
 
     it("reads the numbers to bin through the by iteratee", () => {
         const bins = binItems({
@@ -270,5 +270,13 @@ describe("binItems validation and edge cases", () => {
         expect(
             binItems({ array: [999_999.662, 999_999.67], binWidth: 0.002 }),
         ).toHaveLength(4);
+    });
+
+    it("asks for the arguments object when given a bare array", () => {
+        expect(() => binItems([1, 2] as never)).toThrow(
+            new TypeError(
+                'binItems: expected "arguments" to be an arguments object such as { array, binCount }, not a bare array, but received an array of length 2.',
+            ),
+        );
     });
 });

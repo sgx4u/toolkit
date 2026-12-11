@@ -9,6 +9,7 @@ import {
 import type { NumericSampleType } from "../utils/numbers.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
+    assertNotBareArray,
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
@@ -30,10 +31,11 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  * where the next one starts.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
- * or whose `array` is not an array, returns `undefined`.
+ * or whose `array` is not an array, returns `undefined`, but a bare array
+ * throws, because `binCount` or `binWidth` is always needed.
  *
  * @returns The bins, or `undefined` when there is nothing to bin.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
+ * @throws {@link TypeError} When the argument is a bare array, when `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
  * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when `binCount` is not a positive integer or `binWidth` is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
  */
 export function binItems<Item>(
@@ -45,6 +47,11 @@ export function binItems(
 export function binItems(
     input: unknown,
 ): HistogramBinType<unknown>[] | undefined {
+    assertNotBareArray({
+        functionName: "binItems",
+        input,
+        fieldName: "binCount",
+    });
     const binItemsArguments =
         readArgumentRecord<BinItemsArgumentsType<unknown>>(input);
     if (binItemsArguments === undefined) return undefined;
