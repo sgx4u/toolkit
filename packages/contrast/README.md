@@ -70,7 +70,7 @@ getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
 
 Whitespace means the five CSS whitespace characters. A string with U+00A0 or another Unicode space is not a color. Anything else returns `undefined`, including `currentcolor`, system colors, `hwb()`, `lab()`, `lch()`, `oklch()`, and `color()`. The keyword `none` is not accepted.
 
-A component outside the sRGB range is clamped to the color CSS displays. Hue wraps. In comma syntax, the three `rgb()` channels must all be numbers or all be percentages. Space syntax may mix them. Legacy `hsl()` requires percentages for saturation and lightness. Space syntax also accepts a number on the same 0 to 100 scale, so `50` and `50%` match.
+A decimal point in a number must be followed by a digit, so `5.` and `5.e1` are not colors. A component outside the sRGB range is clamped to the color CSS displays. Hue wraps. In comma syntax, the three `rgb()` channels must all be numbers or all be percentages. Space syntax may mix them. Legacy `hsl()` requires percentages for saturation and lightness. Space syntax also accepts a number on the same 0 to 100 scale, so `50` and `50%` match.
 
 <br />
 

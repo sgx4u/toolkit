@@ -356,12 +356,6 @@ describe("parseColor", () => {
             blue: 0,
             alpha: 1,
         });
-        expect(parseColor("rgb(255., 0, 0)")).toEqual({
-            red: 255,
-            green: 0,
-            blue: 0,
-            alpha: 1,
-        });
         expect(parseColor("rgb(2.55e2, 0, 0)")).toEqual({
             red: 255,
             green: 0,
@@ -436,6 +430,62 @@ describe("parseColor", () => {
         expect(parseColor("rgb(1e309, 0, 0)")).toBeUndefined();
         expect(parseColor("rgb(255, 0, 0, 0.5, 1)")).toBeUndefined();
         expect(parseColor("rgba(255 0 0, 0.5)")).toBeUndefined();
+    });
+
+    it("rejects a decimal point that is not followed by a digit", () => {
+        expect(parseColor("rgb(5., 0, 0)")).toBeUndefined();
+        expect(parseColor("rgb(255., 0, 0)")).toBeUndefined();
+        expect(parseColor("rgb(+5., 0, 0)")).toBeUndefined();
+        expect(parseColor("rgb(5.e1, 0, 0)")).toBeUndefined();
+        expect(parseColor("rgb(255 0 0 / 50.%)")).toBeUndefined();
+        expect(parseColor("rgb(0 0 0 / 5.)")).toBeUndefined();
+        expect(parseColor("hsl(255., 100%, 50%)")).toBeUndefined();
+        expect(parseColor("hsl(1.turn, 100%, 50%)")).toBeUndefined();
+        expect(parseColor("hsl(1.deg, 100%, 50%)")).toBeUndefined();
+        expect(parseColor("hsl(120, 100.%, 50%)")).toBeUndefined();
+
+        expect(parseColor("rgb(5.0, 0, 0)")).toEqual({
+            red: 5,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
+        expect(parseColor("rgb(5e1, 0, 0)")).toEqual({
+            red: 50,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
+        expect(parseColor("rgb(5.0e1, 0, 0)")).toEqual({
+            red: 50,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
+        expect(parseColor("rgb(.5, 0, 0)")).toEqual({
+            red: 0.5,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
+        expect(parseColor("rgb(255 0 0 / 50%)")).toEqual({
+            red: 255,
+            green: 0,
+            blue: 0,
+            alpha: 0.5,
+        });
+        expect(parseColor("hsl(1turn, 100%, 50%)")).toEqual({
+            red: 255,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
+        expect(parseColor("hsl(1.0turn, 100%, 50%)")).toEqual({
+            red: 255,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
     });
 
     it("parses hsl and hsla, wrapping the hue", () => {
@@ -534,9 +584,6 @@ describe("parseColor", () => {
         );
         expect(parseColor("hsl(.5, 100%, 50%)")).toEqual(
             parseColor("hsl(0.5, 100%, 50%)"),
-        );
-        expect(parseColor("hsl(255., 100%, 50%)")).toEqual(
-            parseColor("hsl(255, 100%, 50%)"),
         );
         expect(parseColor("hsl(2.55e2, 100%, 50%)")).toEqual(
             parseColor("hsl(255, 100%, 50%)"),
