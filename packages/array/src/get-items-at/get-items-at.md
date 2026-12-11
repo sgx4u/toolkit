@@ -27,7 +27,7 @@ function getItemsAt<Item>(
 
 ### `indexes`
 
-- **Type:** `readonly unknown[]`
+- **Type:** `readonly number[]`
 - **Required:** yes
 - **Default:**
 - **Meaning:** Positions to read. Must be an array. Bad entries are skipped.
