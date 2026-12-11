@@ -84,7 +84,67 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-None are recorded for this package alone. The decisions that govern it are repo-wide and live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The three below are this package's own. Each comes from the Owner's answers in the array review chat of 2026-12-11, where the Owner let the reviewing agent choose the option for two of them. Retracting any of them is the Owner's call.
+
+<h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that helpers pass the two items to `equals` in different orders: "this should not happen, we should align the behavior throughout the package."
+
+**Context.** Most functions passed the item from the earlier input as `left`, but seven passed it the other way round: `getDifference`, `getIntersection`, `isDisjoint`, `isSubset`, `withoutValues`, `isPermutationOf` and `diffArrays`. An `equals` that is not symmetric gave answers that depended on the helper.
+
+**Decision.** `left` is always the item from the earlier input: `array` or `first` before `item`, `value`, `values`, `of`, `other`, `others` or `second`, an earlier array in `arrays` before a later one, and within one array the item at the lower index.
+
+**Options.**
+
+- **One rule for every function** — chosen.
+- **Leave the order unspecified** — rejected by the Owner.
+
+**Consequences.**
+
+- The seven functions were changed, and a contract test runs all 26 functions that take `equals` and checks the order of every call.
+- `EqualsType` and the README state the rule.
+
+<h3 id="d-002">⚖️ array/D-002 · Sorted search takes the ordering options that sorting takes</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the finding that sorted search assumes nulls last and ignores the bound `sensitivity`: "Choose the option that you think is best." The reviewing agent chose the option below.
+
+**Context.** `binarySearch`, `getSortedInsertIndex`, `getSortedLastInsertIndex`, `insertSorted` and `mergeSorted` assumed an ascending array with nullish keys last and the default sensitivity. A `createArray` instance with `nulls` or `sensitivity` sorted one way and searched another.
+
+**Decision.** The five functions take `direction`, `nulls` and `sensitivity`, with the same defaults and errors as `sortBy`, and `createArray` binds `nulls` and `sensitivity` into them as it does for the sorts.
+
+**Options.**
+
+- **The same options as sorting** — chosen. Any array `sortBy` returns can be searched.
+- **Keep the fixed assumption and document it** — rejected: the bound toolkit would still disagree with itself.
+
+**Consequences.**
+
+- The five functions share one `sortDefaultsFrom` with the sorts.
+
+<h3 id="d-003">⚖️ array/D-003 · Statistics keep their own arithmetic and share `@sgx4u/number`'s defaults</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-11, by the Owner in the array review chat
+
+**Source.** The Owner wrote, of the overlap between this package's statistics and `@sgx4u/number`, whose `getVariance` default differs: "Choose the option that you think is best." The reviewing agent chose the option below.
+
+**Context.** Both packages export `getVariance` and `getStandardDeviation`. `@sgx4u/number` divided by `n - 1` by default and this package by `n`. `@sgx4u/number` rounds once from an exact sum, which was measured about ten times slower on a million values, and its functions take bare numbers where this package takes items with `by`.
+
+**Decision.** This package does not depend on `@sgx4u/number` for its statistics. It keeps fast floating-point arithmetic over items, and a name both packages export gives the same answer by default: `getVariance` and `getStandardDeviation` default to the sample variance. The README points to `@sgx4u/number` for correctly rounded results.
+
+**Options.**
+
+- **Own arithmetic, shared defaults** — chosen.
+- **Compute through `@sgx4u/number`** — rejected for the slowdown, about ten times on large arrays.
+- **Keep the defaults apart** — rejected: one name should give one answer across the toolkit.
+
+**Consequences.**
+
+- `sample` now defaults to `true` here; `sample: false` gives the population variance.
+- The mean stays finite when the running sum overflows, the one accuracy gap the comparison found.
 
 <br />
 
