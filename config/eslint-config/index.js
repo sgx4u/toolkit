@@ -46,8 +46,8 @@ const edgeStubModuleNames = [
  * Returns a flat ESLint config for the repository root.
  *
  * Use this as the default export of the repository `eslint.config.js`.
- * Uses the Node runtime, then adds `packages` to the ignore list so each
- * package lints itself. `options.rootDir` is normalized and copied to
+ * Uses the Node runtime, then adds `packages` and `config` to the ignore
+ * list so each library and each preset lints itself. `options.rootDir` is normalized and copied to
  * `parserOptions.tsconfigRootDir` the same way as `definePackageConfig`.
  * Does not modify `options`.
  *
@@ -73,7 +73,7 @@ export function defineRootConfig(options) {
             return config;
         return {
             ...config,
-            ignores: [...(config.ignores ?? []), "packages/**"],
+            ignores: [...(config.ignores ?? []), "packages/**", "config/**"],
         };
     });
 }
@@ -106,7 +106,7 @@ const packageRuntimes = ["universal", "edge", "node"];
  * `languageOptions`, including the object that sets the TypeScript parser,
  * and on a final object with no `files` filter. Does not modify `options`.
  * Ignores `dist`, `coverage`, and `node_modules`. Does not ignore
- * `packages`.
+ * `packages` or `config`.
  *
  * Files under `src` use the import bans for `options.runtime`. Other
  * `js`, `mjs`, `cjs`, and `ts` files, plus `scripts` and `turbo`, use the

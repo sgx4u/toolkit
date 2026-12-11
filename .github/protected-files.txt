@@ -9,7 +9,7 @@
 #   path/to/file     that exact file, from the repository root
 #   folder/**        that folder and everything under it
 #   packages/*/file  * matches one path segment, so packages/array/file
-#                    matches but packages/config/eslint-config/file does not
+#                    matches but packages/array/src/file does not
 # Blank lines and lines that start with # are ignored.
 
 [exempt-authors]
@@ -54,7 +54,7 @@ LICENSE
 SECURITY.md
 
 # Shared config presets
-packages/config/**
+config/**
 
 # Build and setup files of every package
 packages/*/package.json

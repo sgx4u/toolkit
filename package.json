@@ -40,11 +40,6 @@
         "typescript": "catalog:"
     },
     "prettier": "@sgx4u/prettier-config",
-    "sherif": {
-        "ignoreRule": [
-            "non-existant-packages"
-        ]
-    },
     "lint-staged": {
         "*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml,css}": "prettier --write",
         "*.{js,mjs,cjs,ts,tsx}": "eslint --fix --max-warnings 0 --no-warn-ignored"

@@ -19,7 +19,7 @@ type RuntimeName = "universal" | "edge" | "node";
  * Answers collected from the prompts, before derived fields are added.
  *
  * A config preset forces `runtimeName` to `"node"` and sets
- * `packageDirectory` to `packages/config/<name>`. A regular package sets
+ * `packageDirectory` to `config/<name>`. A regular package sets
  * `packageDirectory` to `packages/<name>` and keeps the chosen runtime.
  */
 interface PackagePromptAnswers {
@@ -137,7 +137,7 @@ function preparePackageAnswers(value: unknown): PackageAnswers {
     }
     if (candidate.packageKind === "config") {
         candidate.runtimeName = "node";
-        candidate.packageDirectory = `packages/config/${candidate.packageName}`;
+        candidate.packageDirectory = `config/${candidate.packageName}`;
     } else if (candidate.packageKind === "regular") {
         candidate.packageDirectory = `packages/${candidate.packageName}`;
     }
@@ -176,7 +176,7 @@ function repositoryRoot(): string {
 /**
  * Registers the `package` generator on the Plop instance Turbo provides.
  *
- * A config preset is written under `packages/config/<name>`, forced to the
+ * A config preset is written under `config/<name>`, forced to the
  * Node runtime, and left private with no changeset. A regular package is
  * written under `packages/<name>`. Writing `.changeset/<name>-initial.md`
  * is paused until the first public release; the write stays in this file
@@ -195,7 +195,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
 
     plop.setGenerator("package", {
         description:
-            "Create an @sgx4u package under packages/ or private tooling under packages/config",
+            "Create an @sgx4u package under packages/ or private tooling under config/",
         prompts: [
             {
                 type: "input",
@@ -209,7 +209,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                 message: "Package kind",
                 choices: [
                     {
-                        name: "Config package (packages/config/<name>, private, not published)",
+                        name: "Config package (config/<name>, private, not published)",
                         value: "config",
                     },
                     {

@@ -114,9 +114,8 @@ test("the repository versions can be read without publishing", () => {
 /**
  * Publishable library names, discovered without `readPackageVersions`.
  *
- * The glob stays one directory deep, so nested presets under
- * `packages/config` are not included, and a direct child named `config` is
- * skipped as well. A manifest that is not a regular file, a package with
+ * The glob stays one directory deep under `packages/`, so the presets
+ * under `config/` are not included. A manifest that is not a regular file, a package with
  * `private: true`, and a manifest whose `name` is not a string are skipped.
  * Those filters match the publish script. The directory walk does not, so
  * this expected set still fails when that reader drifts.
@@ -131,10 +130,6 @@ function libraryNamesFromManifests(rootDirectory) {
     for (const relativeManifestPath of globSync("packages/*/package.json", {
         cwd: rootDirectory,
     })) {
-        if (path.basename(path.dirname(relativeManifestPath)) === "config") {
-            continue;
-        }
-
         const manifestPath = path.join(rootDirectory, relativeManifestPath);
         if (!statSync(manifestPath).isFile()) {
             continue;

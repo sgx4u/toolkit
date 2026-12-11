@@ -145,9 +145,10 @@ jobs:
     # newer, so this job installs and builds on Node.js 24 and then runs the
     # tests of the built packages on Node.js 22.12.0, the oldest version that
     # published packages declare (node >=22.12). Only vitest runs on 22.12.0,
-    # so the workspace engineStrict setting never sees that version. The
-    # packages under packages/config are workspace tooling and are not
-    # published, so they are skipped. The newer 22.x test is test-node-22.
+    # so the workspace engineStrict setting never sees that version. Only the
+    # libraries under packages/ run here; the presets under config/ are
+    # workspace tooling and are not published. The newer 22.x test is
+    # test-node-22.
     test-node-22-12:
         name: test-node-22-12
         runs-on: ubuntu-latest
@@ -181,9 +182,6 @@ jobs:
                   test "$(node --version)" = "v22.12.0"
                   failed=0
                   for package_directory in packages/*/; do
-                    if [ "${package_directory}" = "packages/config/" ]; then
-                      continue
-                    fi
                     echo "::group::${package_directory}"
                     (cd "${package_directory}" && ./node_modules/.bin/vitest run) || failed=1
                     echo "::endgroup::"
@@ -300,11 +298,11 @@ jobs:
             - name: Build packages
               run: pnpm exec turbo run build
 
-            # Library directories only. packages/config is workspace tooling.
+            # Library directories only. The presets under config/ are workspace tooling.
             # An empty list is a successful preview: there is nothing to publish.
             - name: Publish preview packages
               run: |
-                  mapfile -t package_directories < <(find packages -mindepth 1 -maxdepth 1 -type d ! -name config | sort)
+                  mapfile -t package_directories < <(find packages -mindepth 1 -maxdepth 1 -type d | sort)
                   if [ "${#package_directories[@]}" -eq 0 ]; then
                     echo "No library packages to preview."
                     exit 0

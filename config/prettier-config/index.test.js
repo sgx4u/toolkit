@@ -31,7 +31,7 @@ test("every option except tabWidth equals the Prettier default", async () => {
 
 test("tabWidth is the indent size in .editorconfig", () => {
     const editorconfig = readFileSync(
-        new URL("../../../.editorconfig", import.meta.url),
+        new URL("../../.editorconfig", import.meta.url),
         "utf8",
     );
     const globalSection = editorconfig.split(/^\[\*\.md\]/m)[0] ?? "";

@@ -3,8 +3,8 @@
  * the review cap.
  *
  * The release workflow and `pnpm check` run `node scripts/check-pack.mjs`
- * after the packages are built. Private packages and `packages/config` are
- * skipped. The preview is `pnpm pack --dry-run`, so nothing is uploaded.
+ * after the packages are built. Private packages and the presets under
+ * `config` are skipped. The preview is `pnpm pack --dry-run`, so nothing is uploaded.
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -70,9 +70,9 @@ function listPackageDirectories(repositoryDirectory, includePackage) {
                 }
                 continue;
             }
-            // Descend through `packages/` and `packages/config/`, then stop.
+            // Descend one level, into `packages/` and `config/`, then stop.
             // A folder inside a package is not another package.
-            if (depth < 3) {
+            if (depth < 1) {
                 walk(absolutePath, depth + 1);
             }
         }
@@ -100,14 +100,14 @@ function isPublishablePackage(
         .relative(repositoryDirectory, absolutePath)
         .split(path.sep)
         .join("/");
-    return !relativePath.startsWith("packages/config/");
+    return !relativePath.startsWith("config/");
 }
 
 /**
  * Absolute directories of packages npm will publish.
  *
  * Use this before a pack preview. The workspace root is not included.
- * `"private": true` and anything under `packages/config/` are workspace
+ * `"private": true` and anything under `config/` are workspace
  * tooling and are omitted. The walk stops at package depth so a nested
  * folder inside a library is not treated as another package.
  *

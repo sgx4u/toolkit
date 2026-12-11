@@ -11,7 +11,7 @@ graph: []
 branch: null
 pr: null
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -47,7 +47,7 @@ Tick each box only when a test or check proves it.
 
 - [ ] Each package passes its own `lint`, `typecheck` and `test` scripts where it has them, and the root checks that use it still pass.
 - [ ] Each README and `FUNCTIONS.md` matches the exports and options in the code.
-- [ ] No package in `packages/config/` is published: `private` is `true` in each `package.json`.
+- [ ] No package in `config/` is published: `private` is `true` in each `package.json`.
 - [ ] The shared test helper from [verification/T-003](../verification/T-003-behaviour-checks.md) has tests and a `FUNCTIONS.md` row.
 - [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
 

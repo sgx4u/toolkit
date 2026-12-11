@@ -9,7 +9,7 @@
 #   production would publish prereleases as latest.
 # develop does not publish. It is the stable integration branch and is promoted to production.
 # release/** publishes older majors with dist-tag previous.
-# Only libraries under packages/<name> are published. Presets under packages/config are not.
+# Only libraries under packages/<name> are published. Presets under config/<name> are not.
 # Do not rename this file: trusted publishers are bound to release.yml.
 # This workflow stays separate from ci.yml. Pull requests must not receive
 # id-token: write or the release environment, and a publish must not be
@@ -131,7 +131,7 @@ jobs:
             # develop is not a trigger. It does not publish.
             # No NPM_TOKEN and no registry-url: setup-node writes an empty auth token
             # when registry-url is set, and that token skips trusted publishing.
-            # Libraries under packages/<name> are published. Presets under packages/config are not.
+            # Libraries under packages/<name> are published. Presets under config/<name> are not.
             # Zero libraries is a successful run: the script logs and exits 0.
             - name: Publish to npm
               uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2

@@ -1,9 +1,9 @@
 ---
 id: verification
 type: module
-code: [scripts/, packages/config/vitest-config/]
+code: [scripts/, config/vitest-config/]
 graph: [dir:scripts]
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -119,7 +119,7 @@ scripts/verify-package.mjs               T-001   runs the checks and prints a re
 scripts/check-package-rules.mjs          T-002   layout, names, interface, exports against docs rows
 scripts/verify-baseline.json             T-002   the known gaps per package; a verify task empties its own
 scripts/browser-smoke.mjs                T-003   loads each built entry in headless Chrome
-packages/config/vitest-config/src/…      T-003   shared helpers: options contract, fuzz runs
+config/vitest-config/src/…      T-003   shared helpers: options contract, fuzz runs
 package.json                             T-001   the verify:package script
 ```
 
@@ -128,7 +128,7 @@ package.json                             T-001   the verify:package script
 <h2 id="rules">📏 Rules</h2>
 
 - Tests and scripts only. A task in this module changes no package's runtime code or public API.
-- `scripts/**`, the root `package.json` and `packages/config/**` are protected paths. The author `sgx4u` is exempt from the check, so the pull request names each protected file it changes and the Owner reads those diffs.
+- `scripts/**`, the root `package.json` and `config/**` are protected paths. The author `sgx4u` is exempt from the check, so the pull request names each protected file it changes and the Owner reads those diffs.
 - Scripts are written for Windows and Linux: start other commands through `scripts/pnpm-process.mjs`, not a Unix shell.
 - A new rule lands with a baseline, never with a red build for the code that already exists.
 - Invariants that apply here: I-12, I-13 → [product](../../product.md#invariants).
@@ -221,7 +221,7 @@ Repo-wide in effect, kept here because they define what verified means. Each is 
 <h2 id="open-questions">❓ Open questions</h2>
 
 - 🟠 **Q-001 — Should the layout and top-down order of a package's files be checked by a script?** Raised by `verification/T-002` on 2026-12-10. Default applied: Layout and barrel are checked; top-down order stays a reviewer's read, because a script for it would be a new tool.
-- 🟠 **Q-002 — Where does the shared test helper for "options reject arrays" live?** Raised by `verification/T-003` on 2026-12-10. Default applied: In `packages/config/vitest-config`, which already ships test helpers to every package, and not in `internal`, whose code is inlined into published packages.
+- 🟠 **Q-002 — Where does the shared test helper for "options reject arrays" live?** Raised by `verification/T-003` on 2026-12-10. Default applied: In `config/vitest-config`, which already ships test helpers to every package, and not in `internal`, whose code is inlined into published packages.
 - 🟠 **Q-003 — May a verify task rename public names (D-001) and change `interface` to `type` (D-002) while nothing has been published?** Raised by `verification/T-002` on 2026-12-10. Default applied: Yes, as ordinary pull requests that say so in their description. The Owner sees each one.
 - 🟠 **Q-004 — Does the browser smoke run in CI, or only on a laptop?** Raised by `verification/T-003` on 2026-12-10. Default applied: Laptop only. The script skips with a message when no Chrome is found. Adding a CI job touches `.github/workflows/ci.yml`, a protected file, so it waits for the Owner.
 - 🟠 **Q-005 — Should `verification` or `codemap` be the first module the next-task rule searches?** Raised by `verification/T-001` on 2026-12-10. Default applied: `codemap` stays first in [Modules](../../README.md#modules). When the Owner names the module `verification`, the rule searches only that one.
