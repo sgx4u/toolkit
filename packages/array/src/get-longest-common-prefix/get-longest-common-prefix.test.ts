@@ -69,3 +69,11 @@ describe("getLongestCommonPrefix with a shorter first array", () => {
         ).toEqual([1, 2]);
     });
 });
+
+describe("getLongestCommonPrefix option order", () => {
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            getLongestCommonPrefix({ first: 5, second: 5, equals: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});

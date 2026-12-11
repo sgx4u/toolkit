@@ -108,3 +108,22 @@ describe("diffArraysByKey with a missing arguments object", () => {
         expect(diffArraysByKey(input as never)).toBeUndefined();
     });
 });
+
+describe("diffArraysByKey option order", () => {
+    it("throws for an invalid key before the arrays are checked", () => {
+        expect(() =>
+            diffArraysByKey({ first: 5, second: 5, key: {} } as never),
+        ).toThrow(TypeError);
+    });
+
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            diffArraysByKey({
+                first: 5,
+                second: 5,
+                key: "id",
+                equals: 5,
+            } as never),
+        ).toThrow(TypeError);
+    });
+});

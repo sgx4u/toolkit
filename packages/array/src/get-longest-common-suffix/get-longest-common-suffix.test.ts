@@ -61,3 +61,11 @@ describe("getLongestCommonSuffix with a missing arguments object", () => {
         expect(getLongestCommonSuffix(input as never)).toBeUndefined();
     });
 });
+
+describe("getLongestCommonSuffix option order", () => {
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            getLongestCommonSuffix({ first: 5, second: 5, equals: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});

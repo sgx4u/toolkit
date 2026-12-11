@@ -35,15 +35,12 @@ export function diffArrays(
         readArgumentRecord<DiffArraysArgumentsType<unknown>>(input);
     if (diffArraysArguments === undefined) return undefined;
 
+    const equals = resolveEquals(diffArraysArguments.equals, "diffArrays");
     const first = readArray(diffArraysArguments.first);
     const second = readArray(diffArraysArguments.second);
     if (first === undefined || second === undefined) return undefined;
 
-    return multisetDiff({
-        first,
-        second,
-        equals: resolveEquals(diffArraysArguments.equals, "diffArrays"),
-    });
+    return multisetDiff({ first, second, equals });
 }
 
 /**

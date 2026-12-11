@@ -181,3 +181,11 @@ describe("diffArraySequence shared prefix", () => {
         expect(applyArrayPatch({ array: first, patch })).toEqual(second);
     });
 });
+
+describe("diffArraySequence option order", () => {
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            diffArraySequence({ first: 5, second: 5, equals: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});
