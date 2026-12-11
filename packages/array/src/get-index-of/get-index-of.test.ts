@@ -67,6 +67,13 @@ describe("getIndexOf", () => {
         expect(
             getIndexOf({ array, value: 1, fromIndex: Number.NaN }),
         ).toBeUndefined();
+        expect(
+            getIndexOf({
+                array,
+                value: 1,
+                fromIndex: "1" as unknown as number,
+            }),
+        ).toBeUndefined();
     });
 
     it("resolves a fromIndex of -0 to +0", () => {

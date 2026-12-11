@@ -55,6 +55,13 @@ describe("getLastIndexOf", () => {
         expect(
             getLastIndexOf({ array, value: 1, fromIndex: Number.NaN }),
         ).toBeUndefined();
+        expect(
+            getLastIndexOf({
+                array,
+                value: 1,
+                fromIndex: "1" as unknown as number,
+            }),
+        ).toBeUndefined();
     });
 
     it("resolves a fromIndex of -0 to +0", () => {
