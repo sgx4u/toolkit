@@ -77,7 +77,7 @@ binItems({ array: [5, 5], binCount: 2 });
 
 ## Edge cases
 
-When the span is 0 and `binCount` is set, the width is 1, so every value falls in the first bin and the extra bins follow. When `binWidth` is set, the number of bins is 1 when the span is 0 and otherwise `Math.ceil(span / binWidth)`, except that a ratio within a rounding error of a whole number, such as `0.30000000000000004 / 0.1`, counts as that whole number. Each bin ends exactly where the next one starts. A `binWidth` histogram may extend the last bin past `end` so every bin has that width; values greater than `end` are still excluded.
+When the span is 0 and `binCount` is set, the width is 1, so every value falls in the first bin and the extra bins follow. When `binWidth` is set, the number of bins is 1 when the span is 0 and otherwise `Math.ceil(span / binWidth)`, except that a ratio within a rounding error of a whole number, such as `0.30000000000000004 / 0.1`, counts as that whole number. Each bin ends exactly where the next one starts, every edge is a finite number even for bounds near the largest number, and a value goes in the bin whose edges hold it. A `binWidth` histogram may extend the last bin past `end` so every bin has that width; values greater than `end` are still excluded.
 
 `start` defaults to the minimum value and `end` defaults to the maximum. Every bin except the last is half-open: `start <= value < end`. The last bin is closed on the right. Values outside `[start, end]` are excluded.
 

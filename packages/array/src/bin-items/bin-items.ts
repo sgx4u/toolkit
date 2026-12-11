@@ -2,7 +2,10 @@ import type { BinItemsArgumentsType } from "./bin-items.type.js";
 import type { HistogramBinType } from "../types/aggregate.type.js";
 import { rangeError, typeError } from "../utils/errors.util.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
-import { assertPositiveInteger } from "../utils/number.util.js";
+import {
+    assertFiniteNumber,
+    assertPositiveInteger,
+} from "../utils/number.util.js";
 import type { NumericSampleType } from "../utils/numbers.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
@@ -180,25 +183,8 @@ function readOptionalBound({
     value: unknown;
 }): number | undefined {
     if (value === undefined) return undefined;
-    if (typeof value !== "number") {
-        throw typeError({
-            functionName: "binItems",
-            name,
-            requirement: "a finite number",
-            received: value,
-        });
-    }
 
-    if (!Number.isFinite(value)) {
-        throw rangeError({
-            functionName: "binItems",
-            name,
-            requirement: "a finite number",
-            received: value,
-        });
-    }
-
-    return value;
+    return assertFiniteNumber({ functionName: "binItems", name, value });
 }
 
 /**
@@ -221,7 +207,7 @@ function buildBins({
     requestedWidth: number | undefined;
 }): HistogramBinType<unknown>[] {
     const span = end - start;
-    const planned = planBins({
+    const bins = planBins({
         start,
         end,
         span,
@@ -229,30 +215,22 @@ function buildBins({
         requestedWidth,
     });
     for (const sample of samples) {
-        const index = indexForValue({
-            value: sample.value,
-            start,
-            end,
-            width: planned.width,
-            binCount: planned.bins.length,
-            bins: planned.bins,
-        });
-        if (index === undefined) {
-            continue;
-        }
+        if (sample.value < start || sample.value > end) continue;
 
-        const bin = planned.bins[index] as HistogramBinType<unknown>;
+        const bin = bins[
+            indexForValue({ value: sample.value, bins })
+        ] as HistogramBinType<unknown>;
         bin.items.push(sample.item);
         bin.count += 1;
     }
 
-    return planned.bins;
+    return bins;
 }
 
 /**
  * @param requestedCount - `binCount` when set.
  * @param requestedWidth - `binWidth` when set.
- * @returns The empty bins and the width used to place values.
+ * @returns The empty bins.
  */
 function planBins({
     start,
@@ -266,7 +244,7 @@ function planBins({
     span: number;
     requestedCount: number | undefined;
     requestedWidth: number | undefined;
-}): { bins: HistogramBinType<unknown>[]; width: number } {
+}): HistogramBinType<unknown>[] {
     let binCount: number;
     let width: number;
     let extendLast: boolean;
@@ -308,50 +286,49 @@ function planBins({
     let binStart = start;
     for (let index = 1; index <= binCount; index += 1) {
         let binEnd = start + index * width;
+        // Near the largest number `index * width` overflows; an inner edge
+        // is still finite at half scale, and the last edge stops at `end`.
+        if (!Number.isFinite(binEnd)) {
+            binEnd =
+                index === binCount
+                    ? end
+                    : (start / 2 + index * (width / 2)) * 2;
+        }
         if (index === binCount && !(extendLast && binEnd > end)) binEnd = end;
 
         bins.push({ start: binStart, end: binEnd, count: 0, items: [] });
         binStart = binEnd;
     }
 
-    return { bins, width };
+    return bins;
 }
 
 /**
- * @returns The bin index, or `undefined` when `value` is outside the range.
+ * Finds the bin by its stored edges, so a value is placed exactly by the
+ * edges the caller sees. Dividing by the width instead can round a value
+ * across an edge, overflows near the largest number, and fails when the
+ * width of a tiny span rounds to 0.
+ *
+ * @param value - A value inside the first bin's start and the last bin's end.
+ * @returns The index of the last bin that starts at or before `value`.
  */
 function indexForValue({
     value,
-    start,
-    end,
-    width,
-    binCount,
     bins,
 }: {
     value: number;
-    start: number;
-    end: number;
-    width: number;
-    binCount: number;
     bins: readonly HistogramBinType<unknown>[];
-}): number | undefined {
-    if (value < start || value > end) return undefined;
+}): number {
+    let low = 0;
+    let high = bins.length - 1;
+    while (low < high) {
+        const middle = Math.ceil((low + high) / 2);
+        if ((bins[middle] as HistogramBinType<unknown>).start <= value) {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
 
-    // Near the largest number, `value - start` or the width can overflow;
-    // halving every term first keeps the ratio finite.
-    const offset = (value - start) / width;
-    const ratio = Number.isFinite(offset)
-        ? offset
-        : (value / 2 - start / 2) /
-          (end / (2 * binCount) - start / (2 * binCount));
-    const index = Math.min(Math.floor(ratio), binCount - 1);
-
-    // The division can round one bin across an edge, so settle on the
-    // stored edges. The first bin starts at `start`, so a step down never
-    // leaves the range.
-    const bin = bins[index] as HistogramBinType<unknown>;
-    if (value < bin.start) return index - 1;
-    if (value >= bin.end && index < binCount - 1) return index + 1;
-
-    return index;
+    return low;
 }

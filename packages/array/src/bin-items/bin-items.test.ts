@@ -196,4 +196,36 @@ describe("binItems validation and edge cases", () => {
         const bins = binItems({ array: [-1e308, 1e308], binCount: 1 });
         expect(bins?.map((bin) => bin.items)).toEqual([[-1e308, 1e308]]);
     });
+
+    it("keeps every edge finite and ordered when the span overflows across three or more bins", () => {
+        const bins = binItems({
+            array: [-1.7e308, 0, 3e307, 1.7e308, 1e308],
+            binCount: 3,
+        });
+        expect(bins?.map((bin) => bin.count)).toEqual([1, 2, 2]);
+        const edges = bins?.flatMap((bin) => [bin.start, bin.end]) ?? [];
+        expect(edges.every((edge) => Number.isFinite(edge))).toBe(true);
+        expect(edges).toEqual([...edges].sort((left, right) => left - right));
+        expect(bins?.at(-1)?.end).toBe(1.7e308);
+    });
+
+    it("keeps an extended last edge finite when a bin width would pass the largest number", () => {
+        const bins = binItems({ array: [0, 1.7e308], binWidth: 1e308 });
+        expect(bins?.map((bin) => bin.count)).toEqual([1, 1]);
+        expect(bins?.at(-1)?.end).toBe(1.7e308);
+    });
+
+    it("places values when the bin width rounds to 0", () => {
+        expect(
+            binItems({ array: [0, 5e-324], binCount: 2 })?.map(
+                (bin) => bin.count,
+            ),
+        ).toEqual([0, 2]);
+        expect(
+            binItems({ array: [1e-323, 0], binCount: 4 })?.reduce(
+                (total, bin) => total + bin.count,
+                0,
+            ),
+        ).toBe(2);
+    });
 });
