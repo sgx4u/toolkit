@@ -137,8 +137,10 @@ function buildRange({
     // Also rejects an infinite count from a step far smaller than the span.
     assertResultCount({
         functionName: "createRange",
-        name: "end",
-        received: end,
+        // A unit step leaves end to decide the count; any other step is the
+        // likelier cause of a long range.
+        name: Math.abs(step) === 1 ? "end" : "step",
+        received: Math.abs(step) === 1 ? end : step,
         count: length,
         results: "values",
     });

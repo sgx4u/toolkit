@@ -316,3 +316,21 @@ describe("createRange limits and rounding", () => {
         ).toBe(-maximum);
     });
 });
+
+describe("createRange limit error names the argument that drives the count", () => {
+    it("names step when the step is not 1", () => {
+        expect(() => createRange({ end: 1, step: 1e-9 })).toThrow(
+            new RangeError(
+                'createRange: expected "step" to be small enough to build at most 1000000 values, but received 1e-9.',
+            ),
+        );
+    });
+
+    it("names end when the step is 1", () => {
+        expect(() => createRange({ end: 2_000_000 })).toThrow(
+            new RangeError(
+                'createRange: expected "end" to be small enough to build at most 1000000 values, but received 2000000.',
+            ),
+        );
+    });
+});

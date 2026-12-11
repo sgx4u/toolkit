@@ -62,8 +62,10 @@ export function createWindows(
     const partial = resolved.partial ?? true;
     assertItemCount({
         functionName: "createWindows",
-        name: "size",
-        received: size,
+        // The windows hold at most length * length items, so the array's
+        // length always drives the count.
+        name: "array",
+        received: array,
         itemCount: countWindowItems({
             length: array.length,
             size,

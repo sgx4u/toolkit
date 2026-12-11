@@ -21,7 +21,7 @@ const maximumItemCount = 10_000_000;
 /**
  * @param count - The exact number of results the call would build.
  * @param results - The plural noun for one result, such as `"subsets"`.
- * @param received - The argument that decides the count, shown in the error.
+ * @param received - The value of `name`, the argument that drives the count.
  * @param itemsPerResult - How many items one result holds, on average, for a
  * result of arrays. Leave it out when each result is one value.
  * @throws {@link RangeError} When `count` is more than {@link maximumResultCount} or is `NaN`, or the results would hold more than 10,000,000 items in all.
@@ -70,7 +70,8 @@ export function assertResultCount({
  * @param itemCount - The exact number of items across all the arrays the
  * call would build.
  * @param results - The plural noun for one array, such as `"windows"`.
- * @param received - The argument that decides the count, shown in the error.
+ * @param received - The value of `name`, the argument that drives the count. The
+ * error also shows the count, because several arguments can decide it.
  * @throws {@link RangeError} When the arrays would hold more than 10,000,000 items in all.
  */
 export function assertItemCount({
@@ -90,7 +91,7 @@ export function assertItemCount({
         throw rangeError({
             functionName,
             name,
-            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}`,
+            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}, not ${itemCount}`,
             received,
         });
     }

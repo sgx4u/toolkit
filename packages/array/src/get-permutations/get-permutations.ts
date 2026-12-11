@@ -53,8 +53,10 @@ export function getPermutations(input: unknown): unknown[][] | undefined {
 
     assertResultCount({
         functionName: "getPermutations",
-        name: "size",
-        received: size,
+        // The array's length always drives the count, and size, when given,
+        // only lowers it; the error also shows the count.
+        name: "array",
+        received: array,
         count,
         results: "permutations",
     });

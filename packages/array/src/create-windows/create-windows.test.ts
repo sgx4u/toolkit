@@ -151,7 +151,7 @@ describe("createWindows item limit", () => {
             createWindows({ array: [...array, 0], size: 1000, partial: false }),
         ).toThrow(
             new RangeError(
-                'createWindows: expected "size" to be small enough to build at most 10000000 items in all windows, but received 1000.',
+                'createWindows: expected "array" to be small enough to build at most 10000000 items in all windows, not 10001000, but received an array of length 11000.',
             ),
         );
     });

@@ -240,7 +240,7 @@ describe("getWindowAggregates item limit", () => {
             }),
         ).toThrow(
             new RangeError(
-                'getWindowAggregates: expected "size" to be small enough to build at most 10000000 items in all windows, but received 3015.',
+                'getWindowAggregates: expected "array" to be small enough to build at most 10000000 items in all windows, not 10000001, but received an array of length 8140.',
             ),
         );
     });
