@@ -16,7 +16,8 @@ import {
  *
  * `size` defaults to the full length. `size` of `0` returns `[[]]`. A size
  * greater than the length returns `[]`. A value that is not an arguments object,
- * or whose `array` is not an array, returns `undefined`.
+ * or whose `array` is not an array, returns `undefined`. An invalid `size` throws
+ * before the array is checked.
  *
  * A bare array is the same as `{ array }`.
  *
@@ -35,17 +36,18 @@ export function getPermutations(input: unknown): unknown[][] | undefined {
         readArrayArguments<GetPermutationsArgumentsType<unknown>>(input);
     if (getPermutationsArguments === undefined) return undefined;
 
-    const array = readArray(getPermutationsArguments.array);
-    if (array === undefined) return undefined;
-
-    const size =
+    const requestedSize =
         getPermutationsArguments.size === undefined
-            ? array.length
+            ? undefined
             : assertNonNegativeInteger({
                   functionName: "getPermutations",
                   name: "size",
                   value: getPermutationsArguments.size,
               });
+    const array = readArray(getPermutationsArguments.array);
+    if (array === undefined) return undefined;
+
+    const size = requestedSize ?? array.length;
     const count = permutationCount({ length: array.length, size });
     if (count === 0) return [];
 

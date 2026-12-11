@@ -53,6 +53,15 @@ describe("getPermutations", () => {
         );
     });
 
+    it("checks size before the array", () => {
+        expect(() =>
+            getPermutations({ array: "no", size: -1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            getPermutations({ array: null, size: "2" } as never),
+        ).toThrow(TypeError);
+    });
+
     it("returns one permutation for every way to order size indexes", () => {
         fc.assert(
             fc.property(

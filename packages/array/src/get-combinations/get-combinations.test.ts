@@ -39,6 +39,15 @@ describe("getCombinations", () => {
         ).toThrow(TypeError);
     });
 
+    it("checks size before the array", () => {
+        expect(() =>
+            getCombinations({ array: "no", size: -1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            getCombinations({ array: null, size: "2" } as never),
+        ).toThrow(TypeError);
+    });
+
     it("returns one combination for every way to choose size indexes", () => {
         fc.assert(
             fc.property(
