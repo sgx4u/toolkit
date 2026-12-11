@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getCartesianProduct } from "./get-cartesian-product.js";
 
@@ -64,5 +65,49 @@ describe("getCartesianProduct with a missing arguments object", () => {
     it("throws before building more than 10,000,000 items across the tuples", () => {
         const arrays = [...new Array<number[]>(5_000_001).fill([0]), [0, 1]];
         expect(() => getCartesianProduct({ arrays })).toThrow(RangeError);
+    });
+});
+
+describe("getCartesianProduct against a reference", () => {
+    /** Builds the product level by level, the plain way. */
+    const referenceProduct = (
+        arrays: readonly (readonly number[])[],
+    ): number[][] => {
+        if (arrays.length === 0) return [];
+
+        let tuples: number[][] = [[]];
+        for (const array of arrays) {
+            tuples = tuples.flatMap((tuple) =>
+                array.map((item) => [...tuple, item]),
+            );
+        }
+
+        return tuples;
+    };
+
+    it("matches the reference for random lists of arrays", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.array(fc.integer(), { maxLength: 4 }), {
+                    maxLength: 5,
+                }),
+                (arrays) => {
+                    const product = getCartesianProduct({ arrays });
+                    expect(product).toEqual(referenceProduct(arrays));
+                    expect(new Set(product).size).toBe(product?.length);
+                },
+            ),
+            { numRuns: 300, seed: 1 },
+        );
+    });
+});
+
+describe("getCartesianProduct work", () => {
+    it("builds one tuple from 100,000 one-item arrays without copying it per array", () => {
+        const arrays = new Array<number[]>(100_000).fill([7]);
+        const product = getCartesianProduct({ arrays });
+        expect(product).toHaveLength(1);
+        expect(product?.[0]).toHaveLength(100_000);
+        expect(product?.[0]?.every((item) => item === 7)).toBe(true);
     });
 });

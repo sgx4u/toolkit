@@ -61,21 +61,36 @@ function tupleCount(arrays: readonly (readonly unknown[])[]): number {
 }
 
 /**
+ * Walks one index per array like an odometer, so each tuple is built once
+ * at its full width and the work stays close to the number of items
+ * returned.
+ *
  * @param arrays - At least one array, and none empty.
  */
 function cartesian(arrays: readonly (readonly unknown[])[]): unknown[][] {
-    let tuples: unknown[][] = [[]];
-    for (const array of arrays) {
-        const next: unknown[][] = [];
-        for (const tuple of tuples) {
-            for (let index = 0; index < array.length; index += 1) {
-                const expanded = tuple.slice();
-                expanded.push(array[index] as unknown);
-                next.push(expanded);
-            }
-        }
-        tuples = next;
-    }
+    const indexes = new Array<number>(arrays.length).fill(0);
+    const tuples: unknown[][] = [];
+    for (;;) {
+        tuples.push(
+            indexes.map(
+                (index, position) =>
+                    (arrays[position] as readonly unknown[])[index],
+            ),
+        );
 
-    return tuples;
+        // Advance the rightmost index that still has room, and reset every
+        // index after it to 0.
+        let position = arrays.length - 1;
+        while (
+            position >= 0 &&
+            indexes[position] ===
+                (arrays[position] as readonly unknown[]).length - 1
+        ) {
+            indexes[position] = 0;
+            position -= 1;
+        }
+        if (position < 0) return tuples;
+
+        indexes[position] = (indexes[position] as number) + 1;
+    }
 }
