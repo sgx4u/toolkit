@@ -7,6 +7,12 @@ describe("fromExcelSerialDate", () => {
             fromExcelSerialDate({ serial: 1, timeZone: "UTC" })?.toISOString(),
         ).toBe("1900-01-01T00:00:00.000Z");
         expect(
+            fromExcelSerialDate({
+                serial: 1 + 86_399_999.5 / 86_400_000,
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("1900-01-02T00:00:00.000Z");
+        expect(
             fromExcelSerialDate({ serial: 59, timeZone: "UTC" })?.toISOString(),
         ).toBe("1900-02-28T00:00:00.000Z");
         expect(

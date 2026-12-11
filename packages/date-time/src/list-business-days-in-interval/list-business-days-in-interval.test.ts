@@ -155,7 +155,7 @@ describe("listBusinessDaysInInterval", () => {
                 end: new Date("2024-09-10T03:00:00Z"),
                 ...{ timeZone: "America/Santiago" },
             }).map((date) => date.toISOString()),
-        ).toEqual(["2024-09-06T04:00:00.000Z", "2024-09-09T04:00:00.000Z"]);
+        ).toEqual(["2024-09-06T04:00:00.000Z", "2024-09-09T03:00:00.000Z"]);
     });
 
     it("throws when the interval or the time zone is invalid", () => {
@@ -178,6 +178,19 @@ describe("listBusinessDaysInInterval", () => {
                 ...{ timeZone: "Mars/Base" },
             }),
         ).toThrow(RangeError);
+    });
+
+    it("keeps the real midnight after a skipped midnight", () => {
+        expect(
+            iso(
+                listBusinessDaysInInterval({
+                    start: new Date("1991-10-20T03:00:00.000Z"),
+                    end: new Date("1991-10-22T02:00:00.000Z"),
+                    workingDays: [1, 2, 3, 4, 5, 6, 7],
+                    timeZone: "America/Sao_Paulo",
+                }),
+            ),
+        ).toEqual(["1991-10-20T03:00:00.000Z", "1991-10-21T02:00:00.000Z"]);
     });
 });
 

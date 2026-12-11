@@ -11,6 +11,9 @@ describe("isValidCronExpression", () => {
         expect(isValidCronExpression({ expression: "@reboot" })).toBe(false);
         expect(isValidCronExpression({ expression: "" })).toBe(false);
         expect(isValidCronExpression({ expression: "not a cron" })).toBe(false);
+        expect(isValidCronExpression({ expression: "0 0 1W,15W * *" })).toBe(
+            false,
+        );
         expect(
             isValidCronExpression({
                 expression: "0 9 * * 1-5",

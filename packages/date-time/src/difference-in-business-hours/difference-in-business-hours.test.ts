@@ -164,4 +164,16 @@ describe("differenceInBusinessHours long spans", () => {
             }),
         ).toBe(42);
     });
+
+    it("does not count the later copy of a repeated hour", () => {
+        expect(
+            differenceInBusinessHours({
+                later: "2024-11-03T06:20:00.000Z",
+                earlier: "2024-11-03T06:10:00.000Z",
+                businessHours: [{ start: "01:00", end: "01:30" }],
+                workingDays: [1, 2, 3, 4, 5, 6, 7],
+                timeZone: "America/New_York",
+            }),
+        ).toBe(0);
+    });
 });

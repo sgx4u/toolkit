@@ -1,7 +1,7 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import type { DurationType } from "../types/duration.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { addDurationToInstant } from "../utils/arithmetic.util.js";
+import { elapsedMilliseconds } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
@@ -93,18 +93,12 @@ function durationMilliseconds({
         });
         if (start === undefined) return undefined;
 
-        return (
-            Math.trunc(
-                addDurationToInstant({
-                    functionName: "compareDurations",
-                    epochMilliseconds: start.getTime(),
-                    duration: checked,
-                    timeZone: zone,
-                    disambiguation: "compatible",
-                    overflow: "constrain",
-                }),
-            ) - start.getTime()
-        );
+        return elapsedMilliseconds({
+            functionName: "compareDurations",
+            epochMilliseconds: start.getTime(),
+            duration: checked,
+            timeZone: zone,
+        });
     }
 
     return (

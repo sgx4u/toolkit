@@ -32,6 +32,24 @@ describe("duration lengths", () => {
         );
     });
 
+    it("keeps a fractional millisecond when relativeTo is set", () => {
+        expect(
+            durationToMilliseconds({
+                duration: { milliseconds: 1.9 },
+                relativeTo: "2026-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toBe(1.9);
+        expect(
+            compareDurations({
+                first: { milliseconds: 1.9 },
+                second: { milliseconds: 1 },
+                relativeTo: "2026-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toBe(1);
+    });
+
     it("returns undefined for an invalid duration", () => {
         expect(
             durationToMilliseconds({ duration: { hours: 1, minutes: -1 } }),

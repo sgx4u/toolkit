@@ -123,6 +123,35 @@ describe("differenceInCalendarUnit", () => {
     });
 });
 
+describe("differenceInCalendarUnit skipped local days", () => {
+    it("counts the civil days across a day the zone skipped", () => {
+        expect(
+            differenceInCalendarUnit({
+                later: "2012-01-02T00:00:00+14:00",
+                earlier: "2011-12-26T00:00:00-10:00",
+                unit: "day",
+                timeZone: "Pacific/Apia",
+            }),
+        ).toBe(7);
+        expect(
+            differenceInCalendarUnit({
+                later: "2011-12-31T00:00:00+14:00",
+                earlier: "2011-12-29T00:00:00-10:00",
+                unit: "day",
+                timeZone: "Pacific/Apia",
+            }),
+        ).toBe(2);
+        expect(
+            differenceInCalendarUnit({
+                later: "1993-08-22T00:00:00+12:00",
+                earlier: "1993-08-20T00:00:00-12:00",
+                unit: "day",
+                timeZone: "Pacific/Kwajalein",
+            }),
+        ).toBe(2);
+    });
+});
+
 describe("differenceInCalendarUnit invalid dates", () => {
     it.each([
         { scenario: "later", later: "nope", earlier: "2026-01-01T00:00:00Z" },

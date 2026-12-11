@@ -25,6 +25,17 @@ export function transitionsBetween({
     const transitions: TimeZoneTransitionType[] = [];
     let cursor = start;
     let offset = offsetMilliseconds({ epochMilliseconds: cursor, timeZone });
+    const offsetBeforeStart = offsetMilliseconds({
+        epochMilliseconds: start - 1,
+        timeZone,
+    });
+    if (start < end && offsetBeforeStart !== offset) {
+        transitions.push({
+            instant: new Date(start),
+            offsetMinutesBefore: offsetBeforeStart / millisecondsPerMinute,
+            offsetMinutesAfter: offset / millisecondsPerMinute,
+        });
+    }
     while (cursor < end) {
         const probe = Math.min(cursor + stepMilliseconds, end);
         const probeOffset = offsetMilliseconds({

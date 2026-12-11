@@ -394,7 +394,9 @@ function parseDayField({
         const nearest = kind === "month" ? /^(\d+)w$/i.exec(piece) : null;
         if (nearest?.[1] !== undefined) {
             const day = Number(nearest[1]);
-            if (day < 1 || day > 31) return undefined;
+            if (day < 1 || day > 31 || nearestWeekday !== undefined) {
+                return undefined;
+            }
 
             nearestWeekday = day;
             continue;
