@@ -4,9 +4,13 @@ import { formatExpectedError } from "@sgx4u/internal";
 
 const hexColorPattern = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/iu;
 const colorFunctionPattern = /^(rgb|rgba|hsl|hsla)\((.*)\)$/isu;
-const cssNumberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu;
-const huePattern =
-    /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/iu;
+/**
+ * A CSS number token. A decimal point must be followed by a digit, so
+ * `5.` and `5.e1` are not numbers.
+ */
+const cssNumberBody = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?`;
+const cssNumberPattern = new RegExp(`^${cssNumberBody}$`, "iu");
+const huePattern = new RegExp(`^(${cssNumberBody})(deg|rad|grad|turn)?$`, "iu");
 
 /**
  * Whitespace that `String.prototype.trim` and `\s` accept but CSS does not:
