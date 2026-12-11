@@ -14,7 +14,7 @@
 <h2 id="behaviour">🧭 How it behaves</h2>
 
 - Every function that returns an array returns a new one; holes read as `undefined`.
-- A function takes one value directly, or one flat object when it needs several; every function that needs nothing but `array` also accepts the bare array, and one that always needs another field rejects it with a `TypeError` ([array/D-006](../../brain/modules/array/README.md#d-006)).
+- A function takes one value directly, or one flat object when it needs several; every function that needs nothing but `array` also accepts the bare array, one whose type requires another field returns `undefined` for it, and the async helpers, `removeItems` and `binItems`, whose other fields are all optional but which still need one, reject it with a `TypeError` ([array/D-006](../../brain/modules/array/README.md#d-006)).
 - A value that is not an array where one is required returns `undefined`; `is*` and `has*` return `false` and never throw; the README's throw list names every function that does throw.
 - Equality is SameValueZero unless the caller passes `equals`, which always gets the item from the earlier input as `left` ([array/D-001](../../brain/modules/array/README.md#d-001)); `by` is one property key or a function, and dotted paths are not paths.
 - The sorted-search functions take the same `direction`, `nulls` and `sensitivity` as `sortBy`, so any sorted result can be searched ([array/D-002](../../brain/modules/array/README.md#d-002)).
