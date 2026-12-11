@@ -113,7 +113,8 @@ export function resolveIndex({
 }): number | undefined {
     if (!Number.isInteger(index)) return undefined;
 
-    const resolvedIndex = index < 0 ? length + index : index;
+    // `+ 0` turns an index of `-0` into `0`.
+    const resolvedIndex = index < 0 ? length + index : index + 0;
     if (resolvedIndex < 0 || resolvedIndex >= length) return undefined;
 
     return resolvedIndex;
@@ -134,7 +135,8 @@ export function resolveInsertIndex({
 }): number | undefined {
     if (!Number.isInteger(index)) return undefined;
 
-    const resolvedIndex = index < 0 ? length + index : index;
+    // `+ 0` turns an index of `-0` into `0`.
+    const resolvedIndex = index < 0 ? length + index : index + 0;
     if (resolvedIndex < 0 || resolvedIndex > length) return undefined;
 
     return resolvedIndex;
