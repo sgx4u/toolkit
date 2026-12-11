@@ -80,11 +80,11 @@ Areas of the code, as they appear in the README: Parsing, Luminance and contrast
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. One decision belongs to this package alone and is still open. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. One decision belongs to this package alone: [D-001](#d-001). Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
 
 <h3 id="d-001">⚖️ contrast/D-001 · A number past the JavaScript number range is not a color</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_PROPOSED-6b7280?style=for-the-badge&labelColor=353535" alt="Status: proposed" /> proposed 2026-12-12, waiting for the Owner
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-12, accepted by the Owner: "accept contrast/D-001"
 
 **Context.** `parseColor` clamps a component outside the sRGB range, but returns `undefined` for one that overflows to `Infinity`, such as `rgb(1e309, 0, 0)` or `hsl(1e309, 100%, 50%)`. Existing tests pin that. Chrome clamps both and shows red. The guides did not mention the difference.
 
@@ -92,12 +92,12 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 **Options.**
 
-- **Return `undefined`** — recommended. No real stylesheet holds such a number, so it is more likely a bug in the caller.
-- **Clamp as Chrome does** — matches browsers exactly, but needs a chosen hue for an infinite angle, which CSS leaves to the implementation.
+- **Return `undefined`** — chosen. No real stylesheet holds such a number, so it is more likely a bug in the caller.
+- **Clamp as Chrome does** — rejected: it matches browsers exactly, but hides that bug and needs a chosen hue for an infinite angle, which CSS leaves to the implementation.
 
 **Consequences.**
 
-- If the Owner prefers clamping, `readCssNumber` and `readHueDegrees` change, with the tests and the three documented sentences.
+- The code already behaves this way, so nothing else changes. Tests pin it for `rgb()` channels and for hues.
 
 <br />
 
@@ -105,7 +105,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 ✅ **Verified on 2026-12-03** ([#197](https://github.com/sgx4u/toolkit/pull/197), [#203](https://github.com/sgx4u/toolkit/pull/203)), by the Owner's seven review phases and the final gate on `develop`: 93 tests, 100% coverage. The full record is in [T-001](./T-001-verify-contrast.md). Do not review this package again from the start: the verification harness ([verification/T-003](../verification/T-003-behaviour-checks.md)) re-runs the checks that exist now, and a failure there opens a **new** task in this module.
 
-**Second review pass, 2026-12-12** ([#258](https://github.com/sgx4u/toolkit/pull/258)). The Owner asked for a new review by the review manual. It found four wrong results in `parseColor` and a wrong function name in two error messages, all fixed with tests that fail on the old code: 104 tests, 100% coverage. The open choice is [D-001](#d-001).
+**Second review pass, 2026-12-12** ([#258](https://github.com/sgx4u/toolkit/pull/258)). The Owner asked for a new review by the review manual. It found four wrong results in `parseColor` and a wrong function name in two error messages, all fixed with tests that fail on the old code: 104 tests, 100% coverage. The one design choice it raised is [D-001](#d-001).
 
 Known gaps from the static scan of 2026-12-10: none found.
 
