@@ -2,7 +2,7 @@ import type { SortKeyType } from "../types/sort.type.js";
 import type { SortByArgumentsType } from "../sort-by/sort-by.type.js";
 import type { SortNaturalArgumentsType } from "./sort-natural.type.js";
 import { sortBy } from "../sort-by/sort-by.js";
-import { readArgumentRecord } from "../utils/argument-record.util.js";
+import { readArrayArguments } from "../utils/argument-record.util.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
 import { assertSortDefaults } from "../utils/sort.util.js";
 
@@ -16,10 +16,13 @@ import { assertSortDefaults } from "../utils/sort.util.js";
  * stable. A function `by` is called once per item, with the item, its
  * original index, and the source array.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The sorted copy, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or `locale` has the wrong type.
  * @throws {@link RangeError} When `direction`, `nulls`, `sensitivity`, or `locale` is not an allowed value.
  */
+export function sortNatural<Item>(array: readonly Item[]): Item[] | undefined;
 export function sortNatural<Item>(
     sortNaturalArguments: SortNaturalArgumentsType<Item>,
 ): Item[] | undefined;
@@ -30,7 +33,7 @@ export function sortNatural(
     sortNaturalArguments: unknown,
 ): unknown[] | undefined {
     const resolved =
-        readArgumentRecord<SortNaturalArgumentsType<unknown>>(
+        readArrayArguments<SortNaturalArgumentsType<unknown>>(
             sortNaturalArguments,
         );
     if (resolved === undefined) return undefined;

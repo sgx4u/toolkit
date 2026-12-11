@@ -3,7 +3,7 @@ import { assertNonNegativeInteger } from "../utils/number.util.js";
 import { assertResultCount } from "../utils/result-limit.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -18,16 +18,21 @@ import {
  * greater than the length returns `[]`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @throws {@link TypeError} When `size` is present and is not a number.
  * @throws {@link RangeError} When `size` is present and is not a finite integer greater than or equal to 0, or when the result would have more than 1,000,000 permutations.
  */
+export function getPermutations<Item>(
+    array: readonly Item[],
+): Item[][] | undefined;
 export function getPermutations<Item>(
     getPermutationsArguments: GetPermutationsArgumentsType<Item>,
 ): Item[][] | undefined;
 export function getPermutations(input: unknown): unknown[][] | undefined;
 export function getPermutations(input: unknown): unknown[][] | undefined {
     const getPermutationsArguments =
-        readArgumentRecord<GetPermutationsArgumentsType<unknown>>(input);
+        readArrayArguments<GetPermutationsArgumentsType<unknown>>(input);
     if (getPermutationsArguments === undefined) return undefined;
 
     const array = readArray(getPermutationsArguments.array);
@@ -41,11 +46,14 @@ export function getPermutations(input: unknown): unknown[][] | undefined {
                   name: "size",
                   value: getPermutationsArguments.size,
               });
+    const count = permutationCount({ length: array.length, size });
+    if (count === 0) return [];
+
     assertResultCount({
         functionName: "getPermutations",
         name: "size",
         received: size,
-        count: permutationCount({ length: array.length, size }),
+        count,
         results: "permutations",
     });
     return permutationsOf({ array, size });
@@ -72,6 +80,7 @@ function permutationCount({
 }
 
 /**
+ * @param size - At most `array.length`. Size 0 yields `[[]]`.
  * @returns Permutations in lexicographic index order.
  */
 function permutationsOf({
@@ -81,9 +90,6 @@ function permutationsOf({
     array: readonly unknown[];
     size: number;
 }): unknown[][] {
-    if (size === 0) return [[]];
-    if (size > array.length) return [];
-
     const result: unknown[][] = [];
     const used: boolean[] = new Array<boolean>(array.length).fill(false);
     walkPermutations({ array, size, used, chosen: [], result });

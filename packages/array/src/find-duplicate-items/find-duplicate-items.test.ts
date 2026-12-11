@@ -117,4 +117,10 @@ describe("findDuplicateItems with a custom equals", () => {
             findDuplicateItems({ array: ["a", "A", "b", "B", "c"] }),
         ).toEqual([]);
     });
+
+    it("accepts a bare array", () => {
+        expect(findDuplicateItems([1, 2, 1])).toEqual(
+            findDuplicateItems({ array: [1, 2, 1] }),
+        );
+    });
 });

@@ -11,6 +11,7 @@ import { sortNatural, type SortNaturalArgumentsType } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function sortNatural<Item>(array: readonly Item[]): Item[] | undefined;
 function sortNatural<Item>(
     sortNaturalArguments: SortNaturalArgumentsType<Item>,
 ): Item[] | undefined;
@@ -23,7 +24,7 @@ function sortNatural<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to sort. The array is not mutated.
+- **Meaning:** Items to sort. The array is not mutated. A bare array is the same as `{ array }`.
 
 ### `by`
 

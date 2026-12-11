@@ -90,4 +90,8 @@ describe("joinItems with a formatter that returns a non-string", () => {
             }),
         ).toBe("10, 20");
     });
+
+    it("accepts a bare array", () => {
+        expect(joinItems(["a", "b"])).toEqual(joinItems({ array: ["a", "b"] }));
+    });
 });

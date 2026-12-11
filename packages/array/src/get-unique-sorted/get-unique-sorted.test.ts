@@ -69,4 +69,10 @@ describe("getUniqueSorted", () => {
             getUniqueSorted({ array: "text" as never, by: null as never }),
         ).toThrow(TypeError);
     });
+
+    it("accepts a bare array", () => {
+        expect(getUniqueSorted([3, 1, 3, 2])).toEqual(
+            getUniqueSorted({ array: [3, 1, 3, 2] }),
+        );
+    });
 });

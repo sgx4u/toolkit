@@ -196,4 +196,10 @@ describe("isSorted option handling", () => {
             }),
         ).toBe(true);
     });
+
+    it("accepts a bare array", () => {
+        expect(isSorted([1, 2, 3])).toEqual(isSorted({ array: [1, 2, 3] }));
+        // A bare array used to read as an invalid argument and return false.
+        expect(isSorted([1, 2, 3])).toBe(true);
+    });
 });

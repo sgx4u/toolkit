@@ -14,6 +14,7 @@ import {
 ## Signature
 
 ```ts
+function findDuplicateItems<Item>(array: readonly Item[]): Item[] | undefined;
 function findDuplicateItems<Item>(
     findDuplicateItemsArguments: FindDuplicateItemsArgumentsType<Item>,
 ): Item[] | undefined;
@@ -26,7 +27,7 @@ function findDuplicateItems<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to scan from left to right.
+- **Meaning:** Items to scan from left to right. A bare array is the same as `{ array }`.
 
 ### `by`
 

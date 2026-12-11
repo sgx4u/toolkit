@@ -11,6 +11,7 @@ import { joinItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function joinItems<Item>(array: readonly Item[]): string | undefined;
 function joinItems<Item>(
     joinItemsArguments: JoinItemsArgumentsType<Item>,
 ): string | undefined;
@@ -23,7 +24,7 @@ function joinItems<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to format and join.
+- **Meaning:** Items to format and join. A bare array is the same as `{ array }`.
 
 ### `separator`
 

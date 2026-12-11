@@ -107,4 +107,10 @@ describe("getPermutations with a missing arguments object", () => {
         );
         expect(getPermutations({ array, size: 11 })).toEqual([]);
     });
+
+    it("accepts a bare array", () => {
+        expect(getPermutations([1, 2, 3])).toEqual(
+            getPermutations({ array: [1, 2, 3] }),
+        );
+    });
 });

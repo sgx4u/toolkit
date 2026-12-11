@@ -39,11 +39,14 @@ export function getCombinations(input: unknown): unknown[][] | undefined {
         name: "size",
         value: getCombinationsArguments.size,
     });
+    const count = combinationCount({ length: array.length, size });
+    if (count === 0) return [];
+
     assertResultCount({
         functionName: "getCombinations",
         name: "size",
         received: size,
-        count: combinationCount({ length: array.length, size }),
+        count,
         results: "combinations",
         itemsPerResult: size,
     });
@@ -79,7 +82,8 @@ function combinationCount({
  * Walks the chosen indexes in place, without recursion, so a large `size`
  * does not grow the call stack.
  *
- * @param size - How many items to choose. Already validated.
+ * @param size - How many items to choose, at most `array.length`. Size 0
+ * yields `[[]]`.
  * @returns Combinations in lexicographic index order.
  */
 function combinationsOf({
@@ -89,11 +93,7 @@ function combinationsOf({
     array: readonly unknown[];
     size: number;
 }): unknown[][] {
-    if (size === 0) return [[]];
-
     const length = array.length;
-    if (size > length) return [];
-
     const indexes = Array.from({ length: size }, (_, position) => position);
     const result: unknown[][] = [];
     for (;;) {

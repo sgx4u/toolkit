@@ -11,6 +11,7 @@ import { isSorted, type IsSortedArgumentsType } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function isSorted<Item>(array: readonly Item[]): boolean;
 function isSorted<Item>(
     isSortedArguments: IsSortedArgumentsType<Item>,
 ): boolean;
@@ -23,7 +24,7 @@ function isSorted<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to test.
+- **Meaning:** Items to test. A bare array is the same as `{ array }`.
 
 ### `keys`
 

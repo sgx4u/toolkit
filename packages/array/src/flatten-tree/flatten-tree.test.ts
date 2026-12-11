@@ -184,4 +184,10 @@ describe("flattenTree", () => {
             }),
         ).toEqual([1, 2, 3]);
     });
+
+    it("accepts a bare array", () => {
+        expect(flattenTree([{ id: 1, children: [{ id: 2 }] }])).toEqual(
+            flattenTree({ array: [{ id: 1, children: [{ id: 2 }] }] }),
+        );
+    });
 });

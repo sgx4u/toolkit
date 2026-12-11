@@ -3,7 +3,7 @@ import type { PreparedSortKeyType } from "../utils/sort.util.js";
 import type { IsSortedArgumentsType } from "./is-sorted.type.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 import {
     assertSortDefaults,
@@ -22,14 +22,17 @@ import {
  * throw for those mistakes. An error thrown by your own key function
  * propagates. When `keys` is omitted, the items themselves are compared with
  * the call-level direction.
+ *
+ * A bare array is the same as `{ array }`.
  */
+export function isSorted<Item>(array: readonly Item[]): boolean;
 export function isSorted<Item>(
     isSortedArguments: IsSortedArgumentsType<Item>,
 ): boolean;
 export function isSorted(isSortedArguments: unknown): boolean;
 export function isSorted(isSortedArguments: unknown): boolean {
     const resolved =
-        readArgumentRecord<IsSortedArgumentsType<unknown>>(isSortedArguments);
+        readArrayArguments<IsSortedArgumentsType<unknown>>(isSortedArguments);
     if (resolved === undefined) return false;
 
     const array = readArray<unknown>(resolved.array);

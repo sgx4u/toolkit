@@ -11,6 +11,7 @@ import { getPermutations } from "@sgx4u/array/combinatorics";
 ## Signature
 
 ```ts
+function getPermutations<Item>(array: readonly Item[]): Item[][] | undefined;
 function getPermutations<Item>(
     getPermutationsArguments: GetPermutationsArgumentsType<Item>,
 ): Item[][] | undefined;
@@ -23,7 +24,7 @@ function getPermutations<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to arrange.
+- **Meaning:** Items to arrange. A bare array is the same as `{ array }`.
 
 ### `size`
 

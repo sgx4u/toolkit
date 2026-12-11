@@ -3,7 +3,7 @@ import { readItem } from "../utils/array.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -16,9 +16,12 @@ import {
  * cycle does not throw or loop. Only object nodes are tracked. The input
  * is not mutated.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The nodes in pre-order, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `getChildren` is present and is not a function.
  */
+export function flattenTree<Item>(array: readonly Item[]): Item[] | undefined;
 export function flattenTree<Item>(
     flattenTreeArguments: FlattenTreeArgumentsType<Item>,
 ): Item[] | undefined;
@@ -33,7 +36,7 @@ export function flattenTree(
     flattenTreeArguments: unknown,
 ): unknown[] | undefined {
     const resolved =
-        readArgumentRecord<FlattenTreeArgumentsType<unknown>>(
+        readArrayArguments<FlattenTreeArgumentsType<unknown>>(
             flattenTreeArguments,
         );
     if (resolved === undefined) return undefined;

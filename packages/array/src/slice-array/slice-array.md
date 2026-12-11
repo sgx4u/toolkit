@@ -11,6 +11,7 @@ import { sliceArray, type SliceArrayArgumentsType } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function sliceArray<Item>(array: readonly Item[]): Item[] | undefined;
 function sliceArray<Item>(
     sliceArrayArguments: SliceArrayArgumentsType<Item>,
 ): Item[] | undefined;
@@ -23,7 +24,7 @@ function sliceArray<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** The array to copy from. A non-array returns `undefined`.
+- **Meaning:** The array to copy from. A non-array returns `undefined`. A bare array is the same as `{ array }`.
 
 ### `start`
 

@@ -29,11 +29,14 @@ export function getCartesianProduct(input: unknown): unknown[][] | undefined {
     const arrays = readArrayList(getCartesianProductArguments.arrays);
     if (arrays === undefined) return undefined;
 
+    const count = tupleCount(arrays);
+    if (count === 0) return [];
+
     assertResultCount({
         functionName: "getCartesianProduct",
         name: "arrays",
         received: arrays,
-        count: tupleCount(arrays),
+        count,
         results: "tuples",
         itemsPerResult: arrays.length,
     });
@@ -41,29 +44,26 @@ export function getCartesianProduct(input: unknown): unknown[][] | undefined {
 }
 
 /**
- * An empty array is checked before multiplying: an overflowed count times 0
- * would be `NaN`.
+ * Returns at the first empty array instead of multiplying by its 0: an
+ * overflowed count times 0 would be `NaN`.
  *
- * @returns The product of the lengths, `0` when one is empty.
+ * @returns The product of the lengths, `0` when there are no arrays or one is empty.
  */
 function tupleCount(arrays: readonly (readonly unknown[])[]): number {
-    if (arrays.some((array) => array.length === 0)) return 0;
-
-    let count = 1;
+    let count = arrays.length === 0 ? 0 : 1;
     for (const array of arrays) {
+        if (array.length === 0) return 0;
+
         count *= array.length;
     }
 
     return count;
 }
 
+/**
+ * @param arrays - At least one array, and none empty.
+ */
 function cartesian(arrays: readonly (readonly unknown[])[]): unknown[][] {
-    if (arrays.length === 0) return [];
-
-    for (const array of arrays) {
-        if (array.length === 0) return [];
-    }
-
     let tuples: unknown[][] = [[]];
     for (const array of arrays) {
         const next: unknown[][] = [];

@@ -3,7 +3,7 @@ import { copyArray } from "../utils/array.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -17,10 +17,13 @@ import {
  * returns `undefined`. When `start` or `end` is present, it is checked
  * before `array`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns A new array of the slice, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `start` or `end` is present and is not a number.
  * @throws {@link RangeError} When `start` or `end` is `NaN` or an infinity.
  */
+export function sliceArray<Item>(array: readonly Item[]): Item[] | undefined;
 export function sliceArray<Item>(
     sliceArrayArguments: SliceArrayArgumentsType<Item>,
 ): Item[] | undefined;
@@ -33,7 +36,7 @@ export function sliceArray(
     sliceArrayArguments: unknown,
 ): unknown[] | undefined {
     const parsed =
-        readArgumentRecord<SliceArrayArgumentsType<unknown>>(
+        readArrayArguments<SliceArrayArgumentsType<unknown>>(
             sliceArrayArguments,
         );
     if (parsed === undefined) return undefined;

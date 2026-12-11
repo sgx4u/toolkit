@@ -5,7 +5,7 @@ import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
@@ -22,9 +22,14 @@ type ItemComparisonType<Item> =
  * The first index is included. `[1, 2, 1, 3, 2]` returns `[0, 1, 2, 4]`.
  * The indexes are ascending. `by` wins over `equals`.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The indexes, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
+export function findDuplicateIndexes<Item>(
+    array: readonly Item[],
+): number[] | undefined;
 export function findDuplicateIndexes<Item>(
     findDuplicateIndexesArguments: FindDuplicateIndexesArgumentsType<Item>,
 ): number[] | undefined;
@@ -34,7 +39,7 @@ export function findDuplicateIndexes(
 export function findDuplicateIndexes(
     findDuplicateIndexesArguments: unknown,
 ): number[] | undefined {
-    const resolved = readArgumentRecord<
+    const resolved = readArrayArguments<
         FindDuplicateIndexesArgumentsType<unknown>
     >(findDuplicateIndexesArguments);
     if (resolved === undefined) return undefined;

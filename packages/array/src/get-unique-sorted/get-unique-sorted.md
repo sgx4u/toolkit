@@ -14,6 +14,7 @@ import {
 ## Signature
 
 ```ts
+function getUniqueSorted<Item>(array: readonly Item[]): Item[] | undefined;
 function getUniqueSorted<Item>(
     getUniqueSortedArguments: GetUniqueSortedArgumentsType<Item>,
 ): Item[] | undefined;
@@ -26,7 +27,7 @@ function getUniqueSorted<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** An array already sorted by the same key.
+- **Meaning:** An array already sorted by the same key. A bare array is the same as `{ array }`.
 
 ### `by`
 

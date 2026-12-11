@@ -151,4 +151,10 @@ describe("sortNatural", () => {
             /^sortNatural: expected "locale" to be /,
         );
     });
+
+    it("accepts a bare array", () => {
+        expect(sortNatural(["item10", "item2"])).toEqual(
+            sortNatural({ array: ["item10", "item2"] }),
+        );
+    });
 });

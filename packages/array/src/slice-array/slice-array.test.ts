@@ -92,4 +92,8 @@ describe("sliceArray", () => {
             { numRuns: 25, seed: 1 },
         );
     });
+
+    it("accepts a bare array", () => {
+        expect(sliceArray([1, 2, 3])).toEqual(sliceArray({ array: [1, 2, 3] }));
+    });
 });

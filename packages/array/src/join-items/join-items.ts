@@ -3,7 +3,7 @@ import { readItem } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
 import {
     readArray,
-    readArgumentRecord,
+    readArrayArguments,
 } from "../utils/argument-record.util.js";
 
 /**
@@ -16,11 +16,14 @@ import {
  * `lastSeparator` or `separator` before the last. A present `format` that
  * is not a function throws before the source array is read.
  *
+ * A bare array is the same as `{ array }`.
+ *
  * @returns The joined text, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `format` is present and is not a function.
  * @example
  * joinItems({ array: ["A", "B", "C"], lastSeparator: ", and " });
  */
+export function joinItems<Item>(array: readonly Item[]): string | undefined;
 export function joinItems<Item>(
     joinItemsArguments: JoinItemsArgumentsType<Item>,
 ): string | undefined;
@@ -31,7 +34,7 @@ export function joinItems(
 export function joinItems(joinItemsArguments: object): string | undefined;
 export function joinItems(joinItemsArguments: unknown): string | undefined {
     const resolved =
-        readArgumentRecord<JoinItemsArgumentsType<unknown>>(joinItemsArguments);
+        readArrayArguments<JoinItemsArgumentsType<unknown>>(joinItemsArguments);
     if (resolved === undefined) return undefined;
     if (
         resolved.format !== undefined &&

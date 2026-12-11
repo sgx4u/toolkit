@@ -275,4 +275,19 @@ describe("createArray config", () => {
             arrays.mergeSorted({ first: [null, 3], second: [null, 1] }),
         ).toEqual([null, null, 1, 3]);
     });
+
+    it("binds config into a bare array for the functions that accept one", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => String(left) === String(right),
+            numeric: true,
+        });
+        expect(arrays.isUnique([1, "1"])).toBe(false);
+        expect(arrays.findDuplicateItems([1, "1"])).toEqual([1]);
+        expect(arrays.findDuplicateIndexes([1, "1"])).toEqual([0, 1]);
+        expect(arrays.isSorted(["item2", "item10"])).toBe(true);
+        expect(arrays.sortNatural(["item10", "item2"])).toEqual([
+            "item2",
+            "item10",
+        ]);
+    });
 });

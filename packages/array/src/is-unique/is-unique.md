@@ -11,6 +11,7 @@ import { isUnique, type IsUniqueArgumentsType } from "@sgx4u/array";
 ## Signature
 
 ```ts
+function isUnique<Item>(array: readonly Item[]): boolean;
 function isUnique<Item>(
     isUniqueArguments: IsUniqueArgumentsType<Item>,
 ): boolean;
@@ -23,7 +24,7 @@ function isUnique<Item>(
 - **Type:** `readonly Item[]`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Items to scan.
+- **Meaning:** Items to scan. A bare array is the same as `{ array }`.
 
 ### `by`
 
