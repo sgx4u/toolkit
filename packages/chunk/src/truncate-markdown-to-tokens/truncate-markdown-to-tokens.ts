@@ -8,6 +8,7 @@ import {
     closeFence,
     parseMarkdownBlocks,
     type MarkdownBlockType,
+    type MarkdownLineType,
 } from "../utils/parse-markdown-blocks.util.js";
 import {
     assertLocale,
@@ -24,11 +25,11 @@ import type {
     TruncationOmittedType,
 } from "./truncate-markdown-to-tokens.type.js";
 
-export interface TruncationStopType {
+export type TruncationStopType = {
     sourceEnd: number;
     body: string;
     reconstructed: boolean;
-}
+};
 
 /**
  * Keeps a token-bounded prefix of Markdown and appends one omission marker.
@@ -58,7 +59,9 @@ export function truncateMarkdownToTokens(
         functionName,
     );
     const minimumCodeLines = readPositiveInteger(
-        truncateArguments.minimumCodeLines ?? defaultMinimumCodeLines,
+        truncateArguments.minimumCodeLines === undefined
+            ? defaultMinimumCodeLines
+            : truncateArguments.minimumCodeLines,
         "options.minimumCodeLines",
         functionName,
     );
@@ -100,7 +103,7 @@ export function truncateMarkdownToTokens(
     return {
         markdown: selected.markdown,
         truncated,
-        omittedBlocks: truncated ? selected.omittedBlocks : 0,
+        omittedBlocks: selected.omittedBlocks,
         estimatedTokens: selected.estimatedTokens,
     };
 }
@@ -367,8 +370,7 @@ function pushFenceStops(
     if (interior.length < minimumCodeLines) return;
 
     for (let count = minimumCodeLines; count <= interior.length; count += 1) {
-        const lastLine = interior[count - 1];
-        if (lastLine === undefined) continue;
+        const lastLine = interior[count - 1] as MarkdownLineType;
         const sourceEnd = lastLine.end;
         if (sourceEnd >= block.end) continue;
         const prefix = markdown.slice(0, sourceEnd);
@@ -387,8 +389,7 @@ function pushTableStops(
 ): void {
     const bodyRows = block.lineSpans.slice(2);
     for (let count = 1; count <= bodyRows.length; count += 1) {
-        const row = bodyRows[count - 1];
-        if (row === undefined) continue;
+        const row = bodyRows[count - 1] as MarkdownLineType;
         if (row.end >= block.end) continue;
         pushStop(stops, {
             sourceEnd: row.end,

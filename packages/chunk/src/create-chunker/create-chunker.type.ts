@@ -18,7 +18,7 @@ import type {
  * `overlapTokens` that was set explicitly here. There is no
  * module-level copy of this object.
  */
-export interface CreateChunkerArgumentsType {
+export type CreateChunkerArgumentsType = {
     /**
      * Default hard ceiling, in tokens.
      *
@@ -59,7 +59,7 @@ export interface CreateChunkerArgumentsType {
      * @defaultValue "default"
      */
     preset?: ChunkPresetType;
-}
+};
 
 /**
  * `truncateMarkdownToTokens` with the chunker's `maxTokens` already applied.
@@ -79,7 +79,7 @@ export type BoundTruncateMarkdownArgumentsType = Omit<
 };
 
 /** Functions returned by `createChunker`. They do not share mutable state. */
-export interface ChunkerType {
+export type ChunkerType = {
     /** Splits plain text. A defined call field replaces the stored default. */
     chunkText: (chunkTextArguments: ChunkArgumentsType) => ChunkType[];
 
@@ -90,4 +90,4 @@ export interface ChunkerType {
     truncateMarkdownToTokens: (
         truncateArguments: BoundTruncateMarkdownArgumentsType,
     ) => TruncateMarkdownToTokensResultType;
-}
+};

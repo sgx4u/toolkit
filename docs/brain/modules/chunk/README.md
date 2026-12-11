@@ -3,7 +3,7 @@ id: chunk
 type: module
 code: [packages/chunk/]
 graph: [dir:packages/chunk]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 <div align="center">
@@ -89,10 +89,9 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 ⬜ **Not verified yet.** [T-001](./T-001-verify-chunk.md) holds the checklist for this package and cannot start before [verification/T-003](../verification/T-003-behaviour-checks.md).
 
-Known gaps from the static scan of 2026-12-10:
+Known gaps from the static scan of 2026-12-10, updated after the package review:
 
-- coverage threshold is lines 95, branches 90, functions 95, statements 95; it must be 100 on all four
-- 19 `interface` declarations in `src`; see [D-002](../verification/README.md#d-002)
+- Lines and functions are at 100. Statements and branches are above the thresholds in `packages/chunk/vitest.config.ts` (lines 100, branches 98, functions 100, statements 99) and are not yet 100. The branches that remain are defensive checks normal documents do not reach. The 19 `interface` declarations are now `type` aliases.
 
 <br />
 
