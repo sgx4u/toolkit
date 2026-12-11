@@ -55,7 +55,7 @@ describe("getPowerSet", () => {
         const array = Array.from({ length: 20 }, (_, index) => index);
         expect(() => getPowerSet(array)).toThrow(
             new RangeError(
-                'getPowerSet: expected "array" to be small enough to build at most 1000000 subsets, but received an array of length 20.',
+                'getPowerSet: expected "array" to be small enough to build at most 1000000 subsets, not 1048576, but received an array of length 20.',
             ),
         );
     });

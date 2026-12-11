@@ -96,7 +96,7 @@ describe("createRange", () => {
 
     it("throws when the range is longer than one million values", () => {
         expect(() => createRange(1_000_001)).toThrow(
-            'createRange: expected "end" to be small enough to build at most 1000000 values, but received 1000001.',
+            'createRange: expected "end" to be small enough to build at most 1000000 values, not 1000001, but received 1000001.',
         );
         expect(createRange(3)).toHaveLength(3);
     });
@@ -111,7 +111,7 @@ describe("createRange limits and rounding", () => {
 
     it("throws when including the end would exceed one million values", () => {
         expect(() => createRange({ end: 1_000_000, inclusive: true })).toThrow(
-            'createRange: expected "end" to be small enough to build at most 1000000 values, but received 1000000.',
+            'createRange: expected "end" to be small enough to build at most 1000000 values, not 1000001, but received 1000000.',
         );
         expect(createRange({ end: 1_000_000 })).toHaveLength(1_000_000);
     });
@@ -321,7 +321,7 @@ describe("createRange limit error names the argument that drives the count", () 
     it("names step when the step is not 1", () => {
         expect(() => createRange({ end: 1, step: 1e-9 })).toThrow(
             new RangeError(
-                'createRange: expected "step" to be small enough to build at most 1000000 values, but received 1e-9.',
+                'createRange: expected "step" to be small enough to build at most 1000000 values, not 1000000000, but received 1e-9.',
             ),
         );
     });
@@ -329,7 +329,20 @@ describe("createRange limit error names the argument that drives the count", () 
     it("names end when the step is 1", () => {
         expect(() => createRange({ end: 2_000_000 })).toThrow(
             new RangeError(
-                'createRange: expected "end" to be small enough to build at most 1000000 values, but received 2000000.',
+                'createRange: expected "end" to be small enough to build at most 1000000 values, not 2000000, but received 2000000.',
+            ),
+        );
+    });
+
+    it("names start when it is the bound farther from zero", () => {
+        expect(() => createRange({ start: -1e9, end: 0 })).toThrow(
+            new RangeError(
+                'createRange: expected "start" to be small enough to build at most 1000000 values, not 1000000000, but received -1000000000.',
+            ),
+        );
+        expect(() => createRange({ start: 1e9, end: 0, step: -1 })).toThrow(
+            new RangeError(
+                'createRange: expected "start" to be small enough to build at most 1000000 values, not 1000000000, but received 1000000000.',
             ),
         );
     });

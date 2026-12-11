@@ -425,20 +425,21 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 <img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
 
-**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them." Of the size budget the first version left open, the Owner wrote: "raise the combinatorics budget so the message shows the total", and of the remaining suggestions: "follow what you think will be best for the package."
 
 **Context.** The [D-005](#d-005) limits reported `array` even when `step` or `end` made the result large, and did not say how large it would be.
 
-**Decision.** `createRange` names `end` when `step` is `1` or `-1`, and `step` otherwise. `getPermutations` and `getWindowAggregates`, which named `size`, now name `array`, as does the new `createWindows` limit; the other limits already named the argument their count comes from, such as `count`, `size`, `length` or `arrays`. The window item limit message also gives the computed total. This amends D-005's messages, not its limits.
+**Decision.** `createRange` names `step` when it is not `1` or `-1`, and otherwise the bound farther from zero, `start` or `end`. `getPermutations` and `getWindowAggregates`, which named `size`, now name `array`, as does the new `createWindows` limit; the other limits already named the argument their count comes from, such as `count`, `size`, `length` or `arrays`. Every limit message also gives the computed total, such as `, not 3628800` for ten permutations. This amends D-005's messages, not its limits.
 
 **Options.**
 
-- **Name the driving argument and give totals** — chosen, in part. The result-count and combinatorics item messages do not give their totals yet: the text pushed the `combinatorics` entry to 2,002 to 2,006 B against its 2,000 B budget. Raising that budget is the Owner's call.
+- **Name the driving argument and give totals** — chosen. The totals cost the `combinatorics` entry 13 B, past its 2,000 B budget, and the Owner raised the budget to 2,050 B.
 - **Leave the messages** — rejected: the error pointed at the wrong argument.
 
 **Consequences.**
 
-- Open: raise the `combinatorics` budget to about 2,050 B so the result-count message can also show its total, or leave it.
+- The `combinatorics` size budget is 2,050 B.
+- `assertResultCount` calls `assertItemCount` for its item check instead of repeating it.
 
 <h3 id="d-019">⚖️ array/D-019 · `getIndexOf` and `getLastIndexOf` clamp an infinite `fromIndex`</h3>
 

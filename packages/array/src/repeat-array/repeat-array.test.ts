@@ -96,7 +96,7 @@ describe("repeatArray", () => {
         expect(repeatArray({ array: [1, 2], count: 500 })).toHaveLength(1000);
         expect(() => repeatArray({ array: [1, 2], count: 500_001 })).toThrow(
             new RangeError(
-                'repeatArray: expected "count" to be small enough to build at most 1000000 items, but received 500001.',
+                'repeatArray: expected "count" to be small enough to build at most 1000000 items, not 1000002, but received 500001.',
             ),
         );
         expect(repeatArray({ array: [], count: 1e9 })).toEqual([]);

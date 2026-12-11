@@ -272,7 +272,7 @@ describe("sampleWeighted edge cases", () => {
             }),
         ).toThrow(
             new RangeError(
-                'sampleWeighted: expected "count" to be small enough to build at most 1000000 items, but received 1000001.',
+                'sampleWeighted: expected "count" to be small enough to build at most 1000000 items, not 1000001, but received 1000001.',
             ),
         );
         expect(() =>

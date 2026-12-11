@@ -89,7 +89,7 @@ describe("cycleItems", () => {
         expect(cycleItems({ array: [1, 2], count: 1000 })).toHaveLength(1000);
         expect(() => cycleItems({ array: [1, 2], count: 1_000_001 })).toThrow(
             new RangeError(
-                'cycleItems: expected "count" to be small enough to build at most 1000000 items, but received 1000001.',
+                'cycleItems: expected "count" to be small enough to build at most 1000000 items, not 1000001, but received 1000001.',
             ),
         );
         expect(cycleItems({ array: [], count: 1e9 })).toEqual([]);

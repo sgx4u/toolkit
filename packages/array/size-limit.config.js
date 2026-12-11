@@ -61,7 +61,7 @@ const sizeLimitConfig = [
     {
         name: "combinatorics",
         path: "dist/combinatorics.js",
-        limit: "2 kB",
+        limit: "2.05 kB",
     },
 ];
 

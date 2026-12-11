@@ -118,7 +118,7 @@ describe("getCombinations with a missing arguments object", () => {
         const array = Array.from({ length: 25 }, (_, index) => index);
         expect(() => getCombinations({ array, size: 12 })).toThrow(
             new RangeError(
-                'getCombinations: expected "size" to be small enough to build at most 1000000 combinations, but received 12.',
+                'getCombinations: expected "size" to be small enough to build at most 1000000 combinations, not 5200300, but received 12.',
             ),
         );
         // The count is symmetric, so a size near the length is checked too.
@@ -141,7 +141,7 @@ describe("getCombinations with a missing arguments object", () => {
         const array = new Array<number>(1_000_000);
         expect(() => getCombinations({ array, size: 999_999 })).toThrow(
             new RangeError(
-                'getCombinations: expected "size" to be small enough to build at most 10000000 items in all combinations, but received 999999.',
+                'getCombinations: expected "size" to be small enough to build at most 10000000 items in all combinations, not 999999000000, but received 999999.',
             ),
         );
     });

@@ -137,7 +137,7 @@ describe("padArrayStart", () => {
             padArrayStart({ array: [1], length: 1e9, value: 0 }),
         ).toThrow(
             new RangeError(
-                'padArrayStart: expected "length" to be small enough to build at most 1000000 pad items, but received 1000000000.',
+                'padArrayStart: expected "length" to be small enough to build at most 1000000 pad items, not 999999999, but received 1000000000.',
             ),
         );
     });
