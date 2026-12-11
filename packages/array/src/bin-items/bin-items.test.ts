@@ -239,4 +239,36 @@ describe("binItems validation and edge cases", () => {
             RangeError,
         );
     });
+
+    it("gives every bin the requested width when the span is a real gap past a whole number", () => {
+        const bins = binItems({ array: [0, 100_000.000_05], binWidth: 1 });
+        expect(bins).toHaveLength(100_001);
+        expect(bins?.at(-1)).toMatchObject({ start: 100_000, end: 100_001 });
+    });
+
+    it("bins by width when the bounds are near the largest number", () => {
+        const bins = binItems({
+            array: [-1.7e308, 1.7e308],
+            binWidth: 1.7e308,
+        });
+        expect(bins?.map((bin) => [bin.start, bin.end, bin.count])).toEqual([
+            [-1.7e308, 0, 1],
+            [0, 1.7e308, 1],
+        ]);
+    });
+
+    it("keeps the bin count for a tiny width far from 0", () => {
+        expect(
+            binItems({
+                array: [1e6, 1e6 + 1e-7],
+                binWidth: 1e-9,
+            }),
+        ).toHaveLength(100);
+    });
+
+    it("counts width bins exactly for decimal bounds far from 0", () => {
+        expect(
+            binItems({ array: [999_999.662, 999_999.67], binWidth: 0.002 }),
+        ).toHaveLength(4);
+    });
 });

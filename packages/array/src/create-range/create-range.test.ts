@@ -163,4 +163,50 @@ describe("createRange limits and rounding", () => {
         expect(values[0]).toBe(-1e308);
         expect(values[199_999]).toBeCloseTo(1e308 - 1e303, -295);
     });
+
+    it("does not stretch to a whole number that is a real gap away", () => {
+        expect(
+            createRange({
+                start: 0,
+                end: 99_999.999_95,
+                step: 1,
+                inclusive: true,
+            }).at(-1),
+        ).toBe(99_999);
+        expect(
+            createRange({ start: 0, end: 100_000.000_05, step: 1 }).at(-1),
+        ).toBe(100_000);
+    });
+
+    it("lands on the end of a decimal range far from 0", () => {
+        expect(
+            createRange({
+                start: 999_999.444,
+                end: 999_999.489,
+                step: 0.045,
+                inclusive: true,
+            }),
+        ).toHaveLength(2);
+        expect(
+            createRange({
+                start: -999_999.045,
+                end: -999_999.041,
+                step: 0.004,
+            }),
+        ).toHaveLength(1);
+    });
+
+    it("keeps the tolerance for a descending range", () => {
+        expect(
+            createRange({
+                start: -999_999.444,
+                end: -999_999.489,
+                step: -0.045,
+                inclusive: true,
+            }),
+        ).toHaveLength(2);
+        expect(
+            createRange({ start: 0, end: -0.3, step: -0.1, inclusive: true }),
+        ).toHaveLength(4);
+    });
 });
