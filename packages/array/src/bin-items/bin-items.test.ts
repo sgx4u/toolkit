@@ -313,4 +313,13 @@ describe("binItems validation and edge cases", () => {
         expect(bins).toHaveLength(11);
         expect(bins?.at(-2)?.end).toBe(1e12 + 10);
     });
+
+    it("counts width bins as createRange counts steps at the edge of the tolerance", () => {
+        expect(
+            binItems({
+                array: [-0.003_186_84, 3.426_778_160_000_003],
+                binWidth: 0.000_295,
+            }),
+        ).toHaveLength(11_628);
+    });
 });

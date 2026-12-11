@@ -250,29 +250,29 @@ function planBins({
     if (requestedWidth !== undefined) {
         width = requestedWidth;
         // A ratio within rounding error of a whole number, such as
-        // 0.30000000000000004 / 0.1, counts as that number, with createRange's
-        // tolerance capped at half a bin. Two bounds near the largest number
-        // give a span of Infinity, so each is divided first. A count that is
-        // still not finite fails the check below.
+        // 0.30000000000000004 / 0.1, counts as that number, by the same test
+        // createRange uses. The distance to the nearest count is compared
+        // with the tolerance directly; subtracting the tolerance from the
+        // ratio would round and could miss it. Two bounds near the largest
+        // number give a span of Infinity, so each is divided first. A count
+        // that is still not finite fails the check below.
         const ratio = Number.isFinite(span)
             ? span / requestedWidth
             : end / requestedWidth - start / requestedWidth;
+        const nearestCount = Math.round(ratio);
         binCount =
             span === 0
                 ? 1
                 : Math.max(
                       1,
-                      Math.ceil(
-                          ratio -
-                              Math.min(
-                                  0.5,
-                                  2 *
-                                      Number.EPSILON *
-                                      (Math.abs(start / requestedWidth) +
-                                          Math.abs(end / requestedWidth) +
-                                          ratio),
-                              ),
-                      ),
+                      Math.abs(ratio - nearestCount) <=
+                          2 *
+                              Number.EPSILON *
+                              (Math.abs(start / requestedWidth) +
+                                  Math.abs(end / requestedWidth) +
+                                  ratio)
+                          ? nearestCount
+                          : Math.ceil(ratio),
                   );
         extendLast = span !== 0;
     } else {
