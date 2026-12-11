@@ -194,6 +194,26 @@ describe("findAvailableSlots invalid input and window shapes", () => {
         );
     });
 
+    it("rejects a slot that starts after a repeated window", () => {
+        const slots = findAvailableSlots({
+            busy: [],
+            within: {
+                start: new Date("2024-11-03T05:40:00.000Z"),
+                end: new Date("2024-11-03T06:40:00.000Z"),
+            },
+            slotDuration: { minutes: 20 },
+            step: { minutes: 10 },
+            dailyWindow: { start: "01:00", end: "01:30" },
+            timeZone: "America/New_York",
+        });
+        expect(
+            (slots ?? []).some(
+                (slot) =>
+                    slot.start.toISOString() === "2024-11-03T05:40:00.000Z",
+            ),
+        ).toBe(false);
+    });
+
     it("rejects a slot that starts inside but ends outside a wrapping window", () => {
         const slots = findAvailableSlots({
             busy: [],

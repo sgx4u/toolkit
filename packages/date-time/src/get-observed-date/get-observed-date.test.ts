@@ -123,6 +123,13 @@ describe("getObservedDate", () => {
                 workingDays: [1, 2, 3, 4, 7],
             }),
         ).toEqual({ year: 2026, month: 7, day: 2 });
+        expect(
+            getObservedDate({
+                date: { year: 2024, month: 6, day: 2 },
+                policy: "nearest-weekday",
+                workingDays: [2, 3, 4, 5, 6],
+            }),
+        ).toEqual({ year: 2024, month: 6, day: 1 });
     });
 });
 

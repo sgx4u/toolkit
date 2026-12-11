@@ -41,7 +41,7 @@ parseHTTPDate("not a date");
 
 ## Edge cases
 
-Text that does not match returns `undefined`. The weekday must agree with the calendar day, the clock must be a real time, and IMF-fixdate requires `GMT`. A two-digit RFC 850 year is placed in the century nearest the current time. A value that is not a string throws `TypeError`. Every accepted form is GMT.
+Text that does not match returns `undefined`. The weekday must agree with the calendar day, the clock must be a real time, and IMF-fixdate requires `GMT`. A two-digit RFC 850 year from 00 through 49 is 20xx unless that year is more than 50 years after the current year, in which case it is 19xx. Years 50 through 99 are 19xx. A value that is not a string throws `TypeError`. Every accepted form is GMT.
 
 ## Related
 

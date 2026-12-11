@@ -36,6 +36,18 @@ describe("formatRFC2822Date", () => {
                 timeZone: "Asia/Kolkata",
             }),
         ).toBe("Fri, 01 Jan 2027 05:00:00 +0530");
+        expect(
+            formatRFC2822Date({
+                date: new Date(Date.UTC(10000, 0, 1)),
+                timeZone: "UTC",
+            }),
+        ).toMatch(/^\w{3}, 01 Jan 10000 00:00:00 \+0000$/);
+        expect(
+            formatRFC2822Date({
+                date: new Date(Date.UTC(-5, 0, 1)),
+                timeZone: "UTC",
+            }),
+        ).toMatch(/^\w{3}, 01 Jan -0005 00:00:00 \+0000$/);
     });
 
     it("uses the system zone when timeZone is omitted", () => {

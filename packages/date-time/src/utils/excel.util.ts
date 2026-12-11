@@ -65,13 +65,24 @@ export function partsFromSerial({
         day: 1,
         dayCount: daysFromEpoch,
     });
-    const milliseconds = Math.round(fraction * MILLISECONDS_PER_DAY);
+    let milliseconds = Math.round(fraction * MILLISECONDS_PER_DAY);
+    let dated = calendar;
+    if (milliseconds === MILLISECONDS_PER_DAY) {
+        dated = addGregorianDays({
+            year: calendar.year,
+            month: calendar.month,
+            day: calendar.day,
+            dayCount: 1,
+        });
+        milliseconds = 0;
+    }
+
     const hour = Math.floor(milliseconds / 3_600_000);
     const minute = Math.floor((milliseconds % 3_600_000) / 60_000);
     const second = Math.floor((milliseconds % 60_000) / 1_000);
     const millisecond = milliseconds % 1_000;
 
-    return { ...calendar, hour, minute, second, millisecond };
+    return { ...dated, hour, minute, second, millisecond };
 }
 
 function daysBetween({

@@ -1,5 +1,4 @@
 import { readUTCParts, UTCEpochMilliseconds } from "./gregorian.util.js";
-import { formatCalendarText } from "./iso.util.js";
 
 const shortMonths = [
     "Jan",
@@ -116,7 +115,7 @@ export function formatRFC2822Text({
     const absolute = Math.abs(Math.round(offsetMinutes));
     const offset = `${sign}${String(Math.floor(absolute / 60)).padStart(2, "0")}${String(absolute % 60).padStart(2, "0")}`;
 
-    return `${weekday}, ${String(day).padStart(2, "0")} ${monthName} ${formatCalendarText({ year, month: 1, day: 1 }).slice(0, 4)} ${pad(hour)}:${pad(minute)}:${pad(second)} ${offset}`;
+    return `${weekday}, ${String(day).padStart(2, "0")} ${monthName} ${formatRfcYear(year)} ${pad(hour)}:${pad(minute)}:${pad(second)} ${offset}`;
 }
 
 /** @returns Offset minutes, or `undefined` when the zone is unknown. */
@@ -141,6 +140,17 @@ function readOffset(
  */
 function expandYear(year: number): number {
     return year >= 50 ? 1900 + year : 2000 + year;
+}
+
+/**
+ * @param year - The calendar year, which may be negative or longer than four digits.
+ * @returns At least four digits, with a minus sign when the year is negative.
+ */
+function formatRfcYear(year: number): string {
+    const negative = year < 0;
+    const digits = String(Math.abs(Math.trunc(year))).padStart(4, "0");
+
+    return negative ? `-${digits}` : digits;
 }
 
 /** @returns Two digits. */

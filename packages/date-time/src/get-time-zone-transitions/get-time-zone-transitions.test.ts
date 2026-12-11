@@ -19,6 +19,15 @@ describe("getTimeZoneTransitions", () => {
         );
         expect(transitions[0]?.offsetMinutesBefore).toBe(-300);
         expect(transitions[0]?.offsetMinutesAfter).toBe(-240);
+        expect(
+            getTimeZoneTransitions({
+                interval: {
+                    start: new Date("2024-03-10T07:00:00.000Z"),
+                    end: new Date("2024-03-11T00:00:00.000Z"),
+                },
+                timeZone: "America/New_York",
+            })[0]?.instant.toISOString(),
+        ).toBe("2024-03-10T07:00:00.000Z");
     });
 
     it("excludes a transition at the end and an empty or fixed-offset window", () => {

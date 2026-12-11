@@ -602,7 +602,11 @@ function workingSegment({
     });
     if (calendar.workingHours.length === 0) {
         return isBusinessInstant({ epochMilliseconds, calendar, functionName })
-            ? { start: day, end: nextDay }
+            ? segmentContainingInstant({
+                  epochMilliseconds,
+                  start: day,
+                  end: nextDay,
+              })
             : undefined;
     }
 
@@ -610,7 +614,8 @@ function workingSegment({
     if (isBusinessInstant({ epochMilliseconds, calendar, functionName })) {
         for (const range of readRanges(calendar)) {
             if (!range.overnight && containsDaytime({ time, range })) {
-                return {
+                const segment = segmentContainingInstant({
+                    epochMilliseconds,
                     start: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: day,
@@ -623,14 +628,16 @@ function workingSegment({
                         time: range.end,
                         timeZone: calendar.timeZone,
                     }),
-                };
+                });
+                if (segment !== undefined) return segment;
             }
 
             if (
                 range.overnight &&
                 compareTimesOfDay({ first: time, second: range.start })! >= 0
             ) {
-                return {
+                const segment = segmentContainingInstant({
+                    epochMilliseconds,
                     start: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: day,
@@ -638,7 +645,8 @@ function workingSegment({
                         timeZone: calendar.timeZone,
                     }),
                     end: nextDay,
-                };
+                });
+                if (segment !== undefined) return segment;
             }
         }
     }
@@ -661,7 +669,8 @@ function workingSegment({
                 range.overnight &&
                 compareTimesOfDay({ first: time, second: range.end })! < 0
             ) {
-                return {
+                const segment = segmentContainingInstant({
+                    epochMilliseconds,
                     start: day,
                     end: instantOfWallTimeOnDay({
                         functionName: functionName,
@@ -669,7 +678,8 @@ function workingSegment({
                         time: range.end,
                         timeZone: calendar.timeZone,
                     }),
-                };
+                });
+                if (segment !== undefined) return segment;
             }
         }
     }
@@ -735,6 +745,24 @@ function timeOn({
         second: parts.second,
         millisecond: parts.millisecond,
     };
+}
+
+/**
+ * A repeated wall time is its earlier instant, so the later copy of that
+ * clock time is outside the segment even when the clock reading matches.
+ */
+function segmentContainingInstant({
+    epochMilliseconds,
+    start,
+    end,
+}: {
+    epochMilliseconds: number;
+    start: number;
+    end: number;
+}): { start: number; end: number } | undefined {
+    if (epochMilliseconds < start || epochMilliseconds >= end) return undefined;
+
+    return { start, end };
 }
 
 function containsDaytime({

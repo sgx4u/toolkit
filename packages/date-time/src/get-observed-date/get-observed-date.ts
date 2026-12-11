@@ -17,7 +17,7 @@ const defaultWorkingDays = [1, 2, 3, 4, 5] as const;
 /**
  * Returns the substitute day when a holiday falls on a weekend.
  *
- * `"nearest-weekday"` moves Saturday to Friday and Sunday to Monday.
+ * `"nearest-weekday"` moves to the nearest open day. Saturday goes to Friday and Sunday to Monday when those are the closed days. A tie keeps that direction.
  * `"next-weekday"` moves forward to the next day that is not a weekend.
  * `"next-monday"` moves a weekend holiday to Monday. `"none"` returns the date.
  *

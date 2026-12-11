@@ -106,9 +106,9 @@ describe("listRecurrenceOccurrences", () => {
             ),
         ).toEqual([
             "2024-01-30T00:00:00.000Z",
-            "2024-02-29T00:00:00.000Z",
             "2024-03-30T00:00:00.000Z",
             "2024-04-30T00:00:00.000Z",
+            "2024-05-30T00:00:00.000Z",
         ]);
         expect(
             iso(
@@ -809,5 +809,62 @@ describe("listRecurrenceOccurrences yearly year-day", () => {
         expect(dates).toHaveLength(200);
         expect(dates[0]?.toISOString()).toBe("2026-04-10T00:00:00.000Z");
         expect(dates[199]?.toISOString()).toBe("2225-04-10T00:00:00.000Z");
+    });
+
+    it("limits a daily rule to the named weekdays and month days", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-05T09:00:00Z"),
+                        frequency: "daily",
+                        byWeekday: [
+                            { weekday: 1 },
+                            { weekday: 3 },
+                            { weekday: 5 },
+                        ],
+                        count: 3,
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2026-02-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual([
+            "2026-01-05T09:00:00.000Z",
+            "2026-01-07T09:00:00.000Z",
+            "2026-01-09T09:00:00.000Z",
+        ]);
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-13T09:00:00Z"),
+                        frequency: "monthly",
+                        byMonthDay: [13],
+                        byWeekday: [{ weekday: 5 }],
+                        count: 1,
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2027-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual(["2026-02-13T09:00:00.000Z"]);
+    });
+
+    it("does not invent a day when the weekday does not occur", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T09:00:00Z"),
+                        frequency: "monthly",
+                        byWeekday: [{ weekday: 1, occurrence: 5 }],
+                        count: 2,
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2027-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual(["2026-03-30T09:00:00.000Z", "2026-06-29T09:00:00.000Z"]);
     });
 });

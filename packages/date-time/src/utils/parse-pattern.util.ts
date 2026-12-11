@@ -84,6 +84,8 @@ export function parseNumericPattern({
     const day = found.day ?? reference.day;
     let hour = found.hour ?? (useZeroTime ? 0 : reference.hour);
     if (found.hourOn12HourClock && found.hour !== undefined) {
+        if (found.hour < 1 || found.hour > 12) return undefined;
+
         const hour12 = found.hour % 12;
         hour = found.afternoon ? hour12 + 12 : hour12;
     }
@@ -176,6 +178,10 @@ function readNumericToken({
         token === "k" ||
         token === "kk"
     ) {
+        if (token.startsWith("k") && (number < 1 || number > 24)) {
+            return undefined;
+        }
+
         fields.hour = token.startsWith("k") && number === 24 ? 0 : number;
     } else if (token === "m" || token === "mm") {
         fields.minute = number;

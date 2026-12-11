@@ -199,13 +199,26 @@ export function observeDate({
             month: date.month,
             day: date.day,
         });
-        const direction = weekday === 7 ? 1 : -1;
+        const preferred = weekday === 7 ? 1 : -1;
+        for (let distance = 1; distance <= 6; distance += 1) {
+            for (const direction of [preferred, -preferred]) {
+                const candidate = addGregorianDays({
+                    year: date.year,
+                    month: date.month,
+                    day: date.day,
+                    dayCount: direction * distance,
+                });
+                if (!isWeekend({ date: candidate, weekendDays })) {
+                    return candidate;
+                }
+            }
+        }
 
         return addGregorianDays({
             year: date.year,
             month: date.month,
             day: date.day,
-            dayCount: direction,
+            dayCount: preferred,
         });
     }
 

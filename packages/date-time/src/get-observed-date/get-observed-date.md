@@ -68,7 +68,7 @@ getObservedDate({
 
 ## Edge cases
 
-4 July 2020 was a Saturday. `"nearest-weekday"` moves Saturday to Friday and Sunday to Monday. `"next-weekday"` and `"next-monday"` move a weekend holiday forward to Monday. `"none"` returns the date unchanged. An unknown policy throws a `RangeError`. `"next-weekday"` also throws a `RangeError` when `workingDays` leaves every weekday closed.
+4 July 2020 was a Saturday. `"nearest-weekday"` moves to the nearest open day. With the default weekend that is Friday for a Saturday and Monday for a Sunday. When both neighbors are the same distance, Saturday still moves back and Sunday still moves forward. `"next-weekday"` and `"next-monday"` move a weekend holiday forward to Monday. `"none"` returns the date unchanged. An unknown policy throws a `RangeError`. `"next-weekday"` also throws a `RangeError` when `workingDays` leaves every weekday closed.
 
 ## Related
 
