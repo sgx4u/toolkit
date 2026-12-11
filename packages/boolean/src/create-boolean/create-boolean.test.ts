@@ -191,7 +191,15 @@ describe("isolation", () => {
 describe("validation", () => {
     it("throws at creation for a bad option or an overlap", () => {
         expect(() => createBoolean({ truthyWords: ["no"] })).toThrow(
-            RangeError,
+            'createBoolean: expected "config.truthyWords" not to contain a falsy word, but received "no".',
+        );
+        expect(() =>
+            createBoolean({ locale: "tr", truthyWords: ["DISABLED"] }),
+        ).toThrow(
+            'createBoolean: expected "config.truthyWords" not to contain a falsy word, but received "DISABLED".',
+        );
+        expect(() => createBoolean({ locale: null as never })).toThrow(
+            'createBoolean: expected "config.locale" to be a string, but received null.',
         );
         expect(() => createBoolean({ lenient: "yes" as never })).toThrow(
             TypeError,
@@ -210,6 +218,20 @@ describe("validation", () => {
         expect(parseBoolean("yes")).toBe(true);
         expect(isBoolean(true)).toBe(true);
         expect(all([true])).toBe(true);
+    });
+
+    it("validates options set on one call of a configured method", () => {
+        const turkish = createBoolean({ locale: "tr" });
+        expect(() =>
+            turkish.parseBoolean({ value: "x", truthyWords: ["DISABLED"] }),
+        ).toThrow(
+            'parseBoolean: expected "truthyWords" not to contain a falsy word, but received "DISABLED".',
+        );
+        expect(() =>
+            turkish.parseBoolean({ value: "x", locale: null as never }),
+        ).toThrow(
+            'parseBoolean: expected "locale" to be a string, but received null.',
+        );
     });
 
     it("rejects a non-object passed to a configured method", () => {
