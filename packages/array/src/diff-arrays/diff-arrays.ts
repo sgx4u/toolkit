@@ -3,7 +3,7 @@ import type {
     DiffArraysArgumentsType,
 } from "./diff-arrays.type.js";
 import type { EqualsType } from "../types/equals.type.js";
-import { resolveEquals } from "../utils/equality.util.js";
+import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -58,6 +58,8 @@ function multisetDiff({
     second: readonly unknown[];
     equals: EqualsType<unknown>;
 }): ArrayMultisetDiffType<unknown> {
+    if (equals === sameValueZero) return multisetDiffByValue({ first, second });
+
     const matched = new Array<boolean>(second.length).fill(false);
     const removed: unknown[] = [];
     for (let firstIndex = 0; firstIndex < first.length; firstIndex += 1) {
@@ -111,4 +113,48 @@ function unmatchedIndex({
     }
 
     return undefined;
+}
+
+/**
+ * The same diff under SameValueZero in linear time: a `Map`, which uses
+ * SameValueZero for its keys, holds each value's unmatched indexes in
+ * `second`, so every item of `first` takes the earliest one, as the scan does.
+ */
+function multisetDiffByValue({
+    first,
+    second,
+}: {
+    first: readonly unknown[];
+    second: readonly unknown[];
+}): ArrayMultisetDiffType<unknown> {
+    const unmatched = new Map<unknown, { indexes: number[]; next: number }>();
+    for (let index = 0; index < second.length; index += 1) {
+        const value = second[index];
+        const entry = unmatched.get(value);
+        if (entry === undefined) {
+            unmatched.set(value, { indexes: [index], next: 0 });
+        } else {
+            entry.indexes.push(index);
+        }
+    }
+
+    const matched = new Array<boolean>(second.length).fill(false);
+    const removed: unknown[] = [];
+    for (const item of first) {
+        const entry = unmatched.get(item);
+        if (entry === undefined || entry.next === entry.indexes.length) {
+            removed.push(item);
+            continue;
+        }
+
+        matched[entry.indexes[entry.next] as number] = true;
+        entry.next += 1;
+    }
+
+    const added: unknown[] = [];
+    for (let index = 0; index < second.length; index += 1) {
+        if (!matched[index]) added.push(second[index]);
+    }
+
+    return { added, removed };
 }
