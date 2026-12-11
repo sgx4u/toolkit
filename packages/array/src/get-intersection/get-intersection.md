@@ -39,7 +39,7 @@ function getIntersection<Item>(
 
 - **Type:** `EqualsType<Item>`
 - **Required:** no
-- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+- **Default:** SameValueZero
 - **Meaning:** Used only when `by` is omitted.
 
 ## Examples

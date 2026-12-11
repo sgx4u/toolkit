@@ -36,7 +36,7 @@ function withoutValues<Item>(
 
 - **Type:** `EqualsType<Item>`
 - **Required:** no
-- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+- **Default:** SameValueZero
 - **Meaning:** Equality for an item and a value.
 
 ## Examples

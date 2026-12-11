@@ -7,7 +7,7 @@ export type IsEqualArrayArgumentsType<Item> = {
     second: readonly Item[];
     /**
      * Equality for items at the same index. An invalid value makes the result `false`.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
 };

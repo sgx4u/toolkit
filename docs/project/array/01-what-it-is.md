@@ -13,7 +13,7 @@
 
 <h2 id="in-one-paragraph">💡 In one paragraph</h2>
 
-`@sgx4u/array` immutable array helpers for guards, grouping, sets, sorting, diff, and async iteration. It is one of the typed libraries in the toolkit, and nothing is published yet.
+`@sgx4u/array` is a set of immutable array helpers for guards, grouping, sets, sorting, diff, and async iteration. It is one of the typed libraries in the toolkit, and nothing is published yet.
 
 <br />
 

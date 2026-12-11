@@ -7,7 +7,7 @@ export type WithoutValuesArgumentsType<Item> = {
     values: readonly Item[];
     /**
      * Equality for an item and a value.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
 };

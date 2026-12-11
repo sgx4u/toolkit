@@ -9,7 +9,7 @@ export type IsPermutationOfArgumentsType<Item> = {
     other: readonly Item[];
     /**
      * Equality for two items. An invalid value makes the result `false`.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
 };

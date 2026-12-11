@@ -7,7 +7,7 @@ export type IsSubsetArgumentsType<Item> = {
     of: readonly Item[];
     /**
      * Equality for an item and a member of `of`. An invalid value makes the result `false`.
-     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     * @defaultValue SameValueZero
      */
     equals?: EqualsType<Item>;
 };

@@ -71,4 +71,4 @@ A later predicate may finish first. The result is still the earliest match. Unli
 
 When nothing matches, or the array is empty, the result is `undefined`. When a later match finishes first, the earlier input item is still returned. When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `stopOnError: true` and a predicate throws, the promise rejects with that error. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
 
-Only a predicate result of `true` is a match. The input is not mutated.
+The input is not mutated.
