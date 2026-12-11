@@ -92,7 +92,7 @@ isParseableBoolean({ value: "oui", locale: "fr" });
 
 ## Edge cases
 
-`true`, `false`, `0`, `1`, and `-0` return `true`. `"maybe"`, `2`, `""`, `null`, and `new Boolean(true)` return `false`. `isParseableBoolean` throws `TypeError` when an option has the wrong type, such as `lenient: 1`. It throws `RangeError` when the folded truthy and falsy words share a word. The value under test never causes a throw.
+`true`, `false`, `0`, `1`, and `-0` return `true`. `"maybe"`, `2`, `""`, `null`, and `new Boolean(true)` return `false`. `isParseableBoolean` throws `TypeError` when an option has the wrong type, such as `lenient: 1`. It throws `RangeError` when a word in `truthyWords` or `falsyWords` is already on the other side after trim and case-folding, and the message names that list and the word. The value under test never causes a throw.
 
 ## Related
 

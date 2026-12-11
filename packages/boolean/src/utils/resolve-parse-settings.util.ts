@@ -57,7 +57,7 @@ let defaultSettings: ResolvedParseSettingsType | undefined;
  *
  * @param request - The call, split into its value and the options it set.
  * @throws {@link TypeError} When a provided option has the wrong type.
- * @throws {@link RangeError} When a folded word would be both truthy and falsy.
+ * @throws {@link RangeError} When a custom word is already on the other side after trim and case-folding, in the folds used for matching.
  */
 export function resolveRequestSettings(
     request: NormalizedParseRequestType,
@@ -80,7 +80,7 @@ export function resolveRequestSettings(
  * match an empty string.
  *
  * @throws {@link TypeError} When a provided option has the wrong type, or `wordListMode` is not `"extend"` or `"replace"`.
- * @throws {@link RangeError} When a folded word would be both truthy and falsy.
+ * @throws {@link RangeError} When a custom word is already on the other side after trim and case-folding, in the folds used for matching.
  */
 export function resolveParseSettings(
     options: RawParseOptionsType,
@@ -149,10 +149,19 @@ export function resolveParseSettings(
         fold: (token: string) => string;
         bucket: Set<string>;
     }): void => {
+        const otherEnglish = side === "truthy" ? falsy : truthy;
+
         for (const token of tokens) {
+            // A candidate is matched against the English lists first, with the
+            // English fold. A word whose English fold sits in the other English
+            // list would lose to it, as Turkish `DISABLED` loses to `disabled`.
+            const englishWord = foldEnglishWord(trim ? token.trim() : token);
+
             addWord({
                 side,
+                token,
                 word: fold(token),
+                clashesWithEnglish: otherEnglish.has(englishWord),
                 bucket,
                 truthySeen,
                 falsySeen,
@@ -374,13 +383,21 @@ function readStringArray({
 /**
  * Records `word` on one side, or ignores an empty or duplicate word.
  *
+ * The built-in lists never clash with each other, so a clash always comes
+ * from the custom list being added, and the error names that list and the
+ * word as the caller wrote it.
+ *
+ * @param token - The word as the caller wrote it, for the error.
  * @param word - Already trimmed and folded.
+ * @param clashesWithEnglish - Whether the English fold of `token` is in the other side's English list.
  * @param bucket - The set that will be matched with this fold.
- * @throws {@link RangeError} When `word` is already on the other side.
+ * @throws {@link RangeError} When `word` is already on the other side, or `clashesWithEnglish` is set.
  */
 function addWord({
     side,
+    token,
     word,
+    clashesWithEnglish,
     bucket,
     truthySeen,
     falsySeen,
@@ -388,7 +405,9 @@ function addWord({
     pathPrefix,
 }: {
     side: "truthy" | "falsy";
+    token: string;
     word: string;
+    clashesWithEnglish: boolean;
     bucket: Set<string>;
     truthySeen: Set<string>;
     falsySeen: Set<string>;
@@ -400,13 +419,17 @@ function addWord({
     const sameSide = side === "truthy" ? truthySeen : falsySeen;
     const otherSide = side === "truthy" ? falsySeen : truthySeen;
 
-    if (sameSide.has(word)) return;
+    // The clash check comes before the duplicate skip: two spellings can share
+    // a locale fold while only one of them clashes in the English fold.
+    if (clashesWithEnglish || otherSide.has(word)) {
+        const otherName = side === "truthy" ? "falsy" : "truthy";
 
-    if (otherSide.has(word)) {
         throw new RangeError(
-            `${functionName}: expected "${optionPath(pathPrefix, "truthyWords")}" and "${optionPath(pathPrefix, "falsyWords")}" not to overlap, but received ${JSON.stringify(word)}.`,
+            `${functionName}: expected "${optionPath(pathPrefix, `${side}Words`)}" not to contain a ${otherName} word, but received ${JSON.stringify(token)}.`,
         );
     }
+
+    if (sameSide.has(word)) return;
 
     sameSide.add(word);
     bucket.add(word);

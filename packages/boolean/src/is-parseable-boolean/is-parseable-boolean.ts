@@ -13,7 +13,7 @@ import { resolveRequestSettings } from "../utils/resolve-parse-settings.util.js"
  * still does.
  *
  * @throws {@link TypeError} When an option has the wrong type.
- * @throws {@link RangeError} When the folded truthy and falsy words share a word. The message names that word.
+ * @throws {@link RangeError} When a word in `truthyWords` or `falsyWords` is already on the other side after trim and case-folding. The message names that list and the word.
  * @example
  * isParseableBoolean("maybe"); // false
  */
