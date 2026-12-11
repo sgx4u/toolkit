@@ -337,7 +337,14 @@ function indexForValue({
 }): number | undefined {
     if (value < start || value > end) return undefined;
 
-    const index = Math.min(Math.floor((value - start) / width), binCount - 1);
+    // Near the largest number, `value - start` or the width can overflow;
+    // halving every term first keeps the ratio finite.
+    const offset = (value - start) / width;
+    const ratio = Number.isFinite(offset)
+        ? offset
+        : (value / 2 - start / 2) /
+          (end / (2 * binCount) - start / (2 * binCount));
+    const index = Math.min(Math.floor(ratio), binCount - 1);
 
     // The division can round one bin across an edge, so settle on the
     // stored edges. The first bin starts at `start`, so a step down never

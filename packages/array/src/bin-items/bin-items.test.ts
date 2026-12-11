@@ -191,4 +191,9 @@ describe("binItems validation and edge cases", () => {
         const bins = binItems({ array: [-1e308, 1e308], binCount: 2 });
         expect(bins?.map((bin) => bin.items)).toEqual([[-1e308], [1e308]]);
     });
+
+    it("puts values whose span overflows into a single bin", () => {
+        const bins = binItems({ array: [-1e308, 1e308], binCount: 1 });
+        expect(bins?.map((bin) => bin.items)).toEqual([[-1e308, 1e308]]);
+    });
 });
