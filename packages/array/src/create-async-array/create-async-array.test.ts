@@ -39,7 +39,18 @@ describe("createAsyncArray", () => {
 
     it("rejects invalid config and freezes the toolkit", () => {
         expect(Object.isFrozen(createAsyncArray())).toBe(true);
-        expect(() => createAsyncArray({ concurrency: 0 })).toThrow(RangeError);
+        expect(() => createAsyncArray({ concurrency: 0 })).toThrow(
+            new RangeError(
+                'createAsyncArray: expected "config.concurrency" to be a positive finite integer or Infinity, but received 0.',
+            ),
+        );
+        expect(() =>
+            createAsyncArray({ nulls: "middle" as unknown as "first" }),
+        ).toThrow(
+            new RangeError(
+                'createAsyncArray: expected "config.nulls" to be "first" or "last", but received "middle".',
+            ),
+        );
     });
 });
 

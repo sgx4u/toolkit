@@ -14,7 +14,16 @@ describe("createCombinatorics", () => {
 
     it("throws when the config is invalid", () => {
         expect(() => createCombinatorics({ concurrency: 0 })).toThrow(
-            RangeError,
+            new RangeError(
+                'createCombinatorics: expected "config.concurrency" to be a positive finite integer or Infinity, but received 0.',
+            ),
+        );
+        expect(() =>
+            createCombinatorics({ sensitivity: "loose" as unknown as "base" }),
+        ).toThrow(
+            new RangeError(
+                'createCombinatorics: expected "config.sensitivity" to be "base", "accent", "case", or "variant", but received "loose".',
+            ),
         );
     });
 });

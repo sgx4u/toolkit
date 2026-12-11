@@ -61,20 +61,20 @@ export function resolveArrayConfig(
     });
     assertChoice({
         functionName: functionName,
-        name: "sensitivity",
+        name: "config.sensitivity",
         value: config.sensitivity,
         choices: sortSensitivities,
     });
     assertChoice({
         functionName: functionName,
-        name: "nulls",
+        name: "config.nulls",
         value: config.nulls,
         choices: sortNullPlacements,
     });
     const random = readRandom(config.random, functionName);
     const concurrency = assertConcurrency({
         functionName: functionName,
-        name: "concurrency",
+        name: "config.concurrency",
         value: config.concurrency,
     });
 
@@ -174,7 +174,11 @@ function readLocale(
 ): string | readonly string[] | undefined {
     if (locale === undefined) return undefined;
 
-    assertLocale(locale as string | readonly string[], functionName);
+    assertLocale(
+        locale as string | readonly string[],
+        functionName,
+        "config.locale",
+    );
     if (typeof locale === "string") return locale;
 
     return Object.freeze([...(locale as readonly string[])]);

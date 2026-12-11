@@ -110,6 +110,59 @@ describe("createArray", () => {
         );
     });
 
+    it.each([
+        {
+            config: { equals: 1 },
+            error: new TypeError(
+                'createArray: expected "config.equals" to be a function, but received 1.',
+            ),
+        },
+        {
+            config: { locale: 1 },
+            error: new TypeError(
+                'createArray: expected "config.locale" to be a BCP 47 language tag or a list of tags, but received 1.',
+            ),
+        },
+        {
+            config: { locale: "not a tag" },
+            error: new RangeError(
+                'createArray: expected "config.locale" to be a BCP 47 language tag or a list of tags, but received "not a tag".',
+            ),
+        },
+        {
+            config: { numeric: 1 },
+            error: new TypeError(
+                'createArray: expected "config.numeric" to be a boolean, but received 1.',
+            ),
+        },
+        {
+            config: { sensitivity: "loose" },
+            error: new RangeError(
+                'createArray: expected "config.sensitivity" to be "base", "accent", "case", or "variant", but received "loose".',
+            ),
+        },
+        {
+            config: { nulls: "middle" },
+            error: new RangeError(
+                'createArray: expected "config.nulls" to be "first" or "last", but received "middle".',
+            ),
+        },
+        {
+            config: { random: 1 },
+            error: new TypeError(
+                'createArray: expected "config.random" to be a function, but received 1.',
+            ),
+        },
+        {
+            config: { concurrency: 0 },
+            error: new RangeError(
+                'createArray: expected "config.concurrency" to be a positive finite integer or Infinity, but received 0.',
+            ),
+        },
+    ])("prefixes the field with config. for $config", ({ config, error }) => {
+        expect(() => createArray(config as never)).toThrow(error);
+    });
+
     it("does not publish async or combinatorics helpers from the root", () => {
         expect("mapAsync" in root).toBe(false);
         expect("getPermutations" in root).toBe(false);
