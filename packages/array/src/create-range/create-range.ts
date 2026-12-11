@@ -153,11 +153,13 @@ function finiteRangeError(end: number): RangeError {
 
 /**
  * Rounding in `end - start` is at most a unit in the last place of each
- * bound, and the step itself, such as `0.1`, is off by a unit in its last
- * place, which grows with the count. Eight times machine epsilon of each
- * bound over the step plus the count covers both with room to spare, and
- * still tells `99999.99995` from `100000` and `1e12 + 10.3` from
- * `1e12 + 10`. Each bound is divided on its own, so bounds near the largest
+ * bound, and a step such as `0.1` is off by a unit in its last place,
+ * which grows with the count. Twice machine epsilon of each bound over the
+ * step plus the count covers both, with about twice the largest error
+ * measured, and still tells `1e12 + 10.003` from `1e12 + 10`. binItems uses
+ * the same formula. Once the bounds are about 5e14 times the step, the
+ * tolerance passes half a step and the count rounds to the nearest whole
+ * number. Each bound is divided on its own, so bounds near the largest
  * number stay finite.
  *
  * @returns How far the step count may sit from a whole number and still land on it.
@@ -174,7 +176,7 @@ function roundingTolerance({
     steps: number;
 }): number {
     return (
-        8 *
+        2 *
         Number.EPSILON *
         (Math.abs(start / step) + Math.abs(end / step) + steps)
     );

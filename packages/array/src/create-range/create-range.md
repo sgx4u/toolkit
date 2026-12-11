@@ -62,7 +62,7 @@ createRange({ start: 0, end: 5, step: -1 });
 
 ## Edge cases
 
-Values are `start + index * step`, and the count of steps decides where the range stops, so float rounding in a value does not add or drop the end. When `(end - start) / step` is within a small tolerance of a whole number, the value at that index is `end`: `inclusive: true` keeps it and the default leaves it out. `createRange({ start: 0, end: 0.3, step: 0.1, inclusive: true })` has four values, the last about `0.3`.
+Values are `start + index * step`, and the count of steps decides where the range stops, so float rounding in a value does not add or drop the end. When `(end - start) / step` is within a small tolerance of a whole number, the value at that index is `end`: `inclusive: true` keeps it and the default leaves it out. `createRange({ start: 0, end: 0.3, step: 0.1, inclusive: true })` has four values, the last about `0.3`. The tolerance grows with the bounds over the step, so once the bounds are about 5e14 times the step, the count of steps rounds to the nearest whole number.
 
 `createRange(3)` is `[0, 1, 2]`. The function never returns `undefined`. A bad argument throws.
 

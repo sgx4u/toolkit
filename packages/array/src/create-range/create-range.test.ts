@@ -230,4 +230,29 @@ describe("createRange limits and rounding", () => {
             }),
         ).toHaveLength(2839);
     });
+
+    it("keeps a count that is a few hundredths of a step from whole at large bounds", () => {
+        expect(
+            createRange({ start: 1e12, end: 1e12 + 10.003, step: 1 }),
+        ).toHaveLength(11);
+        expect(
+            createRange({ start: 1000, end: 1000 + 10.003e-9, step: 1e-9 }),
+        ).toHaveLength(11);
+        const inclusive = createRange({
+            start: 1e12,
+            end: 1e12 + 9.997,
+            step: 1,
+            inclusive: true,
+        });
+        expect(inclusive).toHaveLength(10);
+        expect(inclusive.at(-1)).toBeLessThanOrEqual(1e12 + 9.997);
+        const descending = createRange({
+            start: -1e12,
+            end: -1e12 - 9.997,
+            step: -1,
+            inclusive: true,
+        });
+        expect(descending).toHaveLength(10);
+        expect(descending.at(-1)).toBeGreaterThanOrEqual(-1e12 - 9.997);
+    });
 });

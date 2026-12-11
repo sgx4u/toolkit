@@ -232,7 +232,7 @@ describe("binItems validation and edge cases", () => {
     it("throws before building more than 1,000,000 bins", () => {
         expect(() => binItems({ array: [0, 1], binCount: 1_000_001 })).toThrow(
             new RangeError(
-                'binItems: expected "binCount" to be an integer number of bins from 1 through 1000000, but received 1000001.',
+                'binItems: expected "binCount" to be a value that gives from 1 through 1000000 bins, but received 1000001.',
             ),
         );
         expect(() => binItems({ array: [0, 1], binWidth: 1e-7 })).toThrow(
@@ -295,12 +295,22 @@ describe("binItems validation and edge cases", () => {
     it("rejects a width so small next to huge bounds that the count is not finite", () => {
         expect(() =>
             binItems({ array: [1e300, 2e300], binWidth: 1e-10 }),
-        ).toThrow(RangeError);
+        ).toThrow(
+            new RangeError(
+                'binItems: expected "binWidth" to be a value that gives from 1 through 1000000 bins, but received 1e-10.',
+            ),
+        );
         expect(() =>
             binItems({
                 array: [1e300, 1.000_000_000_000_000_2e300],
                 binWidth: 5e-324,
             }),
         ).toThrow(RangeError);
+    });
+
+    it("keeps a bin for a few hundredths of a width at large bounds", () => {
+        const bins = binItems({ array: [1e12, 1e12 + 10.003], binWidth: 1 });
+        expect(bins).toHaveLength(11);
+        expect(bins?.at(-2)?.end).toBe(1e12 + 10);
     });
 });
