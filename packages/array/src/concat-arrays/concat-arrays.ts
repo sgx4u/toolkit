@@ -8,9 +8,8 @@ import {
 /**
  * Concatenates arrays and returns a new array.
  *
- * `skipEmpty` defaults to false. `true` ignores arrays whose length is
- * `0`. A slot that is not an array returns `undefined`. An empty list
- * returns `[]`. The inputs are not mutated. Holes become `undefined`.
+ * A slot that is not an array returns `undefined`. An empty list returns
+ * `[]`. The inputs are not mutated. Holes become `undefined`.
  */
 export function concatArrays<Item>(
     concatArraysArguments: ConcatArraysArgumentsType<Item>,
@@ -33,28 +32,17 @@ export function concatArrays(
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
 
-    return concatenate({ arrays, skipEmpty: resolved.skipEmpty === true });
+    return concatenate(arrays);
 }
 
 /**
- * Copies every item, optionally skipping empty arrays.
+ * Copies every item.
  *
- * @param skipEmpty - Whether length `0` arrays are ignored.
  * @returns A new dense array.
  */
-function concatenate({
-    arrays,
-    skipEmpty,
-}: {
-    arrays: readonly (readonly unknown[])[];
-    skipEmpty: boolean;
-}): unknown[] {
+function concatenate(arrays: readonly (readonly unknown[])[]): unknown[] {
     const result: unknown[] = [];
     for (const array of arrays) {
-        if (skipEmpty && array.length === 0) {
-            continue;
-        }
-
         for (let index = 0; index < array.length; index += 1) {
             result.push(readItem({ array, index }));
         }
