@@ -9,9 +9,11 @@ import type { EqualsType } from "./equals.type.js";
  */
 export type ArrayConfigType = {
     /**
-     * Equality used by unique, set, search, diff, and toggle functions.
-     * `diffArraysByKey` does not read it, because its `equals` decides whether
-     * two items with the same key changed.
+     * Equality used by every function that has an `equals` option, except
+     * `diffArraysByKey`, because its `equals` decides whether two items with
+     * the same key changed. The sorted-search functions have no `equals`:
+     * `binarySearch` always matches keys by SameValueZero, and so does
+     * `getUniqueSorted`.
      * @defaultValue SameValueZero
      */
     equals?: EqualsType<unknown>;

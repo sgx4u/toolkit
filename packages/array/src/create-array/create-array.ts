@@ -449,7 +449,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         sortNatural: bind({
             implementation: sortNatural,
             config: resolved,
-            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            fields: ["locale", "sensitivity", "nulls"],
             acceptsBareArray: true,
         }),
         splitAt: splitAt,
