@@ -13,11 +13,14 @@ const cssNumberPattern = new RegExp(`^${cssNumberBody}$`, "iu");
 const huePattern = new RegExp(`^(${cssNumberBody})(deg|rad|grad|turn)?$`, "iu");
 
 /**
- * Whitespace that `String.prototype.trim` and `\s` accept but CSS does not:
- * U+00A0, U+FEFF, vertical tab, and the Unicode space separators. CSS
- * whitespace is only space, tab, line feed, carriage return, and form feed.
+ * Any character that cannot appear in a supported color, which is everything
+ * except printable ASCII and the five CSS whitespace characters.
+ *
+ * Checking this first keeps `trim`, `\s`, `toLowerCase`, and the `iu` patterns
+ * to the CSS rules. On their own they accept U+00A0 as whitespace, the Kelvin
+ * sign as `k`, and the long s as `s`.
  */
-const nonCssWhitespacePattern = /[^\S \t\n\r\f]/u;
+const unsupportedCharacterPattern = /[^ -~\t\n\r\f]/u;
 
 type ParsedColor = RgbColor & { alpha: number };
 
@@ -32,9 +35,10 @@ type ColorFunctionParts = {
  * Parses a CSS sRGB color into channels from 0 to 255 and an alpha from 0 to 1.
  *
  * Channels are not rounded. A component past the sRGB range is clamped to
- * the color CSS displays. Hue wraps. Only CSS whitespace is ignored, so a
- * string with U+00A0 is not a color. `currentcolor`, system colors, and
- * other color spaces are not sRGB colors.
+ * the color CSS displays, except a number past the JavaScript number range,
+ * such as `1e309`, which is not a color. Hue wraps. Only CSS whitespace is
+ * ignored, so a string with U+00A0 is not a color. `currentcolor`, system
+ * colors, and other color spaces are not sRGB colors.
  *
  * @returns `undefined` when `value` is not a supported sRGB color.
  * @throws {TypeError} When `value` is not a string. The message names `value` and the received value.
@@ -48,7 +52,7 @@ export function parseColor(value: string): ParsedColor | undefined {
         );
     }
 
-    if (nonCssWhitespacePattern.test(value)) return undefined;
+    if (unsupportedCharacterPattern.test(value)) return undefined;
 
     const text = value.trim();
     if (text.startsWith("#")) return parseHexColor(text);
@@ -99,9 +103,10 @@ function parseNamedColor(text: string): ParsedColor | undefined {
         return { red: 0, green: 0, blue: 0, alpha: 0 };
     }
 
-    const hexValue = namedColorByName[name];
-    if (hexValue === undefined) return undefined;
+    // `constructor` is all letters, and a plain lookup finds the inherited one.
+    if (!Object.hasOwn(namedColorByName, name)) return undefined;
 
+    const hexValue = namedColorByName[name] as number;
     return {
         red: (hexValue >> 16) & 255,
         green: (hexValue >> 8) & 255,
@@ -250,17 +255,14 @@ function readHueDegrees(text: string): number | undefined {
     const match = huePattern.exec(text);
     if (match === null) return undefined;
 
-    const amountText = match[1] as string;
+    const unit = match[2]?.toLowerCase();
+    let degrees = Number(match[1]);
+    if (unit === "turn") degrees *= 360;
+    if (unit === "rad") degrees = (degrees / Math.PI) * 180;
+    if (unit === "grad") degrees *= 0.9;
 
-    const amount = Number(amountText);
-    if (!Number.isFinite(amount)) return undefined;
-
-    const unit = (match[2] ?? "deg").toLowerCase();
-    if (unit === "turn") return amount * 360;
-    if (unit === "rad") return (amount * 180) / Math.PI;
-    if (unit === "grad") return amount * 0.9;
-
-    return amount;
+    // Checked after the conversion, which can overflow a finite number.
+    return Number.isFinite(degrees) ? degrees : undefined;
 }
 
 /**

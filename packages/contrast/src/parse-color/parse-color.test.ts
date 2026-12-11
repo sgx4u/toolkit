@@ -760,6 +760,36 @@ describe("parseColor", () => {
         expect(parseColor("rgb (255, 0, 0)")).toBeUndefined();
     });
 
+    it("returns undefined for a name inherited from Object.prototype", () => {
+        expect(parseColor("constructor")).toBeUndefined();
+        expect(parseColor("CONSTRUCTOR")).toBeUndefined();
+    });
+
+    it.each([
+        ["a Kelvin sign in a name", "blac\u212A"],
+        ["a leading Kelvin sign in a name", "\u212Ahaki"],
+        ["a long s in a function name", "h\u017Fl(0 100% 50%)"],
+    ])("rejects %s, because CSS folds only ASCII case", (_name, value) => {
+        expect(parseColor(value)).toBeUndefined();
+    });
+
+    it("returns undefined for a hue whose conversion to degrees overflows", () => {
+        expect(parseColor("hsl(1e308turn 100% 50%)")).toBeUndefined();
+        expect(parseColor("hsl(-1e308turn, 100%, 50%)")).toBeUndefined();
+        expect(parseColor("hsl(1e308rad 100% 50%)")).toBeUndefined();
+        expect(parseColor("hsl(1e309deg 100% 50%)")).toBeUndefined();
+    });
+
+    it("accepts a huge hue that stays finite in degrees", () => {
+        for (const hue of ["1e308", "1e308grad", "1e305turn", "1e306rad"]) {
+            const color = parseColor(`hsl(${hue} 100% 50%)`);
+            expect(color).toBeDefined();
+            expect(Object.values(color ?? {}).every(Number.isFinite)).toBe(
+                true,
+            );
+        }
+    });
+
     it("does not throw for any string", () => {
         const samples = [
             "",
