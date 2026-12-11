@@ -71,7 +71,7 @@ meetsWcagContrast({
 
 ## Edge cases
 
-The thresholds are AA normal text 4.5:1, AA large text 3:1, AA non-text 3:1, AAA normal text 7:1, and AAA large text 4.5:1. A ratio equal to the threshold passes. The ratio is not rounded, so 4.499 fails AA normal text. An unrecognized color or a translucent background returns `undefined`. A value that is not a non-array object throws `TypeError`. An unknown `level` or `usage` throws `TypeError`. The message names the argument and the received value. The argument is not modified.
+The thresholds are AA normal text 4.5:1, AA large text 3:1, AA non-text 3:1, AAA normal text 7:1, and AAA large text 4.5:1. A ratio equal to the threshold passes. The ratio is not rounded, so 4.499 fails AA normal text. An unrecognized color or a translucent background returns `undefined`. A value that is not a non-array object, or a color of the wrong type, throws `TypeError`. An unknown `level` or `usage` throws `TypeError`. The message names the argument and the received value. The argument is not modified.
 
 ## Related
 

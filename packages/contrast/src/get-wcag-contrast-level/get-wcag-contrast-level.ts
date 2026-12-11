@@ -1,8 +1,10 @@
 import type { GetWcagContrastLevelArgumentsType } from "./get-wcag-contrast-level.type.js";
 import type { WcagContrastRatingType } from "../types/wcag-contrast.type.js";
-import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
-
-import { assertOptionsObject } from "../utils/read-color.util.js";
+import { contrastRatio } from "../utils/contrast-ratio.util.js";
+import {
+    assertOptionsObject,
+    readColorPair,
+} from "../utils/read-color.util.js";
 import { readContrastUsage } from "../utils/read-wcag-options.util.js";
 import { wcagContrastThreshold } from "../utils/wcag-contrast-threshold.util.js";
 
@@ -22,7 +24,10 @@ export function getWcagContrastLevel(
     assertOptionsObject(options, "getWcagContrastLevel");
 
     const usage = readContrastUsage(options.usage, "getWcagContrastLevel");
-    const ratio = getContrastRatio(options);
+    const colors = readColorPair(options, "getWcagContrastLevel");
+    if (colors === undefined) return undefined;
+
+    const ratio = contrastRatio(colors.foreground, colors.background);
     if (ratio === undefined) return undefined;
     if (ratio >= wcagContrastThreshold("AAA", usage)) return "AAA";
     if (ratio >= wcagContrastThreshold("AA", usage)) return "AA";

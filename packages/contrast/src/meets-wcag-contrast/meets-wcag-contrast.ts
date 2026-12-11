@@ -1,7 +1,9 @@
 import type { MeetsWcagContrastArgumentsType } from "./meets-wcag-contrast.type.js";
-import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
-
-import { assertOptionsObject } from "../utils/read-color.util.js";
+import { contrastRatio } from "../utils/contrast-ratio.util.js";
+import {
+    assertOptionsObject,
+    readColorPair,
+} from "../utils/read-color.util.js";
 import {
     readContrastLevel,
     readContrastUsage,
@@ -26,7 +28,10 @@ export function meetsWcagContrast(
 
     const level = readContrastLevel(options.level, "meetsWcagContrast");
     const usage = readContrastUsage(options.usage, "meetsWcagContrast");
-    const ratio = getContrastRatio(options);
+    const colors = readColorPair(options, "meetsWcagContrast");
+    if (colors === undefined) return undefined;
+
+    const ratio = contrastRatio(colors.foreground, colors.background);
     if (ratio === undefined) return undefined;
 
     return ratio >= wcagContrastThreshold(level, usage);
