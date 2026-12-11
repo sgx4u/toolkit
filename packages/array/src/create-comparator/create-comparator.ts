@@ -17,7 +17,7 @@ import {
  * pairwise comparator has no source array. Invalid keys throw.
  *
  * @returns A comparator. `0` means the keys tied.
- * @throws {@link TypeError} When `createComparatorArguments` is not an object, `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
+ * @throws {@link TypeError} When `createComparatorArguments` is not an object or is an array, `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
  * @throws {@link RangeError} When `direction`, `sensitivity`, `nulls`, or `locale` is not an allowed value.
  */
 export function createComparator<Item>(
@@ -29,8 +29,8 @@ export function createComparator<Item>(
     if (resolved === undefined) {
         throw typeError({
             functionName: "createComparator",
-            name: "keys",
-            requirement: "an array",
+            name: "arguments",
+            requirement: "an arguments object such as { keys }",
             received: createComparatorArguments,
         });
     }

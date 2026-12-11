@@ -154,4 +154,12 @@ describe("createComparator across value kinds and key shapes", () => {
             TypeError,
         );
     });
+
+    it("asks for the arguments object when given a bare array of keys", () => {
+        expect(() => createComparator(["a"] as never)).toThrow(
+            new TypeError(
+                'createComparator: expected "arguments" to be an arguments object such as { keys }, but received an array of length 1.',
+            ),
+        );
+    });
 });
