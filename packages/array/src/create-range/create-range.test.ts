@@ -116,6 +116,20 @@ describe("createRange limits and rounding", () => {
         expect(createRange({ end: 1_000_000 })).toHaveLength(1_000_000);
     });
 
+    it("throws TypeError when inclusive is present and is not a boolean", () => {
+        expect(() =>
+            createRange({ end: 3, inclusive: "yes" as never }),
+        ).toThrow(
+            'createRange: expected "inclusive" to be a boolean, but received "yes".',
+        );
+        expect(() => createRange({ end: 3, inclusive: 1 as never })).toThrow(
+            'createRange: expected "inclusive" to be a boolean, but received 1.',
+        );
+        expect(createRange({ end: 3, inclusive: undefined as never })).toEqual([
+            0, 1, 2,
+        ]);
+    });
+
     it("includes the end when float rounding lands just past it", () => {
         const values = createRange({
             start: -1255495108.6895225,

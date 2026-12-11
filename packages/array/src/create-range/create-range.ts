@@ -17,7 +17,7 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  */
 export function createRange(end: number): number[];
 /**
- * @throws {@link TypeError} When a bound is not a number.
+ * @throws {@link TypeError} When a bound is not a number, or when `inclusive` is present and is not a boolean.
  * @throws {@link RangeError} When a bound is not finite, when `step` is `0`, or when the range would be longer than one million values.
  */
 export function createRange(
@@ -76,12 +76,23 @@ export function createRange(input: unknown): number[] {
             received: step,
         });
     }
+    if (
+        createRangeArguments.inclusive !== undefined &&
+        typeof createRangeArguments.inclusive !== "boolean"
+    ) {
+        throw typeError({
+            functionName: "createRange",
+            name: "inclusive",
+            requirement: "a boolean",
+            received: createRangeArguments.inclusive,
+        });
+    }
 
     return buildRange({
         start,
         end,
         step,
-        inclusive: createRangeArguments.inclusive === true,
+        inclusive: createRangeArguments.inclusive ?? false,
     });
 }
 

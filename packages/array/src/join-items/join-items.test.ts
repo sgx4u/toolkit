@@ -65,6 +65,36 @@ describe("joinItems", () => {
         expect(() => joinItems({ format: 1 } as never)).toThrow(TypeError);
     });
 
+    it("throws TypeError when separator is present and is not a string", () => {
+        expect(() =>
+            joinItems({ array: ["A", "B"], separator: 1 as never }),
+        ).toThrow(
+            'joinItems: expected "separator" to be a string, but received 1.',
+        );
+        expect(() =>
+            joinItems({
+                array: "not an array" as never,
+                separator: null as never,
+            }),
+        ).toThrow(
+            'joinItems: expected "separator" to be a string, but received null.',
+        );
+    });
+
+    it("throws TypeError when lastSeparator is present and is not a string", () => {
+        expect(() =>
+            joinItems({ array: ["A", "B"], lastSeparator: false as never }),
+        ).toThrow(
+            'joinItems: expected "lastSeparator" to be a string, but received false.',
+        );
+        expect(() =>
+            joinItems({
+                array: "not an array" as never,
+                lastSeparator: 0 as never,
+            }),
+        ).toThrow(TypeError);
+    });
+
     it("does not mutate a frozen array", () => {
         const array = Object.freeze(["A", "B", "C"]);
         expect(joinItems({ array, lastSeparator: ", and " })).toBe(
