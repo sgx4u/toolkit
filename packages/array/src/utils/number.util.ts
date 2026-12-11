@@ -185,3 +185,36 @@ export function assertConcurrency({
 
     return value;
 }
+
+/**
+ * Returns the first index of a page, `(page - 1) * pageSize`.
+ *
+ * A product above `Number.MAX_SAFE_INTEGER` is rounded or `Infinity`, so a
+ * page that far out could not report an accurate offset.
+ *
+ * @param page - An integer of at least 1.
+ * @param pageSize - A positive integer.
+ * @throws {@link RangeError} When the offset is not a safe integer.
+ */
+export function readPageOffset({
+    functionName,
+    page,
+    pageSize,
+}: {
+    functionName: string;
+    page: number;
+    pageSize: number;
+}): number {
+    const offset = (page - 1) * pageSize;
+    if (!Number.isSafeInteger(offset)) {
+        throw rangeError({
+            functionName,
+            name: "page",
+            requirement:
+                "small enough that (page - 1) * pageSize is a safe integer",
+            received: page,
+        });
+    }
+
+    return offset;
+}

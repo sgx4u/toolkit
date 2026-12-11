@@ -2,7 +2,11 @@ import type { PaginateArgumentsType } from "./paginate.type.js";
 import type { PageResultType } from "../types/page.type.js";
 import { copyRange } from "../utils/array.util.js";
 import { rangeError } from "../utils/errors.util.js";
-import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
+import {
+    assertInteger,
+    assertPositiveInteger,
+    readPageOffset,
+} from "../utils/number.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -23,7 +27,7 @@ import {
  * `undefined`.
  *
  * @throws {@link TypeError} When `page` or `pageSize` is not a number.
- * @throws {@link RangeError} When `page` is not a finite integer greater than or equal to 1, or when `pageSize` is not a positive integer.
+ * @throws {@link RangeError} When `page` is not a finite integer greater than or equal to 1, when `pageSize` is not a positive integer, or when `(page - 1) * pageSize` is above `Number.MAX_SAFE_INTEGER`.
  */
 export function paginate<Item>(
     paginateArguments: PaginateArgumentsType<Item>,
@@ -40,10 +44,11 @@ export function paginate(input: unknown): PageResultType<unknown> | undefined {
         name: "pageSize",
         value: paginateArguments.pageSize,
     });
+    const offset = readPageOffset({ functionName: "paginate", page, pageSize });
     const array = readArray(paginateArguments.array);
     if (array === undefined) return undefined;
 
-    return pageOf({ array, page, pageSize });
+    return pageOf({ array, page, pageSize, offset });
 }
 
 function readPage(page: unknown): number {
@@ -66,20 +71,22 @@ function readPage(page: unknown): number {
 
 /**
  * @param pageSize - A positive page size.
+ * @param offset - `(page - 1) * pageSize`, a safe integer.
  * @returns The page. `items` is a new dense array.
  */
 function pageOf({
     array,
     page,
     pageSize,
+    offset,
 }: {
     array: readonly unknown[];
     page: number;
     pageSize: number;
+    offset: number;
 }): PageResultType<unknown> {
     const totalCount = array.length;
     const pageCount = totalCount === 0 ? 0 : Math.ceil(totalCount / pageSize);
-    const offset = (page - 1) * pageSize;
 
     return {
         items: copyRange({

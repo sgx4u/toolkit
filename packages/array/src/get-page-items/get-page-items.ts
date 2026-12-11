@@ -1,7 +1,11 @@
 import type { GetPageItemsArgumentsType } from "./get-page-items.type.js";
 import { copyRange } from "../utils/array.util.js";
 import { rangeError } from "../utils/errors.util.js";
-import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
+import {
+    assertInteger,
+    assertPositiveInteger,
+    readPageOffset,
+} from "../utils/number.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -18,7 +22,7 @@ import {
  *
  * @returns A new array of items, `[]` when the page is past the end, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `page` or `pageSize` is not a number.
- * @throws {@link RangeError} When `page` is not a finite integer greater than or equal to 1, or when `pageSize` is not a positive integer.
+ * @throws {@link RangeError} When `page` is not a finite integer greater than or equal to 1, when `pageSize` is not a positive integer, or when `(page - 1) * pageSize` is above `Number.MAX_SAFE_INTEGER`.
  */
 export function getPageItems<Item>(
     getPageItemsArguments: GetPageItemsArgumentsType<Item>,
@@ -48,10 +52,14 @@ export function getPageItems(input: unknown): unknown[] | undefined {
         name: "pageSize",
         value: getPageItemsArguments.pageSize,
     });
+    const offset = readPageOffset({
+        functionName: "getPageItems",
+        page,
+        pageSize,
+    });
     const array = readArray(getPageItemsArguments.array);
     if (array === undefined) return undefined;
 
-    const offset = (page - 1) * pageSize;
     return copyRange({
         array,
         start: offset,
