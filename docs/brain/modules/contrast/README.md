@@ -105,7 +105,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 
 ✅ **Verified on 2026-12-03** ([#197](https://github.com/sgx4u/toolkit/pull/197), [#203](https://github.com/sgx4u/toolkit/pull/203)), by the Owner's seven review phases and the final gate on `develop`: 93 tests, 100% coverage. The full record is in [T-001](./T-001-verify-contrast.md). Do not review this package again from the start: the verification harness ([verification/T-003](../verification/T-003-behaviour-checks.md)) re-runs the checks that exist now, and a failure there opens a **new** task in this module.
 
-**Second review pass, 2026-12-12.** The Owner asked for a new review by the review manual. It found four wrong results in `parseColor` and a wrong function name in two error messages, all fixed with tests that fail on the old code: 104 tests, 100% coverage. The open choice is [D-001](#d-001).
+**Second review pass, 2026-12-12** ([#258](https://github.com/sgx4u/toolkit/pull/258)). The Owner asked for a new review by the review manual. It found four wrong results in `parseColor` and a wrong function name in two error messages, all fixed with tests that fail on the old code: 104 tests, 100% coverage. The open choice is [D-001](#d-001).
 
 Known gaps from the static scan of 2026-12-10: none found.
 
@@ -113,7 +113,7 @@ Known gaps from the static scan of 2026-12-10: none found.
 
 <h2 id="history">📜 History</h2>
 
-What merged into `develop` for this package, from the pull request titles (5 pull requests). Read it for the story; the code and the decisions above are the truth.
+What merged into `develop` for this package, from the pull request titles (7 pull requests). Read it for the story; the code and the decisions above are the truth.
 
 | Date       | Pull request                                      | Title                                                                        |
 | ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -122,6 +122,8 @@ What merged into `develop` for this package, from the pull request titles (5 pul
 | 2026-12-03 | [#158](https://github.com/sgx4u/toolkit/pull/158) | refactor(contrast): declare callers before the helpers they call (move-only) |
 | 2026-12-03 | [#197](https://github.com/sgx4u/toolkit/pull/197) | Reject arrays as contrast options objects, and reorder helpers               |
 | 2026-12-03 | [#203](https://github.com/sgx4u/toolkit/pull/203) | Write abbreviations as ordinary words in @sgx4u/contrast names               |
+| 2026-12-11 | [#252](https://github.com/sgx4u/toolkit/pull/252) | Reject a CSS number that ends with a bare decimal point                      |
+| 2026-12-12 | [#258](https://github.com/sgx4u/toolkit/pull/258) | fix(contrast): second review pass of @sgx4u/contrast                         |
 
 <br />
 
