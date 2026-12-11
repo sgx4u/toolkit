@@ -90,6 +90,13 @@ describe("getStandardDeviation", () => {
         expect(
             getStandardDeviation({ array: [1.7e308, -1.7e308], sample: false }),
         ).toBe(1.7e308);
+        // value - mean itself overflows for the first item here.
+        expect(
+            getStandardDeviation({
+                array: [1.7e308, -1.7e308, -1.7e308],
+                sample: false,
+            }),
+        ).toBeCloseTo(Math.sqrt(8 / 9) * 1.7e308, -294);
     });
 
     it("stays above 0 when the squared deviations underflow", () => {
