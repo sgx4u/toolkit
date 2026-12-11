@@ -22,7 +22,7 @@ describe("zipWith", () => {
                     [1, 2],
                     [3, 4],
                 ],
-                combine: (left, right) => Number(left) + Number(right),
+                combine: ([left, right]) => Number(left) + Number(right),
             }),
         ).toEqual([4, 6]);
     });
@@ -31,7 +31,7 @@ describe("zipWith", () => {
         expect(
             zipWith({
                 arrays: [[1, 2], [10]],
-                combine: (left, right) => [left, right],
+                combine: ([left, right]) => [left, right],
                 fillValue: 0,
             }),
         ).toEqual([
@@ -45,7 +45,7 @@ describe("zipWith", () => {
         const result = zipWith({
             arrays: [[1, 2, 3], [4]],
             mode: "shortest",
-            combine: (...items) => {
+            combine: (items) => {
                 seen.push(items);
                 return items.join(":");
             },
@@ -114,7 +114,7 @@ describe("zipWith", () => {
         const array = Object.freeze([1, 2]);
         const result = zipWith({
             arrays: [array],
-            combine: (item) => item,
+            combine: ([item]) => item,
         });
 
         expect(result).toEqual([1, 2]);
@@ -127,10 +127,41 @@ describe("zipWith", () => {
         expect(
             zipWith({
                 arrays: [sparse],
-                combine: (item) => item,
+                combine: ([item]) => item,
             }),
         ).toEqual([1, undefined, 3]);
         expect(1 in sparse).toBe(false);
+    });
+});
+
+describe("zipWith with many arrays", () => {
+    it("combines a row from 200,000 arrays without overflowing the stack", () => {
+        const arrays = Array.from({ length: 200_000 }, (_, index) => [index]);
+        const result = zipWith({
+            arrays,
+            combine: (items) => items.length,
+        });
+
+        expect(result).toEqual([200_000]);
+    });
+
+    it("passes the row and its index to combine", () => {
+        const seen: unknown[][] = [];
+        zipWith({
+            arrays: [
+                [1, 2],
+                [3, 4],
+            ],
+            combine: (items, index) => {
+                seen.push([items, index]);
+                return 0;
+            },
+        });
+
+        expect(seen).toEqual([
+            [[1, 3], 0],
+            [[2, 4], 1],
+        ]);
     });
 });
 
@@ -139,7 +170,7 @@ describe("zipWith with a longer later array", () => {
         expect(
             zipWith({
                 arrays: [[1], [2, 3]],
-                combine: (left, right) => [left, right],
+                combine: ([left, right]) => [left, right],
             }),
         ).toEqual([
             [1, 2],
