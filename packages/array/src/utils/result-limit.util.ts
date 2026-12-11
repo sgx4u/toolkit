@@ -60,3 +60,38 @@ export function assertResultCount({
         });
     }
 }
+
+/**
+ * Limits only the items, for a result of arrays whose count of arrays is not
+ * itself a problem, such as sliding windows. It repeats the item check of
+ * {@link assertResultCount} instead of being called from it, so the
+ * combinatorics bundle does not grow.
+ *
+ * @param itemCount - The exact number of items across all the arrays the
+ * call would build.
+ * @param results - The plural noun for one array, such as `"windows"`.
+ * @param received - The argument that decides the count, shown in the error.
+ * @throws {@link RangeError} When the arrays would hold more than 10,000,000 items in all.
+ */
+export function assertItemCount({
+    functionName,
+    name,
+    received,
+    itemCount,
+    results,
+}: {
+    functionName: string;
+    name: string;
+    received: unknown;
+    itemCount: number;
+    results: string;
+}): void {
+    if (itemCount > maximumItemCount) {
+        throw rangeError({
+            functionName,
+            name,
+            requirement: `small enough to build at most ${maximumItemCount} items in all ${results}`,
+            received,
+        });
+    }
+}

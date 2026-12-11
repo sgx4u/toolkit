@@ -215,3 +215,54 @@ describe("getWindowAggregates option order", () => {
         },
     );
 });
+
+describe("getWindowAggregates item limit", () => {
+    it("builds exactly 10,000,000 items across the windows and rejects one more", () => {
+        // 1,638 full windows of 3,125 and 3,124 partial ones hold exactly
+        // 10,000,000 items, so the count passes and the first window's "x"
+        // stops the build.
+        const atLimit = new Array<unknown>(4762).fill("x");
+        expect(() =>
+            getWindowAggregates({
+                array: atLimit,
+                size: 3125,
+                aggregate: "sum",
+            }),
+        ).toThrow(TypeError);
+
+        const overLimit = new Array<unknown>(8140).fill("x");
+        expect(() =>
+            getWindowAggregates({
+                array: overLimit,
+                size: 3015,
+                step: 2,
+                aggregate: "sum",
+            }),
+        ).toThrow(
+            new RangeError(
+                'getWindowAggregates: expected "size" to be small enough to build at most 10000000 items in all windows, but received 3015.',
+            ),
+        );
+    });
+
+    it("counts only the full windows when partial is false", () => {
+        // 10,000 full windows of 1,000 items, with no partial windows.
+        const array = new Array<unknown>(10_999).fill("x");
+        expect(() =>
+            getWindowAggregates({
+                array,
+                size: 1000,
+                partial: false,
+                aggregate: "sum",
+            }),
+        ).toThrow(TypeError);
+        expect(() =>
+            getWindowAggregates({
+                array: [...array, "x"],
+                size: 1000,
+                partial: false,
+                aggregate: "sum",
+            }),
+        ).toThrow(RangeError);
+    });
+});
