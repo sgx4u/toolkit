@@ -77,3 +77,27 @@ describe("getLongestCommonPrefix option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getLongestCommonPrefix with bad input", () => {
+    it("throws when equals is not a function", () => {
+        expect(() =>
+            getLongestCommonPrefix({
+                first: [1],
+                second: [1],
+                equals: 5 as never,
+            }),
+        ).toThrow(TypeError);
+    });
+
+    it("reads a hole as undefined", () => {
+        expect(
+            // eslint-disable-next-line no-sparse-arrays -- hole under test
+            getLongestCommonPrefix({ first: [, 1], second: [undefined, 1] }),
+        ).toEqual([undefined, 1]);
+    });
+
+    it("returns an empty array when either side is empty", () => {
+        expect(getLongestCommonPrefix({ first: [], second: [1] })).toEqual([]);
+        expect(getLongestCommonPrefix({ first: [1], second: [] })).toEqual([]);
+    });
+});

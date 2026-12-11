@@ -277,3 +277,15 @@ describe("getLongestCommonSubsequence option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getLongestCommonSubsequence with bad input", () => {
+    it("throws when equals is not a function", () => {
+        expect(() =>
+            getLongestCommonSubsequence({
+                first: [1],
+                second: [1],
+                equals: 5 as never,
+            }),
+        ).toThrow(TypeError);
+    });
+});

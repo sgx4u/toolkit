@@ -127,3 +127,22 @@ describe("diffArraysByKey option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("diffArraysByKey with a sparse array", () => {
+    it("reads a hole as undefined", () => {
+        expect(
+            diffArraysByKey({
+                // eslint-disable-next-line no-sparse-arrays -- hole under test
+                first: [, 1],
+                second: [undefined, 1],
+                key: (item) => String(item),
+            }),
+        ).toEqual({
+            added: [],
+            removed: [],
+            updated: [],
+            moved: [],
+            unchanged: [undefined, 1],
+        });
+    });
+});

@@ -189,3 +189,18 @@ describe("diffArraySequence option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("diffArraySequence with bad input", () => {
+    it("throws when equals is not a function", () => {
+        expect(() =>
+            diffArraySequence({ first: [1], second: [1], equals: 5 as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("reads a hole as undefined", () => {
+        expect(
+            // eslint-disable-next-line no-sparse-arrays -- hole under test
+            diffArraySequence({ first: [, 1], second: [undefined, 1] }),
+        ).toEqual([{ type: "keep", items: [undefined, 1] }]);
+    });
+});

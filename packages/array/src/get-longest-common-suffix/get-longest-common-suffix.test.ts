@@ -69,3 +69,27 @@ describe("getLongestCommonSuffix option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getLongestCommonSuffix with bad input", () => {
+    it("throws when equals is not a function", () => {
+        expect(() =>
+            getLongestCommonSuffix({
+                first: [1],
+                second: [1],
+                equals: 5 as never,
+            }),
+        ).toThrow(TypeError);
+    });
+
+    it("reads a hole as undefined", () => {
+        expect(
+            // eslint-disable-next-line no-sparse-arrays -- hole under test
+            getLongestCommonSuffix({ first: [, 1], second: [undefined, 1] }),
+        ).toEqual([undefined, 1]);
+    });
+
+    it("returns an empty array when either side is empty", () => {
+        expect(getLongestCommonSuffix({ first: [], second: [1] })).toEqual([]);
+        expect(getLongestCommonSuffix({ first: [1], second: [] })).toEqual([]);
+    });
+});

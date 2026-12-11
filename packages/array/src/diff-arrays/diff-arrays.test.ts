@@ -112,3 +112,13 @@ describe("diffArrays option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("diffArrays with a sparse array", () => {
+    it("reads a hole as undefined", () => {
+        // eslint-disable-next-line no-sparse-arrays -- hole under test
+        expect(diffArrays({ first: [, 1], second: [undefined, 1] })).toEqual({
+            added: [],
+            removed: [],
+        });
+    });
+});
