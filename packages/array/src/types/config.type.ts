@@ -21,7 +21,9 @@ export type ArrayConfigType = {
     locale?: string | readonly string[];
     /**
      * When true, string keys that contain numbers are compared as numbers
-     * (`"item2"` before `"item10"`). Used by the same functions as `locale`.
+     * (`"item2"` before `"item10"`). Used by the same functions as `locale`,
+     * except `sortNatural`, which always compares numbers in strings as
+     * numbers.
      * @defaultValue false
      */
     numeric?: boolean;
@@ -32,7 +34,7 @@ export type ArrayConfigType = {
      */
     sensitivity?: "base" | "accent" | "case" | "variant";
     /**
-     * Where nullish sort keys, and `NaN` keys, go in `sortBy`,
+     * Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`,
      * `sortNatural`, `createComparator`, and `isSorted`. The sorted-search
      * functions always assume `"last"`.
      * @defaultValue "last"

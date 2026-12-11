@@ -35,7 +35,7 @@ function createArray(config?: ArrayConfigType): ArrayToolkitType;
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`). Used by the same functions as `locale`.
+- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`). Used by the same functions as `locale`, except `sortNatural`, which always compares numbers in strings as numbers.
 
 ### `sensitivity`
 
@@ -49,7 +49,7 @@ function createArray(config?: ArrayConfigType): ArrayToolkitType;
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where nullish sort keys, and `NaN` keys, go in `sortBy`, `sortNatural`, `createComparator`, and `isSorted`. The sorted-search functions always assume `"last"`.
+- **Meaning:** Where nullish sort keys, `NaN` keys, and invalid-date keys go in `sortBy`, `sortNatural`, `createComparator`, and `isSorted`. The sorted-search functions always assume `"last"`.
 
 ### `random`
 
