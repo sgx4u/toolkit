@@ -66,7 +66,7 @@ function isSorted<Item>(
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where `null`, `undefined`, and `NaN` go. Direction does not flip this.
+- **Meaning:** Where `null`, `undefined`, `NaN`, and invalid-date keys go. Direction does not flip this.
 
 ## Examples
 

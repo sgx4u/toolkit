@@ -29,7 +29,7 @@ export type IsSortedArgumentsType<Item> = {
      */
     sensitivity?: "base" | "accent" | "case" | "variant";
     /**
-     * Where `null`, `undefined`, and `NaN` keys go.
+     * Where `null`, `undefined`, `NaN`, and invalid-date keys go.
      * @defaultValue "last"
      */
     nulls?: "first" | "last";

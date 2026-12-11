@@ -52,7 +52,7 @@ function sortNatural<Item>(
 - **Type:** `"first" | "last"`
 - **Required:** no
 - **Default:** `"last"`
-- **Meaning:** Where `null`, `undefined`, and `NaN` go.
+- **Meaning:** Where `null`, `undefined`, `NaN`, and invalid-date keys go.
 
 ### `sensitivity`
 

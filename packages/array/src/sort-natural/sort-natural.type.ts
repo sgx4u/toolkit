@@ -20,7 +20,7 @@ export type SortNaturalArgumentsType<Item> = {
      */
     locale?: string | readonly string[];
     /**
-     * Where `null`, `undefined`, and `NaN` keys go.
+     * Where `null`, `undefined`, `NaN`, and invalid-date keys go.
      * @defaultValue "last"
      */
     nulls?: "first" | "last";
