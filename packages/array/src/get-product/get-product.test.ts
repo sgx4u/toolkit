@@ -43,3 +43,11 @@ describe("getProduct with a non-array array", () => {
         expect(getProduct([])).toBe(getProduct({ array: [] }));
     });
 });
+
+describe("getProduct option order", () => {
+    it("checks by before the array", () => {
+        expect(() => getProduct({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

@@ -20,6 +20,8 @@ import {
  * An empty array returns `undefined`. A value that is not an array, and an
  * arguments object whose `array` is not an array, returns `undefined`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The maximum item, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
  * @example
@@ -37,15 +39,18 @@ export function getMax(input: unknown): unknown {
         readArrayArguments<GetMaxArgumentsType<unknown>>(input);
     if (getMaxArguments === undefined) return undefined;
 
+    if (getMaxArguments.by !== undefined) {
+        assertIteratee({
+            functionName: "getMax",
+            name: "by",
+            value: getMaxArguments.by,
+        });
+    }
+
     const array = readArray(getMaxArguments.array);
     if (array === undefined || array.length === 0) return undefined;
     if (getMaxArguments.by === undefined) return maximumItem(array);
 
-    assertIteratee({
-        functionName: "getMax",
-        name: "by",
-        value: getMaxArguments.by,
-    });
     const samples = readFiniteNumbers({
         functionName: "getMax",
         array,

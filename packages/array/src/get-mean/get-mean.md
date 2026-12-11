@@ -46,6 +46,6 @@ getMean({ array: [] });
 
 Returns the arithmetic mean of the finite numbers in an array. When the running sum overflows but the mean does not, as for `[1e308, 1e308, -1e308]`, each value is divided by the count first, so the result stays finite. `@sgx4u/number` has a correctly rounded `mean`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 
 The input array is not mutated.

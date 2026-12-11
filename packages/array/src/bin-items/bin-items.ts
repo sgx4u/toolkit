@@ -34,6 +34,9 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  * or whose `array` is not an array, returns `undefined`, but a bare array
  * throws, because `binCount` or `binWidth` is always needed.
  *
+ * An invalid `binCount`, `binWidth`, `start`, `end`, or `by` throws before the
+ * array is checked.
+ *
  * @returns The bins, or `undefined` when there is nothing to bin.
  * @throws {@link TypeError} When the argument is a bare array, when `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
  * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when `binCount` is not a positive integer or `binWidth` is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
@@ -55,9 +58,6 @@ export function binItems(
     const binItemsArguments =
         readArgumentRecord<BinItemsArgumentsType<unknown>>(input);
     if (binItemsArguments === undefined) return undefined;
-
-    const array = readArray(binItemsArguments.array);
-    if (array === undefined) return undefined;
 
     const binCount = readOptionalBinCount(binItemsArguments.binCount);
     const binWidth = readOptionalBinWidth(binItemsArguments.binWidth);
@@ -87,7 +87,8 @@ export function binItems(
         });
     }
 
-    if (array.length === 0) return undefined;
+    const array = readArray(binItemsArguments.array);
+    if (!array?.length) return undefined;
 
     const samples = readFiniteNumbers({
         functionName: "binItems",

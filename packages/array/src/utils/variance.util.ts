@@ -29,8 +29,6 @@ export function readVariance({
     }>(input);
     if (varianceArguments === undefined) return undefined;
 
-    const array = readArray(varianceArguments.array);
-    if (array === undefined) return undefined;
     if (varianceArguments.by !== undefined) {
         assertIteratee({
             functionName,
@@ -50,6 +48,9 @@ export function readVariance({
             received: varianceArguments.sample,
         });
     }
+
+    const array = readArray(varianceArguments.array);
+    if (array === undefined) return undefined;
 
     const sample = varianceArguments.sample !== false;
     const values = readFiniteNumbers({

@@ -20,6 +20,8 @@ import {
  * An empty array returns `undefined`. A value that is not an array, and an
  * arguments object whose `array` is not an array, returns `undefined`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The minimum item, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
  * @example
@@ -37,15 +39,18 @@ export function getMin(input: unknown): unknown {
         readArrayArguments<GetMinArgumentsType<unknown>>(input);
     if (getMinArguments === undefined) return undefined;
 
+    if (getMinArguments.by !== undefined) {
+        assertIteratee({
+            functionName: "getMin",
+            name: "by",
+            value: getMinArguments.by,
+        });
+    }
+
     const array = readArray(getMinArguments.array);
     if (array === undefined || array.length === 0) return undefined;
     if (getMinArguments.by === undefined) return minimumItem(array);
 
-    assertIteratee({
-        functionName: "getMin",
-        name: "by",
-        value: getMinArguments.by,
-    });
     const samples = readFiniteNumbers({
         functionName: "getMin",
         array,

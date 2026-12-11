@@ -25,6 +25,9 @@ const percentileMethods = ["linear", "nearest"] as const;
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
+ * An invalid `percentile`, `method`, or `by` throws before the array is
+ * checked.
+ *
  * @returns The percentile, or `undefined` when there is nothing to rank.
  * @throws {@link TypeError} When `percentile` is not a number, when `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  * @throws {@link RangeError} When `percentile` is not finite or is outside 0 through 100, or when `method` is not `"linear"` or `"nearest"`.
@@ -37,9 +40,6 @@ export function getPercentile(input: unknown): number | undefined {
     const getPercentileArguments =
         readArgumentRecord<GetPercentileArgumentsType<unknown>>(input);
     if (getPercentileArguments === undefined) return undefined;
-
-    const array = readArray(getPercentileArguments.array);
-    if (array === undefined) return undefined;
 
     const percentile = assertFiniteNumber({
         functionName: "getPercentile",
@@ -68,6 +68,9 @@ export function getPercentile(input: unknown): number | undefined {
             value: getPercentileArguments.by,
         });
     }
+
+    const array = readArray(getPercentileArguments.array);
+    if (array === undefined) return undefined;
 
     const samples = readFiniteNumbers({
         functionName: "getPercentile",

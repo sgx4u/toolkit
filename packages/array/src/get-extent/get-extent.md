@@ -52,6 +52,6 @@ Ties keep the earlier item. When `by` is omitted, items are compared with `<` an
 
 Returns the first minimum item and the first maximum item as `{ min, max }`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When minimums or maximums tie, the result is the earlier item. When `by` is omitted and an item is not a number, items are compared with `<` and `>`, and nothing throws. When `by` is set and a value is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When minimums or maximums tie, the result is the earlier item. When `by` is omitted and an item is not a number, items are compared with `<` and `>`, and nothing throws. When `by` is set and a value is not a finite number, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 
 The input array is not mutated.

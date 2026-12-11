@@ -16,6 +16,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The median, or `undefined` when there is nothing to rank.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
@@ -48,8 +50,6 @@ function finiteValues(input: unknown): number[] | undefined {
         readArrayArguments<GetMedianArgumentsType<unknown>>(input);
     if (getMedianArguments === undefined) return undefined;
 
-    const array = readArray(getMedianArguments.array);
-    if (array === undefined) return undefined;
     if (getMedianArguments.by !== undefined) {
         assertIteratee({
             functionName: "getMedian",
@@ -57,6 +57,9 @@ function finiteValues(input: unknown): number[] | undefined {
             value: getMedianArguments.by,
         });
     }
+
+    const array = readArray(getMedianArguments.array);
+    if (array === undefined) return undefined;
 
     return readFiniteNumbers({
         functionName: "getMedian",

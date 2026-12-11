@@ -14,6 +14,8 @@ import { readVariance } from "../utils/variance.util.js";
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` or `sample` throws `TypeError` before the array is checked.
+ *
  * @returns The standard deviation, or `undefined` when it cannot be computed.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when `sample` is not a boolean, or when an item or `by` result is not a finite number.
  */

@@ -14,6 +14,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The product, `1` for an empty array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
@@ -27,8 +29,6 @@ export function getProduct(input: unknown): number | undefined {
         readArrayArguments<GetProductArgumentsType<unknown>>(input);
     if (getProductArguments === undefined) return undefined;
 
-    const array = readArray(getProductArguments.array);
-    if (array === undefined) return undefined;
     if (getProductArguments.by !== undefined) {
         assertIteratee({
             functionName: "getProduct",
@@ -36,6 +36,9 @@ export function getProduct(input: unknown): number | undefined {
             value: getProductArguments.by,
         });
     }
+
+    const array = readArray(getProductArguments.array);
+    if (array === undefined) return undefined;
 
     const samples = readFiniteNumbers({
         functionName: "getProduct",

@@ -63,6 +63,6 @@ getPercentile({ array: [9], percentile: 10 });
 
 Returns a percentile of the finite numbers in an array. The numbers are sorted on a copy. The rank is `(percentile * (length - 1)) / 100`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When `percentile` is `0` or `100`, the result is the minimum or the maximum. When `percentile` is outside 0 through 100, or not finite, the function throws `RangeError`. When `percentile` is not a number, the function throws `TypeError`. When `method` is not `"linear"` or `"nearest"`, the function throws `RangeError`. When an item or `by` result is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. When `percentile` is `0` or `100`, the result is the minimum or the maximum. When `percentile` is outside 0 through 100, or not finite, the function throws `RangeError`. When `percentile` is not a number, the function throws `TypeError`. When `method` is not `"linear"` or `"nearest"`, the function throws `RangeError`. When an item or `by` result is not a finite number, the function throws `TypeError`. An invalid `percentile`, `method`, or `by` throws before the array is checked.
 
 The input array is not mutated.

@@ -59,6 +59,6 @@ The default is the sample variance, as in `@sgx4u/number`: the sum of the square
 
 Returns the variance of the finite numbers in an array.
 
-When `[]`, or `array` is not an array, the result is `undefined`. For fewer than two items with the default `sample`, the result is `undefined`. For one item with `sample: false`, the result is `0`. When `sample` is not a boolean, the function throws `TypeError`. When an item or `by` result is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. For fewer than two items with the default `sample`, the result is `undefined`. For one item with `sample: false`, the result is `0`. When `sample` is not a boolean, the function throws `TypeError`. When an item or `by` result is not a finite number, the function throws `TypeError`. An invalid `by` or `sample` throws `TypeError` before the array is checked.
 
 The input array is not mutated.

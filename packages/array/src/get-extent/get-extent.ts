@@ -21,6 +21,8 @@ import {
  * `undefined`. A value that is not an array, and an arguments object whose
  * `array` is not an array, returns `undefined`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
  */
@@ -36,15 +38,18 @@ export function getExtent(input: unknown): ExtentType<unknown> | undefined {
         readArrayArguments<GetExtentArgumentsType<unknown>>(input);
     if (getExtentArguments === undefined) return undefined;
 
+    if (getExtentArguments.by !== undefined) {
+        assertIteratee({
+            functionName: "getExtent",
+            name: "by",
+            value: getExtentArguments.by,
+        });
+    }
+
     const array = readArray(getExtentArguments.array);
     if (array === undefined || array.length === 0) return undefined;
     if (getExtentArguments.by === undefined) return extentOfItems(array);
 
-    assertIteratee({
-        functionName: "getExtent",
-        name: "by",
-        value: getExtentArguments.by,
-    });
     const samples = readFiniteNumbers({
         functionName: "getExtent",
         array,

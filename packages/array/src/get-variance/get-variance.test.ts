@@ -110,3 +110,14 @@ describe("getVariance with a large offset", () => {
         ).toBe(true);
     });
 });
+
+describe("getVariance option order", () => {
+    it("checks by and sample before the array", () => {
+        expect(() => getVariance({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+        expect(() =>
+            getVariance({ array: null, sample: "yes" } as never),
+        ).toThrow(TypeError);
+    });
+});

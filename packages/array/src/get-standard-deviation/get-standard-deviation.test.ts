@@ -127,3 +127,14 @@ describe("getStandardDeviation of a constant array", () => {
         expect(Object.is(getStandardDeviation([0.1, 0.1, 0.1]), 0)).toBe(true);
     });
 });
+
+describe("getStandardDeviation option order", () => {
+    it("checks by and sample before the array", () => {
+        expect(() =>
+            getStandardDeviation({ array: null, by: {} } as never),
+        ).toThrow(TypeError);
+        expect(() =>
+            getStandardDeviation({ array: null, sample: "yes" } as never),
+        ).toThrow(TypeError);
+    });
+});

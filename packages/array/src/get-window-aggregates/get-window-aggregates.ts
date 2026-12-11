@@ -32,6 +32,9 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
+ * An invalid `size`, `step`, `aggregate`, or `partial` throws before the array
+ * is checked.
+ *
  * @returns The windows, `[]` when none fit, or `undefined` when `array` is missing or empty.
  * @throws {@link TypeError} When `size` or `step` is not a number, when `partial` is not a boolean, or when a named aggregate sees a value that is not a finite number.
  * @throws {@link RangeError} When `size` or `step` is not a positive integer, or when `aggregate` is not `"sum"`, `"mean"`, `"min"`, `"max"`, or a function.
@@ -53,9 +56,6 @@ export function getWindowAggregates(
             input,
         );
     if (getWindowAggregatesArguments === undefined) return undefined;
-
-    const array = readArray(getWindowAggregatesArguments.array);
-    if (array === undefined) return undefined;
 
     const size = assertPositiveInteger({
         functionName: "getWindowAggregates",
@@ -84,7 +84,8 @@ export function getWindowAggregates(
     }
 
     const partial = getWindowAggregatesArguments.partial !== false;
-    if (array.length === 0) return undefined;
+    const array = readArray(getWindowAggregatesArguments.array);
+    if (array === undefined || array.length === 0) return undefined;
 
     return slide({ array, size, step, partial, aggregate });
 }

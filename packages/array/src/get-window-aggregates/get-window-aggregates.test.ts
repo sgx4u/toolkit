@@ -183,3 +183,35 @@ describe("getWindowAggregates option validation", () => {
         );
     });
 });
+
+describe("getWindowAggregates option order", () => {
+    it.each([
+        {
+            scenario: "a size of 0",
+            options: { size: 0, aggregate: "sum" },
+            error: RangeError,
+        },
+        {
+            scenario: "a step of 0",
+            options: { size: 2, step: 0, aggregate: "sum" },
+            error: RangeError,
+        },
+        {
+            scenario: "an unknown aggregate",
+            options: { size: 2, aggregate: "median" },
+            error: RangeError,
+        },
+        {
+            scenario: "a partial that is not a boolean",
+            options: { size: 2, aggregate: "sum", partial: "yes" },
+            error: TypeError,
+        },
+    ])(
+        "throws for $scenario before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                getWindowAggregates({ array: null, ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});

@@ -49,3 +49,11 @@ describe("getRunningTotals with a non-array array", () => {
         expect(getRunningTotals([])).toBeUndefined();
     });
 });
+
+describe("getRunningTotals option order", () => {
+    it("checks by before the array", () => {
+        expect(() =>
+            getRunningTotals({ array: null, by: {} } as never),
+        ).toThrow(TypeError);
+    });
+});
