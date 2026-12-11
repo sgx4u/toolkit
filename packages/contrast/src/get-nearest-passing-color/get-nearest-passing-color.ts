@@ -35,7 +35,7 @@ type ResolvedRgbColor = RgbColor & { alpha: number };
  * The result is a lowercase `#rrggbb`. Lightness is searched in OKLCH,
  * keeping the hue, and chroma is reduced until the color is inside sRGB.
  *
- * @returns The normalized foreground when it already passes, or `undefined` when neither black nor white can reach the threshold.
+ * @returns The normalized foreground when it already passes, or `undefined` when neither black nor white can reach the threshold, a color is unrecognized, or the background is translucent.
  * @throws {TypeError} When the argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value.
  * @example
  * getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
