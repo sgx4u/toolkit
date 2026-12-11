@@ -64,4 +64,12 @@ describe("getVariance by iteratee", () => {
         );
         expect(getVariance([])).toBeUndefined();
     });
+
+    it("returns Infinity or 0 only when the variance itself cannot be represented", () => {
+        expect(getVariance([1e160, -1e160])).toBe(Number.POSITIVE_INFINITY);
+        expect(getVariance([1e-170, 3e-170])).toBe(0);
+        expect(getVariance({ array: [1e150, -1e150], sample: false })).toBe(
+            1e150 * 1e150,
+        );
+    });
 });
