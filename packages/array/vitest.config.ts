@@ -7,6 +7,10 @@ import type { ViteUserConfig } from "vitest/config";
  */
 const vitestConfig: ViteUserConfig = definePackageVitestConfig({
     test: {
+        // The D-005 limit tests build up to 10,000,000 items. They take under a
+        // second here, but CI runs every package's coverage at once on a small
+        // runner, where they have taken up to 9 seconds.
+        testTimeout: 30_000,
         coverage: {
             provider: "v8",
             include: ["src/**/*.ts"],

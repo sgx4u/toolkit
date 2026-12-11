@@ -229,7 +229,9 @@ describe("sampleWeighted edge cases", () => {
             count: 50_000,
             seed: 7,
         });
-        expect(performance.now() - startedAt).toBeLessThan(1000);
+        // About 15 ms locally and 1.3 s on a busy CI runner; a draw that is
+        // quadratic in the array would take far longer than this bound.
+        expect(performance.now() - startedAt).toBeLessThan(10_000);
         expect(new Set(drawn).size).toBe(50_000);
     });
 
