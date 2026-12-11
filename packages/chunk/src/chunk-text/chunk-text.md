@@ -42,7 +42,7 @@ function chunkText(chunkTextArguments: ChunkArgumentsType): ChunkType[];
 - **Type:** `(text: string) => number`
 - **Required:** no
 - **Default:** `estimateTokenCount`
-- **Meaning:** Counts tokens for the ceiling, the overlap, and `ChunkType.tokenCount`. The return value must be a non-negative finite number. A longer text must never count fewer tokens than a text it starts with; packing uses a doubling search and a bisection that rely on that. Pass a real tokenizer when you have one.
+- **Meaning:** Counts tokens for the ceiling, the overlap, and `ChunkType.tokenCount`. The return value must be a non-negative finite number. A longer text must never count fewer tokens than a text it starts or ends with. Packing uses a doubling search and a bisection that grow text at the end, and the overlap search grows it at the front; both rely on that. Pass a real tokenizer when you have one.
 
 ### `locale`
 
@@ -70,7 +70,7 @@ chunkText({ text: "   " });
 
 ## Edge cases
 
-Empty or whitespace-only text returns `[]`. The split order is a blank line, then a line break, then a sentence, then a word, then a grapheme, and adjacent pieces are packed up to `maxTokens`. A document that already fits is returned as one chunk without packing. Later chunks leave room for `overlapTokens` so the overlap can be added without passing the ceiling. With `overlapTokens` 0 the spans do not overlap and cover every character. A chunk never splits a surrogate pair or a grapheme cluster. A grapheme whose token count is above `maxTokens` throws `RangeError`. `maxTokens` that is not a positive integer, or `overlapTokens` that is negative, not an integer, or greater than or equal to `maxTokens`, throws `RangeError`. `countTokens` returning a negative or non-finite number throws `RangeError`. A non-object options value, a non-string `text`, a `countTokens` that is not a function, a `locale` that is not a string, or a `preset` other than `"default"` or `"openai"` throws `TypeError`. A `locale` tag `Intl.Segmenter` rejects throws `RangeError`. The input string is not changed.
+Empty or whitespace-only text returns `[]`, and a run of whitespace too long for one chunk is dropped rather than returned as a chunk of its own. The split order is a blank line, then a line break, then a sentence, then a word, then a grapheme, and adjacent pieces are packed up to `maxTokens`. A document that already fits is returned as one chunk without packing. Later chunks leave room for `overlapTokens` so the overlap can be added without passing the ceiling. With `overlapTokens` 0 the spans do not overlap and cover every character that is not whitespace. A chunk never splits a surrogate pair or a grapheme cluster. A grapheme whose token count is above `maxTokens` throws `RangeError`. `maxTokens` that is not a positive integer, or `overlapTokens` that is negative, not an integer, or greater than or equal to `maxTokens`, throws `RangeError`. `countTokens` returning a negative or non-finite number throws `RangeError`. A non-object options value, a non-string `text`, a `countTokens` that is not a function, a `locale` that is not a string, or a `preset` other than `"default"` or `"openai"` throws `TypeError`. A `locale` tag `Intl.Segmenter` rejects throws `RangeError`. The input string is not changed.
 
 ## Related
 

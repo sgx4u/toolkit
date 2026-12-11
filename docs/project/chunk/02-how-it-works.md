@@ -34,7 +34,7 @@ The full list of functions, with what each takes and returns, is in the package'
 
 - **Universal runtime.** The package avoids Node-only APIs unless it says otherwise, so it runs in browsers, Workers, Deno, Bun and Node.
 - **Names.** An abbreviation is written as a word: `parseJson`, `isPan`, `baseUrl`.
-- **Small root bundle.** Rarely used parts sit on subpaths, so a caller pays only for what they import.
+- **Small root bundle.** The package has one entry point. Its functions are separate exports with no side effects, so a bundler keeps only the ones a caller imports.
 
 <br />
 

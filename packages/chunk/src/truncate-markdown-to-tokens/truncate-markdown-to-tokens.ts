@@ -2,18 +2,21 @@ import {
     defaultLocale,
     defaultMinimumCodeLines,
 } from "../constants/chunk-defaults.constants.js";
-import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import type { CountTokensType } from "../chunk-text/chunk-text.type.js";
+import { countLeadingFits } from "../utils/count-leading-fits.util.js";
 import {
     closeFence,
     parseMarkdownBlocks,
     type MarkdownBlockType,
+    type MarkdownFenceType,
     type MarkdownLineType,
 } from "../utils/parse-markdown-blocks.util.js";
 import {
     assertLocale,
     assertOptionsRecord,
     guardCountTokens,
+    readCountTokens,
+    readLocale,
 } from "../utils/resolve-chunk-options.util.js";
 import { createTextSegmenters } from "../utils/text-segmenters.util.js";
 import { describeReceived, formatExpectedError } from "@sgx4u/internal";
@@ -66,19 +69,25 @@ export function truncateMarkdownToTokens(
         functionName,
     );
     const countTokens = guardCountTokens(
-        readCountTokens(truncateArguments.countTokens, functionName),
+        readCountTokens(truncateArguments.countTokens, functionName, "options"),
         functionName,
         "options.countTokens",
     );
-    const locale = readLocale(truncateArguments.locale, functionName);
+    const locale = readLocale(
+        truncateArguments.locale,
+        functionName,
+        "options",
+    );
+    assertLocale(locale, functionName, "options.locale");
     const marker = readMarker(truncateArguments.marker, functionName);
 
-    if (countTokens(markdown) <= maxTokens) {
+    const markdownTokens = countTokens(markdown);
+    if (markdownTokens <= maxTokens) {
         return {
             markdown,
             truncated: false,
             omittedBlocks: 0,
-            estimatedTokens: countTokens(markdown),
+            estimatedTokens: markdownTokens,
         };
     }
 
@@ -140,40 +149,6 @@ function readPositiveInteger(
     );
 }
 
-function readCountTokens(
-    value: unknown,
-    functionName: string,
-): CountTokensType {
-    if (value === undefined) return estimateTokenCount;
-    if (typeof value !== "function") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.countTokens",
-                "a function",
-                value,
-            ),
-        );
-    }
-    return value as CountTokensType;
-}
-
-function readLocale(value: unknown, functionName: string): string {
-    if (value === undefined) return defaultLocale;
-    if (typeof value !== "string") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.locale",
-                "a string",
-                value,
-            ),
-        );
-    }
-    assertLocale(value, functionName, "options.locale");
-    return value;
-}
-
 function readMarker(
     value: unknown,
     functionName: string,
@@ -211,18 +186,29 @@ export function buildStops(
     }
 
     for (const block of blocks) {
-        if (
-            block.kind === "paragraph" ||
-            block.kind === "list-item" ||
-            block.kind === "blockquote"
-        ) {
-            pushSentenceStops(stops, markdown, block, sentenceSegmenter);
+        if (block.kind === "paragraph") {
+            pushSentenceStops(
+                stops,
+                markdown,
+                block.start,
+                block.end,
+                block.end,
+                sentenceSegmenter,
+            );
+        } else if (block.kind === "list-item" || block.kind === "blockquote") {
+            pushContainerStops(
+                stops,
+                markdown,
+                block,
+                minimumCodeLines,
+                sentenceSegmenter,
+            );
         } else if (block.kind === "code-fence") {
             pushFenceStops(stops, markdown, block, minimumCodeLines);
         } else if (block.kind === "table") {
             pushTableStops(stops, markdown, block);
         }
-        pushStop(stops, {
+        stops.push({
             sourceEnd: block.end,
             body: markdown.slice(0, block.end),
             reconstructed: false,
@@ -247,9 +233,15 @@ export function selectStop(selection: {
     // counts fewer tokens. So the first stop whose prefix alone is over the
     // budget ends the candidates, and a bisection finds it. Scoring every
     // stop instead costs the whole document per stop.
-    const candidateCount = countLeadingMatches(
-        stops,
-        (stop) => countTokens(markdown.slice(0, stop.sourceEnd)) <= maxTokens,
+    const candidateCount = countLeadingFits(
+        stops.length,
+        (index) =>
+            countTokens(
+                markdown.slice(
+                    0,
+                    (stops[index] as TruncationStopType).sourceEnd,
+                ),
+            ) <= maxTokens,
     );
     let best:
         | {
@@ -264,9 +256,10 @@ export function selectStop(selection: {
     // Longest cut first: once a stop fits, every shorter one loses to it.
     for (const stop of stops.slice(0, candidateCount).reverse()) {
         if (best !== undefined && stop.sourceEnd < best.sourceEnd) break;
-        const includedBlocks = countLeadingMatches(
-            blocks,
-            (block) => block.end <= stop.sourceEnd,
+        const includedBlocks = countLeadingFits(
+            blocks.length,
+            (index) =>
+                (blocks[index] as MarkdownBlockType).end <= stop.sourceEnd,
         );
         if (
             isOrphanHeadingStop(stop, blocks, includedBlocks, markdown.length)
@@ -276,7 +269,7 @@ export function selectStop(selection: {
         const omittedBlocks = blocks.length - includedBlocks;
         const omittedTokens = countTokens(markdown.slice(stop.sourceEnd));
         const markerText =
-            stop.body === markdown
+            stop.sourceEnd === markdown.length
                 ? ""
                 : renderMarker(marker, {
                       blocks: omittedBlocks,
@@ -327,30 +320,37 @@ function pushGraphemeStops(
     for (const segment of segmenter.segment(markdown)) {
         const sourceEnd = segment.index + segment.segment.length;
         if (sourceEnd <= 0 || sourceEnd >= markdown.length) continue;
-        pushStop(stops, {
+        stops.push({
             sourceEnd,
             body: markdown.slice(0, sourceEnd),
             reconstructed: false,
         });
     }
-    pushStop(stops, {
+    stops.push({
         sourceEnd: markdown.length,
         body: markdown,
         reconstructed: false,
     });
 }
 
+/**
+ * Stops at the sentence ends in `[start, end)`. A stop at `blockEnd` is left
+ * to the caller, which adds the whole block.
+ */
 function pushSentenceStops(
     stops: TruncationStopType[],
     markdown: string,
-    block: MarkdownBlockType,
+    start: number,
+    end: number,
+    blockEnd: number,
     sentenceSegmenter: Intl.Segmenter,
 ): void {
-    const slice = markdown.slice(block.start, block.end);
-    for (const segment of sentenceSegmenter.segment(slice)) {
-        const sourceEnd = block.start + segment.index + segment.segment.length;
-        if (sourceEnd <= block.start || sourceEnd >= block.end) continue;
-        pushStop(stops, {
+    for (const segment of sentenceSegmenter.segment(
+        markdown.slice(start, end),
+    )) {
+        const sourceEnd = start + segment.index + segment.segment.length;
+        if (sourceEnd >= blockEnd) continue;
+        stops.push({
             sourceEnd,
             body: markdown.slice(0, sourceEnd),
             reconstructed: false,
@@ -358,25 +358,63 @@ function pushSentenceStops(
     }
 }
 
+/**
+ * Stops inside a list item or blockquote: sentence ends in its text, and
+ * the fence stops of each fence in it, so a cut never leaves a fence open.
+ */
+function pushContainerStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "list-item" | "blockquote" }>,
+    minimumCodeLines: number,
+    sentenceSegmenter: Intl.Segmenter,
+): void {
+    let cursor = block.start;
+    for (const fence of block.fences) {
+        pushSentenceStops(
+            stops,
+            markdown,
+            cursor,
+            fence.start,
+            block.end,
+            sentenceSegmenter,
+        );
+        pushFenceStops(stops, markdown, fence, minimumCodeLines);
+        if (fence.end < block.end) {
+            stops.push({
+                sourceEnd: fence.end,
+                body: markdown.slice(0, fence.end),
+                reconstructed: false,
+            });
+        }
+        cursor = fence.end;
+    }
+    pushSentenceStops(
+        stops,
+        markdown,
+        cursor,
+        block.end,
+        block.end,
+        sentenceSegmenter,
+    );
+}
+
 function pushFenceStops(
     stops: TruncationStopType[],
     markdown: string,
-    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
+    fence: MarkdownFenceType,
     minimumCodeLines: number,
 ): void {
-    const interior = block.hasClosingFence
-        ? block.lineSpans.slice(1, -1)
-        : block.lineSpans.slice(1);
-    if (interior.length < minimumCodeLines) return;
+    const interior = fence.hasClosingFence
+        ? fence.lineSpans.slice(1, -1)
+        : fence.lineSpans.slice(1);
 
     for (let count = minimumCodeLines; count <= interior.length; count += 1) {
-        const lastLine = interior[count - 1] as MarkdownLineType;
-        const sourceEnd = lastLine.end;
-        if (sourceEnd >= block.end) continue;
-        const prefix = markdown.slice(0, sourceEnd);
-        pushStop(stops, {
+        const sourceEnd = (interior[count - 1] as MarkdownLineType).end;
+        if (sourceEnd >= fence.end) continue;
+        stops.push({
             sourceEnd,
-            body: closeFence(markdown, block, prefix),
+            body: closeFence(markdown, fence, markdown.slice(0, sourceEnd)),
             reconstructed: true,
         });
     }
@@ -391,37 +429,12 @@ function pushTableStops(
     for (let count = 1; count <= bodyRows.length; count += 1) {
         const row = bodyRows[count - 1] as MarkdownLineType;
         if (row.end >= block.end) continue;
-        pushStop(stops, {
+        stops.push({
             sourceEnd: row.end,
             body: markdown.slice(0, row.end),
             reconstructed: false,
         });
     }
-}
-
-function pushStop(stops: TruncationStopType[], stop: TruncationStopType): void {
-    stops.push(stop);
-}
-
-/**
- * Counts the leading items that match, by bisection. `matches` must hold for
- * some number of items from the start and fail for every item after them.
- */
-function countLeadingMatches<Item>(
-    items: readonly Item[],
-    matches: (item: Item) => boolean,
-): number {
-    let matchCount = 0;
-    let firstMissIndex = items.length;
-    while (matchCount < firstMissIndex) {
-        const middleIndex = Math.floor((matchCount + firstMissIndex) / 2);
-        if (matches(items[middleIndex] as Item)) {
-            matchCount = middleIndex + 1;
-        } else {
-            firstMissIndex = middleIndex;
-        }
-    }
-    return matchCount;
 }
 
 function isOrphanHeadingStop(

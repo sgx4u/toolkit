@@ -260,3 +260,14 @@ describe("createChunker", () => {
         );
     });
 });
+
+describe("createChunker truncation errors", () => {
+    it("names truncateMarkdownToTokens when a stored counter returns a bad number", () => {
+        const chunker = createChunker({ countTokens: () => -1 });
+        expect(() =>
+            chunker.truncateMarkdownToTokens({ markdown: "x" }),
+        ).toThrow(
+            'truncateMarkdownToTokens: expected "options.countTokens" to return a non-negative finite number, but received -1.',
+        );
+    });
+});

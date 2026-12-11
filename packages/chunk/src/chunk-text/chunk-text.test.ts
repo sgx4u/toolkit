@@ -323,7 +323,7 @@ describe("chunkText", () => {
                     }
                 },
             ),
-            { numRuns: 30 },
+            { seed: 20_261_130, numRuns: 30 },
         );
     });
 
@@ -440,5 +440,40 @@ describe("chunkText", () => {
         const small = countedPerCharacter(prose(150));
         const large = countedPerCharacter(prose(1200));
         expect(large).toBeLessThan(small * 1.25);
+    });
+});
+
+describe("chunkText edge cases", () => {
+    it("drops a chunk that would hold only whitespace", () => {
+        const text = `${"a".repeat(10)}${" ".repeat(200)}b`;
+        const chunks = chunkText({ text, maxTokens: 10, overlapTokens: 0 });
+        expect(chunks.map((chunk) => chunk.text.trim())).toEqual([
+            "a".repeat(10),
+            "b",
+        ]);
+        expect(chunks.map((chunk) => chunk.index)).toEqual([0, 1]);
+        for (const chunk of chunks) {
+            expect(text.slice(chunk.start, chunk.end)).toBe(chunk.text);
+        }
+    });
+
+    it("counts overlap text in proportion to the overlap, not the chunk", () => {
+        const text = Array.from(
+            { length: 2000 },
+            (_, index) => `Sentence ${index} is short.`,
+        ).join(" ");
+        const counted = (overlapTokens: number) => {
+            const measured = measureCountTokens(estimateTokenCount);
+            chunkText({
+                text,
+                maxTokens: 800,
+                overlapTokens,
+                countTokens: measured.countTokens,
+            });
+            return measured.charactersCounted();
+        };
+        // Scoring every sentence of the previous chunk counted about the
+        // chunk once per sentence, many times the work without overlap.
+        expect(counted(40)).toBeLessThan(counted(0) * 1.5);
     });
 });

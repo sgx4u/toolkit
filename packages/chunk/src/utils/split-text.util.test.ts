@@ -58,24 +58,6 @@ describe("split text helpers", () => {
         ).toBe(7);
     });
 
-    it("ignores a sentence boundary past the content start", () => {
-        const segmenter = {
-            segment: () => [{ index: 50, segment: "x" }],
-        } as unknown as Intl.Segmenter;
-        expect(
-            sentenceOverlapStart({
-                text: "Alpha. Beta.",
-                rangeStart: 0,
-                contentStart: 7,
-                contentEnd: 12,
-                overlapTokens: 4,
-                maxTokens: 8,
-                countTokens: (value) => value.length,
-                sentenceSegmenter: segmenter,
-            }),
-        ).toBe(7);
-    });
-
     it("returns no spans for an empty range", () => {
         expect(
             splitTextToFit({

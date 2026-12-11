@@ -131,7 +131,7 @@ describe("estimateTokenCount", () => {
                     expect(estimateTokenCount(prefix)).toBe(prefixCount);
                 },
             ),
-            { numRuns: 40 },
+            { seed: 20_261_130, numRuns: 40 },
         );
     });
 

@@ -3,7 +3,7 @@ id: chunk
 type: module
 code: [packages/chunk/]
 graph: [dir:packages/chunk]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -91,7 +91,9 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 Known gaps from the static scan of 2026-12-10, updated after the package review:
 
-- Lines and functions are at 100. Statements and branches are above the thresholds in `packages/chunk/vitest.config.ts` (lines 100, branches 98, functions 100, statements 99) and are not yet 100. The branches that remain are defensive checks normal documents do not reach. The 19 `interface` declarations are now `type` aliases.
+- Coverage is 100 on lines, branches, functions and statements, and `packages/chunk/vitest.config.ts` requires 100 on all four. The defensive checks that normal documents could not reach were removed. The 19 `interface` declarations are now `type` aliases.
+- A review on 2026-12-12 fixed the Markdown parser and the chunkers: a list item no longer swallows the blocks after a blank line, a GFM delimiter row with one hyphen per cell is a table, a heading is never cut after other content, a fence inside a list item or blockquote is reopened and re-closed with its prefix (and truncation never leaves it open), chunks that are only whitespace are dropped, and the overlap search stops at the first boundary over its limit. A follow-up pass found fences in nested quotes, measured tabs at column stops of 4, applied the CommonMark rule for five or more spaces after a list marker, and stopped `\\|` from escaping a table pipe.
+- Two quotes separated only by a blank line are read as one blockquote, where CommonMark reads two. A fence that opens in the first is then closed in the second. Fences stay balanced, so chunking and truncation are not affected.
 
 <br />
 

@@ -12,7 +12,7 @@ graph: []
 branch: null
 pr: null
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -40,12 +40,10 @@ Decide whether `@sgx4u/chunk` is good to go: run every check in the [verificatio
 - **In:**
     - Run `pnpm verify:package chunk` (from [verification/T-001](../verification/T-001-verify-package-command.md)) and fix every failure.
     - Review the code, comments and docs by hand in the phases of [the checklist](../verification/README.md#checklist) that no script covers (V-2, V-3, V-12), in at most three passes ([D-003](../verification/README.md#d-003)).
-    - Raise the coverage threshold to 100 and add the tests it needs.
+    - Keep the coverage threshold at 100 (raised on 2026-12-12).
     - Rename what the baseline still lists (D-001) as ordinary visible changes ([Q-003](../verification/README.md#open-questions)). The 19 `interface` declarations are already `type` aliases (D-002).
     - Add this package's list to the options contract test (V-6) and run the large fuzz run with two seeds (V-8).
-    - Known gaps that remain:
-        - coverage threshold is lines 100, branches 98, functions 100, statements 99; it must be 100 on all four
-        - the uncovered branches are defensive checks normal documents do not reach
+    - Known gaps that remain: none recorded after the review of 2026-12-12.
 - **Out:** new features, new exports beyond renames, other packages (an issue found there becomes its own task), publishing, a changeset, and edits to `.github/`. A fix that changes behaviour a caller can see goes in the pull request description under its own heading, and the Owner decides.
 
 <br />
@@ -62,7 +60,7 @@ Decide whether `@sgx4u/chunk` is good to go: run every check in the [verificatio
 Tick each box only when a test or check proves it.
 
 - [ ] `pnpm verify:package chunk` passes from a fresh checkout (V-7, V-9, V-10, V-13).
-- [ ] Coverage is 100% on lines, branches, functions and statements, and `vitest.config.ts` says 100 (now: lines 100, branches 98, functions 100, statements 99).
+- [ ] Coverage is 100% on lines, branches, functions and statements, and `vitest.config.ts` says 100 (now: 100 on all four, since 2026-12-12).
 - [ ] The names and types check of [verification/T-002](../verification/T-002-static-rules-check.md) passes with an empty baseline for this package (V-5).
 - [ ] Every export has a guide, a JSDoc block and a `FUNCTIONS.md` row that say the same thing, and the README matches the code (V-3, V-4).
 - [ ] Every function that takes an options object rejects arrays, `null` and other non-objects with the shared error (V-6).
