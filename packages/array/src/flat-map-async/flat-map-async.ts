@@ -12,7 +12,8 @@ import {
  * A non-array result is one item. An array result contributes its elements and
  * is not flattened further. The returned promise rejects when the arguments are
  * a bare array, when `array` is not an array, when `mapper` is not a function,
- * when `concurrency` is unusable, or when `signal` aborts before every item
+ * when `concurrency` is unusable, when `stopOnError` is not a boolean, when
+ * `signal` is not an `AbortSignal`, or when `signal` aborts before every item
  * settles. An abort rejects with `signal.reason`. `stopOnError` defaults to
  * true, so the first mapper failure rejects the promise with that failure.
  * Order matches the input.

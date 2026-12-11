@@ -7,7 +7,8 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  *
  * The promise resolves to `undefined`. It rejects when the arguments are a bare
  * array, when `array` is not an array, when `visitor` is not a function, when
- * `concurrency` is unusable, or when `signal` aborts before every item settles.
+ * `concurrency` is unusable, when `stopOnError` is not a boolean, when `signal`
+ * is not an `AbortSignal`, or when `signal` aborts before every item settles.
  * An abort rejects with `signal.reason`. `stopOnError` defaults to true, so the
  * first visitor failure rejects the promise with that failure.
  *

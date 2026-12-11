@@ -12,7 +12,8 @@ import {
  * At most `concurrency` mapper calls are in flight. `Infinity` is the default.
  * The returned promise rejects when the arguments are a bare array, when
  * `array` is not an array, when `mapper` is not a function, when `concurrency`
- * is unusable, or when `signal` aborts before every item settles. An abort
+ * is unusable, when `stopOnError` is not a boolean, when `signal` is not an
+ * `AbortSignal`, or when `signal` aborts before every item settles. An abort
  * rejects with `signal.reason`. `stopOnError` defaults to true, so the first
  * mapper failure rejects the promise with that failure.
  *

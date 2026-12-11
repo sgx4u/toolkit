@@ -13,7 +13,8 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * item is visited unless the run is aborted or a predicate fails while
  * `stopOnError` is true. The returned promise rejects when the arguments are a
  * bare array, when `array` is not an array, when `predicate` is not a function,
- * when `concurrency` is unusable, or when `signal` aborts before every item
+ * when `concurrency` is unusable, when `stopOnError` is not a boolean, when
+ * `signal` is not an `AbortSignal`, or when `signal` aborts before every item
  * settles. An abort rejects with `signal.reason`. `stopOnError` defaults to
  * true, so the first predicate failure rejects the promise with that failure.
  *

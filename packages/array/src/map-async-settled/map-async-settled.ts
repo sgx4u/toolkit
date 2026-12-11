@@ -8,7 +8,8 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * A mapper failure becomes `{ status: "rejected", reason }`. It does not reject
  * the returned promise. The promise still rejects when the arguments are a bare
  * array, when `array` is not an array, when `mapper` is not a function, when
- * `concurrency` is unusable, or when `signal` aborts before every item settles.
+ * `concurrency` is unusable, when `stopOnError` is not a boolean, when `signal`
+ * is not an `AbortSignal`, or when `signal` aborts before every item settles.
  * An abort rejects with `signal.reason`. Work already in flight is not
  * cancelled. Outcomes stay in input order.
  *
