@@ -83,7 +83,7 @@ Areas of the code, as they appear in the README: Guards and checks, Grouping, co
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The fourteen below are this package's own. Each comes from the Owner's answers in the array review chats of 2026-12-11. For four of the first eight the Owner let the reviewing agent choose the option, and for the other four the Owner picked the recommended option. For D-009 to D-014 the Owner took every recommended option. D-011 extends D-006, D-013 amends D-005 and D-014 narrows D-002. Retracting any of them is the Owner's call.
+The repo-wide decisions that govern this package live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The twenty below are this package's own. Each comes from the Owner's answers in the array review chats: D-001 to D-014 on 2026-12-11, and D-015 to D-020 on 2026-12-12. For four of the first eight the Owner let the reviewing agent choose the option, and for the other four the Owner picked the recommended option. For D-009 to D-020 the Owner took every recommended option. D-011 extends D-006, D-013 amends D-005, D-014 narrows D-002 and D-018 amends D-005's messages. Retracting any of them is the Owner's call.
 
 <h3 id="d-001">⚖️ array/D-001 · `equals` always gets the earlier input's item as `left`</h3>
 
@@ -342,6 +342,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - Windows over a large array with a large `size` need `partial: false` or a smaller array.
+- `createWindows` builds the same windows, so the second review pass gave it the same limit.
 
 <h3 id="d-014">⚖️ array/D-014 · Sorted search matches single-key sorts</h3>
 
@@ -361,6 +362,121 @@ The repo-wide decisions that govern this package live in [verification](../verif
 **Consequences.**
 
 - The search guides and the manual say "sorted by one key".
+
+<h3 id="d-015">⚖️ array/D-015 · `getMin`, `getMax` and `getExtent` reject unordered items</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** Without `by`, the three functions compare items with `<`. `NaN`, an invalid `Date` and `undefined` compare false both ways, so the answer depended on where they sat: `getMin([NaN, 1])` returned `NaN` and `getMin([1, NaN])` returned `1`.
+
+**Decision.** Without `by`, every item must satisfy `item <= item`. An item that does not, such as `NaN`, an invalid `Date` or `undefined`, throws `TypeError` naming `items`.
+
+**Options.**
+
+- **Throw `TypeError`** — chosen. One answer for every order, and the same error family as the numeric reducers.
+- **Skip unordered items** — rejected: silently drops data the caller may not know is there.
+- **Leave it** — rejected: a result that depends on item order.
+
+**Consequences.**
+
+- With `by`, the existing sort rules still apply, so nullish keys, `NaN` and invalid dates go last.
+
+<h3 id="d-016">⚖️ array/D-016 · Keys that cannot become a string or primitive throw the engine's error</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** Grouping, joining, sorting and sorted search turn keys into strings or primitives. A key such as `Object.create(null)` makes the engine throw its own `TypeError`, and the guides did not say so.
+
+**Decision.** The behaviour stays, and the README and the fourteen affected guides document it: such a key throws the engine's own `TypeError` from the conversion.
+
+**Options.**
+
+- **Document the engine error** — chosen. No extra check on the hot path.
+- **Wrap it in a package error** — rejected: a check on every key for a case the engine already reports.
+
+**Consequences.**
+
+- Tests in `countBy` and `sortBy` pin the error.
+
+<h3 id="d-017">⚖️ array/D-017 · `paginate` and `getPageItems` throw when the page offset is not a safe integer</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** `(page - 1) * pageSize` can pass `Number.MAX_SAFE_INTEGER` for valid `page` and `pageSize` values, and then the offset is rounded and the page silently holds the wrong items.
+
+**Decision.** Both functions throw `RangeError` naming `page` when the offset is not a safe integer. The check runs after `pageSize` and before the array, as [D-009](#d-009) orders.
+
+**Options.**
+
+- **Throw `RangeError`** — chosen.
+- **Clamp to the last page** — rejected: hides a caller bug.
+
+**Consequences.**
+
+- An offset of exactly `Number.MAX_SAFE_INTEGER - 1` is still accepted.
+
+<h3 id="d-018">⚖️ array/D-018 · Size-limit errors name the argument that drives the size</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** The [D-005](#d-005) limits reported `array` even when `step` or `end` made the result large, and did not say how large it would be.
+
+**Decision.** `createRange` names `end` when `step` is `1` or `-1`, and `step` otherwise. The other limits name `array`. The item limit message also gives the computed total. This amends D-005's messages, not its limits.
+
+**Options.**
+
+- **Name the driving argument and give totals** — chosen, in part. The result-count message does not give its total yet: the text pushed the `combinatorics` entry to 2,002 to 2,006 B against its 2,000 B budget. Raising that budget is the Owner's call.
+- **Leave the messages** — rejected: the error pointed at the wrong argument.
+
+**Consequences.**
+
+- Open: raise the `combinatorics` budget to about 2,050 B so the result-count message can also show its total, or leave it.
+
+<h3 id="d-019">⚖️ array/D-019 · `getIndexOf` and `getLastIndexOf` clamp an infinite `fromIndex`</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** `Array#indexOf` treats `fromIndex: -Infinity` as `0`, and `Array#lastIndexOf` treats `Infinity` as the last index. Both helpers returned `undefined` for any non-integer, so these two "search everything" values found nothing.
+
+**Decision.** An infinite `fromIndex` follows the same clamping as an out-of-range integer, as in the native methods. `NaN` and fractions still return `undefined`.
+
+**Options.**
+
+- **Match the native methods** — chosen.
+- **Return `undefined`** — rejected: surprising for the value people pass to mean "from the end".
+
+**Consequences.**
+
+- Tests compare both helpers with the native methods.
+
+<h3 id="d-020">⚖️ array/D-020 · Numeric aggregates document overflow to `Infinity`</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the array review chat
+
+**Source.** The reviewing agent recommended the option chosen below, and the Owner answered: "go with your recommendations on all of them."
+
+**Context.** `getSum`, `getProduct`, `getRunningTotals`, `getVariance` and the `"sum"` window aggregate use plain floating point, so a result or a partial result past `Number.MAX_VALUE` becomes `Infinity` without an error. The guides said only that they return the sum or product.
+
+**Decision.** The behaviour stays and is documented, with an example in each guide. The README names the reducers that stay finite: `getMean`, `getMedian`, `getPercentile` and `getStandardDeviation`.
+
+**Options.**
+
+- **Document it** — chosen. The same result as plain JavaScript, at no cost.
+- **Throw on overflow** — rejected: a check on every step, and an `Infinity` result is already visible.
+
+**Consequences.**
+
+- Tests pin both the overflowing and the finite functions.
 
 <br />
 
