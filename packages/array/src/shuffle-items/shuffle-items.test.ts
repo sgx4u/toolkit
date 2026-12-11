@@ -129,3 +129,33 @@ describe("shuffleItems", () => {
         );
     });
 });
+
+describe("shuffleItems option order", () => {
+    it.each([
+        {
+            options: { seed: "1" },
+            error: new TypeError(
+                'shuffleItems: expected "seed" to be a finite number, but received "1".',
+            ),
+        },
+        {
+            options: { seed: Infinity },
+            error: new RangeError(
+                'shuffleItems: expected "seed" to be a finite number, but received Infinity.',
+            ),
+        },
+        {
+            options: { random: 1 },
+            error: new TypeError(
+                'shuffleItems: expected "random" to be a function, but received 1.',
+            ),
+        },
+    ])(
+        "throws for $options before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                shuffleItems({ array: "not an array", ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});

@@ -104,3 +104,39 @@ describe("sampleItems with a seed that maps to state zero", () => {
         expect(first).not.toEqual([1, 2, 3, 4, 5]);
     });
 });
+
+describe("sampleItems option order", () => {
+    it.each([
+        {
+            options: { count: -1 },
+            error: new RangeError(
+                'sampleItems: expected "count" to be a finite integer greater than or equal to 0, but received -1.',
+            ),
+        },
+        {
+            options: { count: 1, seed: "1" },
+            error: new TypeError(
+                'sampleItems: expected "seed" to be a finite number, but received "1".',
+            ),
+        },
+        {
+            options: { count: 1, seed: Infinity },
+            error: new RangeError(
+                'sampleItems: expected "seed" to be a finite number, but received Infinity.',
+            ),
+        },
+        {
+            options: { count: 1, random: 1 },
+            error: new TypeError(
+                'sampleItems: expected "random" to be a function, but received 1.',
+            ),
+        },
+    ])(
+        "throws for $options before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                sampleItems({ array: "not an array", ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});
