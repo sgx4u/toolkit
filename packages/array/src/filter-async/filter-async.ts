@@ -8,11 +8,11 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * A truthy predicate result counts as a match, as in `Array#filter` and
  * the synchronous helpers of this package.
  *
- * The returned promise rejects when `array` is not an array, when
- * `predicate` is not a function, when `concurrency` is unusable, or when
- * `signal` aborts before every item settles. An abort rejects with
- * `signal.reason`. `stopOnError` defaults to true, so the first predicate
- * failure rejects the promise with that failure.
+ * The returned promise rejects when the arguments are a bare array, when
+ * `array` is not an array, when `predicate` is not a function, when
+ * `concurrency` is unusable, or when `signal` aborts before every item settles.
+ * An abort rejects with `signal.reason`. `stopOnError` defaults to true, so the
+ * first predicate failure rejects the promise with that failure.
  *
  * @throws {@link TypeError} When the arguments are a bare array instead of an object, `array` is not an array, `predicate` is not a function, `concurrency` is not a number, `stopOnError` is not a boolean, or `signal` is present and is not an `AbortSignal`.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
