@@ -4,7 +4,7 @@ export type ReduceAsyncArgumentsType<Item, Result> = {
     /**
      * Combines the accumulator with one item. It may return a promise.
      *
-     * Each step waits for the previous step. There is no concurrency limit.
+     * Each step waits for the previous step, so steps never run at the same time.
      */
     reducer: (
         accumulator: Result,

@@ -72,6 +72,6 @@ Only a predicate result that is exactly `true` counts as a match. A truthy value
 
 An empty array resolves to `true`. Unlike `Array#every`, a `false` result does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
 
-For empty array, the result is `true`. When one predicate returns a value other than `true`, the result is `false`. When `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
+For an empty array, the result is `true`. When one predicate returns a value other than `true`, the result is `false`. When `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
 
 The input array is not mutated.

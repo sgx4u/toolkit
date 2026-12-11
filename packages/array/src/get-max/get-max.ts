@@ -17,7 +17,7 @@ import {
  * numbers `by` returns, and the result is still the item. When `by` is
  * omitted, the items are compared with `>` and non-numbers do not throw.
  *
- * An empty array returns `undefined`. A value that is not an array, and a
+ * An empty array returns `undefined`. A value that is not an array, and an
  * arguments object whose `array` is not an array, returns `undefined`.
  *
  * @returns The maximum item, or `undefined` when there is nothing to compare.

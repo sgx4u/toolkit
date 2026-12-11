@@ -8,7 +8,7 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
 /**
  * Returns one item chosen uniformly from the array.
  *
- * An empty array returns `undefined`. A value that is not an array, and a
+ * An empty array returns `undefined`. A value that is not an array, and an
  * arguments object whose `array` is not an array, also returns `undefined`.
  * The input array is not mutated.
  *

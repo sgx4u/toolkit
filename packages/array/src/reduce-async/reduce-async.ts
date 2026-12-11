@@ -6,7 +6,7 @@ import { readSignal } from "../utils/async-pool.util.js";
 /**
  * Reduces the array from left to right, waiting for each step.
  *
- * There is no concurrency. `initialValue` is required. An empty array
+ * Steps run one at a time. `initialValue` is required. An empty array
  * resolves to that value. The returned promise rejects when `array` is not
  * an array, when `reducer` is not a function, when `initialValue` is
  * missing, when `signal` is not an `AbortSignal`, or as soon as `signal`

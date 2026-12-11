@@ -12,8 +12,8 @@ import {
 /**
  * Removes items that match a predicate or equal one of a list of values.
  *
- * At least one of `predicate` and `values` is required when `array` is an
- * array. When both are set, an item is removed when either matches. A
+ * At least one of `predicate` and `values` is required, even when `array`
+ * is not an array. When both are set, an item is removed when either matches. A
  * present predicate that is not a function, a present `values` that is not
  * an array, and a present `equals` that is not a function throw before the
  * source array is read. `NaN` matches `NaN` under the default comparison.

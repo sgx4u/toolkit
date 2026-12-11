@@ -16,7 +16,7 @@ import {
  * array is read.
  *
  * @returns The kept items, or `undefined` when `array` is not an array.
- * @throws {@link TypeError} When `indexes` is present and is not an array, or when `array` is an array and `indexes` is missing.
+ * @throws {@link TypeError} When `indexes` is missing or is not an array, even when `array` is not an array.
  * @example
  * removeAtIndexes({ array: [1, 2, 3, 4], indexes: [0, -1] });
  */
