@@ -137,9 +137,9 @@ export type WorkerOutcomeType<Result> =
  * true. Otherwise rejections are collected and the promise rejects with
  * `AggregateError` after every item settles. An aborted signal rejects with
  * the abort reason and stops starting work. Work that already started is
- * not cancelled. The length is read once, so a worker that adds or removes
- * items visits exactly the indexes the array had at the start, like
- * `Array#map`.
+ * not cancelled. The length is read once, as `Array#map` does, so items a
+ * worker appends are not visited. Unlike `Array#map`, an index a worker
+ * removes is still visited and read as `undefined`.
  *
  * @param work - Validated concurrency options.
  */
