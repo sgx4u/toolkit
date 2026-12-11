@@ -181,4 +181,37 @@ describe("applyArrayPatch with a run that is not an object", () => {
             }),
         ).toEqual([{ id: 2 }]);
     });
+
+    it("matches a remove run by identity, not by SameValueZero", () => {
+        const equals = ({
+            left,
+            right,
+        }: {
+            left: number;
+            right: number;
+        }): boolean => Object.is(left, right);
+        expect(
+            applyArrayPatch({
+                array: [-0],
+                patch: [{ type: "remove", items: [0] }],
+                equals,
+            }),
+        ).toBeUndefined();
+        const strictEquals = ({
+            left,
+            right,
+        }: {
+            left: number;
+            right: number;
+        }): boolean => left === right;
+        const first = [Number.NaN, 2];
+        const patch = diffArraySequence({
+            first,
+            second: [2],
+            equals: strictEquals,
+        });
+        expect(
+            applyArrayPatch({ array: first, patch, equals: strictEquals }),
+        ).toEqual([2]);
+    });
 });

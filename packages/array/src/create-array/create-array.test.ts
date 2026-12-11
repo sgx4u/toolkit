@@ -302,6 +302,21 @@ describe("createArray config", () => {
         expect(arrays.applyArrayPatch({ array: first, patch })).toEqual(second);
     });
 
+    it("applies its own diff when the config equals compares two shapes", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) =>
+                (left as { id: number }).id === (right as { key: number }).key,
+        });
+        const first: object[] = [{ id: 1 }, { id: 2 }, { id: 3 }];
+        const second: object[] = [{ key: 1 }, { key: 3 }, { key: 4 }];
+        const patch = arrays.diffArraySequence({ first, second });
+        expect(arrays.applyArrayPatch({ array: first, patch })).toEqual([
+            { id: 1 },
+            { id: 3 },
+            { key: 4 },
+        ]);
+    });
+
     it("keeps rejecting a bare array in the bound removeItems", () => {
         const arrays = createArray({
             equals: ({ left, right }) => left === right,
