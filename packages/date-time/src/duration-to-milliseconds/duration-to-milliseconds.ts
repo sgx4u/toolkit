@@ -1,5 +1,5 @@
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { addDurationToInstant } from "../utils/arithmetic.util.js";
+import { elapsedMilliseconds } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
@@ -48,18 +48,12 @@ export function durationToMilliseconds({
         });
         if (start === undefined) return undefined;
 
-        return (
-            Math.trunc(
-                addDurationToInstant({
-                    functionName: "durationToMilliseconds",
-                    epochMilliseconds: start.getTime(),
-                    duration: checked,
-                    timeZone: zone,
-                    disambiguation: "compatible",
-                    overflow: "constrain",
-                }),
-            ) - start.getTime()
-        );
+        return elapsedMilliseconds({
+            functionName: "durationToMilliseconds",
+            epochMilliseconds: start.getTime(),
+            duration: checked,
+            timeZone: zone,
+        });
     }
 
     return (

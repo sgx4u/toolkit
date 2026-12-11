@@ -32,7 +32,7 @@ describe("getNextTimeZoneTransition", () => {
                 date: "2024-03-10T06:59:59.999Z",
                 timeZone: "America/New_York",
             })?.instant.toISOString(),
-        ).toBe("2024-11-03T06:00:00.000Z");
+        ).toBe("2024-03-10T07:00:00.000Z");
         expect(
             getNextTimeZoneTransition({
                 date: "2026-01-15T00:00:00Z",

@@ -6,7 +6,11 @@ import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { isIntervalValue, mergeIntervalList } from "../utils/interval.util.js";
-import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
+import {
+    instantFromWallTime,
+    readDateParts,
+    resolveTimeZone,
+} from "../utils/time-zone.util.js";
 import type { FindAvailableSlotsArgumentsType } from "./find-available-slots.type.js";
 
 const maximumSlotCount = 100_000;
@@ -170,7 +174,42 @@ function fitsWindow({
         startParts.month === endParts.month &&
         startParts.day === endParts.day;
     if (windowEnd > windowStart) {
-        return sameDay && startTime >= windowStart && endTime <= windowEnd;
+        if (!sameDay) return false;
+
+        const windowStartInstant = instantFromWallTime({
+            functionName: "findAvailableSlots",
+            parts: {
+                year: startParts.year,
+                month: startParts.month,
+                day: startParts.day,
+                hour: window.start.hour,
+                minute: window.start.minute,
+                second: window.start.second,
+                millisecond: window.start.millisecond,
+            },
+            timeZone,
+            disambiguation: "compatible",
+        });
+        const windowEndInstant = instantFromWallTime({
+            functionName: "findAvailableSlots",
+            parts: {
+                year: startParts.year,
+                month: startParts.month,
+                day: startParts.day,
+                hour: window.end.hour,
+                minute: window.end.minute,
+                second: window.end.second,
+                millisecond: window.end.millisecond,
+            },
+            timeZone,
+            disambiguation: "compatible",
+        });
+
+        return (
+            windowStartInstant < windowEndInstant &&
+            start >= windowStartInstant &&
+            end <= windowEndInstant
+        );
     }
 
     const startsInside = startTime >= windowStart || startTime < windowEnd;

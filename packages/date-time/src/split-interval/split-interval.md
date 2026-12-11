@@ -81,7 +81,7 @@ splitInterval({
 
 ## Edge cases
 
-The last piece is shorter when the interval does not divide evenly. An empty interval returns `[]`. A zero or negative step throws `RangeError`. More than 100000 pieces throws `RangeError`. An invalid interval throws `RangeError`.
+The last piece is shorter when the interval does not divide evenly. An empty interval returns `[]`. A zero, negative, or sub-millisecond step throws `RangeError`, because a `Date` cannot move by a fraction of a millisecond. More than 100000 pieces throws `RangeError`. An invalid interval throws `RangeError`.
 
 Hours and smaller units are elapsed time. Days, weeks, and months step on the wall clock in `timeZone`. One calendar day across the 2024 spring-forward in `America/New_York` is 23 hours: the piece that starts at `2024-03-09T14:00:00.000Z` ends at `2024-03-10T13:00:00.000Z`. A month step clamps a missing day, so January 31 plus one month in a non-leap year lands on February 28.
 

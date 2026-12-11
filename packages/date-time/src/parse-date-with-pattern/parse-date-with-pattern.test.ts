@@ -278,6 +278,16 @@ describe("parseDateWithPattern tokens and mismatches", () => {
             value: "2026",
             pattern: "EEEE",
         },
+        {
+            scenario: "an hour past twelve on a twelve-hour clock",
+            value: "13",
+            pattern: "h",
+        },
+        {
+            scenario: "hour zero on a one-based clock",
+            value: "00:15",
+            pattern: "kk:mm",
+        },
     ])("returns undefined for $scenario", ({ value, pattern }) => {
         expect(
             parseDateWithPattern({

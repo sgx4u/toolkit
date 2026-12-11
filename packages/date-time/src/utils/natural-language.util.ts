@@ -1,5 +1,6 @@
 import type { WeekdayType } from "../types/time.type.js";
 import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
+import { isRealGregorianDay } from "./gregorian.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
 const weekdays = [
@@ -166,6 +167,46 @@ export function parseEnglishRange({
     };
 }
 
+/**
+ * Puts the end on or after the start.
+ *
+ * Each side is resolved on its own, so a weekday or month day that has
+ * passed can land in the next week or year while the other side stays.
+ * A weekday gap is one week. Anything longer is one year.
+ */
+function laterEndpoint({
+    start,
+    end,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    start: number;
+    end: number;
+    timeZone: string;
+}): number {
+    if (end >= start) return end;
+
+    const oneWeekLater = addDurationToInstant({
+        functionName: functionName,
+        epochMilliseconds: end,
+        duration: { days: 7 },
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+    if (oneWeekLater >= start) return oneWeekLater;
+
+    return addDurationToInstant({
+        functionName: functionName,
+        epochMilliseconds: end,
+        duration: { years: 1 },
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+}
+
 /** @returns A range, or `undefined` when the phrase is a single date. */
 function parseRangePhrase({
     text,
@@ -200,7 +241,12 @@ function parseRangePhrase({
 
         const end = addDurationToInstant({
             functionName: functionName,
-            epochMilliseconds: endDay,
+            epochMilliseconds: laterEndpoint({
+                functionName: functionName,
+                start,
+                end: endDay,
+                timeZone,
+            }),
             duration: { days: 1 },
             timeZone,
             disambiguation: "compatible",
@@ -278,13 +324,14 @@ function splitTime(text: string): {
             clock.dateText.endsWith(" at"))
     ) {
         const hour = toHour({ hour: clock.hour, meridiem: clock.meridiem });
-        if (hour === undefined) return { dateText: text };
+        const minute = Number(clock.minutes ?? "0");
+        if (hour === undefined || minute > 59) return { dateText: text };
 
         return {
             dateText: clock.dateText.trim(),
             time: {
                 hour,
-                minute: Number(clock.minutes ?? "0"),
+                minute,
                 second: 0,
                 millisecond: 0,
             },
@@ -442,7 +489,12 @@ function parseMonthSpan({
         end: new Date(
             addDurationToInstant({
                 functionName: functionName,
-                epochMilliseconds: endDay,
+                epochMilliseconds: laterEndpoint({
+                    functionName: functionName,
+                    start,
+                    end: endDay,
+                    timeZone,
+                }),
                 duration: { days: 1 },
                 timeZone,
                 disambiguation: "compatible",
@@ -745,12 +797,17 @@ function parseIsoDay({
         return undefined;
     }
 
+    const year = Number(iso[1]);
+    const month = Number(iso[2]);
+    const day = Number(iso[3]);
+    if (!isRealGregorianDay({ year, month, day })) return undefined;
+
     return instantFromWallTime({
         functionName: functionName,
         parts: {
-            year: Number(iso[1]),
-            month: Number(iso[2]),
-            day: Number(iso[3]),
+            year,
+            month,
+            day,
             hour: 0,
             minute: 0,
             second: 0,
@@ -810,6 +867,8 @@ function parseMonthDay({
         yearText === undefined
             ? resolveYear({ year: today.year, month, day, today, preferFuture })
             : Number(yearText);
+    if (!isRealGregorianDay({ year, month, day })) return undefined;
+
     try {
         return instantFromWallTime({
             functionName: functionName,

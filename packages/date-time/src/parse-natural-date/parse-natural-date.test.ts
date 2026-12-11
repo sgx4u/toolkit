@@ -75,6 +75,40 @@ describe("natural language", () => {
         ).toBe("2026-12-03T00:00:00.000Z");
         expect(
             parseNaturalDateRange({
+                text: "from Monday to Wednesday",
+                now: "2026-11-24T12:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toMatchObject({
+            start: new Date("2026-11-30T00:00:00.000Z"),
+            end: new Date("2026-12-03T00:00:00.000Z"),
+        });
+        expect(
+            parseNaturalDateRange({
+                text: "Dec 24-26",
+                now: "2026-12-25T12:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toMatchObject({
+            start: new Date("2027-12-24T00:00:00.000Z"),
+            end: new Date("2027-12-27T00:00:00.000Z"),
+        });
+        expect(
+            parseNaturalDate({
+                text: "2026-02-31",
+                now: "2026-01-01T00:00:00Z",
+                timeZone: "+00:00",
+            }),
+        ).toBeUndefined();
+        expect(
+            findDatesInText({
+                text: "meet 2026-02-31 please",
+                now: "2026-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toEqual([]);
+        expect(
+            parseNaturalDateRange({
                 text: "this weekend",
                 ...now,
             })?.start.toISOString(),
@@ -210,6 +244,13 @@ describe("parseNaturalDate keywords, relative phrases, names, and clocks", () =>
 
     it.each([
         { scenario: "a day past the month", text: "32 november" },
+        { scenario: "an ISO day that does not exist", text: "2026-02-31" },
+        { scenario: "an ISO month that does not exist", text: "2026-13-01" },
+        {
+            scenario: "a named day that does not exist",
+            text: "31 february 2026",
+        },
+        { scenario: "a minute past fifty-nine", text: "tomorrow 4:60" },
         { scenario: "a day of zero", text: "november 0" },
         { scenario: "an unknown month name", text: "5 foo" },
         { scenario: "a period with no hour", text: "tomorrow pm" },

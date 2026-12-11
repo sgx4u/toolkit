@@ -20,6 +20,7 @@ import {
     addGregorianMonths,
     daysInGregorianMonth,
     isRealGregorianDay,
+    UTCEpochMilliseconds,
 } from "./gregorian.util.js";
 import { clockMilliseconds, hasCalendarUnits } from "./duration.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
@@ -325,26 +326,41 @@ export function calendarBoundariesBetween({
             weekStartsOn,
         });
 
-        return Math.round(
-            (laterStart - earlierStart) / (7 * MILLISECONDS_PER_DAY),
+        const laterDay = civilDayNumber(
+            readDateParts({ epochMilliseconds: laterStart, timeZone }),
         );
+        const earlierDay = civilDayNumber(
+            readDateParts({ epochMilliseconds: earlierStart, timeZone }),
+        );
+
+        return (laterDay - earlierDay) / 7;
     }
 
-    const laterStart = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds: laterEpoch,
-        unit: "day",
-        timeZone,
-        weekStartsOn,
-    });
-    const earlierStart = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds: earlierEpoch,
-        unit: "day",
-        timeZone,
-        weekStartsOn,
-    });
-    return Math.round((laterStart - earlierStart) / MILLISECONDS_PER_DAY);
+    return civilDayNumber(later) - civilDayNumber(earlier);
+}
+
+/**
+ * Gregorian day index of a civil date.
+ *
+ * The index ignores the zone's elapsed time, so a skipped local day
+ * still counts as a calendar day.
+ */
+function civilDayNumber(parts: {
+    year: number;
+    month: number;
+    day: number;
+}): number {
+    return (
+        UTCEpochMilliseconds({
+            year: parts.year,
+            monthIndex: parts.month - 1,
+            day: parts.day,
+            hour: 0,
+            minute: 0,
+            second: 0,
+            millisecond: 0,
+        }) / MILLISECONDS_PER_DAY
+    );
 }
 
 /**
@@ -1134,4 +1150,37 @@ export function addDurationToInstant({
     }
 
     return instant + clockMilliseconds(duration);
+}
+
+/**
+ * Length of a duration from an instant, in milliseconds.
+ *
+ * Whole milliseconds go through the calendar. A fractional millisecond is
+ * added afterwards, because an instant cannot store it.
+ */
+export function elapsedMilliseconds({
+    epochMilliseconds,
+    duration,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    epochMilliseconds: number;
+    duration: DurationType;
+    timeZone: string;
+}): number {
+    const milliseconds = duration.milliseconds ?? 0;
+    const wholeMilliseconds = Math.trunc(milliseconds);
+    const end = addDurationToInstant({
+        functionName,
+        epochMilliseconds,
+        duration: { ...duration, milliseconds: wholeMilliseconds },
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+
+    return (
+        Math.trunc(end) - epochMilliseconds + (milliseconds - wholeMilliseconds)
+    );
 }

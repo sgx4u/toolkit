@@ -3,6 +3,7 @@ import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import {
     startOfInstant,
     addDurationToInstant,
+    adjacentDayStart,
 } from "../utils/arithmetic.util.js";
 import {
     isBusinessInstant,
@@ -82,13 +83,11 @@ export function listBusinessDaysInInterval({
     });
     const dates: Date[] = [];
     while (cursor < checked.end.getTime()) {
-        const next = addDurationToInstant({
+        const next = adjacentDayStart({
             functionName: "listBusinessDaysInInterval",
-            epochMilliseconds: cursor,
-            duration: { days: 1 },
+            dayStart: cursor,
+            direction: 1,
             timeZone: resolved.timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
         if (
             next > checked.start.getTime() &&

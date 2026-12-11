@@ -22,7 +22,7 @@ const maximumPieceCount = 100_000;
  * `{ months: 1 }` steps by calendar months in the zone.
  *
  * @returns The pieces, oldest first. An empty interval returns `[]`, or `undefined` when `step` is not usable or a step does not advance time.
- * @throws {@link RangeError} When `step` is zero or negative, or the result would exceed 100000 pieces.
+ * @throws {@link RangeError} When `step` is zero, negative, or shorter than one millisecond, or the result would exceed 100000 pieces.
  * @example
  * splitInterval({ start: new Date(0), end: new Date(10), step: { milliseconds: 4 } })?.length; // 3
  */
@@ -42,7 +42,10 @@ export function splitInterval({
         throw rangeError({
             functionName: "splitInterval",
             argumentName: "step",
-            requirement: "a positive duration",
+            requirement:
+                clockMilliseconds(duration) > 0
+                    ? "at least one millisecond"
+                    : "a positive duration",
             value: stepInput,
         });
     }
@@ -102,5 +105,5 @@ function isPositiveStep(duration: DurationType): boolean {
         );
     }
 
-    return clockMilliseconds(duration) > 0;
+    return clockMilliseconds(duration) >= 1;
 }

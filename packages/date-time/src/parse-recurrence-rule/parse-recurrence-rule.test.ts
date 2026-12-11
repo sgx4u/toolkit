@@ -122,7 +122,7 @@ describe("parseRecurrenceRule invalid parts and optional fields", () => {
 
     it("reads weekday occurrences and the week start", () => {
         const rule = parseRecurrenceRule(
-            `${header}RRULE:FREQ=WEEKLY;BYDAY=+1MO,-1FR,TU;WKST=SU`,
+            `${header}RRULE:FREQ=MONTHLY;BYDAY=+1MO,-1FR,TU;WKST=SU`,
         );
         expect(rule?.weekStart).toBe(7);
         expect(rule?.byWeekday).toEqual([
@@ -130,6 +130,11 @@ describe("parseRecurrenceRule invalid parts and optional fields", () => {
             { weekday: 5, occurrence: -1 },
             { weekday: 2 },
         ]);
+        expect(
+            parseRecurrenceRule(
+                `${header}RRULE:FREQ=WEEKLY;BYDAY=+1MO;WKST=SU`,
+            ),
+        ).toBeUndefined();
     });
 
     it("reads every numeric list part", () => {

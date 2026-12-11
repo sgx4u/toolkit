@@ -103,6 +103,14 @@ export function parseRecurrenceText({
 
     if (start === undefined || frequency === undefined) return undefined;
     if (rule.count !== undefined && rule.until !== undefined) return undefined;
+    if (
+        rule.byWeekday?.some((weekday) => weekday.occurrence !== undefined) ===
+            true &&
+        frequency !== "monthly" &&
+        frequency !== "yearly"
+    ) {
+        return undefined;
+    }
 
     return {
         start,
@@ -209,7 +217,7 @@ export function occurrencesBetween({
         functionName: functionName,
         rule,
         untilEpoch: end,
-        maximum: (rule.count ?? limit) + 1,
+        maximum: rule.count !== undefined ? rule.count + 1 : 20_000,
     });
     const inside = generated.filter(
         (date) => date.getTime() >= start && date.getTime() < end,
@@ -378,20 +386,28 @@ function applyPart({
     const numbers = raw.split(",").map(Number);
     if (numbers.some((value) => !Number.isInteger(value))) return false;
     if (key === "BYMONTH") {
+        if (!numbers.every((value) => value >= 1 && value <= 12)) return false;
         rule.byMonth = numbers;
     } else if (key === "BYWEEKNO") {
+        if (!ordinalsInRange({ numbers, limit: 53 })) return false;
         rule.byWeekNumber = numbers;
     } else if (key === "BYYEARDAY") {
+        if (!ordinalsInRange({ numbers, limit: 366 })) return false;
         rule.byYearDay = numbers;
     } else if (key === "BYMONTHDAY") {
+        if (!ordinalsInRange({ numbers, limit: 31 })) return false;
         rule.byMonthDay = numbers;
     } else if (key === "BYHOUR") {
+        if (!numbers.every((value) => value >= 0 && value <= 23)) return false;
         rule.byHour = numbers;
     } else if (key === "BYMINUTE") {
+        if (!numbers.every((value) => value >= 0 && value <= 59)) return false;
         rule.byMinute = numbers;
     } else if (key === "BYSECOND") {
+        if (!numbers.every((value) => value >= 0 && value <= 59)) return false;
         rule.bySecond = numbers;
     } else if (key === "BYSETPOS") {
+        if (!ordinalsInRange({ numbers, limit: 366 })) return false;
         rule.bySetPosition = numbers;
     } else {
         return false;
@@ -515,15 +531,20 @@ function generateOccurrences({
             steps: interval * index,
             timeZone,
         });
+        const bound =
+            rule.until === undefined
+                ? untilEpoch
+                : Math.min(untilEpoch, rule.until.getTime());
         if (
-            rule.until !== undefined &&
-            period > rule.until.getTime() &&
-            index > 0
+            index > 0 &&
+            periodStartsAfterBound({
+                functionName: functionName,
+                period,
+                bound,
+                rule,
+                timeZone,
+            })
         ) {
-            break;
-        }
-
-        if (period > untilEpoch && index > 0) {
             break;
         }
 
@@ -532,16 +553,6 @@ function generateOccurrences({
             periodStart: period,
             rule,
             timeZone,
-        }).filter((instant) => {
-            if (instant < rule.start.getTime() || excluded.has(instant)) {
-                return false;
-            }
-
-            if (rule.until !== undefined && instant > rule.until.getTime()) {
-                return false;
-            }
-
-            return true;
         });
         if (rule.bySetPosition !== undefined && rule.bySetPosition.length > 0) {
             candidates = applySetPosition({
@@ -549,6 +560,13 @@ function generateOccurrences({
                 positions: rule.bySetPosition,
             });
         }
+        candidates = candidates.filter((instant) => {
+            if (instant < rule.start.getTime() || excluded.has(instant)) {
+                return false;
+            }
+
+            return rule.until === undefined || instant <= rule.until.getTime();
+        });
 
         for (const candidate of candidates) {
             occurrences.push(candidate);
@@ -627,9 +645,12 @@ function parseWeekdayToken(token: string): RecurrenceWeekdayType | undefined {
 
     const weekday = weekdayToken(match[2] as string) as WeekdayType;
 
-    return match[1] === undefined
-        ? { weekday }
-        : { weekday, occurrence: Number(match[1]) };
+    if (match[1] === undefined) return { weekday };
+
+    const occurrence = Number(match[1]);
+    if (occurrence === 0 || Math.abs(occurrence) > 53) return undefined;
+
+    return { weekday, occurrence };
 }
 
 /** @returns The ISO weekday, or `undefined`. */
@@ -647,6 +668,92 @@ function weekdayToken(token: string): WeekdayType | undefined {
  */
 function pad({ value, width }: { value: number; width: number }): string {
     return String(value).padStart(width, "0");
+}
+
+/**
+ * @param numbers - Ordinals. Zero is never valid.
+ * @param limit - The largest absolute value.
+ */
+function ordinalsInRange({
+    numbers,
+    limit,
+}: {
+    numbers: readonly number[];
+    limit: number;
+}): boolean {
+    return numbers.every(
+        (value) => value !== 0 && value >= -limit && value <= limit,
+    );
+}
+
+/**
+ * Whether this period's calendar unit begins after `bound`.
+ *
+ * A monthly or weekly period can name a day earlier than its anchor, so
+ * the anchor itself being past `bound` is not enough to stop.
+ */
+function periodStartsAfterBound({
+    period,
+    bound,
+    rule,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    period: number;
+    bound: number;
+    rule: RecurrenceRuleType;
+    timeZone: string;
+}): boolean {
+    if (
+        rule.frequency === "hourly" ||
+        rule.frequency === "minutely" ||
+        rule.frequency === "secondly"
+    ) {
+        return period > bound;
+    }
+
+    const parts = readDateParts({ epochMilliseconds: period, timeZone });
+    const date =
+        rule.frequency === "yearly"
+            ? { year: parts.year, month: 1, day: 1 }
+            : rule.frequency === "monthly"
+              ? { year: parts.year, month: parts.month, day: 1 }
+              : rule.frequency === "weekly"
+                ? startOfWeekContaining({
+                      year: parts.year,
+                      month: parts.month,
+                      day: parts.day,
+                      weekStartsOn: rule.weekStart ?? 1,
+                  })
+                : { year: parts.year, month: parts.month, day: parts.day };
+    const start = instantFromWallTime({
+        functionName,
+        parts: { ...date, hour: 0, minute: 0, second: 0, millisecond: 0 },
+        timeZone,
+        disambiguation: "compatible",
+    });
+
+    return start > bound;
+}
+
+/**
+ * @param expands - Whether the list adds times. A finer frequency only
+ * keeps the current value when it is in the list.
+ */
+function listedOrCurrent({
+    listed,
+    current,
+    expands,
+}: {
+    listed: readonly number[] | undefined;
+    current: number;
+    expands: boolean;
+}): number[] {
+    if (listed === undefined) return [current];
+    if (expands) return [...listed];
+
+    return listed.includes(current) ? [current] : [];
 }
 
 /** @param steps - How many intervals to move. Zero stays put. */
@@ -702,9 +809,26 @@ function expandPeriod({
     timeZone: string;
 }): number[] {
     const parts = readDateParts({ epochMilliseconds: periodStart, timeZone });
-    const hours = rule.byHour ?? [parts.hour];
-    const minutes = rule.byMinute ?? [parts.minute];
-    const seconds = rule.bySecond ?? [parts.second];
+    const expandsHour =
+        rule.frequency === "yearly" ||
+        rule.frequency === "monthly" ||
+        rule.frequency === "weekly" ||
+        rule.frequency === "daily";
+    const hours = listedOrCurrent({
+        listed: rule.byHour,
+        current: parts.hour,
+        expands: expandsHour,
+    });
+    const minutes = listedOrCurrent({
+        listed: rule.byMinute,
+        current: parts.minute,
+        expands: expandsHour || rule.frequency === "hourly",
+    });
+    const seconds = listedOrCurrent({
+        listed: rule.bySecond,
+        current: parts.second,
+        expands: rule.frequency !== "secondly",
+    });
     const days = daysInPeriod({ parts, rule });
     const timesOfDay = hours.flatMap((hour) =>
         minutes.flatMap((minute) =>
@@ -798,7 +922,10 @@ function daysInPeriod({
 
     if (rule.frequency === "weekly") return daysInWeek({ parts, rule });
 
-    return [{ year: parts.year, month: parts.month, day: parts.day }];
+    const day = { year: parts.year, month: parts.month, day: parts.day };
+    if (!dayMatchesLimits({ day, rule })) return [];
+
+    return [day];
 }
 
 /** Applies the month, year-day, and month-length filters of `rule`. */
@@ -970,6 +1097,58 @@ function daysInYearDays({
     return days;
 }
 
+/** Whether a civil day is in the rule's month-day and weekday limits. */
+function dayMatchesLimits({
+    day,
+    rule,
+}: {
+    day: { year: number; month: number; day: number };
+    rule: RecurrenceRuleType;
+}): boolean {
+    if (rule.byMonthDay !== undefined) {
+        const allowed = resolvedMonthDays({
+            year: day.year,
+            month: day.month,
+            monthDays: rule.byMonthDay,
+        });
+        if (!allowed.includes(day.day)) return false;
+    }
+
+    if (rule.byWeekday === undefined) return true;
+
+    const weekday = ISOWeekdayNumber(day);
+    return rule.byWeekday.some((item) => {
+        if (item.weekday !== weekday) return false;
+        if (item.occurrence === undefined) return true;
+
+        return weekdayDaysInMonth({
+            year: day.year,
+            month: day.month,
+            weekday: item,
+        }).includes(day.day);
+    });
+}
+
+/** @param monthDays - Positive days and negative days counted from the end. */
+function resolvedMonthDays({
+    year,
+    month,
+    monthDays,
+}: {
+    year: number;
+    month: number;
+    monthDays: readonly number[];
+}): number[] {
+    const length = daysInGregorianMonth({ year, month });
+    const resolved: number[] = [];
+    for (const day of monthDays) {
+        const value = day > 0 ? day : length + day + 1;
+        if (value >= 1 && value <= length) resolved.push(value);
+    }
+
+    return resolved;
+}
+
 /** @param fallbackDay - The day used when the rule does not name one. */
 function daysInMonth({
     year,
@@ -982,30 +1161,33 @@ function daysInMonth({
     fallbackDay: number;
     rule: RecurrenceRuleType;
 }): { year: number; month: number; day: number }[] {
-    const length = daysInGregorianMonth({ year, month });
-    const days = new Set<number>();
-    if (rule.byMonthDay !== undefined) {
-        for (const day of rule.byMonthDay) {
-            const resolved = day > 0 ? day : length + day + 1;
-            if (resolved >= 1 && resolved <= length) {
-                days.add(resolved);
-            }
-        }
+    const monthDays =
+        rule.byMonthDay === undefined
+            ? undefined
+            : resolvedMonthDays({
+                  year,
+                  month,
+                  monthDays: rule.byMonthDay,
+              });
+    const weekdays =
+        rule.byWeekday === undefined
+            ? undefined
+            : rule.byWeekday.flatMap((weekday) =>
+                  weekdayDaysInMonth({ year, month, weekday }),
+              );
+    let days: number[];
+    if (monthDays !== undefined && weekdays !== undefined) {
+        const allowed = new Set(weekdays);
+        days = monthDays.filter((day) => allowed.has(day));
+    } else if (monthDays !== undefined) {
+        days = monthDays;
+    } else if (weekdays !== undefined) {
+        days = weekdays;
+    } else {
+        days = [fallbackDay];
     }
 
-    if (rule.byWeekday !== undefined) {
-        for (const weekday of rule.byWeekday) {
-            for (const day of weekdayDaysInMonth({ year, month, weekday })) {
-                days.add(day);
-            }
-        }
-    }
-
-    if (days.size === 0) {
-        days.add(fallbackDay);
-    }
-
-    return [...days]
+    return [...new Set(days)]
         .sort((first, second) => first - second)
         .map((day) => ({ year, month, day }));
 }
@@ -1026,16 +1208,18 @@ function daysInWeek({
         weekStartsOn,
     });
 
-    return weekdays.map((weekday) => {
-        const dayOffset = (weekday.weekday - weekStartsOn + 7) % 7;
+    return weekdays
+        .map((weekday) => {
+            const dayOffset = (weekday.weekday - weekStartsOn + 7) % 7;
 
-        return addGregorianDays({
-            year: weekStart.year,
-            month: weekStart.month,
-            day: weekStart.day,
-            dayCount: dayOffset,
-        });
-    });
+            return addGregorianDays({
+                year: weekStart.year,
+                month: weekStart.month,
+                day: weekStart.day,
+                dayCount: dayOffset,
+            });
+        })
+        .filter((day) => dayMatchesLimits({ day, rule }));
 }
 
 function dayOfYear({

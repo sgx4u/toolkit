@@ -186,14 +186,16 @@ describe("splitInterval step validation", () => {
         ).toThrow(RangeError);
     });
 
-    it("throws when a positive step is too small to move time forward", () => {
+    it("throws when a positive step is shorter than one millisecond", () => {
         expect(() =>
             splitInterval({
                 ...interval,
                 step: { milliseconds: 0.4 },
                 timeZone: "UTC",
             }),
-        ).toThrow(RangeError);
+        ).toThrow(
+            'splitInterval: expected "step" to be at least one millisecond, but received an object.',
+        );
     });
 
     it("returns undefined when the step is not a duration", () => {
