@@ -3,7 +3,7 @@ import type { GroupByKeysArgumentsType } from "./group-by-keys.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { assignOwnProperty } from "../utils/record.util.js";
+import { assignOwnProperty, stringKey } from "../utils/record.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -110,15 +110,4 @@ function nestGroups<Item>({
     }
 
     return result;
-}
-
-/**
- * Text used as a record key.
- *
- * @returns `String(key)`, or the symbol's own text when `key` is a symbol.
- */
-function stringKey(key: unknown): string {
-    if (typeof key === "symbol") return key.toString();
-
-    return String(key);
 }

@@ -5,7 +5,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
-import { assignOwnProperty } from "../utils/record.util.js";
+import { assignOwnProperty, stringKey } from "../utils/record.util.js";
 
 /**
  * Counts items by a string key, in first-seen key order.
@@ -67,15 +67,4 @@ function countKeys<Item>({
     }
 
     return result;
-}
-
-/**
- * Text used as a record key.
- *
- * @returns `String(key)`, or the symbol's own text when `key` is a symbol.
- */
-function stringKey(key: unknown): string {
-    if (typeof key === "symbol") return key.toString();
-
-    return String(key);
 }
