@@ -219,4 +219,33 @@ describe("sampleWeighted edge cases", () => {
         expect(performance.now() - startedAt).toBeLessThan(1000);
         expect(new Set(drawn).size).toBe(50_000);
     });
+
+    it("keeps small weights fair after a huge weight is drawn", () => {
+        const second = { B: 0, C: 0 };
+        for (let seed = 0; seed < 400; seed += 1) {
+            const drawn = sampleWeighted({
+                array: ["A", "B", "C"],
+                weight: (item) => (item === "A" ? 1e20 : 1),
+                count: 2,
+                seed,
+            });
+            second[drawn?.[1] as "B" | "C"] += 1;
+        }
+        expect(second.B).toBeGreaterThan(150);
+        expect(second.C).toBeGreaterThan(150);
+    });
+
+    it("draws every small weight after weights that overflowed the total", () => {
+        const seen = new Set<string>();
+        for (let seed = 0; seed < 200; seed += 1) {
+            const drawn = sampleWeighted({
+                array: ["A", "B", "C", "D"],
+                weight: (item) => (item === "A" || item === "B" ? 1e308 : 1),
+                count: 3,
+                seed,
+            });
+            seen.add(drawn?.[2] as string);
+        }
+        expect(seen).toEqual(new Set(["C", "D"]));
+    });
 });

@@ -153,8 +153,11 @@ function countPositive(weights: readonly number[]): number {
  * O(log n) instead of a walk over every weight. A draw picks the first item
  * whose running total passes `random() * total`.
  *
- * Finite weights can still add up to `Infinity`. In that case every weight
- * is divided by the largest one first, so every sum stays finite.
+ * Tree nodes add weights of very different sizes, and `1e20 + 1` is `1e20`,
+ * so removing a huge weight can erase the small ones that shared its nodes.
+ * When a removal shrinks the total below `2^-20` of the total at the last
+ * build, the tree is rebuilt from the remaining weights, which bounds that
+ * loss to about `2^-33` of the total. Even weights never trigger a rebuild.
  *
  * @param weights - Finite weights. At least `count` are greater than 0 when
  * `replacement` is false. Drawn items are set to 0 in place.
@@ -174,6 +177,54 @@ function drawWeighted<Item>({
     replacement: boolean;
     random: () => number;
 }): Item[] {
+    const length = weights.length;
+    let topStep = 1;
+    while (topStep * 2 <= length) topStep *= 2;
+
+    let built = buildTree(weights);
+    const result: Item[] = [];
+    for (let draw = 0; draw < count; draw += 1) {
+        const total = prefixTotal({ tree: built.tree, position: length });
+        const index = positiveIndexNear({
+            weights,
+            index: findPosition({
+                tree: built.tree,
+                topStep,
+                target: random() * total,
+            }),
+        });
+        result.push(array[index] as Item);
+        if (replacement) continue;
+
+        const removed = -(weights[index] as number) * built.scale;
+        for (
+            let position = index + 1;
+            position <= length;
+            position += position & -position
+        ) {
+            built.tree[position] = (built.tree[position] as number) + removed;
+        }
+        weights[index] = 0;
+        if (total + removed < built.total * 2 ** -20) {
+            built = buildTree(weights);
+        }
+    }
+
+    return result;
+}
+
+/**
+ * Finite weights can still add up to `Infinity`. In that case every weight
+ * is divided by the largest one first, so every sum stays finite.
+ *
+ * @param weights - Finite weights greater than or equal to 0.
+ * @returns The tree, the scale applied to each weight, and the scaled total.
+ */
+function buildTree(weights: readonly number[]): {
+    tree: Float64Array;
+    scale: number;
+    total: number;
+} {
     const length = weights.length;
     let total = 0;
     let largest = 0;
@@ -197,31 +248,7 @@ function drawWeighted<Item>({
         }
     }
 
-    let topStep = 1;
-    while (topStep * 2 <= length) topStep *= 2;
-
-    const result: Item[] = [];
-    for (let draw = 0; draw < count; draw += 1) {
-        const target = random() * prefixTotal({ tree, position: length });
-        const index = positiveIndexNear({
-            weights,
-            index: findPosition({ tree, topStep, target }),
-        });
-        result.push(array[index] as Item);
-        if (!replacement) {
-            const removed = -(weights[index] as number) * scale;
-            for (
-                let position = index + 1;
-                position <= length;
-                position += position & -position
-            ) {
-                tree[position] = (tree[position] as number) + removed;
-            }
-            weights[index] = 0;
-        }
-    }
-
-    return result;
+    return { tree, scale, total: prefixTotal({ tree, position: length }) };
 }
 
 /**
