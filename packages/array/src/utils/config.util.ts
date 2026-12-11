@@ -3,7 +3,8 @@ import type { EqualsType } from "../types/equals.type.js";
 import { assertChoice, typeError } from "./errors.util.js";
 import { assertConcurrency } from "./number.util.js";
 import {
-    assertLocale,
+    assertLocaleType,
+    createCollator,
     sortNullPlacements,
     sortSensitivities,
 } from "./locale.util.js";
@@ -174,11 +175,20 @@ function readLocale(
 ): string | readonly string[] | undefined {
     if (locale === undefined) return undefined;
 
-    assertLocale(
+    assertLocaleType(
         locale as string | readonly string[],
         functionName,
         "config.locale",
     );
+    // Built once per factory, so it skips the sort cache, which would add
+    // its code to the combinatorics entry.
+    createCollator({
+        functionName: functionName,
+        name: "config.locale",
+        locale: locale as string | readonly string[],
+        numeric: false,
+        sensitivity: "variant",
+    });
     if (typeof locale === "string") return locale;
 
     return Object.freeze([...(locale as readonly string[])]);

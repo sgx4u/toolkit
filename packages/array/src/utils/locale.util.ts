@@ -10,23 +10,22 @@ export const sortSensitivities = ["base", "accent", "case", "variant"] as const;
 export const sortNullPlacements = ["first", "last"] as const;
 
 /**
- * Checks a locale by asking `Intl.Collator` to construct it.
+ * Checks that a locale, when present, is a string or a list of strings.
  *
- * The collator it builds is cached, so a later call with the same locale
- * reuses it.
- *
- * @param locale - A BCP 47 tag or a list of tags.
- * @param name - The name errors use for the locale.
  * @throws {@link TypeError} When `locale` is not a string or a list of strings.
- * @throws {@link RangeError} When `Intl` rejects the tag.
  */
-export function assertLocale(
+export function assertLocaleType(
     locale: string | readonly string[] | undefined,
     functionName: string,
-    name = "locale",
+    name: string,
 ): void {
-    if (locale === undefined) return;
-    if (!isLocaleList(locale) && typeof locale !== "string") {
+    if (
+        locale !== undefined &&
+        typeof locale !== "string" &&
+        (!Array.isArray(locale) ||
+            // Array.from reads a hole as undefined, so a hole fails the check.
+            Array.from(locale).some((tag) => typeof tag !== "string"))
+    ) {
         throw typeError({
             functionName: functionName,
             name,
@@ -34,32 +33,10 @@ export function assertLocale(
             received: locale,
         });
     }
-
-    createCollator({
-        functionName: functionName,
-        name,
-        locale,
-        numeric: false,
-        sensitivity: "variant",
-    });
 }
 
 /**
- * Most collators kept at once. A full cache is emptied, so a caller that
- * passes many distinct locales cannot grow it without bound.
- */
-const collatorCacheLimit = 64;
-
-/** Collators by locale, numeric, and sensitivity, created on first use. */
-let collatorCache: Map<string, Intl.Collator> | undefined;
-
-/**
- * Builds a collator, or returns the cached one for the same options,
- * converting an `Intl` rejection into a range error.
- *
- * Only an absent locale, a string, or a list of strings is cached. Any
- * other value goes straight to `Intl`, so it fails exactly as before. A
- * rejected locale is never cached.
+ * Builds a collator, converting an `Intl` rejection into a range error.
  *
  * @param locale - Tags, or `undefined` for the runtime locale.
  * @param name - The name errors use for the locale. Defaults to `"locale"`.
@@ -77,21 +54,9 @@ export function createCollator({
     numeric: boolean;
     sensitivity: "base" | "accent" | "case" | "variant";
 }): Intl.Collator {
-    // JSON quotes a tag and brackets a list, so "en" and ["en"] differ.
-    const cacheKey =
-        locale === undefined ||
-        typeof locale === "string" ||
-        isLocaleList(locale)
-            ? JSON.stringify([locale ?? null, numeric, sensitivity])
-            : undefined;
-    const cached =
-        cacheKey === undefined ? undefined : collatorCache?.get(cacheKey);
-    if (cached !== undefined) return cached;
-
     const localeArgument = Array.isArray(locale) ? [...locale] : locale;
-    let collator: Intl.Collator;
     try {
-        collator = new Intl.Collator(localeArgument, { numeric, sensitivity });
+        return new Intl.Collator(localeArgument, { numeric, sensitivity });
     } catch {
         throw rangeError({
             functionName: functionName,
@@ -100,21 +65,40 @@ export function createCollator({
             received: locale,
         });
     }
+}
 
-    if (cacheKey !== undefined) {
+/**
+ * Most collators kept at once. A full cache is emptied, so a caller that
+ * passes many distinct locales cannot grow it without bound.
+ */
+const collatorCacheLimit = 64;
+
+/** Collators by locale, numeric, and sensitivity, created on first use. */
+let collatorCache: Map<string, Intl.Collator> | undefined;
+
+/**
+ * {@link createCollator}, but returns the collator already built for the
+ * same locale, numeric, and sensitivity.
+ *
+ * The locale must already have passed {@link assertLocaleType}, so its JSON
+ * is a safe key. A rejected locale throws as before and is never cached.
+ */
+export function cachedCollator(
+    options: Parameters<typeof createCollator>[0],
+): Intl.Collator {
+    // JSON quotes a tag and brackets a list, so "en" and ["en"] differ.
+    const cacheKey = JSON.stringify([
+        options.locale,
+        options.numeric,
+        options.sensitivity,
+    ]);
+    let collator = collatorCache?.get(cacheKey);
+    if (collator === undefined) {
+        collator = createCollator(options);
         collatorCache ??= new Map();
         if (collatorCache.size >= collatorCacheLimit) collatorCache.clear();
         collatorCache.set(cacheKey, collator);
     }
 
     return collator;
-}
-
-/** Whether `locale` is an array whose every entry is a string. */
-function isLocaleList(locale: unknown): locale is readonly string[] {
-    return (
-        Array.isArray(locale) &&
-        // Array.from reads a hole as undefined, so a hole fails the check.
-        Array.from(locale).every((tag) => typeof tag === "string")
-    );
 }

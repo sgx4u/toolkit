@@ -3,8 +3,8 @@ import type { IterateeType } from "../types/iteratee.type.js";
 import { assertChoice, typeError } from "./errors.util.js";
 import { assertIteratee, resolveIteratee } from "./iteratee.util.js";
 import {
-    assertLocale,
-    createCollator,
+    assertLocaleType,
+    cachedCollator,
     sortDirections,
     sortNullPlacements,
     sortSensitivities,
@@ -165,7 +165,7 @@ export function searchComparison({
 } {
     const validated = assertSortDefaults(defaults, functionName);
     return {
-        collator: createCollator({
+        collator: cachedCollator({
             functionName: functionName,
             locale: validated.locale,
             numeric,
@@ -195,7 +195,7 @@ function normalizeOneKey<Item>({
             read: resolveIteratee(key),
             direction: defaults.direction ?? "ascending",
             nulls: defaults.nulls ?? "last",
-            collator: createCollator({
+            collator: cachedCollator({
                 functionName: functionName,
                 locale: defaults.locale,
                 numeric: defaults.numeric === true,
@@ -277,7 +277,7 @@ function normalizeOneKey<Item>({
             (keyObject.nulls as "first" | "last" | undefined) ??
             defaults.nulls ??
             "last",
-        collator: createCollator({
+        collator: cachedCollator({
             functionName: functionName,
             name: keyObject.locale === undefined ? "locale" : `${name}.locale`,
             locale,
@@ -381,7 +381,17 @@ export function assertSortDefaults(
         });
     }
 
-    assertLocale(defaults.locale, functionName);
+    assertLocaleType(defaults.locale, functionName, "locale");
+    if (defaults.locale !== undefined) {
+        // Built through the cache, so the call that uses it reuses it.
+        cachedCollator({
+            functionName: functionName,
+            locale: defaults.locale,
+            numeric: false,
+            sensitivity: "variant",
+        });
+    }
+
     return defaults;
 }
 
