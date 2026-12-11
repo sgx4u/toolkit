@@ -21,8 +21,8 @@ type ItemComparisonType<Item> =
  *
  * An empty array is unique. `by` wins over `equals` and uses SameValueZero on
  * the key. Bad input never throws. An error thrown by your own `by` or `equals`
- * propagates. A non-array returns `false`. A non-empty array with an invalid
- * `by`, or with an invalid `equals` when `by` is omitted, returns `false`.
+ * propagates. A non-array returns `false`. An invalid `by`, or an invalid
+ * `equals` when `by` is omitted, returns `false`, even for an empty array.
  *
  * A bare array is the same as `{ array }`.
  */
@@ -36,15 +36,15 @@ export function isUnique(isUniqueArguments: unknown): boolean {
         readArrayArguments<IsUniqueArgumentsType<unknown>>(isUniqueArguments);
     if (resolved === undefined) return false;
 
-    const array = readArray<unknown>(resolved.array);
-    if (array === undefined) return false;
-    if (array.length === 0) return true;
-
     const comparison = readComparison<unknown>({
         by: resolved.by,
         equals: resolved.equals,
     });
     if (comparison === undefined) return false;
+
+    const array = readArray<unknown>(resolved.array);
+    if (array === undefined) return false;
+    if (array.length === 0) return true;
     if (comparison.kind === "key") {
         return !hasRepeatedKey({ array, read: comparison.read });
     }
