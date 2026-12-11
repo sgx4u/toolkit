@@ -366,4 +366,12 @@ describe("mapAsync when stopOnError is false and nothing fails", () => {
             'mapAsync: expected "signal" to be an AbortSignal, but received an object.',
         );
     });
+
+    it("asks for the arguments object when given a bare array", async () => {
+        await expect(mapAsync([1] as never)).rejects.toThrow(
+            new TypeError(
+                'mapAsync: expected "arguments" to be an arguments object such as { array, mapper }, not a bare array, but received an array of length 1.',
+            ),
+        );
+    });
 });

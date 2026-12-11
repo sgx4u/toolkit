@@ -26,6 +26,7 @@ export async function everyAsync<Item>(
 ): Promise<boolean> {
     const { items, work } = prepareAsyncWork<Item>({
         functionName: "everyAsync",
+        input: everyAsyncArguments,
         array: everyAsyncArguments?.array,
         workerName: "predicate",
         worker: everyAsyncArguments?.predicate,

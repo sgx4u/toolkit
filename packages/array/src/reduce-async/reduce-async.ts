@@ -1,7 +1,7 @@
 import type { ReduceAsyncArgumentsType } from "./reduce-async.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
-import { readSignal } from "../utils/async-pool.util.js";
+import { assertNotBareArray, readSignal } from "../utils/async-pool.util.js";
 
 /**
  * Reduces the array from left to right, waiting for each step.
@@ -18,6 +18,11 @@ import { readSignal } from "../utils/async-pool.util.js";
 export async function reduceAsync<Item, Result>(
     reduceAsyncArguments: ReduceAsyncArgumentsType<Item, Result>,
 ): Promise<Result> {
+    assertNotBareArray({
+        functionName: "reduceAsync",
+        input: reduceAsyncArguments,
+        workerName: "reducer",
+    });
     if (reduceAsyncArguments === undefined || reduceAsyncArguments === null) {
         throw typeError({
             functionName: "reduceAsync",

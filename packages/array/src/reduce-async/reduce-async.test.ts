@@ -187,4 +187,12 @@ describe("reduceAsync without an arguments object", () => {
         expect(result).toBe(6);
         expect(calls).toBe(3);
     });
+
+    it("asks for the arguments object when given a bare array", async () => {
+        await expect(reduceAsync([1] as never)).rejects.toThrow(
+            new TypeError(
+                'reduceAsync: expected "arguments" to be an arguments object such as { array, reducer }, not a bare array, but received an array of length 1.',
+            ),
+        );
+    });
 });

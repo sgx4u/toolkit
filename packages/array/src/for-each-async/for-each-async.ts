@@ -20,6 +20,7 @@ export async function forEachAsync<Item>(
 ): Promise<void> {
     const { items, work } = prepareAsyncWork<Item>({
         functionName: "forEachAsync",
+        input: forEachAsyncArguments,
         array: forEachAsyncArguments?.array,
         workerName: "visitor",
         worker: forEachAsyncArguments?.visitor,

@@ -27,6 +27,7 @@ export async function findAsync<Item>(
 ): Promise<Item | undefined> {
     const { items, work } = prepareAsyncWork<Item>({
         functionName: "findAsync",
+        input: findAsyncArguments,
         array: findAsyncArguments?.array,
         workerName: "predicate",
         worker: findAsyncArguments?.predicate,

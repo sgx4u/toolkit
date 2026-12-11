@@ -23,6 +23,7 @@ export async function filterAsync<Item>(
 ): Promise<Item[]> {
     const { items, work } = prepareAsyncWork<Item>({
         functionName: "filterAsync",
+        input: filterAsyncArguments,
         array: filterAsyncArguments?.array,
         workerName: "predicate",
         worker: filterAsyncArguments?.predicate,

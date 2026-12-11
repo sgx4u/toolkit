@@ -177,4 +177,12 @@ describe("filterAsync without an arguments object", () => {
     ])("rejects with a type error for $scenario", async ({ input }) => {
         await expect(filterAsync(input as never)).rejects.toThrow(TypeError);
     });
+
+    it("asks for the arguments object when given a bare array", async () => {
+        await expect(filterAsync([1] as never)).rejects.toThrow(
+            new TypeError(
+                'filterAsync: expected "arguments" to be an arguments object such as { array, predicate }, not a bare array, but received an array of length 1.',
+            ),
+        );
+    });
 });

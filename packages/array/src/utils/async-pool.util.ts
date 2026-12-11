@@ -27,17 +27,20 @@ export type ResolvedAsyncWorkType = {
  */
 export function prepareAsyncWork<Item>({
     functionName,
+    input,
     array,
     workerName,
     worker,
     options,
 }: {
     functionName: string;
+    input: unknown;
     array: unknown;
     workerName: string;
     worker: unknown;
     options: AsyncWorkOptionsType;
 }): { items: readonly Item[]; work: ResolvedAsyncWorkType } {
+    assertNotBareArray({ functionName, input, workerName });
     if (!Array.isArray(array)) {
         throw typeError({
             functionName: functionName,
@@ -78,6 +81,33 @@ export function prepareAsyncWork<Item>({
             stopOnError: options.stopOnError ?? true,
         },
     };
+}
+
+/**
+ * The async helpers always need a worker, so a bare array can never be valid.
+ * Naming the arguments object beats reporting `array` as `undefined`.
+ *
+ * @param input - The caller's whole argument.
+ * @param workerName - The worker field, such as `"mapper"`, for the message.
+ * @throws {@link TypeError} When `input` is an array.
+ */
+export function assertNotBareArray({
+    functionName,
+    input,
+    workerName,
+}: {
+    functionName: string;
+    input: unknown;
+    workerName: string;
+}): void {
+    if (!Array.isArray(input)) return;
+
+    throw typeError({
+        functionName,
+        name: "arguments",
+        requirement: `an arguments object such as { array, ${workerName} }, not a bare array`,
+        received: input,
+    });
 }
 
 /**
