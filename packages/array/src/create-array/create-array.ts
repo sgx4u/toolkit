@@ -517,9 +517,12 @@ function bind<FunctionType extends (input: never) => unknown>({
             typeof input === "object" &&
             !Array.isArray(input)
         ) {
-            const callArguments: Record<string, unknown> = {
-                ...(input as Record<string, unknown>),
-            };
+            // A child of the input, not a spread copy, so fields the input
+            // inherits (a getter on a class, for example) are still read.
+            const callArguments = Object.create(input) as Record<
+                string,
+                unknown
+            >;
             assignConfigDefaults({ callArguments, config, fields });
 
             return call(callArguments);

@@ -54,4 +54,20 @@ describe("createAsyncArray bound functions with input that is not an object", ()
             TypeError,
         );
     });
+
+    it("keeps argument fields that the object inherits, as the standalone functions do", async () => {
+        class Arguments {
+            get array(): number[] {
+                return [1, 2];
+            }
+            get mapper(): (value: number) => number {
+                return (value) => value * 2;
+            }
+        }
+        await expect(
+            createAsyncArray({ concurrency: 2 }).mapAsync(
+                new Arguments() as never,
+            ),
+        ).resolves.toEqual([2, 4]);
+    });
 });

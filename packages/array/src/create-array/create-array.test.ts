@@ -212,4 +212,16 @@ describe("createArray config", () => {
             arrays.mergeSorted({ first: ["item2", null], second: ["item10"] }),
         ).toEqual(["item2", "item10", null]);
     });
+
+    it("keeps argument fields that the object inherits, as the standalone functions do", () => {
+        class Arguments {
+            get array(): number[] {
+                return [3, 1, 3];
+            }
+        }
+        const arrays = createArray({
+            equals: ({ left, right }) => left === right,
+        });
+        expect(arrays.getUniqueItems(new Arguments() as never)).toEqual([3, 1]);
+    });
 });
