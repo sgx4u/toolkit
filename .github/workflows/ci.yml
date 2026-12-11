@@ -1,18 +1,20 @@
-# Pull requests into develop, beta, production, or a release branch, plus pushes
-# to those branches. pull_request keeps fork code away from secrets.
-# beta and release/** publish, so they run the same checks. The ruleset
-# requires those checks on develop and production.
-# Dependency review and pkg.pr.new run only on pull_request. Their permissions
-# stay on those jobs. npm trusted publishing stays in release.yml.
+# Runs once per pull request into develop, beta, production, or a release
+# branch. A push to those branches does not rerun it: only the owner merges,
+# and the pull request run already checked the same commits. pull_request keeps
+# fork code away from secrets. Publishing lives in release.yml, which keeps npm
+# trusted publishing and the release environment away from pull requests.
 #
-# Required checks (protect-develop ruleset, by job name): lint, typecheck,
-# test, build, package-checks. They show as ci / <name> in the UI. Renaming
-# one of these jobs blocks every pull request until the ruleset is updated.
-# Optional: test-node-22, test-time-zones, dependency-review, pkg-pr-new.
+# Jobs are named by what they run, and each job id equals its name, so the
+# checks list reads ci / <job>.
+# Required checks (set in the rulesets by job name): lint-and-typecheck, test,
+# build-and-check-packages. Renaming one of them blocks every pull request
+# until the ruleset is updated.
+# Optional: test-node-22, test-node-22-12, test-time-zones, review-dependencies, preview-packages.
 #
 # Pull request jobs that use turbo --affected set TURBO_SCM_BASE to the pull
-# request base SHA. Without it Turborepo could not resolve a base branch and
-# treated every file as changed.
+# request base SHA when the base is develop. A pull request into beta,
+# production or a release branch leaves it unset, so Turborepo treats every
+# file as changed and checks every package before a publish.
 name: ci
 
 on:
@@ -22,28 +24,18 @@ on:
             - beta
             - production
             - "release/**"
-    push:
-        branches:
-            - develop
-            - beta
-            - production
-            - "release/**"
 
 # Each job adds only the permissions it needs. The default is none.
 permissions: {}
 
-# A newer commit on a pull request replaces its in-progress run. Pushes to
-# develop, beta, production, and release branches are never cancelled, so the
-# full package checks below finish for the commit that was merged. A burst of
-# merges can still replace a run that has not started yet, but the newest one
-# always runs.
+# A newer commit on a pull request replaces its in-progress run.
 concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    cancel-in-progress: true
 
 jobs:
-    lint:
-        name: lint
+    lint-and-typecheck:
+        name: lint-and-typecheck
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -57,7 +49,7 @@ jobs:
                   persist-credentials: false
 
             - name: Fetch the pull request base and point Turborepo at it
-              if: github.event_name == 'pull_request'
+              if: github.base_ref == 'develop'
               env:
                   BASE_REF: ${{ github.base_ref }}
                   BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -76,56 +68,16 @@ jobs:
             - name: Lint affected packages
               run: pnpm exec turbo run lint --affected
 
-            - name: Lint repository scripts
-              run: pnpm exec eslint . --max-warnings 0
-
-            - name: Check formatting
-              run: pnpm format:check
-
-            - name: Check package boundaries
-              run: pnpm exec turbo boundaries
-
-            - name: Check monorepo consistency
-              run: pnpm exec sherif
-
-            - name: Reject links that leave the repository
-              run: node scripts/check-links.mjs
-
-    typecheck:
-        name: typecheck
-        runs-on: ubuntu-latest
-        timeout-minutes: 20
-        permissions:
-            contents: read
-        steps:
-            - name: Check out repository
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  fetch-depth: 0
-                  filter: blob:none
-                  persist-credentials: false
-
-            - name: Fetch the pull request base and point Turborepo at it
-              if: github.event_name == 'pull_request'
-              env:
-                  BASE_REF: ${{ github.base_ref }}
-                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
-              run: |
-                  git fetch origin "${BASE_REF}" --filter=blob:none
-                  git cat-file -e "${BASE_SHA}^{commit}"
-                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
-
-            - name: Set up the workspace
-              uses: ./.github/actions/setup
-              env:
-                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
-                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
-                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+            - name: Lint root files, check formatting, boundaries, workspace consistency and links
+              if: ${{ !cancelled() }}
+              run: pnpm lint:repo
 
             - name: Typecheck affected packages
+              if: ${{ !cancelled() }}
               run: pnpm exec turbo run typecheck --affected
 
             - name: Typecheck the package generator
+              if: ${{ !cancelled() }}
               run: pnpm exec tsc --noEmit
 
     test:
@@ -165,7 +117,7 @@ jobs:
                   persist-credentials: false
 
             - name: Fetch the pull request base and point Turborepo at it
-              if: github.event_name == 'pull_request'
+              if: github.base_ref == 'develop'
               env:
                   BASE_REF: ${{ github.base_ref }}
                   BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -260,8 +212,8 @@ jobs:
             - name: Test date-time in each CI time zone
               run: pnpm exec turbo run test:zones --filter=@sgx4u/date-time
 
-    build:
-        name: build
+    build-and-check-packages:
+        name: build-and-check-packages
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -275,7 +227,7 @@ jobs:
                   persist-credentials: false
 
             - name: Fetch the pull request base and point Turborepo at it
-              if: github.event_name == 'pull_request'
+              if: github.base_ref == 'develop'
               env:
                   BASE_REF: ${{ github.base_ref }}
                   BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -291,54 +243,16 @@ jobs:
                   TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
                   TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
 
-            - name: Build affected packages
-              run: pnpm exec turbo run build --affected
-
-    package-checks:
-        name: package-checks
-        runs-on: ubuntu-latest
-        timeout-minutes: 20
-        permissions:
-            contents: read
-        steps:
-            - name: Check out repository
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  fetch-depth: 0
-                  filter: blob:none
-                  persist-credentials: false
-
-            - name: Fetch the pull request base and point Turborepo at it
-              if: github.event_name == 'pull_request'
-              env:
-                  BASE_REF: ${{ github.base_ref }}
-                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
-              run: |
-                  git fetch origin "${BASE_REF}" --filter=blob:none
-                  git cat-file -e "${BASE_SHA}^{commit}"
-                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
-
-            - name: Set up the workspace
-              uses: ./.github/actions/setup
-              env:
-                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
-                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
-                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
-
-            # check:package depends on build, so these tasks build first. Pull
-            # requests check the packages they affect, against the base commit
-            # that the step above gave Turborepo. Pushes check every package, so
-            # a size budget that two merged pull requests overflow together
-            # fails on the branch instead of passing unseen.
-            - name: Run publint, attw, and size limits on affected packages
-              if: github.event_name == 'pull_request'
+            # check:package depends on build, so this task builds first. A pull
+            # request into develop checks the packages it affects, against the
+            # base commit that the step above gave Turborepo. A pull request into
+            # beta, production or a release branch has no base set, so every
+            # package is checked before it publishes.
+            - name: Build, then run publint, attw, and size limits on affected packages
               run: pnpm exec turbo run check:package --affected
 
-            - name: Run publint, attw, and size limits on every package
-              if: github.event_name != 'pull_request'
-              run: pnpm exec turbo run check:package
-
             - name: Review packed files
+              if: ${{ !cancelled() }}
               run: node scripts/check-pack.mjs
 
             # Changesets start with the first public release. Restore the
@@ -351,9 +265,8 @@ jobs:
                   PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
               run: node scripts/check-changeset.mjs --base "origin/${BASE_REF}" --labels "${PR_LABELS}"
 
-    dependency-review:
-        name: dependency-review
-        if: github.event_name == 'pull_request'
+    review-dependencies:
+        name: review-dependencies
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -367,9 +280,8 @@ jobs:
             - name: Review dependency changes
               uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
 
-    preview:
-        name: pkg-pr-new
-        if: github.event_name == 'pull_request'
+    preview-packages:
+        name: preview-packages
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:

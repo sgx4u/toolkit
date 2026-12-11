@@ -14,8 +14,8 @@
 # contributor cannot weaken the check by editing the workflow, the rules
 # file, or the script in their pull request.
 #
-# Check name in the UI: protected-files / protected-core-files. It is not a
-# required check. To make it block merges, add protected-core-files to the
+# Check name in the UI: protected-files / check-protected-files. It is not a
+# required check. To make it block merges, add check-protected-files to the
 # required status checks of the protect-develop-&-production ruleset.
 name: protected-files
 
@@ -39,8 +39,8 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    protected-core-files:
-        name: protected-core-files
+    check-protected-files:
+        name: check-protected-files
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:

@@ -40,7 +40,7 @@ updated: 2026-12-10
     - The module task table has one row per task in number order with its id (linked), title, `depends_on` (as ids, `—` when none) and a status icon (⬜ todo, 🟢 ready, ✅ done, ⛔️ cancelled). The **Next up** table has an order, the task, its title, `depends_on` and status, and a counts line above it (`done 4 · todo 3 · cancelled 0 · ready 3`).
     - **Next up** lists every ready task (todo, every dependency `done`) in the order of the next-task rule: modules in the order of the **Modules** list, a module's own tasks first, then its sub-modules in the order its README lists them; the first row is marked `· **next**`. When nothing is ready it says so. It does not know about open pull requests, which stay a human or agent check.
     - A done task with a `pr` links to it using the `repository` URL of the root `package.json`.
-    - Tables are padded the way Prettier formats Markdown tables, so `pnpm format:check` stays green after a run.
+    - Tables are padded the way Prettier formats Markdown tables, so `pnpm lint` stays green after a run.
     - Output is stable, uses `\n` line endings, and a second run changes nothing. A missing marker pair exits `1` naming the file; nothing outside the markers is ever touched.
     - `tasks` is a subcommand only. It is the third step of `pnpm codemap` ([codemap/cli/D-001](../cli/README.md#d-001)); there is no `codemap:tasks` script.
 - **Out:** Checking that a block is current (codemap/docs/T-004); open pull requests and `in progress` or `in review` states, which need the network.
