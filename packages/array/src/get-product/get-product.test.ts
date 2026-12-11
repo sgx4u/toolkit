@@ -51,3 +51,10 @@ describe("getProduct option order", () => {
         );
     });
 });
+
+describe("getProduct overflow", () => {
+    it("returns Infinity when a partial product passes Number.MAX_VALUE", () => {
+        expect(getProduct({ array: [1e200, 1e200, 1e-200] })).toBe(Infinity);
+        expect(getProduct({ array: [-1e200, 1e200] })).toBe(-Infinity);
+    });
+});

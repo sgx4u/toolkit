@@ -176,3 +176,11 @@ describe("getVariance option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getVariance overflow", () => {
+    it("returns Infinity when the variance passes Number.MAX_VALUE", () => {
+        expect(getVariance({ array: [1e200, -1e200], sample: false })).toBe(
+            Infinity,
+        );
+    });
+});

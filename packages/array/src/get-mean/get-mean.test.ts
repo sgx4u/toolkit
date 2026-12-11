@@ -84,3 +84,11 @@ describe("getMean option order", () => {
         );
     });
 });
+
+describe("getMean with values near Number.MAX_VALUE", () => {
+    it("stays finite where the plain sum overflows", () => {
+        expect(getMean({ array: [Number.MAX_VALUE, Number.MAX_VALUE] })).toBe(
+            Number.MAX_VALUE,
+        );
+    });
+});

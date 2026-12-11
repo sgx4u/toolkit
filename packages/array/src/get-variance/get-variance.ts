@@ -11,6 +11,9 @@ import { readVariance } from "../utils/variance.util.js";
  * is corrected, so values that share a large offset, such as ids near
  * 1e13, stay accurate, and equal values return exactly `0`.
  *
+ * A variance past `Number.MAX_VALUE`, such as for `[1e200, -1e200]`, is
+ * `Infinity`, not an error.
+ *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *

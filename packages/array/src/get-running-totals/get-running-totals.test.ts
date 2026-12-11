@@ -57,3 +57,13 @@ describe("getRunningTotals option order", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getRunningTotals overflow", () => {
+    it("keeps the totals infinite after one passes Number.MAX_VALUE", () => {
+        expect(
+            getRunningTotals({
+                array: [Number.MAX_VALUE, Number.MAX_VALUE, -Number.MAX_VALUE],
+            }),
+        ).toEqual([Number.MAX_VALUE, Infinity, Infinity]);
+    });
+});

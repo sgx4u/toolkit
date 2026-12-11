@@ -56,3 +56,11 @@ describe("getMedian option order", () => {
         );
     });
 });
+
+describe("getMedian with values near Number.MAX_VALUE", () => {
+    it("averages the middle pair without overflowing", () => {
+        expect(getMedian({ array: [Number.MAX_VALUE, Number.MAX_VALUE] })).toBe(
+            Number.MAX_VALUE,
+        );
+    });
+});

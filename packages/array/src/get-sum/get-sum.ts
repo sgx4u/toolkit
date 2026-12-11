@@ -9,7 +9,9 @@ import {
 /**
  * Returns the sum of the numbers in the array.
  *
- * An empty array returns `0`. A value that is not an arguments object, or whose
+ * An empty array returns `0`. Items are added in order, so a sum, or a
+ * partial sum on the way, past `Number.MAX_VALUE` gives `Infinity` or
+ * `-Infinity`, not an error. A value that is not an arguments object, or whose
  * `array` is not an array, returns `undefined`.
  *
  * A bare array is the same as `{ array }`.

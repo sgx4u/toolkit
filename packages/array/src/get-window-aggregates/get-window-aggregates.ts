@@ -25,7 +25,8 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  * Returns a value for each sliding window.
  *
  * `end` is exclusive, so it is `start + items.length`. Each window's `items`
- * is a new array. Named aggregates require finite numbers. A function
+ * is a new array. Named aggregates require finite numbers. A `"sum"` past
+ * `Number.MAX_VALUE` is `Infinity` or `-Infinity`, not an error. A function
  * receives a copy of the window items, so changing it does not change the
  * stored `items`.
  *

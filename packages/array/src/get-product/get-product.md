@@ -46,7 +46,7 @@ getProduct({ array: [0, 5] });
 
 ## Edge cases
 
-Returns the product of the finite numbers in an array. An empty array returns `1`.
+Returns the product of the finite numbers in an array. An empty array returns `1`. Items are multiplied in order, so when the product, or a partial product on the way, passes `Number.MAX_VALUE`, the result is `Infinity` or `-Infinity`, not an error. `getProduct({ array: [1e200, 1e200, 1e-200] })` returns `Infinity`.
 
 For `[]`, the result is `1`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not an iteratee, or does not return a finite number, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 

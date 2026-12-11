@@ -266,3 +266,17 @@ describe("getWindowAggregates item limit", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getWindowAggregates overflow", () => {
+    it("returns Infinity for a sum past Number.MAX_VALUE and a finite mean", () => {
+        const array = [Number.MAX_VALUE, Number.MAX_VALUE];
+        expect(
+            getWindowAggregates({ array, size: 2, aggregate: "sum" })?.[0]
+                ?.value,
+        ).toBe(Infinity);
+        expect(
+            getWindowAggregates({ array, size: 2, aggregate: "mean" })?.[0]
+                ?.value,
+        ).toBe(Number.MAX_VALUE);
+    });
+});

@@ -9,7 +9,9 @@ import {
 /**
  * Returns the product of the numbers in the array.
  *
- * An empty array returns `1`. A value that is not an arguments object, or whose
+ * An empty array returns `1`. Items are multiplied in order, so a product,
+ * or a partial product on the way, past `Number.MAX_VALUE` gives `Infinity`
+ * or `-Infinity`, not an error. A value that is not an arguments object, or whose
  * `array` is not an array, returns `undefined`.
  *
  * A bare array is the same as `{ array }`.
