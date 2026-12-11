@@ -58,7 +58,7 @@ groupBy({ array: ["red", "blue", "red"], by: (item) => item });
 
 JavaScript enumerates integer-like record keys in numeric order. Every other string key stays in first-seen order.
 
-Distinct objects share the record key `"[object Object]"`. A `Map` keeps those objects separate. `NaN` groups with `NaN`, and `-0` groups with `0`. A symbol key uses `Symbol.prototype.toString` because `String(symbol)` throws.
+Distinct objects share the record key `"[object Object]"`. A `Map` keeps those objects separate. `NaN` groups with `NaN`, and `-0` groups with `0`. A symbol key becomes its `Symbol(description)` text, so two symbols with the same description, and the string `"Symbol(description)"`, share one record key.
 
 Groups items by a key and keeps the first-seen group order. `asMap: true` returns a `Map` whose keys are the original `by` results. The default is a record whose keys are `String(key)`.
 

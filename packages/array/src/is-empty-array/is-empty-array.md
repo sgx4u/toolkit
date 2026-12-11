@@ -38,8 +38,8 @@ isEmptyArray("");
 
 ## Edge cases
 
-Reports whether a value is a real array with length `0`. A typed array, a string, and an array-like object return `false`, even when their length is `0`. The value is not mutated, and the function does not throw.
+Reports whether a value is a real array with length `0`. A typed array, a string, and an array-like object return `false`, even when their length is `0`. The value is not mutated, and bad input does not throw.
 
 For `[]`, the result is `true`. For `[1]` or `[1, 2]`, the result is `false`. An array whose only position is a hole returns `false`, because its length is still `1`. For `null`, `{}`, `"text"`, or `""`, the result is `false`. For `new Uint8Array()` or `new Set([1])`, the result is `false`. For a generator, the result is `false`. For an empty array subclass, the result is `true`.
 
-The function does not throw.
+Bad input does not throw. An error thrown by a getter or proxy on the value propagates.

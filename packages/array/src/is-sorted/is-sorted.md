@@ -81,4 +81,4 @@ When `keys` is omitted, the items themselves are compared with the call-level di
 
 Reports whether each item is less than or equal to the next item under the same rules as `sortBy`. An empty array and a one-item array are sorted. A non-array returns `false`. Invalid keys or options return `false` before the array is checked, whatever its length. This function does not throw for those mistakes. An error thrown by your own key function propagates.
 
-`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. A non-array `array` returns `false`. Invalid keys or options return `false` only when the array has more than one item. Equal neighbors are sorted. Holes are `undefined` and follow `nulls`. The input is not mutated. An iteratee that throws still throws.
+`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. A non-array `array` returns `false`. Equal neighbors are sorted. Holes are `undefined` and follow `nulls`. The input is not mutated. An iteratee that throws still throws.

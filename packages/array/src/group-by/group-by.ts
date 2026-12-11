@@ -14,8 +14,8 @@ import { assignOwnProperty, stringKey } from "../utils/record.util.js";
  * `asMap: true` returns a `Map`. Map keys are the original `by` results, so
  * `NaN` matches `NaN`, `-0` matches `0`, and distinct objects stay distinct.
  * The default result is a `Record<string, Item[]>`. Those keys are
- * `String(key)`, so distinct objects share `"[object Object]"`. A symbol key
- * uses `Symbol.prototype.toString` because `String(symbol)` throws.
+ * `String(key)`, so distinct objects share `"[object Object]"`, and two
+ * symbols with the same description share their `Symbol(description)` text.
  *
  * Integer-like record keys are still enumerated in numeric order by
  * JavaScript. Every other string key stays in first-seen order.

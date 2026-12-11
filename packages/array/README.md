@@ -173,7 +173,7 @@ Set results keep the first-seen order, left to right. When both `by` and `equals
 
 [`insertItem`](./src/insert-item/insert-item.md), [`insertItems`](./src/insert-items/insert-items.md), [`removeAt`](./src/remove-at/remove-at.md), [`removeAtIndexes`](./src/remove-at-indexes/remove-at-indexes.md), [`removeItems`](./src/remove-items/remove-items.md), [`updateAt`](./src/update-at/update-at.md), [`updateWhere`](./src/update-where/update-where.md), [`setAt`](./src/set-at/set-at.md), [`moveItem`](./src/move-item/move-item.md), [`swapItems`](./src/swap-items/swap-items.md), [`rotateItems`](./src/rotate-items/rotate-items.md), [`fillRange`](./src/fill-range/fill-range.md), [`replaceItem`](./src/replace-item/replace-item.md), [`toggleItem`](./src/toggle-item/toggle-item.md), [`intersperse`](./src/intersperse/intersperse.md), [`padArrayStart`](./src/pad-array-start/pad-array-start.md), [`padArrayEnd`](./src/pad-array-end/pad-array-end.md)
 
-An out-of-range index returns `undefined`, except in `removeAtIndexes`, which skips out-of-range entries, and `fillRange`, which clamps `start` and `end` the way `Array#fill` does. `insertItem` allows `index === array.length`. A function passed as `updateAt`'s `updater` is called. Pass `() => fn` when the stored value itself should be a function.
+An out-of-range index returns `undefined`, except in `removeAtIndexes` and `getItemsAt`, which skip out-of-range entries, `sliceArray` and `fillRange`, which clamp `start` and `end` the way `Array#slice` and `Array#fill` do, and `splitAt`, which clamps `index`. `insertItem` allows `index === array.length`. A function passed as `updateAt`'s `updater` is called. Pass `() => fn` when the stored value itself should be a function.
 
 ### Zip, flatten, and reshape
 

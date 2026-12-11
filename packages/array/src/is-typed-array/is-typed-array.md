@@ -38,8 +38,8 @@ isTypedArray([1]);
 
 ## Edge cases
 
-Reports whether a value is a typed array. `DataView` is an `ArrayBuffer` view and is not a typed array. Ordinary arrays are not typed arrays. The value is not mutated, and the function does not throw.
+Reports whether a value is a typed array. `DataView` is an `ArrayBuffer` view and is not a typed array. Ordinary arrays are not typed arrays. The value is not mutated, and bad input does not throw.
 
 For `Uint8Array`, `Int32Array`, or `Float64Array`, the result is `true`. For `new DataView(new ArrayBuffer(8))`, the result is `false`. For `[]` or `[1]`, the result is `false`. For `null`, `{}`, or `"text"`, the result is `false`. For `new Set([1])` or a generator, the result is `false`.
 
-The function does not throw and only reads the value.
+Bad input does not throw, and the value is only read. An error thrown by a getter or proxy on the value propagates.
