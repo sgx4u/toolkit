@@ -95,3 +95,14 @@ describe("cycleItems", () => {
         expect(cycleItems({ array: [], count: 1e9 })).toEqual([]);
     });
 });
+
+describe("cycleItems at the result limit", () => {
+    it("builds exactly 1,000,000 items and throws at 1,000,001", () => {
+        expect(cycleItems({ array: [1, 2], count: 1_000_000 })).toHaveLength(
+            1_000_000,
+        );
+        expect(() => cycleItems({ array: [1, 2], count: 1_000_001 })).toThrow(
+            RangeError,
+        );
+    });
+});

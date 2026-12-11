@@ -50,6 +50,6 @@ An odd count returns the middle number. An even count returns the mean of the tw
 
 Returns the median of the finite numbers in an array. The numbers are sorted on a copy.
 
-When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`.
+When `[]`, or `array` is not an array, the result is `undefined`. One item returns that number. When an item or `by` result is not a finite number, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 
 The input array is not mutated. Sorting uses a copy.

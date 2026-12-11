@@ -282,3 +282,70 @@ describe("equals argument order", () => {
         }
     });
 });
+
+describe("equals call count", () => {
+    /** Two items found nowhere, and 1,000 distinct values. */
+    const items = [-1, -2];
+    const values = Array.from({ length: 1000 }, (_, index) => index);
+
+    function countingEquals(): {
+        equals: EqualsType<number>;
+        count: () => number;
+    } {
+        let calls = 0;
+        return {
+            count: () => calls,
+            equals: ({ left, right }) => {
+                calls += 1;
+                return left === right;
+            },
+        };
+    }
+
+    it.each([
+        [
+            "withoutValues",
+            (equals: EqualsType<number>) =>
+                withoutValues({ array: items, values, equals }),
+        ],
+        [
+            "isSubset",
+            (equals: EqualsType<number>) =>
+                isSubset({ array: items, of: values, equals }),
+        ],
+        [
+            "isSuperset",
+            (equals: EqualsType<number>) =>
+                isSuperset({ array: values, of: items, equals }),
+        ],
+        [
+            "isDisjoint",
+            (equals: EqualsType<number>) =>
+                isDisjoint({ first: items, second: values, equals }),
+        ],
+        [
+            "getDifference",
+            (equals: EqualsType<number>) =>
+                getDifference({ array: items, others: [values], equals }),
+        ],
+        [
+            "getIntersection",
+            (equals: EqualsType<number>) =>
+                getIntersection({ arrays: [items, values], equals }),
+        ],
+    ] as const)(
+        "%s compares 2 items with 1,000 values at most once each",
+        (_name, call) => {
+            const { equals, count } = countingEquals();
+            call(equals);
+            // 2 × 1,000, plus the second item against the first kept one.
+            expect(count()).toBeLessThanOrEqual(2001);
+        },
+    );
+
+    it("getUnion compares each new item with the kept items once", () => {
+        const { equals, count } = countingEquals();
+        getUnion({ arrays: [values], equals });
+        expect(count()).toBe((1000 * 999) / 2);
+    });
+});

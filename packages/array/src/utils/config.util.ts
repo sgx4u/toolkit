@@ -3,7 +3,8 @@ import type { EqualsType } from "../types/equals.type.js";
 import { assertChoice, typeError } from "./errors.util.js";
 import { assertConcurrency } from "./number.util.js";
 import {
-    assertLocale,
+    assertLocaleType,
+    createCollator,
     sortNullPlacements,
     sortSensitivities,
 } from "./locale.util.js";
@@ -61,20 +62,20 @@ export function resolveArrayConfig(
     });
     assertChoice({
         functionName: functionName,
-        name: "sensitivity",
+        name: "config.sensitivity",
         value: config.sensitivity,
         choices: sortSensitivities,
     });
     assertChoice({
         functionName: functionName,
-        name: "nulls",
+        name: "config.nulls",
         value: config.nulls,
         choices: sortNullPlacements,
     });
     const random = readRandom(config.random, functionName);
     const concurrency = assertConcurrency({
         functionName: functionName,
-        name: "concurrency",
+        name: "config.concurrency",
         value: config.concurrency,
     });
 
@@ -174,7 +175,20 @@ function readLocale(
 ): string | readonly string[] | undefined {
     if (locale === undefined) return undefined;
 
-    assertLocale(locale as string | readonly string[], functionName);
+    assertLocaleType(
+        locale as string | readonly string[],
+        functionName,
+        "config.locale",
+    );
+    // Built once per factory, so it skips the sort cache, which would add
+    // its code to the combinatorics entry.
+    createCollator({
+        functionName: functionName,
+        name: "config.locale",
+        locale: locale as string | readonly string[],
+        numeric: false,
+        sensitivity: "variant",
+    });
     if (typeof locale === "string") return locale;
 
     return Object.freeze([...(locale as readonly string[])]);

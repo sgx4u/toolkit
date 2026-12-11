@@ -12,9 +12,26 @@ describe("createCombinatorics", () => {
         ]);
     });
 
+    it("passes a bare list of arrays to getCartesianProduct", () => {
+        const combinatorics = createCombinatorics();
+        expect(combinatorics.getCartesianProduct([[1, 2], ["a"]])).toEqual([
+            [1, "a"],
+            [2, "a"],
+        ]);
+    });
+
     it("throws when the config is invalid", () => {
         expect(() => createCombinatorics({ concurrency: 0 })).toThrow(
-            RangeError,
+            new RangeError(
+                'createCombinatorics: expected "config.concurrency" to be a positive finite integer or Infinity, but received 0.',
+            ),
+        );
+        expect(() =>
+            createCombinatorics({ sensitivity: "loose" as unknown as "base" }),
+        ).toThrow(
+            new RangeError(
+                'createCombinatorics: expected "config.sensitivity" to be "base", "accent", "case", or "variant", but received "loose".',
+            ),
         );
     });
 });

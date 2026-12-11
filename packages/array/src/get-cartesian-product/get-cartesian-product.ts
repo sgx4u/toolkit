@@ -1,7 +1,7 @@
 import type { GetCartesianProductArgumentsType } from "./get-cartesian-product.type.js";
 import {
     readArrayList,
-    readArgumentRecord,
+    readArraysArguments,
 } from "../utils/argument-record.util.js";
 import { assertResultCount } from "../utils/result-limit.util.js";
 
@@ -15,28 +15,36 @@ import { assertResultCount } from "../utils/result-limit.util.js";
  * product of more than 1,000,000 tuples, or of more than 10,000,000 items
  * across them, throws instead.
  *
+ * A bare list of arrays is the same as `{ arrays }`.
+ *
  * @throws {@link RangeError} When the result would have more than 1,000,000 tuples, or more than 10,000,000 items across them.
  */
+export function getCartesianProduct<Item>(
+    arrays: readonly (readonly Item[])[],
+): Item[][] | undefined;
 export function getCartesianProduct<Item>(
     getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
 ): Item[][] | undefined;
 export function getCartesianProduct(input: unknown): unknown[][] | undefined;
 export function getCartesianProduct(input: unknown): unknown[][] | undefined {
     const getCartesianProductArguments =
-        readArgumentRecord<GetCartesianProductArgumentsType<unknown>>(input);
+        readArraysArguments<GetCartesianProductArgumentsType<unknown>>(input);
     if (getCartesianProductArguments === undefined) return undefined;
 
     const arrays = readArrayList(getCartesianProductArguments.arrays);
     if (arrays === undefined) return undefined;
 
-    const count = tupleCount(arrays);
-    if (count === 0) return [];
+    // Returning before the count is multiplied keeps an overflowed count
+    // times an empty array's 0 from becoming `NaN`.
+    if (arrays.length === 0 || arrays.some((array) => array.length === 0)) {
+        return [];
+    }
 
     assertResultCount({
         functionName: "getCartesianProduct",
         name: "arrays",
         received: arrays,
-        count,
+        count: arrays.reduce((count, array) => count * array.length, 1),
         results: "tuples",
         itemsPerResult: arrays.length,
     });
@@ -44,38 +52,36 @@ export function getCartesianProduct(input: unknown): unknown[][] | undefined {
 }
 
 /**
- * Returns at the first empty array instead of multiplying by its 0: an
- * overflowed count times 0 would be `NaN`.
+ * Walks one index per array like an odometer, so each tuple is built once
+ * at its full width and the work stays close to the number of items
+ * returned.
  *
- * @returns The product of the lengths, `0` when there are no arrays or one is empty.
- */
-function tupleCount(arrays: readonly (readonly unknown[])[]): number {
-    let count = arrays.length === 0 ? 0 : 1;
-    for (const array of arrays) {
-        if (array.length === 0) return 0;
-
-        count *= array.length;
-    }
-
-    return count;
-}
-
-/**
  * @param arrays - At least one array, and none empty.
  */
 function cartesian(arrays: readonly (readonly unknown[])[]): unknown[][] {
-    let tuples: unknown[][] = [[]];
-    for (const array of arrays) {
-        const next: unknown[][] = [];
-        for (const tuple of tuples) {
-            for (let index = 0; index < array.length; index += 1) {
-                const expanded = tuple.slice();
-                expanded.push(array[index] as unknown);
-                next.push(expanded);
-            }
-        }
-        tuples = next;
-    }
+    const indexes = arrays.map(() => 0);
+    const tuples: unknown[][] = [];
+    for (;;) {
+        tuples.push(
+            indexes.map(
+                (index, position) =>
+                    (arrays[position] as readonly unknown[])[index],
+            ),
+        );
 
-    return tuples;
+        // Advance the rightmost index that still has room, and reset every
+        // index after it to 0.
+        let position = arrays.length - 1;
+        while (
+            position >= 0 &&
+            indexes[position] ===
+                (arrays[position] as readonly unknown[]).length - 1
+        ) {
+            indexes[position] = 0;
+            position -= 1;
+        }
+        if (position < 0) return tuples;
+
+        (indexes[position] as number) += 1;
+    }
 }

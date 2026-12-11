@@ -22,7 +22,7 @@ describe("unzipWith", () => {
                     [1, 2],
                     [3, 4],
                 ],
-                combine: (left, right) => Number(left) + Number(right),
+                combine: ([left, right]) => Number(left) + Number(right),
             }),
         ).toEqual([4, 6]);
     });
@@ -31,7 +31,7 @@ describe("unzipWith", () => {
         expect(
             unzipWith({
                 array: [[1, 2], [3]],
-                combine: (...column) => column,
+                combine: (column) => column,
             }),
         ).toEqual([
             [1, 3],
@@ -43,7 +43,7 @@ describe("unzipWith", () => {
         expect(
             unzipWith({
                 array: [[1], "no", [3]],
-                combine: (...column) => column,
+                combine: (column) => column,
             }),
         ).toEqual([[1, undefined, 3]]);
     });
@@ -89,7 +89,7 @@ describe("unzipWith", () => {
         const matrix = Object.freeze([row]);
         const result = unzipWith({
             array: matrix,
-            combine: (item) => item,
+            combine: ([item]) => item,
         });
 
         expect(result).toEqual([1, 2]);
@@ -102,9 +102,40 @@ describe("unzipWith", () => {
         expect(
             unzipWith({
                 array: [row],
-                combine: (item) => item,
+                combine: ([item]) => item,
             }),
         ).toEqual([1, undefined, 3]);
         expect(1 in row).toBe(false);
+    });
+});
+
+describe("unzipWith with many rows", () => {
+    it("combines a column of 200,000 rows without overflowing the stack", () => {
+        const array = Array.from({ length: 200_000 }, (_, index) => [index]);
+        const result = unzipWith({
+            array,
+            combine: (items) => items.length,
+        });
+
+        expect(result).toEqual([200_000]);
+    });
+
+    it("passes the column and its index to combine", () => {
+        const seen: unknown[][] = [];
+        unzipWith({
+            array: [
+                [1, 2],
+                [3, 4],
+            ],
+            combine: (items, index) => {
+                seen.push([items, index]);
+                return 0;
+            },
+        });
+
+        expect(seen).toEqual([
+            [[1, 3], 0],
+            [[2, 4], 1],
+        ]);
     });
 });

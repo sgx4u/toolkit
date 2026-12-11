@@ -68,6 +68,6 @@ The first occurrence of a key is the primary item. A later duplicate on `first` 
 
 Identity is the key, compared with SameValueZero. `equals` decides whether two items that share a key are updated or unchanged.
 
-When either side is not an array, the result is `undefined`. With duplicate keys, the first item is primary. Later copies are extra `removed` or `added`. Equal values at a different index are `moved`, not `unchanged`. For unequal values, different index, the result is `updated` only, not also `moved`. When `key` is not an iteratee, the function throws `TypeError`. When `equals` is not a function, the function throws `TypeError`.
+When either side is not an array, the result is `undefined`. With duplicate keys, the first item is primary. Later copies are extra `removed` or `added`. Equal values at a different index are `moved`, not `unchanged`. For unequal values, different index, the result is `updated` only, not also `moved`. When `key` is not an iteratee, or `equals` is not a function, the function throws `TypeError` before the arrays are checked.
 
 Each list is a new array. The inputs are not mutated.

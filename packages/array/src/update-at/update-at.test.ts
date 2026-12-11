@@ -37,6 +37,21 @@ describe("updateAt", () => {
         expect(seen).toEqual([{ item: 3, index: 2 }]);
     });
 
+    it("passes +0 to the updater for an index of -0", () => {
+        const seen: number[] = [];
+        updateAt({
+            array: [1],
+            index: -0,
+            updater: (item, index) => {
+                seen.push(index);
+                return item;
+            },
+        });
+
+        expect(seen).toHaveLength(1);
+        expect(Object.is(seen[0], 0)).toBe(true);
+    });
+
     it("calls a function value instead of storing it", () => {
         const updater = (item: number) => item + 1;
         expect(updateAt({ array: [1], index: 0, updater })).toEqual([2]);

@@ -1,5 +1,4 @@
 import type { EveryAsyncArgumentsType } from "./every-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
 /**
@@ -31,12 +30,7 @@ export async function everyAsync<Item>(
         array: everyAsyncArguments?.array,
         workerName: "predicate",
         worker: everyAsyncArguments?.predicate,
-        options: asyncOptions(everyAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     const outcomes = await runInPool({
         items,
         work,
@@ -49,35 +43,4 @@ export async function everyAsync<Item>(
     }
 
     return true;
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    everyAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (everyAsyncArguments === null || everyAsyncArguments === undefined)
-        return options;
-    if (everyAsyncArguments.concurrency !== undefined) {
-        options.concurrency = everyAsyncArguments.concurrency;
-    }
-
-    if (everyAsyncArguments.signal !== undefined) {
-        options.signal = everyAsyncArguments.signal;
-    }
-
-    if (everyAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = everyAsyncArguments.stopOnError;
-    }
-
-    return options;
 }

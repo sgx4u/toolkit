@@ -55,3 +55,11 @@ describe("getFrequencies with a missing arguments object", () => {
         expect(getFrequencies([])).toBeUndefined();
     });
 });
+
+describe("getFrequencies option order", () => {
+    it("checks by before the array", () => {
+        expect(() => getFrequencies({ array: null, by: {} } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

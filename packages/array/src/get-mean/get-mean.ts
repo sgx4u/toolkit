@@ -14,6 +14,8 @@ import {
  *
  * A bare array is the same as `{ array }`.
  *
+ * An invalid `by` throws `TypeError` before the array is checked.
+ *
  * @returns The mean, or `undefined` when there is nothing to average.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
@@ -27,8 +29,6 @@ export function getMean(input: unknown): number | undefined {
         readArrayArguments<GetMeanArgumentsType<unknown>>(input);
     if (getMeanArguments === undefined) return undefined;
 
-    const array = readArray(getMeanArguments.array);
-    if (array === undefined) return undefined;
     if (getMeanArguments.by !== undefined) {
         assertIteratee({
             functionName: "getMean",
@@ -36,6 +36,9 @@ export function getMean(input: unknown): number | undefined {
             value: getMeanArguments.by,
         });
     }
+
+    const array = readArray(getMeanArguments.array);
+    if (array === undefined) return undefined;
 
     const samples = readFiniteNumbers({
         functionName: "getMean",

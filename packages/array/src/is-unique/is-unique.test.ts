@@ -19,8 +19,12 @@ describe("isUnique", () => {
 
     it("treats an empty array as unique", () => {
         expect(isUnique({ array: [] })).toBe(true);
-        expect(isUnique({ array: [], by: {} as never })).toBe(true);
-        expect(isUnique({ array: [], equals: "nope" as never })).toBe(true);
+    });
+
+    it("returns false for an invalid by or equals, even for an empty array", () => {
+        expect(isUnique({ array: [], by: {} as never })).toBe(false);
+        expect(isUnique({ array: [], equals: 5 as never })).toBe(false);
+        expect(isUnique({ array: [], equals: "nope" as never })).toBe(false);
     });
 
     it("treats NaN as a duplicate of NaN and -0 as a duplicate of 0", () => {

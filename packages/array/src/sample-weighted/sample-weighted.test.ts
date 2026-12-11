@@ -335,3 +335,51 @@ describe("sampleWeighted edge cases", () => {
         ).toEqual(["big", "x"]);
     });
 });
+
+describe("sampleWeighted option order", () => {
+    it.each([
+        {
+            options: { weight: true },
+            error: new TypeError(
+                'sampleWeighted: expected "weight" to be a property key or a function, but received true.',
+            ),
+        },
+        {
+            options: { weight: (item: number) => item, count: -1 },
+            error: new RangeError(
+                'sampleWeighted: expected "count" to be a finite integer greater than or equal to 0, but received -1.',
+            ),
+        },
+        {
+            options: { weight: (item: number) => item, replacement: 1 },
+            error: new TypeError(
+                'sampleWeighted: expected "replacement" to be a boolean, but received 1.',
+            ),
+        },
+        {
+            options: { weight: (item: number) => item, seed: "1" },
+            error: new TypeError(
+                'sampleWeighted: expected "seed" to be a finite number, but received "1".',
+            ),
+        },
+        {
+            options: { weight: (item: number) => item, seed: Infinity },
+            error: new RangeError(
+                'sampleWeighted: expected "seed" to be a finite number, but received Infinity.',
+            ),
+        },
+        {
+            options: { weight: (item: number) => item, random: 1 },
+            error: new TypeError(
+                'sampleWeighted: expected "random" to be a function, but received 1.',
+            ),
+        },
+    ])(
+        "throws for $options before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                sampleWeighted({ array: "not an array", ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});

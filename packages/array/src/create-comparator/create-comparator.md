@@ -77,4 +77,4 @@ A key function is called with the item, index `0`, and a one-element array conta
 
 The result is `(left, right) => -1 | 0 | 1`. It does not take an array and does not return `undefined`. Invalid keys throw.
 
-`null`, a non-object, a bare array of keys instead of `{ keys }`, and a missing `keys` throw `TypeError`. `keys` must be an array of property keys, functions, or key objects. An unknown `direction`, `sensitivity`, or `nulls` throws `RangeError`. An invalid locale throws `RangeError`. `0` means the keys tied. This comparator does not look at an original index, so a stable sort has to come from the caller, such as `Array#toSorted`.
+`null`, a non-object, a bare array of keys instead of `{ keys }`, and a missing `keys` throw `TypeError`. `keys` must be an array of property keys, functions, or key objects. An error about one key names its position, such as `keys[0]` or `keys[0].direction`. An unknown `direction`, `sensitivity`, or `nulls` throws `RangeError`. An invalid locale throws `RangeError`. `0` means the keys tied. This comparator does not look at an original index, so a stable sort has to come from the caller, such as `Array#toSorted`.

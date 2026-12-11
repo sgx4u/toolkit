@@ -323,3 +323,50 @@ describe("binItems validation and edge cases", () => {
         ).toHaveLength(11_628);
     });
 });
+
+describe("binItems option order", () => {
+    it.each([
+        {
+            scenario: "a binCount of 0",
+            options: { binCount: 0 },
+            error: RangeError,
+        },
+        {
+            scenario: "a negative binWidth",
+            options: { binWidth: -1 },
+            error: RangeError,
+        },
+        {
+            scenario: "both binCount and binWidth",
+            options: { binCount: 2, binWidth: 1 },
+            error: RangeError,
+        },
+        {
+            scenario: "neither binCount nor binWidth",
+            options: {},
+            error: RangeError,
+        },
+        {
+            scenario: "a start that is not a number",
+            options: { binCount: 2, start: "0" },
+            error: TypeError,
+        },
+        {
+            scenario: "an end before start",
+            options: { binCount: 2, start: 2, end: 1 },
+            error: RangeError,
+        },
+        {
+            scenario: "a by that is not an iteratee",
+            options: { binCount: 2, by: {} },
+            error: TypeError,
+        },
+    ])(
+        "throws for $scenario before the array is checked",
+        ({ options, error }) => {
+            expect(() =>
+                binItems({ array: null, ...options } as never),
+            ).toThrow(error);
+        },
+    );
+});

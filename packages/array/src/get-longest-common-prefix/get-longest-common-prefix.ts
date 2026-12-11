@@ -25,17 +25,14 @@ export function getLongestCommonPrefix(input: unknown): unknown[] | undefined {
         readArgumentRecord<GetLongestCommonPrefixArgumentsType<unknown>>(input);
     if (getLongestCommonPrefixArguments === undefined) return undefined;
 
+    const equals = resolveEquals(
+        getLongestCommonPrefixArguments.equals as
+            EqualsType<unknown> | undefined,
+        "getLongestCommonPrefix",
+    );
     const first = readArray(getLongestCommonPrefixArguments.first);
     const second = readArray(getLongestCommonPrefixArguments.second);
     if (first === undefined || second === undefined) return undefined;
 
-    return commonPrefix({
-        first,
-        second,
-        equals: resolveEquals(
-            getLongestCommonPrefixArguments.equals as
-                EqualsType<unknown> | undefined,
-            "getLongestCommonPrefix",
-        ),
-    });
+    return commonPrefix({ first, second, equals });
 }

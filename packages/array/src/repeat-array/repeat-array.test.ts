@@ -102,3 +102,17 @@ describe("repeatArray", () => {
         expect(repeatArray({ array: [], count: 1e9 })).toEqual([]);
     });
 });
+
+describe("repeatArray at the result limit", () => {
+    it("builds exactly 1,000,000 items and throws past them", () => {
+        expect(repeatArray({ array: [1, 2], count: 500_000 })).toHaveLength(
+            1_000_000,
+        );
+        expect(() => repeatArray({ array: [1, 2, 3], count: 333_334 })).toThrow(
+            RangeError,
+        );
+        expect(() => repeatArray({ array: [1], count: 1_000_001 })).toThrow(
+            RangeError,
+        );
+    });
+});

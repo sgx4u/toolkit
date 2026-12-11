@@ -48,6 +48,6 @@ The number of combinations of `n` items taken `size` at a time is `n! / (size! *
 
 Each combination is a new array of items taken by increasing index.
 
-When `size` is `0`, the result is `[[]]`. When `size` is greater than the length, the result is `[]`. When `array` is not an array, the result is `undefined`. When `size` is negative, fractional, or not finite, the function throws `RangeError`. When `size` is not a number, the function throws `TypeError`. Duplicate values at different indexes can both appear.
+When `size` is `0`, the result is `[[]]`. When `size` is greater than the length, the result is `[]`. When `array` is not an array, the result is `undefined`. When `size` is negative, fractional, or not finite, the function throws `RangeError`. When `size` is not a number, the function throws `TypeError`. An invalid `size` throws before the array is checked. Duplicate values at different indexes can both appear.
 
 The input is not mutated.

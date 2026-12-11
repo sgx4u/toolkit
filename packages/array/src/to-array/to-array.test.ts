@@ -65,3 +65,10 @@ describe("toArray with primitives that are not iterable", () => {
         expect(toArray(new Uint8Array(1_000_001))).toHaveLength(1_000_001);
     });
 });
+
+describe("toArray at the result limit", () => {
+    it("copies an array-like of exactly 1,000,000 and refuses 1,000,001", () => {
+        expect(toArray({ length: 1_000_000 })).toHaveLength(1_000_000);
+        expect(toArray({ length: 1_000_001 })).toBeUndefined();
+    });
+});

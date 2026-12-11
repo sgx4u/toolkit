@@ -151,3 +151,15 @@ describe("groupByKeys with a symbol key", () => {
         expect(groups["valueOf"]).toBeUndefined();
     });
 });
+
+describe("groupByKeys with a bad key entry", () => {
+    it("names the entry, not the list", () => {
+        expect(() =>
+            groupByKeys({ array: [1], keys: ["city", {}] as never }),
+        ).toThrow(
+            new TypeError(
+                'groupByKeys: expected "keys[1]" to be a property key or a function, but received an object.',
+            ),
+        );
+    });
+});

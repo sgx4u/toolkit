@@ -181,3 +181,26 @@ describe("diffArraySequence shared prefix", () => {
         expect(applyArrayPatch({ array: first, patch })).toEqual(second);
     });
 });
+
+describe("diffArraySequence option order", () => {
+    it("throws for an invalid equals before the arrays are checked", () => {
+        expect(() =>
+            diffArraySequence({ first: 5, second: 5, equals: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});
+
+describe("diffArraySequence with bad input", () => {
+    it("throws when equals is not a function", () => {
+        expect(() =>
+            diffArraySequence({ first: [1], second: [1], equals: 5 as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("reads a hole as undefined", () => {
+        expect(
+            // eslint-disable-next-line no-sparse-arrays -- hole under test
+            diffArraySequence({ first: [, 1], second: [undefined, 1] }),
+        ).toEqual([{ type: "keep", items: [undefined, 1] }]);
+    });
+});

@@ -53,6 +53,15 @@ describe("getPermutations", () => {
         );
     });
 
+    it("checks size before the array", () => {
+        expect(() =>
+            getPermutations({ array: "no", size: -1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            getPermutations({ array: null, size: "2" } as never),
+        ).toThrow(TypeError);
+    });
+
     it("returns one permutation for every way to order size indexes", () => {
         fc.assert(
             fc.property(
@@ -112,5 +121,20 @@ describe("getPermutations with a missing arguments object", () => {
         expect(getPermutations([1, 2, 3])).toEqual(
             getPermutations({ array: [1, 2, 3] }),
         );
+    });
+});
+
+describe("getPermutations at the D-005 limits", () => {
+    it("builds P(1,000,000, 1) as 1,000,000 permutations and throws for P(1,000,001, 1)", () => {
+        const array = new Array<number>(1_000_000).fill(0);
+        expect(getPermutations({ array, size: 1 })).toHaveLength(1_000_000);
+        expect(() =>
+            getPermutations({ array: [...array, 0], size: 1 }),
+        ).toThrow(RangeError);
+    });
+
+    it("builds P(1000, 2) as 999,000 permutations", () => {
+        const array = Array.from({ length: 1000 }, (_, index) => index);
+        expect(getPermutations({ array, size: 2 })).toHaveLength(999_000);
     });
 });

@@ -1,5 +1,4 @@
 import type { MapAsyncArgumentsType } from "./map-async.type.js";
-import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import {
     fulfilledValues,
     prepareAsyncWork,
@@ -30,47 +29,11 @@ export async function mapAsync<Item, Result>(
         array: mapAsyncArguments?.array,
         workerName: "mapper",
         worker: mapAsyncArguments?.mapper,
-        options: asyncOptions(mapAsyncArguments),
     });
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     const outcomes = await runInPool({
         items,
         work,
         worker: mapAsyncArguments.mapper,
     });
     return fulfilledValues(outcomes);
-}
-
-/**
- * @returns Options with the omitted fields left absent.
- */
-function asyncOptions(
-    mapAsyncArguments:
-        | {
-              concurrency?: unknown;
-              signal?: AbortSignal;
-              stopOnError?: unknown;
-          }
-        | null
-        | undefined,
-): AsyncWorkOptionsType {
-    const options: AsyncWorkOptionsType = {};
-    if (mapAsyncArguments === null || mapAsyncArguments === undefined)
-        return options;
-    if (mapAsyncArguments.concurrency !== undefined) {
-        options.concurrency = mapAsyncArguments.concurrency;
-    }
-
-    if (mapAsyncArguments.signal !== undefined) {
-        options.signal = mapAsyncArguments.signal;
-    }
-
-    if (mapAsyncArguments.stopOnError !== undefined) {
-        options.stopOnError = mapAsyncArguments.stopOnError;
-    }
-
-    return options;
 }

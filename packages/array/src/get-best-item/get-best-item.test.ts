@@ -62,3 +62,11 @@ describe("getBestItem with a non-array array", () => {
         ).toBeUndefined();
     });
 });
+
+describe("getBestItem option order", () => {
+    it("checks isBetter before the array", () => {
+        expect(() =>
+            getBestItem({ array: null, isBetter: 5 } as never),
+        ).toThrow(TypeError);
+    });
+});

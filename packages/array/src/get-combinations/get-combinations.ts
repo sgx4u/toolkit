@@ -17,7 +17,7 @@ import {
  *
  * `size` of `0` returns `[[]]`. A size greater than the length returns `[]`.
  * A value that is not an arguments object, or whose `array` is not an array,
- * returns `undefined`.
+ * returns `undefined`. An invalid `size` throws before the array is checked.
  *
  * @throws {@link TypeError} When `size` is not a number.
  * @throws {@link RangeError} When `size` is not a finite integer greater than or equal to 0, or when the result would have more than 1,000,000 combinations or more than 10,000,000 items across them.
@@ -31,14 +31,14 @@ export function getCombinations(input: unknown): unknown[][] | undefined {
         readArgumentRecord<GetCombinationsArgumentsType<unknown>>(input);
     if (getCombinationsArguments === undefined) return undefined;
 
-    const array = readArray(getCombinationsArguments.array);
-    if (array === undefined) return undefined;
-
     const size = assertNonNegativeInteger({
         functionName: "getCombinations",
         name: "size",
         value: getCombinationsArguments.size,
     });
+    const array = readArray(getCombinationsArguments.array);
+    if (array === undefined) return undefined;
+
     const count = combinationCount({ length: array.length, size });
     if (count === 0) return [];
 

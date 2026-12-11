@@ -23,7 +23,7 @@ function createAsyncArray(config?: ArrayConfigType): AsyncArrayToolkitType;
 - **Type:** `EqualsType<unknown>`
 - **Required:** no
 - **Default:** SameValueZero
-- **Meaning:** Equality used by unique, set, search, diff, and toggle functions.
+- **Meaning:** Equality used by every function that has an `equals` option, except `diffArraysByKey`.
 
 ### `locale`
 

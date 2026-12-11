@@ -32,15 +32,14 @@ export function sampleItems(input: unknown): unknown[] | undefined {
         readArgumentRecord<SampleItemsArgumentsType<unknown>>(input);
     if (sampleItemsArguments === undefined) return undefined;
 
-    const array = readArray(sampleItemsArguments.array);
-    if (array === undefined) return undefined;
-
     const count = assertNonNegativeInteger({
         functionName: "sampleItems",
         name: "count",
         value: sampleItemsArguments.count,
     });
     const random = randomFrom(sampleItemsArguments);
+    const array = readArray(sampleItemsArguments.array);
+    if (array === undefined) return undefined;
     if (count > array.length) {
         throw rangeError({
             functionName: "sampleItems",

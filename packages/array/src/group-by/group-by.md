@@ -16,8 +16,12 @@ function groupBy<Item>(
 ): Map<unknown, Item[]> | undefined;
 
 function groupBy<Item>(
-    groupByArguments: GroupByArgumentsType<Item>,
+    groupByArguments: GroupByArgumentsType<Item> & { asMap?: false },
 ): Record<string, Item[]> | undefined;
+
+function groupBy<Item>(
+    groupByArguments: GroupByArgumentsType<Item>,
+): Map<unknown, Item[]> | Record<string, Item[]> | undefined;
 ```
 
 ## Parameters

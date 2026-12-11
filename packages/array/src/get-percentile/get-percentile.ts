@@ -18,12 +18,15 @@ const percentileMethods = ["linear", "nearest"] as const;
  * Returns a percentile of the numbers in the array.
  *
  * The numbers are sorted on a copy. The rank is
- * `(percentile / 100) * (length - 1)`. `"linear"` interpolates between the
+ * `(percentile * (length - 1)) / 100`. `"linear"` interpolates between the
  * floor and ceiling. `"nearest"` uses `Math.round`. One item returns that
  * number for every percentile.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
+ *
+ * An invalid `percentile`, `method`, or `by` throws before the array is
+ * checked.
  *
  * @returns The percentile, or `undefined` when there is nothing to rank.
  * @throws {@link TypeError} When `percentile` is not a number, when `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
@@ -37,9 +40,6 @@ export function getPercentile(input: unknown): number | undefined {
     const getPercentileArguments =
         readArgumentRecord<GetPercentileArgumentsType<unknown>>(input);
     if (getPercentileArguments === undefined) return undefined;
-
-    const array = readArray(getPercentileArguments.array);
-    if (array === undefined) return undefined;
 
     const percentile = assertFiniteNumber({
         functionName: "getPercentile",
@@ -69,6 +69,9 @@ export function getPercentile(input: unknown): number | undefined {
         });
     }
 
+    const array = readArray(getPercentileArguments.array);
+    if (array === undefined) return undefined;
+
     const samples = readFiniteNumbers({
         functionName: "getPercentile",
         array,
@@ -97,7 +100,7 @@ function percentileAt({
     percentile: number;
     method: PercentileMethodType;
 }): number {
-    const rank = (percentile / 100) * (sorted.length - 1);
+    const rank = (percentile * (sorted.length - 1)) / 100;
     if (method === "nearest") return sorted[Math.round(rank)] as number;
 
     const lowerIndex = Math.floor(rank);

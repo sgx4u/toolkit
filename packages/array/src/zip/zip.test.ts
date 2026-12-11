@@ -50,6 +50,15 @@ describe("zip", () => {
         expect(zip({ arrays: [[1, 2]], mode: "strict" })).toEqual([[1], [2]]);
     });
 
+    it("treats a bare list of arrays as { arrays } in longest mode", () => {
+        expect(zip([[1, 2], [3]])).toEqual([
+            [1, 3],
+            [2, undefined],
+        ]);
+        expect(zip([])).toEqual([]);
+        expect(zip([[1], "no"] as never)).toBeUndefined();
+    });
+
     it("returns undefined for a non-object", () => {
         expect(zip(null as never)).toBeUndefined();
         expect(zip("text" as never)).toBeUndefined();

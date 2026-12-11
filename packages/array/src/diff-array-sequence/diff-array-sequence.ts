@@ -32,16 +32,13 @@ export function diffArraySequence(
         readArgumentRecord<DiffArraySequenceArgumentsType<unknown>>(input);
     if (diffArraySequenceArguments === undefined) return undefined;
 
+    const equals = resolveEquals(
+        diffArraySequenceArguments.equals,
+        "diffArraySequence",
+    );
     const first = readArray(diffArraySequenceArguments.first);
     const second = readArray(diffArraySequenceArguments.second);
     if (first === undefined || second === undefined) return undefined;
 
-    return sequencePatch({
-        first,
-        second,
-        equals: resolveEquals(
-            diffArraySequenceArguments.equals,
-            "diffArraySequence",
-        ),
-    });
+    return sequencePatch({ first, second, equals });
 }

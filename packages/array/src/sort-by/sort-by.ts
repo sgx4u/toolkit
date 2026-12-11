@@ -24,11 +24,11 @@ type DecoratedType<Item> = {
  *
  * The sort is stable: equal keys keep their input order. Later keys break
  * ties. A key's direction, locale, numeric mode, sensitivity, and null
- * placement override the call-level defaults. `null`, `undefined`, and
- * `NaN` use `nulls` (default `"last"`), and that placement does not flip
- * when the direction is descending. An empty `keys` list returns a shallow
- * copy. Each key function is called once, with the item, its original
- * index, and the source array.
+ * placement override the call-level defaults. `null`, `undefined`, `NaN`,
+ * and invalid-date keys use `nulls` (default `"last"`), and that placement
+ * does not flip when the direction is descending. An empty `keys` list
+ * returns a shallow copy. Each key function is called once, with the item,
+ * its original index, and the source array.
  *
  * @returns The sorted copy, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.

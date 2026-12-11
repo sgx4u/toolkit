@@ -36,6 +36,15 @@ describe("getPageItems", () => {
             getPageItems({ array: [1], page: 1, pageSize: 0 }),
         ).toThrow(RangeError);
     });
+
+    it("validates page and pageSize before the array", () => {
+        expect(() =>
+            getPageItems({ array: null, page: 0, pageSize: 1 } as never),
+        ).toThrow(RangeError);
+        expect(() =>
+            getPageItems({ array: null, page: 1, pageSize: "1" } as never),
+        ).toThrow(TypeError);
+    });
 });
 
 describe("getPageItems with a missing arguments object", () => {
