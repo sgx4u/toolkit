@@ -2,7 +2,7 @@
 
 Published packages version independently. `baseBranch` is `develop`. `access` is `public`. `updateInternalDependencies` is `minor`, so a minor bump of a workspace dependency also bumps published packages that depend on it.
 
-`packages/config` is private workspace tooling. Those packages are not published and do not get a changelog. Each one keeps a fixed `version` of `0.0.0`. `pnpm pack` rewrites a library's `workspace:*` devDependency by reading that version, and a missing version makes publint, attw, and pack review fail. `privatePackages.version` and `privatePackages.tag` are both false, so Changesets does not bump the fixed version. An `ignore` list would repeat those names and would have to be edited for each new preset. The private flag is the publish gate, and it already covers a preset added later.
+The presets under `config/` are private workspace tooling. They are not published and do not get a changelog. Each one keeps a fixed `version` of `0.0.0`. `pnpm pack` rewrites a library's `workspace:*` devDependency by reading that version, and a missing version makes publint, attw, and pack review fail. `privatePackages.version` and `privatePackages.tag` are both false, so Changesets does not bump the fixed version. An `ignore` list would repeat those names and would have to be edited for each new preset. The private flag is the publish gate, and it already covers a preset added later.
 
 ## When a changeset is required
 
@@ -13,7 +13,7 @@ A changeset is required when a published package changes in a way a caller can n
 - `engines`
 - `exports`, `files`, `bin`, `main`, `module`, or `types`
 
-A changeset is not required for README and other docs, comments, tests, internal refactors that do not change behavior, CI, or repository scripts. `packages/config` never needs one.
+A changeset is not required for README and other docs, comments, tests, internal refactors that do not change behavior, CI, or repository scripts. A preset under `config/` never needs one.
 
 Removing a package that has no `CHANGELOG.md` does not need a changeset. Changesets creates that file the first time the package is versioned, so a package without one has not been published. A package that already has a changelog still needs a changeset when its published behavior changes.
 

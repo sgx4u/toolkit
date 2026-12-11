@@ -27,9 +27,8 @@ const repositoryRoot = path.resolve(scriptDirectory, "..");
 /**
  * True when `relativeDirectory` is a library folder, `packages/<name>`.
  *
- * Presets live in `packages/config/<name>` and are not published, so a path
- * with any other shape returns false. The name `config` is reserved for
- * that tooling folder.
+ * Presets live in `config/<name>` and are not published, so a path with
+ * any other shape returns false.
  *
  * @param {string} relativeDirectory Repository-relative path. Separators may be `\` or `/`.
  * @returns {boolean}
@@ -39,9 +38,7 @@ const repositoryRoot = path.resolve(scriptDirectory, "..");
 export function isRealPackage(relativeDirectory) {
     const normalized = relativeDirectory.split(path.sep).join("/");
     const parts = normalized.split("/");
-    return (
-        parts.length === 2 && parts[0] === "packages" && parts[1] !== "config"
-    );
+    return parts.length === 2 && parts[0] === "packages";
 }
 
 /**
@@ -89,8 +86,8 @@ export function publishArguments(packageName, distributionTag) {
 /**
  * Libraries under `packages/<name>` that have a public name and version.
  *
- * Private packages, the `packages/config` directory, and a manifest missing
- * a string `name` or `version` are omitted. The result order follows the
+ * Private packages and a manifest missing a string `name` or `version` are
+ * omitted. The presets under `config/` are never read. The result order follows the
  * directory listing.
  *
  * @param {string} rootDirectory Repository root.

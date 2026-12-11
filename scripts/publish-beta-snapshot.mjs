@@ -54,10 +54,6 @@ function collectPackageVersions(parentDirectory, versions) {
     }
 
     for (const packageDirectoryName of readdirSync(parentDirectory)) {
-        // Presets under packages/config are private and are not snapshot-published.
-        if (packageDirectoryName === "config") {
-            continue;
-        }
         const manifestPath = path.join(
             parentDirectory,
             packageDirectoryName,
@@ -86,7 +82,8 @@ function collectPackageVersions(parentDirectory, versions) {
 /**
  * Published library names and the versions committed in their manifests.
  *
- * Only direct children of `packages/` are read. `packages/config` is skipped.
+ * Only direct children of `packages/` are read, so the presets under
+ * `config/` are never seen.
  * A private package, or a manifest with no string `name`, is skipped.
  *
  * @param {string} rootDirectory Repository root.

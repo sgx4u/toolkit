@@ -9,7 +9,7 @@ import { definePackageConfig, defineRootConfig } from "./index.js";
 /** @typedef {import("./types.d.ts").PackageRuntimeType} RuntimeType */
 
 const packageDirectory = path.dirname(fileURLToPath(import.meta.url));
-const repositoryRoot = path.resolve(packageDirectory, "../../..");
+const repositoryRoot = path.resolve(packageDirectory, "../..");
 
 /**
  * @param {RuntimeType} runtime
@@ -351,11 +351,9 @@ test("tsconfigRootDir applies to every file, not one glob", () => {
                 repositoryRoot,
     );
     assert.ok(unrestrictedRootConfig);
-    assert.ok(
-        rootConfigs
-            .flatMap((config) => config.ignores ?? [])
-            .includes("packages/**"),
-    );
+    const rootIgnores = rootConfigs.flatMap((config) => config.ignores ?? []);
+    assert.ok(rootIgnores.includes("packages/**"));
+    assert.ok(rootIgnores.includes("config/**"));
 });
 
 test("the parser block and every typed block use rootDir", () => {
@@ -388,16 +386,16 @@ test("the parser block parses tsdown.config.ts after several configs were loaded
     // tsdown.config.ts does not throw when more than one candidate exists.
     for (const configFile of [
         "eslint.config.js",
-        "packages/config/eslint-config/eslint.config.js",
-        "packages/config/prettier-config/eslint.config.js",
+        "config/eslint-config/eslint.config.js",
+        "config/prettier-config/eslint.config.js",
     ]) {
         await import(pathToFileURL(path.join(repositoryRoot, configFile)).href);
     }
 
     /** @type {[string, RuntimeType][]} */
     const typedPackages = [
-        ["packages/config/tsdown-config", "node"],
-        ["packages/config/vitest-config", "node"],
+        ["config/tsdown-config", "node"],
+        ["config/vitest-config", "node"],
     ];
     for (const [relativeDirectory, runtime] of typedPackages) {
         const directory = path.join(repositoryRoot, relativeDirectory);
@@ -434,11 +432,13 @@ test("the root config ignores package directories and package configs do not", (
         rootDir: repositoryRoot,
     }).flatMap((config) => config.ignores ?? []);
     assert.ok(rootIgnores.includes("packages/**"));
+    assert.ok(rootIgnores.includes("config/**"));
 
     const packageIgnores = configForRuntime("universal").flatMap(
         (config) => config.ignores ?? [],
     );
     assert.equal(packageIgnores.includes("packages/**"), false);
+    assert.equal(packageIgnores.includes("config/**"), false);
 });
 
 test("globals follow the runtime", () => {

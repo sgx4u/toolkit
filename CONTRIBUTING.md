@@ -62,7 +62,7 @@ Pull requests into `develop` and `production` also run [`protected-files`](./.gi
 - automation, dependencies, and releases: `.github/`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc`, and `.changeset/config.json`
 - hooks, commit rules, and formatting: `lefthook.yml`, `commitlint.config.js`, `.editorconfig`, `.prettierignore`, `.gitattributes`, and `scripts/`
 - agent rules, the product definition, and legal files: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/brain/product.md`, `LICENSE`, and `SECURITY.md`
-- the shared config presets in `packages/config/`, and in every package its `package.json`, `tsconfig.json`, `tsdown.config.ts`, `turbo.json`, `eslint.config.js`, and `vitest.config.ts`
+- the shared config presets in `config/`, and in every package its `package.json`, `tsconfig.json`, `tsdown.config.ts`, `turbo.json`, `eslint.config.js`, and `vitest.config.ts`
 
 The full list, with the exempt authors, is in [`.github/protected-files.txt`](./.github/protected-files.txt). If your change needs one of these files, say why in the pull request description.
 
@@ -76,10 +76,10 @@ pnpm exec turbo gen package
 
 The generator asks for the name, the kind, the runtime, and the owner. A config package ignores the runtime answer and uses `node`. To skip the prompts, pass all four answers in order: `pnpm exec turbo gen package --args <name> <kind> <runtime> <owner>`, such as `--args date-math regular universal sgx4u`. Use lowercase kebab-case starting with a letter, and name the one job the package does. The generator reserves `config`, `toolkit`, `utils`, `common`, and `shared`. A library publishes as `@sgx4u/<name>`. A config preset stays in this repository and is not published.
 
-| Kind      | Folder                   | Runtime                                                                                                                |
-| --------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `config`  | `packages/config/<name>` | `node`. Private workspace tooling. Not published, and no changeset.                                                    |
-| `regular` | `packages/<name>`        | `universal`, `edge`, or `node`. Published. The generator's initial changeset is paused until the first public release. |
+| Kind      | Folder            | Runtime                                                                                                                |
+| --------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `config`  | `config/<name>`   | `node`. Private workspace tooling. Not published, and no changeset.                                                    |
+| `regular` | `packages/<name>` | `universal`, `edge`, or `node`. Published. The generator's initial changeset is paused until the first public release. |
 
 `@sgx4u/internal` lives at `packages/internal`. It is private, is not published, and is not a config preset. Libraries import it as a `devDependency` with `workspace:*`. tsdown inlines it into `dist`, so a published install has no runtime dependency on it. The `@sgx4u/source` export condition is resolved only in this workspace; a published install uses `dist`.
 

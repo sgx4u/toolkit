@@ -80,8 +80,9 @@ test("docs, tests, and dev-only manifest edits are not release notes", () => {
         ),
         [],
     );
-    assert.equal(isWorkspaceToolingPath("packages/config/eslint-config"), true);
+    assert.equal(isWorkspaceToolingPath("config/eslint-config"), true);
     assert.equal(isWorkspaceToolingPath("packages/example"), false);
+    assert.equal(isWorkspaceToolingPath("packages/config"), false);
     assert.equal(hasNoChangesetLabel("docs, no-changeset"), true);
     assert.equal(hasNoChangesetLabel("documentation"), false);
 });
@@ -172,13 +173,7 @@ test("a published source change needs a changeset and a tooling change does not"
     assert.equal(result.accepted, true, result.problems.join("\n"));
 
     writeFileSync(
-        path.join(
-            rootDirectory,
-            "packages",
-            "config",
-            "eslint-config",
-            "index.js",
-        ),
+        path.join(rootDirectory, "config", "eslint-config", "index.js"),
         "export const definePackageConfig = () => [];\n",
     );
     result = evaluateChangesetRequirement(rootDirectory, "main", "");
@@ -235,7 +230,7 @@ test("removing a versioned package still needs a changeset", () => {
 });
 
 test("workspace tooling packages stay private", () => {
-    const configDirectory = path.join(repositoryRoot, "packages", "config");
+    const configDirectory = path.join(repositoryRoot, "config");
     for (const entry of readdirSync(configDirectory, { withFileTypes: true })) {
         if (!entry.isDirectory()) {
             continue;
@@ -353,7 +348,6 @@ function writeLibrary(rootDirectory) {
 function writeTooling(rootDirectory) {
     const packageDirectory = path.join(
         rootDirectory,
-        "packages",
         "config",
         "eslint-config",
     );

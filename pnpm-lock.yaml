@@ -115,13 +115,13 @@ importers:
         version: 21.3.0
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:packages/config/eslint-config
+        version: link:config/eslint-config
       '@sgx4u/prettier-config':
         specifier: workspace:*
-        version: link:packages/config/prettier-config
+        version: link:config/prettier-config
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:packages/config/tsconfig
+        version: link:config/tsconfig
       '@turbo/gen':
         specifier: 'catalog:'
         version: 2.11.14(@types/node@26.6.11)
@@ -153,6 +153,106 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  config/eslint-config:
+    dependencies:
+      '@eslint/js':
+        specifier: 'catalog:'
+        version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-config-prettier:
+        specifier: 'catalog:'
+        version: 10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-plugin-turbo:
+        specifier: 'catalog:'
+        version: 2.11.14(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(turbo@2.11.14)
+      globals:
+        specifier: 'catalog:'
+        version: 17.15.0
+      typescript-eslint:
+        specifier: 'catalog:'
+        version: 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  config/prettier-config:
+    devDependencies:
+      '@sgx4u/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      prettier:
+        specifier: 'catalog:'
+        version: 3.10.2
+
+  config/tsconfig:
+    devDependencies:
+      '@sgx4u/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  config/tsdown-config:
+    devDependencies:
+      '@sgx4u/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@sgx4u/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  config/vitest-config:
+    devDependencies:
+      '@sgx4u/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@sgx4u/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@sgx4u/tsdown-config':
+        specifier: workspace:*
+        version: link:../tsdown-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/array:
     devDependencies:
       '@arethetypeswrong/cli':
@@ -160,19 +260,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -208,19 +308,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -256,19 +356,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -314,19 +414,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/prettier-config':
         specifier: workspace:*
-        version: link:../config/prettier-config
+        version: link:../../config/prettier-config
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -361,106 +461,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  packages/config/eslint-config:
-    dependencies:
-      '@eslint/js':
-        specifier: 'catalog:'
-        version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
-      eslint-config-prettier:
-        specifier: 'catalog:'
-        version: 10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
-      eslint-plugin-turbo:
-        specifier: 'catalog:'
-        version: 2.11.14(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(turbo@2.11.14)
-      globals:
-        specifier: 'catalog:'
-        version: 17.15.0
-      typescript-eslint:
-        specifier: 'catalog:'
-        version: 8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
-    devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      eslint:
-        specifier: 'catalog:'
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-
-  packages/config/prettier-config:
-    devDependencies:
-      '@sgx4u/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      eslint:
-        specifier: 'catalog:'
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      prettier:
-        specifier: 'catalog:'
-        version: 3.10.2
-
-  packages/config/tsconfig:
-    devDependencies:
-      '@sgx4u/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      eslint:
-        specifier: 'catalog:'
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-
-  packages/config/tsdown-config:
-    devDependencies:
-      '@sgx4u/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@sgx4u/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      eslint:
-        specifier: 'catalog:'
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-
-  packages/config/vitest-config:
-    devDependencies:
-      '@sgx4u/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@sgx4u/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@sgx4u/tsdown-config':
-        specifier: workspace:*
-        version: link:../tsdown-config
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      eslint:
-        specifier: 'catalog:'
-        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(typescript@6.0.3)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-
   packages/contrast:
     devDependencies:
       '@arethetypeswrong/cli':
@@ -468,19 +468,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -516,19 +516,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -571,16 +571,16 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -613,13 +613,13 @@ importers:
     devDependencies:
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -643,19 +643,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -691,19 +691,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -739,19 +739,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -794,19 +794,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -846,19 +846,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -898,19 +898,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -949,19 +949,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -1004,19 +1004,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -1056,19 +1056,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -1104,19 +1104,19 @@ importers:
         version: 0.18.5
       '@sgx4u/eslint-config':
         specifier: workspace:*
-        version: link:../config/eslint-config
+        version: link:../../config/eslint-config
       '@sgx4u/internal':
         specifier: workspace:*
         version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
-        version: link:../config/tsconfig
+        version: link:../../config/tsconfig
       '@sgx4u/tsdown-config':
         specifier: workspace:*
-        version: link:../config/tsdown-config
+        version: link:../../config/tsdown-config
       '@sgx4u/vitest-config':
         specifier: workspace:*
-        version: link:../config/vitest-config
+        version: link:../../config/vitest-config
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -2476,6 +2476,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -4180,7 +4181,7 @@ snapshots:
 
   '@publint/pack@0.1.7':
     dependencies:
-      tinyexec: 1.3.1
+      tinyexec: 1.4.0
 
   '@quansync/fs@1.1.0':
     dependencies:
@@ -5611,7 +5612,7 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.5
-      tinyexec: 1.3.1
+      tinyexec: 1.4.0
       tinyglobby: 0.2.17
       vite: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 3.2.1

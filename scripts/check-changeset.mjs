@@ -6,7 +6,7 @@
  * `node scripts/check-changeset.mjs --base origin/<base> --labels <names>`.
  * `--labels` is the comma-separated pull request label list. The
  * `no-changeset` label accepts a diff that would otherwise need a changeset.
- * Packages under `packages/config` are private tooling and are skipped.
+ * Presets under `config` are private tooling and are skipped.
  *
  * @example
  * node scripts/check-changeset.mjs --base origin/develop --labels ""
@@ -419,17 +419,17 @@ function parentDirectory(directory) {
  * True when the directory is private workspace tooling.
  *
  * Those packages are not published, so a change there never requires a
- * changeset. The match is `packages/config` and everything under it.
+ * changeset. The match is `config` and everything under it.
  *
  * @param {string} relativeDirectory Repository-relative directory, using `/`.
  * @returns {boolean}
  * @example
- * isWorkspaceToolingPath("packages/config/eslint-config")
+ * isWorkspaceToolingPath("config/eslint-config")
  */
 export function isWorkspaceToolingPath(relativeDirectory) {
     return (
-        relativeDirectory === "packages/config" ||
-        relativeDirectory.startsWith("packages/config/")
+        relativeDirectory === "config" ||
+        relativeDirectory.startsWith("config/")
     );
 }
 
@@ -468,8 +468,8 @@ function findPackage(rootDirectory, baseRef, relativePath, cache) {
 /**
  * Published packages whose diff a caller can notice, grouped by package name.
  *
- * Paths outside `packages/` are ignored. Tooling packages and private
- * packages are ignored. Removing a package that has no `CHANGELOG.md` on
+ * Paths outside `packages/` are ignored, the presets under `config/`
+ * included. Private packages are ignored. Removing a package that has no `CHANGELOG.md` on
  * the base ref is ignored, because Changesets creates that file on the
  * first version and a package without one has not been published.
  *
@@ -498,9 +498,6 @@ export function findUserVisibleChanges(rootDirectory, baseRef) {
             packageCache,
         );
         if (!packageInfo) {
-            continue;
-        }
-        if (isWorkspaceToolingPath(packageInfo.directory)) {
             continue;
         }
         const packageManifest = packageInfo.after ?? packageInfo.before;
@@ -604,6 +601,7 @@ function workspacePackages(rootDirectory) {
     }
 
     walk(path.join(rootDirectory, "packages"));
+    walk(path.join(rootDirectory, "config"));
     return packages;
 }
 
@@ -637,7 +635,7 @@ function validateChangesetFiles(rootDirectory) {
                     isWorkspaceToolingPath(packageInfo.directory)
                 ) {
                     problems.push(
-                        `${relativePath} lists ${release.name}. Packages under packages/config are workspace tooling and are not published, so they do not get a changeset.`,
+                        `${relativePath} lists ${release.name}. Presets under config are workspace tooling and are not published, so they do not get a changeset.`,
                     );
                 }
             }
@@ -730,7 +728,7 @@ function formatMissingChange(change) {
 /**
  * Decides whether this branch satisfies the changeset rule.
  *
- * Malformed changeset files and a public package under `packages/config`
+ * Malformed changeset files and a public package under `config`
  * fail even when the `no-changeset` label is set, because those are not
  * coverage questions. The label then accepts any remaining diff. With no
  * user-visible change, the result is accepted. Otherwise every affected

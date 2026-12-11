@@ -10,9 +10,8 @@ const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 
 test("an empty repository has no publishable packages", () => {
     const rootDirectory = mkdtempSync(path.join(tmpdir(), "sgx4u-pack-"));
-    mkdirSync(path.join(rootDirectory, "packages", "config"), {
-        recursive: true,
-    });
+    mkdirSync(path.join(rootDirectory, "packages"));
+    mkdirSync(path.join(rootDirectory, "config"));
     assert.deepEqual(listPublishablePackages(rootDirectory), []);
 });
 
@@ -22,19 +21,19 @@ test("workspace tooling is not on the npm publish list", () => {
     const published = new Set(
         listPublishablePackages(repositoryRoot).map(relative),
     );
-    const configDirectory = path.join(repositoryRoot, "packages", "config");
+    const configDirectory = path.join(repositoryRoot, "config");
 
     for (const entry of readdirSync(configDirectory, { withFileTypes: true })) {
         if (!entry.isDirectory()) {
             continue;
         }
-        const toolingPath = `packages/config/${entry.name}`;
+        const toolingPath = `config/${entry.name}`;
         assert.equal(published.has(toolingPath), false, toolingPath);
     }
 });
 
 test("private presets keep version 0.0.0 so a library can pack", () => {
-    const configDirectory = path.join(repositoryRoot, "packages", "config");
+    const configDirectory = path.join(repositoryRoot, "config");
 
     for (const entry of readdirSync(configDirectory, { withFileTypes: true })) {
         if (!entry.isDirectory()) {

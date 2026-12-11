@@ -3,14 +3,14 @@ id: config
 type: module
 code:
     [
-        packages/config/eslint-config/,
-        packages/config/prettier-config/,
-        packages/config/tsconfig/,
-        packages/config/tsdown-config/,
-        packages/config/vitest-config/,
+        config/eslint-config/,
+        config/prettier-config/,
+        config/tsconfig/,
+        config/tsdown-config/,
+        config/vitest-config/,
     ]
-graph: [dir:packages/config]
-updated: 2026-12-10
+graph: [dir:config]
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -26,7 +26,7 @@ updated: 2026-12-10
 <br />
 
 > [!NOTE]
-> **Written from the code and the READMEs on 2026-12-10.** All five packages are private and are never published: `@sgx4u/eslint-config`, `@sgx4u/prettier-config`, `@sgx4u/tsconfig`, `@sgx4u/tsdown-config` and `@sgx4u/vitest-config`. All of `packages/config/**` is a protected path.
+> **Written from the code and the READMEs on 2026-12-10.** All five packages are private and are never published: `@sgx4u/eslint-config`, `@sgx4u/prettier-config`, `@sgx4u/tsconfig`, `@sgx4u/tsdown-config` and `@sgx4u/vitest-config`. All of `config/**` is a protected path.
 
 <br />
 
@@ -58,11 +58,11 @@ Every package, and the repository root, gets the same lint rules, formatting, ty
 <h2 id="code">🧩 Code</h2>
 
 ```text
-packages/config/eslint-config/    index.js, index.test.js, README.md
-packages/config/prettier-config/  the preset
-packages/config/tsconfig/         the presets
-packages/config/tsdown-config/    the preset
-packages/config/vitest-config/    src/, FUNCTIONS.md, README.md
+config/eslint-config/    index.js, index.test.js, README.md
+config/prettier-config/  the preset
+config/tsconfig/         the presets
+config/tsdown-config/    the preset
+config/vitest-config/    src/, FUNCTIONS.md, README.md
 ```
 
 <br />
@@ -70,7 +70,7 @@ packages/config/vitest-config/    src/, FUNCTIONS.md, README.md
 <h2 id="rules">📏 Rules</h2>
 
 - A change here changes every package: run the root `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` before you hand back.
-- Anything under `packages/config/**` is protected; only the Owner's account (an exempt author) may change it without review by someone else, and a pull request says so.
+- Anything under `config/**` is protected; only the Owner's account (an exempt author) may change it without review by someone else, and a pull request says so.
 - The `vitest-config` package is where [verification/Q-002](../verification/README.md#open-questions) proposes to put the shared test helpers.
 - Invariants that apply here: I-12, I-13 → [product](../../product.md#invariants).
 

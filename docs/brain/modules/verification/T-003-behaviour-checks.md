@@ -10,7 +10,7 @@ graph: []
 branch: null
 pr: null
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -36,7 +36,7 @@ updated: 2026-12-11
 <h2 id="scope">📦 Scope</h2>
 
 - **In:**
-    - **Options contract (V-6).** A helper in `packages/config/vitest-config` ([Q-002](./README.md#open-questions)) that takes a list of functions that accept an options object and asserts that each rejects arrays, `null`, strings, numbers and functions with the shared expected-received error from `@sgx4u/internal`. Used first by the three packages that wrote it by hand, to prove it matches their existing tests.
+    - **Options contract (V-6).** A helper in `config/vitest-config` ([Q-002](./README.md#open-questions)) that takes a list of functions that accept an options object and asserts that each rejects arrays, `null`, strings, numbers and functions with the shared expected-received error from `@sgx4u/internal`. Used first by the three packages that wrote it by hand, to prove it matches their existing tests.
     - **Fuzz runs (V-8).** One `FUZZ_RUNS` multiplier that the property tests of every package read (as `llm-json` does today with `LLM_JSON_FUZZ_RUNS`), and `pnpm verify:package <name> --fuzz` that runs the package's tests at 100 times with the committed seed and a fresh one, and prints the fresh seed.
     - **Browser smoke (V-11).** `scripts/browser-smoke.mjs` builds the package, serves the built ESM of each entry in `exports`, loads it in headless Chrome and runs a one-line call per entry from a small per-package list in `scripts/browser-smoke.json`. It skips with a message when no Chrome is found ([Q-004](./README.md#open-questions)).
     - Then the calibration run: `pnpm verify:package` on boolean, india, contrast, to-markdown, llm-json and redact. Raising the coverage threshold from 95 to 100 in `india` (its measured coverage is already 100%) is part of this run and needs no new task. Boolean's gate is already 100 on all four. Any other failure opens a new task in that module.
@@ -48,7 +48,7 @@ updated: 2026-12-11
 
 Protected paths are marked. The author is exempt from the check, and the pull request names each one.
 
-- `packages/config/vitest-config/src/…` and its `FUNCTIONS.md` (protected)
+- `config/vitest-config/src/…` and its `FUNCTIONS.md` (protected)
 - `scripts/browser-smoke.mjs`, `scripts/browser-smoke.json`, tests (protected)
 - `packages/{boolean,contrast,redact}/src/…` — only the test files that adopt the helper
 

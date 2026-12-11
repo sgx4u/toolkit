@@ -37,8 +37,8 @@ test("other branches are rejected", () => {
 
 test("libraries live in packages/<name> and presets do not publish", () => {
     assert.equal(isRealPackage("packages/date-time"), true);
-    assert.equal(isRealPackage("packages/config"), false);
-    assert.equal(isRealPackage("packages/config/eslint-config"), false);
+    assert.equal(isRealPackage("config/eslint-config"), false);
+    assert.equal(isRealPackage("packages/date-time/src"), false);
     assert.equal(isRealPackage("."), false);
 });
 

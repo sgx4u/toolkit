@@ -221,7 +221,7 @@ test("a generated manifest is valid for each kind and runtime", () => {
         {
             packageKind: "config",
             runtimeName: "node",
-            packageDirectory: "packages/config/example",
+            packageDirectory: "config/example",
         },
     ];
 

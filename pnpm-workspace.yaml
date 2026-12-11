@@ -1,8 +1,9 @@
 # Public toolkit only.
-# Libraries live at packages/<name>. Tooling presets live at packages/config/<name>.
+# Libraries live at packages/<name>. Tooling presets live at config/<name>.
+# Every folder each glob matches is a package.
 packages:
     - "packages/*"
-    - "packages/config/*"
+    - "config/*"
 
 # Add a catalog entry only when a package needs it.
 # Packages opt in with "catalog:".
