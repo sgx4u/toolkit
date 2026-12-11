@@ -7,7 +7,7 @@ import {
 } from "../utils/argument-record.util.js";
 import {
     assertSortDefaults,
-    comparePreparedItems,
+    compareSortKeys,
     normalizeSortKeys,
     sortDefaultsFrom,
 } from "../utils/sort.util.js";
@@ -40,16 +40,31 @@ export function isSorted(isSortedArguments: unknown): boolean {
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return false;
 
+    // Each item's keys are read once and reused when it becomes the left
+    // item. A later key is read only when the earlier keys tie.
+    let previousKeys: unknown[] = [];
     for (let index = 1; index < array.length; index += 1) {
-        const comparison = comparePreparedItems({
-            left: array[index - 1] as unknown,
-            leftIndex: index - 1,
-            right: array[index] as unknown,
-            rightIndex: index,
-            array,
-            keys,
-        });
-        if (comparison > 0) return false;
+        const currentKeys: unknown[] = [];
+        for (const [keyIndex, key] of keys.entries()) {
+            if (!(keyIndex in previousKeys)) {
+                previousKeys[keyIndex] = key.read(
+                    array[index - 1],
+                    index - 1,
+                    array,
+                );
+            }
+            currentKeys[keyIndex] = key.read(array[index], index, array);
+            const comparison = compareSortKeys({
+                left: previousKeys[keyIndex],
+                right: currentKeys[keyIndex],
+                direction: key.direction,
+                nulls: key.nulls,
+                collator: key.collator,
+            });
+            if (comparison > 0) return false;
+            if (comparison < 0) break;
+        }
+        previousKeys = currentKeys;
     }
 
     return true;

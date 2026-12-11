@@ -210,3 +210,54 @@ describe("isSorted option handling", () => {
         expect(isSorted([1, 2, 3])).toBe(true);
     });
 });
+
+describe("isSorted key reads", () => {
+    it("reads each key once per item", () => {
+        const seen: number[] = [];
+        expect(
+            isSorted({
+                array: [1, 2, 3, 4],
+                keys: [
+                    (item: number) => {
+                        seen.push(item);
+                        return item;
+                    },
+                ],
+            }),
+        ).toBe(true);
+        expect(seen).toEqual([1, 2, 3, 4]);
+    });
+
+    it("reads a later key only when the earlier keys tie", () => {
+        const seen: string[] = [];
+        expect(
+            isSorted({
+                array: [
+                    { group: 1, name: "b" },
+                    { group: 1, name: "c" },
+                    { group: 2, name: "a" },
+                ],
+                keys: [
+                    "group",
+                    (item: { name: string }) => {
+                        seen.push(item.name);
+                        return item.name;
+                    },
+                ],
+            }),
+        ).toBe(true);
+        expect(seen).toEqual(["b", "c"]);
+    });
+
+    it("still reports a break found by a later key", () => {
+        expect(
+            isSorted({
+                array: [
+                    { group: 1, name: "c" },
+                    { group: 1, name: "b" },
+                ],
+                keys: ["group", "name"],
+            }),
+        ).toBe(false);
+    });
+});

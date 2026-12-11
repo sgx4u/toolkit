@@ -87,22 +87,31 @@ function merge<Item>({
     const result: Item[] = [];
     let leftIndex = 0;
     let rightIndex = 0;
-    while (leftIndex < first.length && rightIndex < second.length) {
-        const left = first[leftIndex] as Item;
-        const right = second[rightIndex] as Item;
-        const comparison = compareSortKeys({
-            left: read(left),
-            right: read(right),
-            direction,
-            nulls,
-            collator,
-        });
-        if (comparison <= 0) {
-            result.push(left);
-            leftIndex += 1;
-        } else {
-            result.push(right);
-            rightIndex += 1;
+    if (first.length > 0 && second.length > 0) {
+        // Each key is read once: only the side that advanced is read again.
+        let leftKey = read(first[0] as Item);
+        let rightKey = read(second[0] as Item);
+        while (leftIndex < first.length && rightIndex < second.length) {
+            const comparison = compareSortKeys({
+                left: leftKey,
+                right: rightKey,
+                direction,
+                nulls,
+                collator,
+            });
+            if (comparison <= 0) {
+                result.push(first[leftIndex] as Item);
+                leftIndex += 1;
+                if (leftIndex < first.length) {
+                    leftKey = read(first[leftIndex] as Item);
+                }
+            } else {
+                result.push(second[rightIndex] as Item);
+                rightIndex += 1;
+                if (rightIndex < second.length) {
+                    rightKey = read(second[rightIndex] as Item);
+                }
+            }
         }
     }
 

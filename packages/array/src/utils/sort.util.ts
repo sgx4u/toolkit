@@ -119,36 +119,6 @@ export function searchKeyReader<Item>(
     return (item: Item) => read(item, 0, [item]);
 }
 
-/** Compares two items at known indexes. */
-export function comparePreparedItems<Item>({
-    left,
-    leftIndex,
-    right,
-    rightIndex,
-    array,
-    keys,
-}: {
-    left: Item;
-    leftIndex: number;
-    right: Item;
-    rightIndex: number;
-    array: readonly Item[];
-    keys: readonly PreparedSortKeyType<Item>[];
-}): -1 | 0 | 1 {
-    for (const key of keys) {
-        const comparison = compareSortKeys({
-            left: key.read(left, leftIndex, array),
-            right: key.read(right, rightIndex, array),
-            direction: key.direction,
-            nulls: key.nulls,
-            collator: key.collator,
-        });
-        if (comparison !== 0) return comparison;
-    }
-
-    return 0;
-}
-
 /** A collator and null placement for search and natural sort of one key. */
 export function searchComparison({
     functionName,
