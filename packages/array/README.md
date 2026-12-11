@@ -125,11 +125,11 @@ const arrays = createArray({
 
 <h2 id="subpaths">📦 Subpaths</h2>
 
-| Import                       | What it contains                                                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@sgx4u/array`               | Guards, slicing, grouping, sets, sorting, updates, reshape, generation, sampling, aggregation, pagination, diff, and `createArray`                     |
-| `@sgx4u/array/async`         | Concurrent `map`, `filter`, `flatMap`, `forEach`, `find`, `some`, `every` and `mapAsyncSettled`, plus sequential `reduceAsync`, and `createAsyncArray` |
-| `@sgx4u/array/combinatorics` | Cartesian product, combinations, permutations, the power set, pairs, and `createCombinatorics`                                                         |
+| Import                       | What it contains                                                                                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@sgx4u/array`               | Guards, slicing, grouping, sets, sorting, updates, reshape, generation, sampling, aggregation, pagination, diff, and `createArray`                    |
+| `@sgx4u/array/async`         | Concurrent `map`, `filter`, `flatMap`, `forEach`, `find`, `some`, `every` and `mapAsyncSettled`, plus sequential `reduceAsync` and `createAsyncArray` |
+| `@sgx4u/array/combinatorics` | Cartesian product, combinations, permutations, the power set, pairs, and `createCombinatorics`                                                        |
 
 The root entry does not import the subpaths. Import `@sgx4u/array/async` or `@sgx4u/array/combinatorics` only when you use them.
 
