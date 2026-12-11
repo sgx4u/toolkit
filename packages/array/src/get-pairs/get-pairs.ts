@@ -29,12 +29,6 @@ export function getPairs(
         results: "pairs",
     });
 
-    const combinations = getCombinations({ array, size: 2 }) as unknown[][];
-
-    const pairs: Array<[unknown, unknown]> = [];
-    for (const combination of combinations) {
-        pairs.push([combination[0] as unknown, combination[1] as unknown]);
-    }
-
-    return pairs;
+    // Each combination of size 2 is already a new two-item array.
+    return getCombinations({ array, size: 2 }) as Array<[unknown, unknown]>;
 }

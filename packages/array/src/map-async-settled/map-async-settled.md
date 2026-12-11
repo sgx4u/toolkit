@@ -79,6 +79,6 @@ The promise still rejects when `array` is not an array, when `mapper` is not a f
 
 Maps every item and returns a settled outcome for each one, in input order. A mapper failure becomes `{ status: "rejected", reason }`. It does not reject the returned promise.
 
-When a mapper throws, that slot is `{ status: "rejected", reason }` and the promise still resolves. When `array` is not an array, the promise rejects with `TypeError`. When `mapper` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. For an empty array, the promise resolves to `[]`.
+When a mapper throws, that slot is `{ status: "rejected", reason }` and the promise still resolves. When the arguments are a bare array instead of an object, or `array` is not an array, the promise rejects with `TypeError`. When `mapper` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`. For an empty array, the promise resolves to `[]`.
 
 The input array is not mutated. The result is a new array.

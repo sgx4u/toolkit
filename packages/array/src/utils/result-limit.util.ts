@@ -24,7 +24,7 @@ const maximumItemCount = 10_000_000;
  * @param received - The argument that decides the count, shown in the error.
  * @param itemsPerResult - How many items one result holds, on average, for a
  * result of arrays. Leave it out when each result is one value.
- * @throws {@link RangeError} When `count` is more than {@link maximumResultCount}, or the results would hold more than 10,000,000 items in all.
+ * @throws {@link RangeError} When `count` is more than {@link maximumResultCount} or is `NaN`, or the results would hold more than 10,000,000 items in all.
  */
 export function assertResultCount({
     functionName,
@@ -41,7 +41,8 @@ export function assertResultCount({
     results: string;
     itemsPerResult?: number;
 }): void {
-    if (count > maximumResultCount) {
+    // Negated, so a count that is NaN fails instead of passing.
+    if (!(count <= maximumResultCount)) {
         throw rangeError({
             functionName,
             name,
@@ -50,7 +51,7 @@ export function assertResultCount({
         });
     }
 
-    if (count * itemsPerResult > maximumItemCount) {
+    if (!(count * itemsPerResult <= maximumItemCount)) {
         throw rangeError({
             functionName,
             name,

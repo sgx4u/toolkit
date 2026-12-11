@@ -34,7 +34,7 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  *
  * @returns The bins, or `undefined` when there is nothing to bin.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
- * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when either is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
+ * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when `binCount` is not a positive integer or `binWidth` is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not an integer from 1 through 1,000,000.
  */
 export function binItems<Item>(
     binItemsArguments: BinItemsArgumentsType<Item>,
