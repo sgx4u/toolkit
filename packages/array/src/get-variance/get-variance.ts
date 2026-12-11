@@ -7,7 +7,9 @@ import { readVariance } from "../utils/variance.util.js";
  * The default is the sample variance, as in `@sgx4u/number`: the sum of the
  * squared distances from the mean, divided by `n - 1`. Fewer than two items
  * then return `undefined`. `sample: false` gives the population variance,
- * divided by `n`, so one item returns `0`.
+ * divided by `n`, so one item returns `0`. The rounding error of the mean
+ * is corrected, so values that share a large offset, such as ids near
+ * 1e13, stay accurate, and equal values return exactly `0`.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.

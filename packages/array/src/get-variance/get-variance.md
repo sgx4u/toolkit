@@ -55,7 +55,7 @@ getVariance({ array: [5], sample: false });
 
 ## Edge cases
 
-The default is the sample variance, as in `@sgx4u/number`: the sum of the squared distances from the mean, divided by `n - 1`. Fewer than two items then return `undefined`. `sample: false` gives the population variance, divided by `n`, so one item returns `0`. The mean stays finite when the running sum overflows.
+The default is the sample variance, as in `@sgx4u/number`: the sum of the squared distances from the mean, divided by `n - 1`. Fewer than two items then return `undefined`. `sample: false` gives the population variance, divided by `n`, so one item returns `0`. The mean stays finite when the running sum overflows. The rounding error of the mean is corrected, so values that share a large offset, such as ids near 1e13, stay accurate, and equal values return exactly `0`.
 
 Returns the variance of the finite numbers in an array.
 

@@ -104,9 +104,12 @@ describe("getStandardDeviation", () => {
             Math.SQRT2 * 1e-170,
             184,
         );
+        // The population result for [0, 5e-324] is 2.5e-324, a tie that
+        // rounds to 0, so these inputs avoid the halfway point.
+        expect(getStandardDeviation([0, 5e-324])).toBe(5e-324);
         expect(
-            getStandardDeviation({ array: [0, 5e-324], sample: false }),
-        ).toBeGreaterThan(0);
+            getStandardDeviation({ array: [0, 1e-323], sample: false }),
+        ).toBe(5e-324);
     });
 
     it("matches the plain formula for ordinary values", () => {
@@ -116,5 +119,11 @@ describe("getStandardDeviation", () => {
                 sample: false,
             }),
         ).toBe(2);
+    });
+});
+
+describe("getStandardDeviation of a constant array", () => {
+    it("returns exactly 0", () => {
+        expect(Object.is(getStandardDeviation([0.1, 0.1, 0.1]), 0)).toBe(true);
     });
 });

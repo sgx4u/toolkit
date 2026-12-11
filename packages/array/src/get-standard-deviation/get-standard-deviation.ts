@@ -5,7 +5,9 @@ import { readVariance } from "../utils/variance.util.js";
  * Returns the standard deviation of the numbers in the array.
  *
  * This is the square root of {@link getVariance} with the same `sample`
- * rule. When the variance is `undefined`, the result is `undefined`.
+ * rule. When the variance is `undefined`, the result is `undefined`. The
+ * rounding error of the mean is corrected, so equal values return exactly
+ * `0`.
  *
  * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
