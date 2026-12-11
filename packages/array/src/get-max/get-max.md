@@ -33,7 +33,7 @@ function getMax<Item>(
 - **Type:** `IterateeType<Item, number>`
 - **Required:** no
 - **Default:** The item.
-- **Meaning:** Optional property key or function. When set, items are compared by the finite numbers it returns. When omitted, the items themselves are compared with `>` and non-numbers do not throw.
+- **Meaning:** Optional property key or function. When set, items are compared by the finite numbers it returns. When omitted, the items themselves are compared with `>`, which throws the engine's `TypeError` for a Symbol item.
 
 ## Examples
 
@@ -52,6 +52,6 @@ Ties keep the earlier item. A candidate replaces the champion only when `candida
 
 The result is the item, not the number extracted by `by`.
 
-When `[]`, or `array` is not an array, the result is `undefined`. When two items compare equal, the result is the earlier item. When `by` is omitted and an item is not a number, items are compared with `>`, and nothing throws. When `by` is set and a value is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
+When `[]`, or `array` is not an array, the result is `undefined`. When two items compare equal, the result is the earlier item. When `by` is omitted and an item is not a number, items are compared with `>`, which throws the engine's `TypeError` for a Symbol item. When `by` is set and a value is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`. An invalid `by` throws `TypeError` before the array is checked.
 
 The input array is not mutated.

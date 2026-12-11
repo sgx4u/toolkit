@@ -14,8 +14,8 @@ import {
  *
  * Ties keep the earlier item. When `by` is set, comparison uses the finite
  * numbers `by` returns and the result is still the items. When `by` is
- * omitted, the items are compared with `<` and `>` and non-numbers do not
- * throw.
+ * omitted, the items are compared with `<` and `>`, which throws the
+ * engine's `TypeError` for a Symbol item.
  *
  * A bare array is the same as `{ array }`. An empty array returns
  * `undefined`. A value that is not an array, and an arguments object whose
@@ -24,7 +24,7 @@ import {
  * An invalid `by` throws `TypeError` before the array is checked.
  *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
- * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
+ * @throws {@link TypeError} When `by` is set and is not an iteratee, when `by` is set and an item's number is not finite, or, from the engine, when `by` is omitted and `<` meets a Symbol item.
  */
 export function getExtent<Item>(
     array: readonly Item[],
