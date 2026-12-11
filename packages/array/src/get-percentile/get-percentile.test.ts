@@ -74,4 +74,16 @@ describe("getPercentile by iteratee", () => {
             expect(getPercentile({ array: [0.1, 0.1], percentile })).toBe(0.1);
         }
     });
+
+    it("stays finite between neighbours whose difference overflows", () => {
+        expect(
+            getPercentile({ array: [-1.7e308, 1.7e308], percentile: 50 }),
+        ).toBe(0);
+        const quarter = getPercentile({
+            array: [-1.7e308, 1.7e308],
+            percentile: 25,
+        }) as number;
+        // Weighting two values this large rounds in the last bit.
+        expect(Math.abs(quarter / -0.85e308 - 1)).toBeLessThan(1e-15);
+    });
 });
