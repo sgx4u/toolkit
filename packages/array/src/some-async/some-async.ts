@@ -8,7 +8,7 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * A truthy predicate result counts as a match, as in `Array#some` and
  * the synchronous helpers of this package.
  *
- * An empty array resolves to `false`. Unlike `Array#some`, a `true`
+ * An empty array resolves to `false`. Unlike `Array#some`, a truthy
  * result does not stop the remaining predicates. Every item is visited
  * unless the run is aborted or a predicate fails while `stopOnError` is
  * true. The returned promise rejects when `array` is not an array, when

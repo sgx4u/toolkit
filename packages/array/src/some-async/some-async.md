@@ -66,7 +66,7 @@ await someAsync({ array: [], predicate: async () => true });
 
 A truthy predicate result counts as a match, as in `Array#some` and the synchronous helpers of this package. The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
 
-An empty array resolves to `false`. Unlike `Array#some`, a `true` result does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
+An empty array resolves to `false`. Unlike `Array#some`, a truthy result does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
 
 For an empty array, the result is `false`. When no predicate returns `true`, the result is `false`. When `array` is not an array, the promise rejects with `TypeError`. When `predicate` is not a function, the promise rejects with `TypeError`. When `concurrency` is unusable, the promise rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the promise rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the promise rejects with `signal.reason`.
 

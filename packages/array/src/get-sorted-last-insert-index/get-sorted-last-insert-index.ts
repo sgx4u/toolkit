@@ -2,10 +2,10 @@ import type { GetSortedLastInsertIndexArgumentsType } from "./get-sorted-last-in
 import { bisectRight, readSortedSearch } from "../utils/sorted-search.util.js";
 
 /**
- * Returns the index after the last item that is less than or equal to `value`.
+ * Returns the index after the last item that sorts before or with `value`.
  *
- * This is the bisect-right point: the first index whose item is strictly
- * greater than `value`. The array is assumed sorted
+ * This is the bisect-right point: the first index whose item sorts after
+ * `value`. The array is assumed sorted
  * in the order `direction`, `nulls`, and `sensitivity` describe, which by default is ascending with nullish keys, `NaN`, and invalid dates last. A function `by` is called with the item, index `0`,
  * and a one-element array.
  *

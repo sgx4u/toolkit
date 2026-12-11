@@ -8,7 +8,7 @@ import {
     sortDefaultsFrom,
 } from "./sort.util.js";
 
-/** The pieces of one ascending search over a sorted array. */
+/** The pieces of one search over a sorted array, in the array's sort order. */
 export type SortedSearchPlanType<Item> = {
     array: readonly Item[];
     value: Item;
