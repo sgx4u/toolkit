@@ -147,9 +147,12 @@ function buildRange({
 }
 
 function finiteRangeError(end: number): RangeError {
-    return new RangeError(
-        `\`end\` must produce a finite range; received ${end}.`,
-    );
+    return rangeError({
+        functionName: "createRange",
+        name: "end",
+        requirement: `at most ${maximumRangeLength} steps from "start"`,
+        received: end,
+    });
 }
 
 /**
