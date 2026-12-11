@@ -300,6 +300,18 @@ describe("createArray config", () => {
         expect(arrays.getSymmetricDifference([[1, 2], ["1"]])).toEqual([2]);
     });
 
+    it("accepts a bare list of arrays in concatArrays, interleave and zip", () => {
+        const arrays = createArray({
+            equals: ({ left, right }) => left === right,
+        });
+        expect(arrays.concatArrays([[1], [2, 3]])).toEqual([1, 2, 3]);
+        expect(arrays.interleave([[1, 2], [3]])).toEqual([1, 3, 2]);
+        expect(arrays.zip([[1, 2], [3]])).toEqual([
+            [1, 3],
+            [2, undefined],
+        ]);
+    });
+
     it("binds the config equals into both diffArraySequence and applyArrayPatch", () => {
         const arrays = createArray({
             equals: ({ left, right }) =>

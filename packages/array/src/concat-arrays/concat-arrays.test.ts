@@ -30,6 +30,12 @@ describe("concatArrays", () => {
         expect(concatArrays({ arrays: [[]] })).toEqual([]);
     });
 
+    it("treats a bare list of arrays as { arrays }", () => {
+        expect(concatArrays([[1], [2, 3]])).toEqual([1, 2, 3]);
+        expect(concatArrays([])).toEqual([]);
+        expect(concatArrays([[1], "no"] as never)).toBeUndefined();
+    });
+
     it("returns undefined for a non-object", () => {
         expect(concatArrays(null as never)).toBeUndefined();
         expect(concatArrays("text" as never)).toBeUndefined();
