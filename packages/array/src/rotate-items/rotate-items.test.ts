@@ -110,4 +110,13 @@ describe("rotateItems", () => {
         expect(2 in (result ?? [])).toBe(true);
         expect(1 in array).toBe(false);
     });
+    it("treats holes as undefined for a negative count", () => {
+        // eslint-disable-next-line no-sparse-arrays -- holes under test
+        const array = [, 2, , 4] as number[];
+        const result = rotateItems({ array, count: -1 });
+
+        expect(result).toStrictEqual([2, undefined, 4, undefined]);
+        expect(1 in (result ?? [])).toBe(true);
+        expect(3 in (result ?? [])).toBe(true);
+    });
 });
