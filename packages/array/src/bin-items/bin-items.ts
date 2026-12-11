@@ -24,7 +24,12 @@ import { maximumResultCount } from "../utils/result-limit.util.js";
  * Values outside `[start, end]` are excluded.
  *
  * When the span is 0 and `binCount` is set, the width is 1, so every value
- * falls in the first bin and the extra bins follow. When `binWidth` is set,
+ * below about 2^53 in size falls in the first bin and the extra bins follow.
+ * From about 2^53, adding 1 rounds, so the first bins can have zero width
+ * and the values fall in a later bin. With a span above 0, `binCount` also
+ * gives zero-width bins when `span / binCount` is smaller than the gap
+ * between neighbouring numbers, as for `[1, 1 + 2 ** -52]` in 4 bins. A
+ * value goes in the last bin whose edges hold it. When `binWidth` is set,
  * the number of bins is 1 when the span is 0 and otherwise
  * `Math.ceil(span / binWidth)`, except that a ratio within a rounding
  * error of a whole number counts as that number. Each bin ends exactly
