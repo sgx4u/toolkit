@@ -37,7 +37,7 @@ function reduceAsync<Item, Result>(
 - **Type:** `Result`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Required starting accumulator.
+- **Meaning:** Required starting accumulator. It may be `undefined`; only a missing field rejects.
 
 ### `signal`
 
@@ -66,7 +66,7 @@ await reduceAsync({
 
 ## Edge cases
 
-`initialValue` is always required. An empty array resolves to that value. An aborted signal rejects with `signal.reason`, before the start or as soon as it aborts during a step.
+`initialValue` is always required, though an explicit `undefined` is accepted. An empty array resolves to that value. An aborted signal rejects with `signal.reason`, before the start or as soon as it aborts during a step.
 
 Reduces the array from left to right. Each step waits for the previous step, so steps never run at the same time.
 
