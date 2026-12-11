@@ -354,4 +354,16 @@ describe("mapAsync when stopOnError is false and nothing fails", () => {
             'mapAsync: expected "signal" to be an AbortSignal, but received an object.',
         );
     });
+
+    it("rejects a signal without removeEventListener instead of hanging", async () => {
+        await expect(
+            mapAsync({
+                array: [1, 2],
+                mapper: (value) => value,
+                signal: { aborted: false, addEventListener() {} } as never,
+            }),
+        ).rejects.toThrow(
+            'mapAsync: expected "signal" to be an AbortSignal, but received an object.',
+        );
+    });
 });

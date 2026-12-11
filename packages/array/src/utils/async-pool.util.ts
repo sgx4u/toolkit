@@ -83,7 +83,8 @@ export function prepareAsyncWork<Item>({
 /**
  * Checks that a present `signal` can be read and listened to.
  *
- * The check reads `aborted` and `addEventListener` instead of using
+ * The check reads `aborted`, `addEventListener` and `removeEventListener`
+ * instead of using
  * `instanceof AbortSignal`, so a signal from another realm still passes.
  *
  * @returns The signal, or `undefined` when none was passed.
@@ -102,7 +103,9 @@ export function readSignal({
         signal !== null &&
         typeof (signal as { aborted?: unknown }).aborted === "boolean" &&
         typeof (signal as { addEventListener?: unknown }).addEventListener ===
-            "function"
+            "function" &&
+        typeof (signal as { removeEventListener?: unknown })
+            .removeEventListener === "function"
     ) {
         return signal as AbortSignal;
     }
