@@ -1,15 +1,20 @@
 import type { IntervalType } from "../types/interval.type.js";
-import { mergeIntervalList } from "../utils/interval.util.js";
+import { typeError } from "../utils/error.util.js";
+import { assertOptionalTimeZone } from "../utils/time-zone.util.js";
+import { mergeIntervalList, readIntervalList } from "../utils/interval.util.js";
 import type { MergeIntervalsArgumentsType } from "./merge-intervals.type.js";
 
 /**
  * Returns the sorted union of intervals, with overlaps joined.
  *
- * The input array is not reordered. Empty intervals are kept only when
- * they do not fall inside another interval.
+ * The input array is not reordered. An empty interval covers nothing, so
+ * it is dropped.
  *
- * @returns New intervals sorted by start, or `undefined` when `intervals` is not an array.
- * @throws {@link RangeError} When an interval is invalid.
+ * A date-only string is midnight in `timeZone`.
+ *
+ * @returns New intervals sorted by start, or `undefined` when an interval is not usable.
+ * @throws {@link TypeError} When `intervals` is not an array.
+ * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * mergeIntervals({
  *   intervals: [
@@ -21,12 +26,27 @@ import type { MergeIntervalsArgumentsType } from "./merge-intervals.type.js";
 export function mergeIntervals({
     intervals,
     mergeTouching = true,
+    timeZone,
 }: MergeIntervalsArgumentsType): IntervalType[] | undefined {
-    if (!Array.isArray(intervals)) return undefined;
+    if (!Array.isArray(intervals)) {
+        throw typeError({
+            functionName: "mergeIntervals",
+            argumentName: "intervals",
+            requirement: "an array of intervals",
+            value: intervals,
+        });
+    }
 
-    return mergeIntervalList({
+    const zone = assertOptionalTimeZone({
+        functionName: "mergeIntervals",
+        timeZone,
+    });
+    const read = readIntervalList({
         functionName: "mergeIntervals",
         intervals,
-        mergeTouching,
+        timeZone: zone,
     });
+    if (read === undefined) return undefined;
+
+    return mergeIntervalList({ intervals: read, mergeTouching });
 }

@@ -59,25 +59,25 @@ describe("divideInterval", () => {
         ).toBe(true);
     });
 
-    it("rejects a part count that is not a positive integer and returns undefined for an inverted interval", () => {
+    it("throws for a part count that is not a positive integer and returns undefined for an inverted interval", () => {
         expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(10) },
                 partCount: 0,
             }),
         ).toThrow(RangeError);
-        expect(
+        expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(10) },
                 partCount: 1.5,
             }),
-        ).toBeUndefined();
-        expect(
+        ).toThrow(RangeError);
+        expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(10) },
-                partCount: "2" as unknown as number,
+                partCount: "x" as unknown as number,
             }),
-        ).toBeUndefined();
+        ).toThrow(TypeError);
         expect(
             divideInterval({
                 interval: { start: new Date(10), end: new Date(0) },
@@ -93,5 +93,36 @@ describe("divideInterval", () => {
                 partCount: 2,
             }),
         ).toBeUndefined();
+    });
+});
+
+describe("divideInterval limits and data", () => {
+    it("rejects a part count above 100000 before building anything", () => {
+        expect(() =>
+            divideInterval({
+                interval: { start: new Date(0), end: new Date(1e9) },
+                partCount: 1e9,
+            }),
+        ).toThrow(
+            'divideInterval: expected "partCount" to be an integer from 1 to 100000, but received 1000000000.',
+        );
+    });
+
+    it("checks the part count before the interval", () => {
+        expect(() =>
+            divideInterval({ interval: null as never, partCount: 0 }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads date strings", () => {
+        expect(
+            divideInterval({
+                interval: {
+                    start: "2026-01-01T00:00:00Z",
+                    end: "2026-01-01T00:00:10Z",
+                } as never,
+                partCount: 2,
+            })?.map((part) => part.end.toISOString()),
+        ).toEqual(["2026-01-01T00:00:05.000Z", "2026-01-01T00:00:10.000Z"]);
     });
 });

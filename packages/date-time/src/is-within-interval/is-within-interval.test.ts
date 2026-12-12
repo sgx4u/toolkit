@@ -134,3 +134,50 @@ describe("isWithinInterval", () => {
         ).toBe(false);
     });
 });
+
+describe("isWithinInterval with date strings and empty intervals", () => {
+    it("reads string sides without failing inside the engine", () => {
+        expect(
+            isWithinInterval({
+                date: "2026-01-01T12:00:00Z",
+                interval: {
+                    start: "2026-01-01T00:00:00Z",
+                    end: "2026-01-02T00:00:00Z",
+                } as never,
+            }),
+        ).toBe(true);
+    });
+
+    it("contains nothing in an empty interval", () => {
+        expect(
+            isWithinInterval({
+                date: new Date(5),
+                interval: { start: new Date(5), end: new Date(5) },
+            }),
+        ).toBe(false);
+    });
+});
+
+describe("isWithinInterval date-only strings", () => {
+    it("reads them as midnight in timeZone", () => {
+        const interval = { start: "2026-01-01", end: "2026-01-02" };
+
+        expect(
+            isWithinInterval({
+                date: "2025-12-31T16:00:00Z",
+                interval,
+                timeZone: "Asia/Tokyo",
+            }),
+        ).toBe(true);
+        expect(
+            isWithinInterval({
+                date: "2025-12-31T16:00:00Z",
+                interval,
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+        expect(() =>
+            isWithinInterval({ date: 0, interval, timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+});

@@ -51,3 +51,29 @@ describe("createHolidayPredicate", () => {
         );
     });
 });
+
+describe("createHolidayPredicate neighbouring years and bad dates", () => {
+    it("matches 2021-12-31 as the observed day of New Year's Day 2022", () => {
+        const isHoliday = createHolidayPredicate({
+            rules: unitedStatesHolidayRules,
+            timeZone: "UTC",
+        });
+
+        expect(isHoliday(new Date("2021-12-31T12:00:00Z"))).toBe(true);
+        expect(isHoliday(new Date("2021-12-30T12:00:00Z"))).toBe(false);
+    });
+
+    it("returns false for a date that is not real and throws for a junk rule", () => {
+        const isHoliday = createHolidayPredicate({
+            rules: unitedStatesHolidayRules,
+            timeZone: "UTC",
+        });
+
+        expect(isHoliday(new Date(Number.NaN))).toBe(false);
+        expect(() =>
+            createHolidayPredicate({ rules: [null] as never }),
+        ).toThrow(
+            'createHolidayPredicate: expected "rules[0]" to be a holiday rule, but received null.',
+        );
+    });
+});

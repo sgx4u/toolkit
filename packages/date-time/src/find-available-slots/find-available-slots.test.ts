@@ -47,14 +47,6 @@ describe("findAvailableSlots invalid input and window shapes", () => {
 
     it.each([
         {
-            scenario: "busy is not an array",
-            callArguments: {
-                busy: "nope" as never,
-                within,
-                slotDuration: { hours: 1 },
-            },
-        },
-        {
             scenario: "within is not an interval",
             callArguments: {
                 busy: [],
@@ -79,29 +71,44 @@ describe("findAvailableSlots invalid input and window shapes", () => {
                 step: "nope" as never,
             },
         },
-        {
-            scenario: "dailyWindow has an unparsable bound",
-            callArguments: {
-                busy: [],
-                within,
-                slotDuration: { hours: 1 },
-                dailyWindow: { start: "nope", end: "17:00" },
-            },
-        },
-        {
-            scenario: "dailyWindow has an unparsable end bound",
-            callArguments: {
-                busy: [],
-                within,
-                slotDuration: { hours: 1 },
-                dailyWindow: { start: "09:00", end: "nope" },
-            },
-        },
     ])("returns undefined when $scenario", ({ callArguments }) => {
         expect(
             findAvailableSlots({ ...callArguments, timeZone: "UTC" }),
         ).toBeUndefined();
     });
+
+    it("throws when busy is not an array", () => {
+        expect(() =>
+            findAvailableSlots({
+                busy: "nope" as never,
+                within,
+                slotDuration: { hours: 1 },
+                timeZone: "UTC",
+            }),
+        ).toThrow(
+            'findAvailableSlots: expected "busy" to be an array of intervals, but received "nope".',
+        );
+    });
+
+    it.each([
+        { scenario: "start", dailyWindow: { start: "nope", end: "17:00" } },
+        { scenario: "end", dailyWindow: { start: "09:00", end: "nope" } },
+    ])(
+        "throws when dailyWindow has an unparsable $scenario bound",
+        ({ dailyWindow }) => {
+            expect(() =>
+                findAvailableSlots({
+                    busy: [],
+                    within,
+                    slotDuration: { hours: 1 },
+                    dailyWindow,
+                    timeZone: "UTC",
+                }),
+            ).toThrow(
+                'findAvailableSlots: expected "dailyWindow" to be a range of HH:mm, but received an object.',
+            );
+        },
+    );
 
     it("throws when the slot duration does not move time forward", () => {
         expect(() =>
@@ -226,5 +233,83 @@ describe("findAvailableSlots invalid input and window shapes", () => {
             timeZone: "UTC",
         });
         expect(slots).toEqual([]);
+    });
+});
+
+describe("findAvailableSlots empty busy intervals, windows, and zones", () => {
+    const starts = (slots: ReturnType<typeof findAvailableSlots>): number[] =>
+        (slots ?? []).map((slot) => slot.start.getTime());
+
+    it("is not blocked by an empty busy interval", () => {
+        expect(
+            starts(
+                findAvailableSlots({
+                    busy: [{ start: new Date(5), end: new Date(5) }],
+                    within: { start: new Date(0), end: new Date(20) },
+                    slotDuration: { milliseconds: 10 },
+                    timeZone: "UTC",
+                }),
+            ),
+        ).toEqual([0, 10]);
+    });
+
+    it("never lets a slot cover the closed hours of an overnight window", () => {
+        const slots = findAvailableSlots({
+            busy: [],
+            within: {
+                start: "2026-01-01T00:00:00Z",
+                end: "2026-01-03T00:00:00Z",
+            },
+            slotDuration: { hours: 22 },
+            step: { hours: 1 },
+            dailyWindow: { start: "22:00", end: "06:00" },
+            timeZone: "UTC",
+        });
+
+        expect(slots).toEqual([]);
+        expect(
+            findAvailableSlots({
+                busy: [],
+                within: {
+                    start: "2026-01-01T00:00:00Z",
+                    end: "2026-01-02T12:00:00Z",
+                },
+                slotDuration: { hours: 8 },
+                step: { hours: 1 },
+                dailyWindow: { start: "22:00", end: "06:00" },
+                timeZone: "UTC",
+            })?.map((slot) => slot.start.toISOString()),
+        ).toEqual(["2026-01-01T22:00:00.000Z"]);
+    });
+
+    it("reads date-only strings in the given zone", () => {
+        expect(
+            findAvailableSlots({
+                busy: [{ start: "2026-01-01", end: "2026-01-02" }],
+                within: { start: "2026-01-01", end: "2026-01-03" },
+                slotDuration: { days: 1 },
+                timeZone: "Asia/Tokyo",
+            })?.map((slot) => slot.start.toISOString()),
+        ).toEqual(["2026-01-01T15:00:00.000Z"]);
+    });
+
+    it("answers a huge range at once", () => {
+        // A walk over every step would exceed the test's time limit.
+        expect(() =>
+            findAvailableSlots({
+                busy: [],
+                within: { start: 0, end: 8.64e15 },
+                slotDuration: { hours: 1 },
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+        expect(
+            findAvailableSlots({
+                busy: [{ start: 0, end: 8.64e15 }],
+                within: { start: 0, end: 8.64e15 },
+                slotDuration: { minutes: 1 },
+                timeZone: "UTC",
+            }),
+        ).toEqual([]);
     });
 });

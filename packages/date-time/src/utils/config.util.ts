@@ -11,12 +11,12 @@ import {
     assertBusinessHours,
     assertWorkingDays,
 } from "./business-config.util.js";
-import { readDateInput } from "./date-input.util.js";
-import { isDateValue } from "./date-value.util.js";
+import { readConfiguredHolidays } from "./holiday.util.js";
 import { rangeError, typeError } from "./error.util.js";
 import { assertLocale } from "./locale.util.js";
 import {
     assertTimeZoneName,
+    readSystemTimeZone,
     resolveDisambiguation,
     resolveWeekStartsOn,
 } from "./time-zone.util.js";
@@ -335,7 +335,7 @@ function copyDefined({
 
 /**
  * @param timeZone - Zone for a date-only string, when the config set one.
- * @returns A frozen copy.
+ * @returns A copy that keeps each entry's date and name.
  * @throws {@link TypeError} When an entry is not a date or `{ date, name? }`.
  * @throws {@link RangeError} When a holiday date is not a real date.
  */
@@ -343,103 +343,21 @@ function assertHolidays({
     holidays,
     timeZone,
     functionName,
-    parameterPath = "holidays",
+    parameterPath,
 }: {
     functionName: string;
-    holidays: readonly ConfiguredHolidayType[];
+    holidays: readonly (ConfiguredHolidayType | DateInputType)[];
     timeZone: string | undefined;
-    parameterPath?: string | undefined;
+    parameterPath: string;
 }): ConfiguredHolidayType[] {
-    if (!Array.isArray(holidays)) {
-        throw typeError({
-            functionName,
-            argumentName: parameterPath,
-            requirement: "an array of { date, name? }",
-            value: holidays,
-        });
-    }
-
-    return holidays.map((holiday, index) => {
-        const argumentName = `${parameterPath}[${String(index)}]`;
-        const entry = normalizeHoliday({ holiday, argumentName, functionName });
-
-        if (
-            readDateInput({ functionName, value: entry.date, timeZone }) ===
-            undefined
-        ) {
-            throw rangeError({
-                functionName,
-                argumentName: `${argumentName}.date`,
-                requirement: "a real date",
-                value: entry.date,
-            });
-        }
-
-        return entry;
-    });
-}
-
-/**
- * @param argumentName - The parameter name used in an error.
- * @returns A `{ date, name? }` entry.
- * @throws {@link TypeError} When the entry is not a date or a holiday object.
- */
-function normalizeHoliday({
-    holiday,
-    argumentName,
-    functionName,
-}: {
-    functionName: string;
-    holiday: ConfiguredHolidayType | DateInputType;
-    argumentName: string;
-}): ConfiguredHolidayType {
-    if (
-        isDateValue(holiday) ||
-        typeof holiday === "string" ||
-        typeof holiday === "number"
-    ) {
-        return { date: holiday };
-    }
-
-    if (
-        holiday === null ||
-        typeof holiday !== "object" ||
-        !("date" in holiday)
-    ) {
-        throw typeError({
-            functionName,
-            argumentName,
-            requirement: "{ date, name? }",
-            value: holiday,
-        });
-    }
-
-    const date = holiday.date;
-    if (
-        !isDateValue(date) &&
-        typeof date !== "string" &&
-        typeof date !== "number"
-    ) {
-        throw typeError({
-            functionName,
-            argumentName: `${argumentName}.date`,
-            requirement: "a date",
-            value: date,
-        });
-    }
-
-    if (holiday.name !== undefined && typeof holiday.name !== "string") {
-        throw typeError({
-            functionName,
-            argumentName: `${argumentName}.name`,
-            requirement: "a string",
-            value: holiday.name,
-        });
-    }
-
-    if (holiday.name === undefined) return { date };
-
-    return { date, name: holiday.name };
+    return readConfiguredHolidays({
+        holidays,
+        timeZone: timeZone ?? readSystemTimeZone(),
+        functionName,
+        parameterPath,
+    }).map(({ date, name }) =>
+        name === undefined ? { date } : { date, name },
+    );
 }
 
 /**

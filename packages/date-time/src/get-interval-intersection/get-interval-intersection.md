@@ -58,7 +58,7 @@ getIntervalIntersection({
 
 ## Edge cases
 
-No overlap returns `undefined`. Invalid intervals throw.
+No overlap returns `undefined`. An empty interval covers nothing, so it shares nothing. An interval that is not usable also returns `undefined`.
 
 ## Related
 

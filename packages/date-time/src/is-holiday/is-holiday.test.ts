@@ -96,12 +96,34 @@ describe("isHoliday omitted holidays and unusable entries", () => {
         ).toBe(false);
     });
 
-    it("skips holiday entries that are not dates", () => {
-        expect(
+    it("throws for an entry that is not a date, whether or not another entry matches", () => {
+        expect(() =>
             isHoliday({
                 date: "2026-12-25T00:00:00Z",
                 holidays: ["nope", { date: "2026-12-25", name: "Christmas" }],
                 timeZone: "UTC",
+            }),
+        ).toThrow(
+            'isHoliday: expected "holidays[0]" to be a real date, but received "nope".',
+        );
+    });
+});
+
+describe("isHoliday date-only holidays on a skipped day", () => {
+    it("does not mark the next day when the zone skipped the holiday", () => {
+        // Samoa skipped 2011-12-30 when it crossed the date line.
+        expect(
+            isHoliday({
+                date: "2011-12-31",
+                holidays: ["2011-12-30"],
+                timeZone: "Pacific/Apia",
+            }),
+        ).toBe(false);
+        expect(
+            isHoliday({
+                date: "2011-12-29",
+                holidays: ["2011-12-29"],
+                timeZone: "Pacific/Apia",
             }),
         ).toBe(true);
     });

@@ -307,11 +307,12 @@ describe("addBusinessHours whole-day and overnight calendars", () => {
             expected: "2026-11-27T02:00:00.000Z",
         },
         {
-            scenario: "continues a Friday night range into Saturday morning",
+            scenario:
+                "stops a Friday night range at midnight when Saturday is closed",
             calendar: overnight,
             date: "2026-11-27T23:00:00Z",
             hours: 3,
-            expected: "2026-11-28T02:00:00.000Z",
+            expected: "2026-12-01T00:00:00.000Z",
         },
         {
             scenario: "goes backward across midnight in an overnight range",
@@ -358,11 +359,23 @@ describe("addBusinessHours whole-day and overnight calendars", () => {
         ).toThrow(RangeError);
     });
 
+    it("moves 3700 working days without a false limit error", () => {
+        // 3700 weekdays of eight hours from Monday 2026-11-23 12:00 UTC.
+        expect(
+            addBusinessHours({
+                date: "2026-11-23T12:00:00Z",
+                duration: { hours: 8 * 3700 },
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2041-01-28T12:00:00.000Z");
+    });
+
     it.each([
-        { scenario: "forward", hours: 8 * 3700 },
-        { scenario: "backward", hours: -8 * 3700 },
+        { scenario: "forward", hours: 8 * 30_000 },
+        { scenario: "backward", hours: -8 * 30_000 },
+        { scenario: "far past the range of Date", hours: 1e12 },
     ])(
-        "throws when the move needs more than 3660 working segments going $scenario",
+        "throws when the move needs more than 25000 working days going $scenario",
         ({ hours }) => {
             expect(() =>
                 addBusinessHours({
@@ -370,9 +383,10 @@ describe("addBusinessHours whole-day and overnight calendars", () => {
                     duration: { hours },
                     timeZone: "UTC",
                 }),
-            ).toThrow(RangeError);
+            ).toThrow(
+                "addBusinessHours: expected the move to end within 25000 working days of the start, but it does not.",
+            );
         },
-        60_000,
     );
 });
 
@@ -434,5 +448,18 @@ describe("business calendar validation through isWithinBusinessHours", () => {
                 timeZone: "UTC",
             }),
         ).toThrow(TypeError);
+    });
+});
+
+describe("addBusinessHours with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            addBusinessHours({
+                ...{ date: "nope", duration: { hours: 1 } },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'addBusinessHours: expected "workingDays" to contain a working day, but received none.',
+        );
     });
 });

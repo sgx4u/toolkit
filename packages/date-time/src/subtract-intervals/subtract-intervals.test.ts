@@ -44,7 +44,7 @@ describe("subtractIntervals", () => {
         ).toEqual([[new Date(0)?.toISOString(), new Date(10)?.toISOString()]]);
     });
 
-    it("trims overlaps, merges removed pieces, and splits on an empty cut", () => {
+    it("trims overlaps, merges removed pieces, and ignores an empty cut", () => {
         expect(
             iso(
                 subtractIntervals({
@@ -97,10 +97,7 @@ describe("subtractIntervals", () => {
                     removed: [{ start: new Date(2), end: new Date(2) }],
                 }),
             ),
-        ).toEqual([
-            [new Date(0)?.toISOString(), new Date(2)?.toISOString()],
-            [new Date(2)?.toISOString(), new Date(10)?.toISOString()],
-        ]);
+        ).toEqual([[new Date(0)?.toISOString(), new Date(10)?.toISOString()]]);
         expect(
             subtractIntervals({
                 start: new Date(5),
@@ -161,7 +158,32 @@ describe("subtractIntervals", () => {
         ).toEqual([["9999-12-30T00:00:00.000Z", "9999-12-30T12:00:00.000Z"]]);
     });
 
-    it("throws when removed is not an array or an interval is invalid", () => {
+    it("stops at the source end when a cut starts after it", () => {
+        expect(
+            iso(
+                subtractIntervals({
+                    ...source,
+                    removed: [{ start: new Date(15), end: new Date(20) }],
+                }),
+            ),
+        ).toEqual([[new Date(0).toISOString(), new Date(10).toISOString()]]);
+        expect(
+            iso(
+                subtractIntervals({
+                    ...source,
+                    removed: [
+                        { start: new Date(4), end: new Date(6) },
+                        { start: new Date(12), end: new Date(14) },
+                    ],
+                }),
+            ),
+        ).toEqual([
+            [new Date(0).toISOString(), new Date(4).toISOString()],
+            [new Date(6).toISOString(), new Date(10).toISOString()],
+        ]);
+    });
+
+    it("throws when removed is not an array and returns undefined for bad intervals", () => {
         expect(() =>
             subtractIntervals({
                 ...source,
@@ -177,25 +199,25 @@ describe("subtractIntervals", () => {
                 } as unknown as readonly never[],
             }),
         ).toThrow(TypeError);
-        expect(() =>
+        expect(
             subtractIntervals({
                 start: new Date(10),
                 end: new Date(0),
                 removed: [],
             }),
-        ).toThrow(RangeError);
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             subtractIntervals({
                 ...source,
                 removed: [{ start: new Date(4), end: new Date(2) }],
             }),
-        ).toThrow(RangeError);
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             subtractIntervals({
                 start: new Date("not-a-date"),
                 end: new Date(1),
                 removed: [],
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
     });
 });

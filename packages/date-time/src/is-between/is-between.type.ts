@@ -1,6 +1,7 @@
 import type { DateInputType } from "../types/date-input.type.js";
+import type { TimeZoneOptionsType } from "../types/options.type.js";
 
-export type IsBetweenArgumentsType = {
+export type IsBetweenArgumentsType = TimeZoneOptionsType & {
     /** The date to test. */
     date: DateInputType;
     /** One end of the range. */

@@ -1,5 +1,6 @@
 import type { IntervalType } from "../types/interval.type.js";
-import { readDateInput } from "../utils/date-input.util.js";
+import { readIntervalOrUndefined } from "../utils/interval.util.js";
+import { assertOptionalTimeZone } from "../utils/time-zone.util.js";
 import type { CreateIntervalArgumentsType } from "./create-interval.type.js";
 
 /**
@@ -7,7 +8,10 @@ import type { CreateIntervalArgumentsType } from "./create-interval.type.js";
  *
  * `start` equal to `end` is empty and valid.
  *
+ * A date-only string is midnight in `timeZone`.
+ *
  * @returns A new interval, or `undefined` when either side is not a real date or `end` is before `start`. The inputs are not mutated.
+ * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * createInterval({
  *   start: "2026-01-01T00:00:00Z",
@@ -17,18 +21,14 @@ import type { CreateIntervalArgumentsType } from "./create-interval.type.js";
 export function createInterval({
     start,
     end,
+    timeZone,
 }: CreateIntervalArgumentsType): IntervalType | undefined {
-    const startDate = readDateInput({
+    return readIntervalOrUndefined({
         functionName: "createInterval",
-        value: start,
+        value: { start, end },
+        timeZone: assertOptionalTimeZone({
+            functionName: "createInterval",
+            timeZone,
+        }),
     });
-    const endDate = readDateInput({
-        functionName: "createInterval",
-        value: end,
-    });
-
-    if (startDate === undefined || endDate === undefined) return undefined;
-    if (endDate.getTime() < startDate.getTime()) return undefined;
-
-    return { start: startDate, end: endDate };
 }

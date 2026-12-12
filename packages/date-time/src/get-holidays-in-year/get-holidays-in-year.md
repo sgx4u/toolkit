@@ -61,7 +61,7 @@ getHolidaysInYear({
 
 ## Edge cases
 
-A non-integer `year` returns `undefined`. A non-array `rules` throws.
+A non-integer `year` returns `undefined`. Each holiday is listed with the year of its own date, even when its observed day falls in the neighbouring year, so a New Year's Day observed on 31 December is listed with the following year. A holiday that stays on its own date is placed before substitutes, so a substitute day never takes a day another holiday owns. A fixed rule for 29 February has no holiday in a year without it. A non-array `rules` throws `TypeError`. A rule with the wrong shape, or out of range, throws with its path.
 
 ## Related
 

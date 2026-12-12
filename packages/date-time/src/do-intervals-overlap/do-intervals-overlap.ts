@@ -1,10 +1,16 @@
-import { intervalsOverlap, isIntervalValue } from "../utils/interval.util.js";
+import {
+    intervalsOverlap,
+    readIntervalOrUndefined,
+} from "../utils/interval.util.js";
 import type { DoIntervalsOverlapArgumentsType } from "./do-intervals-overlap.type.js";
 
 /**
  * Reports whether two half-open intervals overlap.
  *
- * By default, intervals that only touch at an endpoint do not overlap.
+ * By default, intervals that only touch at an endpoint do not overlap. An
+ * empty interval covers nothing, so it never overlaps; with
+ * `countTouchingAsOverlap` it counts as touching the intervals that share
+ * its instant.
  *
  * @returns `true` when the intervals overlap, or `undefined` when either interval is not usable.
  * @example
@@ -18,7 +24,21 @@ export function doIntervalsOverlap({
     second,
     countTouchingAsOverlap = false,
 }: DoIntervalsOverlapArgumentsType): boolean | undefined {
-    if (!isIntervalValue(first) || !isIntervalValue(second)) return undefined;
+    const firstInterval = readIntervalOrUndefined({
+        functionName: "doIntervalsOverlap",
+        value: first,
+    });
+    const secondInterval = readIntervalOrUndefined({
+        functionName: "doIntervalsOverlap",
+        value: second,
+    });
+    if (firstInterval === undefined || secondInterval === undefined) {
+        return undefined;
+    }
 
-    return intervalsOverlap({ first, second, countTouchingAsOverlap });
+    return intervalsOverlap({
+        first: firstInterval,
+        second: secondInterval,
+        countTouchingAsOverlap,
+    });
 }

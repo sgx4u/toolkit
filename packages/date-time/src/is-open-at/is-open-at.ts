@@ -1,5 +1,5 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import { scheduleIsOpen } from "../utils/opening-hours.util.js";
+import { createOpeningHours } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { IsOpenAtArgumentsType } from "./is-open-at.type.js";
 
@@ -10,7 +10,8 @@ import type { IsOpenAtArgumentsType } from "./is-open-at.type.js";
  * closure removes that calendar day and the overnight range that starts
  * on it. A value that is not a real date returns `false`.
  *
- * @throws {@link RangeError} When `timeZone` is not usable.
+ * @throws {@link TypeError} When `schedule` is not a weekly schedule.
+ * @throws {@link RangeError} When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
  * @example
  * isOpenAt({
  *   date: "2026-11-26T12:00:00Z",
@@ -24,6 +25,11 @@ export function isOpenAt({
     timeZone,
 }: IsOpenAtArgumentsType): boolean {
     const zone = resolveTimeZone({ functionName: "isOpenAt", timeZone });
+    const hours = createOpeningHours({
+        functionName: "isOpenAt",
+        schedule,
+        timeZone: zone,
+    });
     const instant = readDateInput({
         functionName: "isOpenAt",
         value: date,
@@ -31,10 +37,5 @@ export function isOpenAt({
     });
     if (instant === undefined) return false;
 
-    return scheduleIsOpen({
-        functionName: "isOpenAt",
-        epochMilliseconds: instant.getTime(),
-        schedule,
-        timeZone: zone,
-    });
+    return hours.isOpen({ epochMilliseconds: instant.getTime() });
 }

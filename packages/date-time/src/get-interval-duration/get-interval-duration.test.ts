@@ -134,3 +134,24 @@ describe("getIntervalDuration", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getIntervalDuration zone and option order", () => {
+    it("reads date-only strings in the given zone", () => {
+        expect(
+            getIntervalDuration({
+                interval: { start: "2026-03-08", end: "2026-03-09" } as never,
+                timeZone: "America/New_York",
+                largestUnit: "hour",
+            }),
+        ).toEqual({ hours: 23 });
+    });
+
+    it("rejects an unknown unit even when the interval is garbage", () => {
+        expect(() =>
+            getIntervalDuration({
+                interval: null as never,
+                largestUnit: "decade" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+});

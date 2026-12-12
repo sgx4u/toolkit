@@ -1,15 +1,11 @@
-import type { DurationType } from "../types/duration.type.js";
-
 import type { IntervalType } from "../types/interval.type.js";
-
-import { addDurationToInstant } from "../utils/arithmetic.util.js";
-import {
-    clockMilliseconds,
-    hasCalendarUnits,
-    readDuration,
-} from "../utils/duration.util.js";
+import { readDuration, stepRequirement } from "../utils/duration.util.js";
+import { createDayClock } from "../utils/civil-day.util.js";
 import { rangeError } from "../utils/error.util.js";
-import { readInterval } from "../utils/interval.util.js";
+import {
+    createStepper,
+    readIntervalOrUndefined,
+} from "../utils/interval.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { SplitIntervalArgumentsType } from "./split-interval.type.js";
 
@@ -18,11 +14,13 @@ const maximumPieceCount = 100_000;
 /**
  * Splits an interval into consecutive pieces of `step`.
  *
- * The last piece is shorter when the interval does not divide evenly.
- * `{ months: 1 }` steps by calendar months in the zone.
+ * Piece `n` starts at `start` plus `n` steps, so `{ months: 1 }` from the
+ * 31st keeps landing on the 31st where the month has one. The last piece
+ * is shorter when the interval does not divide evenly. A date-only
+ * `start` or `end` is midnight in `timeZone`.
  *
- * @returns The pieces, oldest first. An empty interval returns `[]`, or `undefined` when `step` is not usable or a step does not advance time.
- * @throws {@link RangeError} When `step` is zero, negative, or shorter than one millisecond, or the result would exceed 100000 pieces.
+ * @returns The pieces, oldest first. An empty interval returns `[]`. It returns `undefined` when the interval or `step` is not usable.
+ * @throws {@link RangeError} When `step` is zero, negative, or shorter than one millisecond, `timeZone` is unusable, or the result would exceed 100000 pieces.
  * @example
  * splitInterval({ start: new Date(0), end: new Date(10), step: { milliseconds: 4 } })?.length; // 3
  */
@@ -32,40 +30,50 @@ export function splitInterval({
     step: stepInput,
     timeZone,
 }: SplitIntervalArgumentsType): IntervalType[] | undefined {
-    const checked = readInterval({
-        functionName: "splitInterval",
-        value: { start, end },
-    });
+    const zone = resolveTimeZone({ functionName: "splitInterval", timeZone });
     const duration = readDuration(stepInput);
-    if (duration === undefined) return undefined;
-    if (!isPositiveStep(duration)) {
+    const requirement =
+        duration === undefined ? undefined : stepRequirement(duration);
+    if (requirement !== undefined) {
         throw rangeError({
             functionName: "splitInterval",
             argumentName: "step",
-            requirement:
-                clockMilliseconds(duration) > 0
-                    ? "at least one millisecond"
-                    : "a positive duration",
+            requirement,
             value: stepInput,
         });
     }
 
-    const zone = resolveTimeZone({ functionName: "splitInterval", timeZone });
-    const pieces: IntervalType[] = [];
-    let cursor = checked.start.getTime();
+    const checked = readIntervalOrUndefined({
+        functionName: "splitInterval",
+        value: { start, end },
+        timeZone: zone,
+    });
+    if (duration === undefined || checked === undefined) return undefined;
+
+    const intervalStart = checked.start.getTime();
     const intervalEnd = checked.end.getTime();
+    const stepTo = createStepper({
+        functionName: "splitInterval",
+        start: intervalStart,
+        step: duration,
+        clock: createDayClock({
+            timeZone: zone,
+        }),
+    });
+    const pieces: IntervalType[] = [];
+    let cursor = intervalStart;
     while (cursor < intervalEnd) {
-        const next = Math.trunc(
-            addDurationToInstant({
+        if (pieces.length === maximumPieceCount) {
+            throw rangeError({
                 functionName: "splitInterval",
-                epochMilliseconds: cursor,
-                duration,
-                timeZone: zone,
-                disambiguation: "compatible",
-                overflow: "constrain",
-            }),
-        );
-        if (next <= cursor) {
+                argumentName: "interval",
+                requirement: "at most 100000 pieces",
+                value: { start, end },
+            });
+        }
+
+        const stepped = stepTo(pieces.length + 1);
+        if (stepped <= cursor) {
             throw rangeError({
                 functionName: "splitInterval",
                 argumentName: "step",
@@ -74,36 +82,12 @@ export function splitInterval({
             });
         }
 
-        pieces.push({
-            start: new Date(cursor),
-            end: new Date(Math.min(next, intervalEnd)),
-        });
-        if (pieces.length > maximumPieceCount) {
-            throw rangeError({
-                functionName: "splitInterval",
-                argumentName: "interval",
-                requirement: "at most 100000 pieces",
-                value: {
-                    start,
-                    end,
-                },
-            });
-        }
+        const next = Number.isFinite(stepped)
+            ? Math.min(stepped, intervalEnd)
+            : intervalEnd;
+        pieces.push({ start: new Date(cursor), end: new Date(next) });
         cursor = next;
     }
 
     return pieces;
-}
-
-function isPositiveStep(duration: DurationType): boolean {
-    if (hasCalendarUnits(duration)) {
-        return (
-            (duration.years ?? 0) > 0 ||
-            (duration.months ?? 0) > 0 ||
-            (duration.weeks ?? 0) > 0 ||
-            (duration.days ?? 0) > 0
-        );
-    }
-
-    return clockMilliseconds(duration) >= 1;
 }

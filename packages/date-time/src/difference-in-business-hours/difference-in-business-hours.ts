@@ -12,7 +12,7 @@ import type { DifferenceInBusinessHoursArgumentsType } from "./difference-in-bus
  * negative when `later` is before `earlier`.
  *
  * @returns Signed hours, or `undefined` when either date is not usable.
- * @throws {@link RangeError} When 3660 consecutive days have no business day, or business calendar fields are invalid.
+ * @throws {@link RangeError} When `workingDays` has no weekday, the span holds more than 25000 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
  * @example
  * differenceInBusinessHours({
  *   later: "2026-11-27T10:00:00Z",
@@ -30,6 +30,7 @@ export function differenceInBusinessHours({
 }: DifferenceInBusinessHoursArgumentsType): number | undefined {
     const resolved = resolveBusinessCalendar({
         functionName: "differenceInBusinessHours",
+        requireWorkingDay: true,
         workingDays,
         businessHours,
         holidays,

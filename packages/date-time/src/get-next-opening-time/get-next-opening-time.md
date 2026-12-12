@@ -68,7 +68,7 @@ getNextOpeningTime({
 
 ## Edge cases
 
-An instant that is already inside open hours is not returned. WeekdayType `4` is Thursday. The search stops after 400 days and returns `undefined` when the schedule never opens. A range whose end is not after its start continues past midnight. A closure removes that calendar day. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
+An instant that is already inside open hours is not returned, unless the open stretch starts exactly there. Ranges that touch, such as 09:00–12:00 and 12:00–17:00, or a range that ends at midnight and one that starts at midnight, are one open stretch. WeekdayType `4` is Thursday. The search covers 400 days from the day of `date`, the same for `getNextClosingTime`, and it returns `undefined` when the schedule never opens, or is open all week. A range whose end is not after its start continues past midnight, and stops at midnight when the next day is a closure. A closure removes that calendar day. A `date` that is not real returns `undefined`. A `schedule` that is not a weekly schedule, with a range that is not a range of times of day, a weekday outside 1 to 7, or a closure that is not a real calendar date, throws `TypeError` or `RangeError` with its path, such as `schedule.hours[4][0]`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 

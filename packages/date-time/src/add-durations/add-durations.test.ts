@@ -34,15 +34,13 @@ describe("addDurations", () => {
         });
     });
 
-    it("rejects a sum that mixes signs and returns undefined for bad data", () => {
-        expect(() =>
+    it("returns undefined for a sum that mixes signs and for bad data", () => {
+        expect(
             addDurations({ first: { hours: 1 }, second: { days: -1 } }),
-        ).toThrow(RangeError);
-        expect(() =>
-            addDurations({ first: { hours: 1 }, second: { days: -1 } }),
-        ).toThrow(
-            'addDurations: expected "first" to be a duration that can be added to "second", but received an object.',
-        );
+        ).toBeUndefined();
+        expect(
+            addDurations({ first: { days: 1 }, second: { hours: -1 } }),
+        ).toBeUndefined();
         expect(
             addDurations({ first: null as never, second: { hours: 1 } }),
         ).toBeUndefined();
@@ -52,5 +50,28 @@ describe("addDurations", () => {
                 second: { minutes: 1 },
             }),
         ).toBeUndefined();
+    });
+});
+
+describe("addDurations fractions and sign cancelling", () => {
+    it("writes the clock fields again when a fraction would not be on the smallest field", () => {
+        expect(
+            addDurations({ first: { hours: 1.5 }, second: { minutes: 30 } }),
+        ).toEqual({ hours: 2 });
+        expect(
+            addDurations({
+                first: { days: 1, hours: 0.5 },
+                second: { seconds: 30 },
+            }),
+        ).toEqual({ days: 1, minutes: 30, seconds: 30 });
+        expect(
+            addDurations({ first: { hours: -1.5 }, second: { minutes: -45 } }),
+        ).toEqual({ hours: -2, minutes: -15 });
+    });
+
+    it("keeps a sum that cancels to zero as an empty duration", () => {
+        expect(
+            addDurations({ first: { hours: 1 }, second: { hours: -1 } }),
+        ).toEqual({});
     });
 });

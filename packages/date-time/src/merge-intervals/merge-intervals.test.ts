@@ -59,9 +59,40 @@ describe("intervals", () => {
     });
 });
 
-describe("mergeIntervals non-array input", () => {
-    it("returns undefined when intervals is not an array", () => {
-        expect(mergeIntervals({ intervals: "nope" as never })).toBeUndefined();
+describe("mergeIntervals bad input", () => {
+    it("throws when intervals is not an array", () => {
+        expect(() => mergeIntervals({ intervals: "nope" as never })).toThrow(
+            'mergeIntervals: expected "intervals" to be an array of intervals, but received "nope".',
+        );
+    });
+
+    it("returns undefined when an interval is not usable", () => {
+        expect(
+            mergeIntervals({
+                intervals: [
+                    { start: new Date(0), end: new Date(5) },
+                    { start: new Date(9), end: new Date(1) },
+                ],
+            }),
+        ).toBeUndefined();
+        expect(mergeIntervals({ intervals: [null as never] })).toBeUndefined();
+    });
+});
+
+describe("mergeIntervals empty intervals", () => {
+    it("drops an empty interval, inside another or alone", () => {
+        expect(
+            mergeIntervals({
+                intervals: [
+                    { start: new Date(5), end: new Date(5) },
+                    { start: new Date(20), end: new Date(20) },
+                    { start: new Date(0), end: new Date(10) },
+                ],
+            })?.map((interval) => [
+                interval.start.getTime(),
+                interval.end.getTime(),
+            ]),
+        ).toEqual([[0, 10]]);
     });
 });
 
@@ -75,5 +106,25 @@ describe("mergeIntervals touching intervals", () => {
             mergeTouching: false,
         });
         expect(merged).toHaveLength(2);
+    });
+});
+
+describe("mergeIntervals date-only strings", () => {
+    it("reads them as midnight in timeZone", () => {
+        expect(
+            mergeIntervals({
+                intervals: [
+                    { start: "2026-01-01", end: "2026-01-02" },
+                    { start: "2026-01-02", end: "2026-01-03" },
+                ],
+                timeZone: "Asia/Tokyo",
+            })?.map((interval) => [
+                interval.start.toISOString(),
+                interval.end.toISOString(),
+            ]),
+        ).toEqual([["2025-12-31T15:00:00.000Z", "2026-01-02T15:00:00.000Z"]]);
+        expect(() =>
+            mergeIntervals({ intervals: [], timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
     });
 });

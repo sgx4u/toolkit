@@ -20,7 +20,7 @@ function getIntervalDuration(
 
 ### `interval`
 
-- **Type:** `IntervalType`
+- **Type:** `IntervalInputType`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The half-open interval.
@@ -74,7 +74,7 @@ getIntervalDuration({
 
 ## Edge cases
 
-An invalid `interval` returns `undefined`. Unknown `largestUnit` or invalid `timeZone` throws.
+An interval that is not usable returns `undefined`. An unknown `largestUnit` or an invalid `timeZone` throws, even when the interval is not usable. A date-only `start` or `end` is midnight in `timeZone`. Weeks appear in the result only when `largestUnit` is `"week"`.
 
 ## Related
 

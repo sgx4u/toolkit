@@ -27,10 +27,17 @@ function isWithinInterval(
 
 ### `interval`
 
-- **Type:** `IntervalType`
+- **Type:** `IntervalInputType`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The half-open interval.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
 
 ## Examples
 
@@ -67,7 +74,7 @@ isWithinInterval({
 
 ## Edge cases
 
-The start is included and the end is excluded: `start <= date < end`. An interval that is not usable, including one whose end is before its start, returns `false`. A value that is not a real date returns `false`.
+A date-only string is midnight in `timeZone`. An unusable `timeZone` throws `RangeError`. The start is included and the end is excluded: `start <= date < end`, so an empty interval contains nothing. An interval that is not usable, including one whose end is before its start, returns `false`. A value that is not a real date returns `false`.
 
 ## Related
 

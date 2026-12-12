@@ -79,3 +79,16 @@ describe("differenceInBusinessDays", () => {
         ).toBeUndefined();
     });
 });
+
+describe("differenceInBusinessDays with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            differenceInBusinessDays({
+                ...{ later: "nope", earlier: "nope" },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'differenceInBusinessDays: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});

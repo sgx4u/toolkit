@@ -125,10 +125,16 @@ describe("isWithinBusinessHours", () => {
         ).toBe(true);
         expect(
             isWithinBusinessHours({
-                date: "2026-11-28T02:00:00Z",
+                date: "2026-11-27T23:59:59.999Z",
                 ...overnight,
             }),
         ).toBe(true);
+        expect(
+            isWithinBusinessHours({
+                date: "2026-11-28T02:00:00Z",
+                ...overnight,
+            }),
+        ).toBe(false);
         expect(
             isWithinBusinessHours({
                 date: "2026-11-28T06:00:00Z",
@@ -295,5 +301,94 @@ describe("isWithinBusinessHours calendar rules", () => {
         expect(isWithinBusinessHours({ date: "nope", timeZone: "UTC" })).toBe(
             false,
         );
+    });
+});
+
+const sparse: unknown[] = [];
+sparse[1] = "2026-12-25";
+
+describe("isWithinBusinessHours junk configuration", () => {
+    it.each([
+        {
+            scenario: "a null range",
+            businessHours: [null],
+            message:
+                'expected "businessHours[0]" to be a range of HH:mm, but received null.',
+        },
+        {
+            scenario: "a range without an end",
+            businessHours: [{ start: "09:00" }],
+            message:
+                'expected "businessHours[0]" to be a range of HH:mm, but received an object.',
+        },
+    ])("throws a package error for $scenario", ({ businessHours, message }) => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: "2026-11-26T10:00:00Z",
+                businessHours: businessHours as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(`isWithinBusinessHours: ${message}`);
+    });
+
+    it("checks every holiday entry, hole included", () => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: "2026-11-26T10:00:00Z",
+                holidays: sparse as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(TypeError);
+    });
+});
+
+describe("isWithinBusinessHours when a clock change is undone within days", () => {
+    const pairs = [
+        ["America/Recife", "2000-10-08T03:00:00Z", "2000-10-15T02:00:00Z"],
+        ["America/Noronha", "2000-10-08T02:00:00Z", "2000-10-15T01:00:00Z"],
+        ["America/Boa_Vista", "2000-10-08T04:00:00Z", "2000-10-15T03:00:00Z"],
+        ["Asia/Gaza", "2040-10-20T00:00:00Z", "2040-10-26T23:00:00Z"],
+        ["Africa/Tunis", "1943-04-17T00:00:00Z", "1943-04-25T01:00:00Z"],
+        ["Europe/Vienna", "1945-04-02T01:00:00Z", "1945-04-12T01:00:00Z"],
+        ["Europe/Tirane", "1943-03-29T01:00:00Z", "1943-04-10T01:00:00Z"],
+    ] as const;
+
+    it("matches the clock of the zone across each pair of changes", () => {
+        for (const [timeZone, from, to] of pairs) {
+            const clock = new Intl.DateTimeFormat("en-GB", {
+                timeZone,
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23",
+            });
+            const stop = Date.parse(to) + 86_400_000;
+            for (
+                let at = Date.parse(from) - 86_400_000;
+                at < stop;
+                at += 1_800_000
+            ) {
+                const [hour, minute] = clock.format(at).split(":").map(Number);
+                const expected =
+                    (hour as number) === 10 && (minute as number) < 30;
+
+                expect(
+                    isWithinBusinessHours({
+                        date: new Date(at),
+                        timeZone,
+                        workingDays: [1, 2, 3, 4, 5, 6, 7],
+                        businessHours: [{ start: "10:00", end: "10:30" }],
+                    }),
+                ).toBe(expected);
+            }
+        }
+    });
+
+    it("is open at 09:30 local time in Recife on 2000-10-10", () => {
+        expect(
+            isWithinBusinessHours({
+                date: "2000-10-10T11:30:00Z",
+                timeZone: "America/Recife",
+            }),
+        ).toBe(true);
     });
 });

@@ -87,7 +87,7 @@ differenceInBusinessHours({
 
 ## Edge cases
 
-Only time inside working hours counts. Time before the window, after it, or on a weekend is zero. The result is fractional and is negative when `later` is before `earlier`. 3660 consecutive days with no business day throws `RangeError`. A date that is not usable returns `undefined`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
+Only time inside working hours counts. Time before the window, after it, or on a weekend is zero. A window that continues past midnight stops at midnight when the next day is closed. The result is fractional and is negative when `later` is before `earlier`. A span with more than 25000 working days throws `RangeError` at once. A date that is not usable returns `undefined`. Invalid `workingDays`, `businessHours`, `holidays`, or `timeZone` throws, and the calendar is checked before the dates. A `holidays` entry that is not a date or `{ date, name? }` throws `TypeError`, and one that is not a real date throws `RangeError`, with its position in the message, such as `holidays[0]`. An empty `workingDays` throws `RangeError`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 

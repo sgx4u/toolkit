@@ -15,9 +15,6 @@ export type RoundDurationArgumentsType = TimeZoneOptionsType & {
      * @defaultValue `"nearest"`
      */
     mode?: "nearest" | "down" | "up";
-    /**
-     * The instant used when the duration contains months or years, or when
-     * `smallestUnit` is a calendar unit.
-     */
+    /** The instant used when the duration contains months or years, or when `smallestUnit` is a calendar unit. */
     relativeTo?: DateInputType;
 };

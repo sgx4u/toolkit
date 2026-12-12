@@ -8,6 +8,8 @@ import { unitedStatesHolidayRules } from "../united-states-holiday-rules/united-
  * `date` is the observed weekday from 5 U.S.C. § 6103: Saturday moves to
  * Friday and Sunday moves to Monday.
  *
+ * A holiday is listed with the year of its own date, so an observed day can fall in the neighbouring year.
+ *
  * @returns The holidays, or `undefined` when `year` is not an integer.
  * @example
  * unitedStatesHolidays(2026)?.find((holiday) => holiday.name === "Independence Day");

@@ -66,3 +66,34 @@ describe("parseISODuration designators without any field", () => {
         expect(parseISODuration(value)).toBeUndefined();
     });
 });
+
+describe("parseISODuration fractions and zero", () => {
+    it.each([
+        "P1.5Y",
+        "P1.5M",
+        "P1.5W",
+        "P1.5D",
+        "P1DT",
+        "PT",
+        "P",
+        "P1.5DT1H",
+    ])("returns undefined for %s", (text) => {
+        expect(parseISODuration(text)).toBeUndefined();
+    });
+
+    it("keeps a fraction on the last time component only", () => {
+        expect(parseISODuration("PT1.5H")).toEqual({ hours: 1.5 });
+        expect(parseISODuration("P1DT1.5S")).toEqual({ days: 1, seconds: 1.5 });
+        expect(parseISODuration("PT1.5H30M")).toBeUndefined();
+    });
+
+    it("never returns -0", () => {
+        for (const text of ["-P0D", "-PT0S", "-P0Y0M"]) {
+            const duration = parseISODuration(text) ?? {};
+            for (const value of Object.values(duration)) {
+                expect(Object.is(value, -0)).toBe(false);
+            }
+        }
+        expect(parseISODuration("-P0D")).toEqual({ days: 0 });
+    });
+});

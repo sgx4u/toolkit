@@ -77,3 +77,36 @@ describe("doIntervalsOverlap", () => {
         ).toBeUndefined();
     });
 });
+
+describe("doIntervalsOverlap empty intervals and date strings", () => {
+    const wide = { start: new Date(0), end: new Date(10) };
+    const empty = { start: new Date(5), end: new Date(5) };
+
+    it("never overlaps an empty interval unless touching counts", () => {
+        expect(doIntervalsOverlap({ first: empty, second: wide })).toBe(false);
+        expect(doIntervalsOverlap({ first: wide, second: empty })).toBe(false);
+        expect(doIntervalsOverlap({ first: empty, second: empty })).toBe(false);
+        expect(
+            doIntervalsOverlap({
+                first: empty,
+                second: wide,
+                countTouchingAsOverlap: true,
+            }),
+        ).toBe(true);
+    });
+
+    it("reads date strings instead of failing inside the engine", () => {
+        expect(
+            doIntervalsOverlap({
+                first: {
+                    start: "2026-01-01T00:00:00Z",
+                    end: "2026-01-03T00:00:00Z",
+                },
+                second: {
+                    start: "2026-01-02T00:00:00Z",
+                    end: "2026-01-04T00:00:00Z",
+                },
+            } as never),
+        ).toBe(true);
+    });
+});

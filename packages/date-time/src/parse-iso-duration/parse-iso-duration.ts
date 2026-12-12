@@ -5,8 +5,9 @@ import { parseISODurationText } from "../utils/duration-text.util.js";
 /**
  * Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
  *
- * A fraction is allowed only on the last component. `P` and `PT` alone
- * return `undefined`.
+ * A fraction is allowed only on the last component, and only on hours,
+ * minutes, or seconds. `P`, `PT`, and a `T` with nothing after it return
+ * `undefined`. Zero fields are `0`, never `-0`.
  *
  * @returns The duration, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` is not a string.

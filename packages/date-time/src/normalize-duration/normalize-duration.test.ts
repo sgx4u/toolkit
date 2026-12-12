@@ -75,3 +75,52 @@ describe("normalizeDuration unusable input and largest unit limits", () => {
         });
     });
 });
+
+describe("normalizeDuration weeks", () => {
+    it("carries days into weeks only when weeks are the largest unit", () => {
+        expect(
+            normalizeDuration({ duration: { days: 10 }, largestUnit: "week" }),
+        ).toEqual({ weeks: 1, days: 3 });
+        expect(
+            normalizeDuration({
+                duration: { hours: 200 },
+                largestUnit: "week",
+            }),
+        ).toEqual({ weeks: 1, days: 1, hours: 8 });
+        expect(normalizeDuration({ duration: { days: 10 } })).toEqual({
+            days: 10,
+        });
+    });
+
+    it("checks the unit before the duration", () => {
+        expect(() =>
+            normalizeDuration({
+                duration: null as never,
+                largestUnit: "decade" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+});
+
+describe("normalizeDuration without relativeTo and with options", () => {
+    it("keeps days as days when the largest unit is a month or a year", () => {
+        expect(
+            normalizeDuration({ duration: { days: 40 }, largestUnit: "month" }),
+        ).toEqual({ days: 40 });
+        expect(
+            normalizeDuration({
+                duration: { hours: 200 },
+                largestUnit: "year",
+            }),
+        ).toEqual({ days: 8, hours: 8 });
+    });
+
+    it("checks timeZone even without relativeTo, under its own name", () => {
+        expect(() =>
+            normalizeDuration({
+                duration: null as never,
+                timeZone: "Mars/Base",
+            }),
+        ).toThrow(/^normalizeDuration: expected "timeZone"/);
+    });
+});

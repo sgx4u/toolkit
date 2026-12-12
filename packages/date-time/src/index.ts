@@ -207,7 +207,7 @@ export type {
     FiscalYearOptionsType,
     NowOptionsType,
 } from "./types/options.type.js";
-export type { IntervalType } from "./types/interval.type.js";
+export type { IntervalInputType, IntervalType } from "./types/interval.type.js";
 export type { BusinessCalendarType } from "./types/business.type.js";
 export type {
     TemporalInstantType,

@@ -232,6 +232,7 @@ describe("business hours on a day with a clock change", () => {
                             return (
                                 (clock >= from! && dayOf(zoned)) ||
                                 (clock < to! &&
+                                    dayOf(zoned) &&
                                     dayOf(zoned.subtract({ days: 1 })))
                             );
                         });
