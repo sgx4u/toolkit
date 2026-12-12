@@ -11,6 +11,6 @@ export type GetPreviousCronRunsArgumentsType = NowOptionsType &
         schedule: string | CronScheduleType;
         /** @defaultValue `1` */
         count?: number;
-        /** Runs at or before this instant are excluded. */
+        /** The search stops here. A run at this instant is excluded. */
         startDate?: DateInputType;
     };

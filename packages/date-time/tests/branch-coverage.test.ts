@@ -172,8 +172,8 @@ describe("branch coverage", () => {
 
     it("parses cron marks and recurrence exclusions", () => {
         expect(
-            parseCronExpression({ expression: "0 0 L * *" })?.lastDayOfMonth,
-        ).toBe(true);
+            parseCronExpression({ expression: "0 0 L * *" })?.lastDayOffsets,
+        ).toEqual([0]);
         expect(
             parseCronExpression({ expression: "0 0 15W * *" })
                 ?.nearestWeekdayToDay,
@@ -205,9 +205,8 @@ describe("branch coverage", () => {
                 ?.lastWeekdayOfMonth,
         ).toBe(true);
         expect(
-            parseCronExpression({ expression: "0 0 L-3 * *" })
-                ?.lastDayOfMonthOffset,
-        ).toBe(3);
+            parseCronExpression({ expression: "0 0 L-3 * *" })?.lastDayOffsets,
+        ).toEqual([3]);
         expect(
             parseCronExpression({ expression: "0 0 * * ?", seconds: "none" })
                 ?.daysOfWeek,
@@ -234,7 +233,7 @@ describe("branch coverage", () => {
                 end: new Date("2026-06-01T00:00:00Z"),
             });
             expect(dates?.length).toBeGreaterThan(0);
-            expect(dates[0]?.toISOString()).not.toBe(
+            expect(dates?.[0]?.toISOString()).not.toBe(
                 "2026-01-31T00:00:00.000Z",
             );
         }
@@ -332,7 +331,7 @@ describe("branch coverage", () => {
                 limit: 5,
             });
             expect(Array.isArray(dates)).toBe(true);
-            expect(dates.length).toBeGreaterThan(0);
+            expect(dates?.length).toBeGreaterThan(0);
         }
     });
 });

@@ -1,7 +1,6 @@
-import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
 import { assertIntegerInRange } from "../utils/assert.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
-import { upcomingCronRuns } from "../utils/cron.util.js";
+import { readCronSchedule, upcomingCronRuns } from "../utils/cron.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetNextCronRunsArgumentsType } from "./get-next-cron-runs.type.js";
 
@@ -10,10 +9,11 @@ import type { GetNextCronRunsArgumentsType } from "./get-next-cron-runs.type.js"
  *
  * A wall time skipped by daylight saving does not run. A repeated wall
  * time runs once, at the earlier instant. A run at `now` is included. The
- * search stops at `endDate` and after 366 days.
+ * search stops at `endDate` and after 400 years.
  *
- * @returns The runs, oldest first. An expression that does not parse returns `[]`. Returns `undefined` when `now` or `endDate` is not usable.
- * @throws {@link RangeError} When `count` is not an integer from 1 through 1000.
+ * @returns The runs, oldest first. Returns `[]` when a valid schedule has no run, and `undefined` when the expression or object is not a schedule, or `now` or `endDate` is not usable.
+ * @throws {@link RangeError} When `count` is not an integer from 1 through 1000, or `timeZone` is not usable.
+ * @throws {@link TypeError} When `schedule` is neither a string nor an object.
  * @example
  * getNextCronRuns({
  *   schedule: "0 9 * * *",
@@ -28,20 +28,20 @@ export function getNextCronRuns({
     endDate,
     timeZone,
 }: GetNextCronRunsArgumentsType): Date[] | undefined {
-    const parsed =
-        typeof schedule === "string"
-            ? parseCronExpression({ expression: schedule })
-            : schedule;
-    if (parsed === undefined) return [];
-
     const count = assertIntegerInRange({
         functionName: "getNextCronRuns",
-        value: requestedCount ?? 1,
+        value: requestedCount === undefined ? 1 : requestedCount,
         argumentName: "count",
         minimum: 1,
         maximum: 1_000,
     });
     const zone = resolveTimeZone({ functionName: "getNextCronRuns", timeZone });
+    const parsed = readCronSchedule({
+        schedule,
+        functionName: "getNextCronRuns",
+    });
+    if (parsed === undefined) return undefined;
+
     const start =
         now === undefined
             ? resolveNow().getTime()

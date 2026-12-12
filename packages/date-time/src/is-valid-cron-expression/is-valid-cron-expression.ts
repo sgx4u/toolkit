@@ -1,6 +1,4 @@
-import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-
-import { typeError } from "../utils/error.util.js";
+import { parseCronText } from "../utils/cron.util.js";
 import type { IsValidCronExpressionArgumentsType } from "./is-valid-cron-expression.type.js";
 
 /**
@@ -15,19 +13,11 @@ export function isValidCronExpression({
     expression,
     seconds,
 }: IsValidCronExpressionArgumentsType): boolean {
-    if (typeof expression !== "string") {
-        throw typeError({
-            functionName: "isValidCronExpression",
-            argumentName: "expression",
-            requirement: "a string",
-            value: expression,
-        });
-    }
-
     return (
-        parseCronExpression({
+        parseCronText({
             expression,
-            ...(seconds !== undefined ? { seconds } : {}),
+            seconds,
+            functionName: "isValidCronExpression",
         }) !== undefined
     );
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     describeRecurrenceRule,
+    formatRecurrenceRule,
     getNextRecurrenceOccurrence,
     isValidRecurrenceRule,
     listRecurrenceOccurrences,
@@ -22,14 +23,14 @@ describe("recurrence", () => {
         expect(rule).toBeDefined();
         if (rule === undefined) return;
         expect(describeRecurrenceRule(rule)).toBe(
-            "Every 2 weeks on Monday and Friday",
+            "Every 2 weeks on Monday and Friday, starting 2026-11-26 09:00 in UTC",
         );
         expect(
             listRecurrenceOccurrences({
                 rule: rule,
                 start: new Date("2026-11-26T00:00:00Z"),
                 end: new Date("2026-12-12T00:00:00Z"),
-            }).map((date) => date.toISOString()),
+            })?.map((date) => date.toISOString()),
         ).toEqual([
             "2026-11-27T09:00:00.000Z",
             "2026-12-07T09:00:00.000Z",
@@ -139,7 +140,7 @@ describe("parseRecurrenceRule invalid parts and optional fields", () => {
 
     it("reads every numeric list part", () => {
         const rule = parseRecurrenceRule(
-            `${header}RRULE:FREQ=DAILY;BYYEARDAY=1;BYMONTHDAY=2;BYHOUR=3;BYMINUTE=4;BYSECOND=5;BYSETPOS=6;BYWEEKNO=7;BYMONTH=8`,
+            `${header}RRULE:FREQ=YEARLY;BYYEARDAY=1;BYMONTHDAY=2;BYHOUR=3;BYMINUTE=4;BYSECOND=5;BYSETPOS=6;BYWEEKNO=7;BYMONTH=8`,
         );
         expect(rule).toMatchObject({
             byYearDay: [1],
@@ -167,5 +168,242 @@ describe("parseRecurrenceRule until and unreadable starts", () => {
         expect(
             parseRecurrenceRule("DTSTART:bad\nRRULE:FREQ=DAILY"),
         ).toBeUndefined();
+    });
+});
+
+describe("parseRecurrenceRule reads only well-formed text", () => {
+    const header = "DTSTART:20260101T000000Z\n";
+
+    it.each([
+        "RRULE:FREQ=DAILY;BYHOUR=",
+        "RRULE:FREQ=DAILY;BYHOUR=1,",
+        "RRULE:FREQ=DAILY;BYHOUR=,1",
+        "RRULE:FREQ=DAILY;BYHOUR=1,,2",
+        "RRULE:FREQ=DAILY;COUNT=1e1",
+        "RRULE:FREQ=DAILY;COUNT=+1",
+        "RRULE:FREQ=DAILY;COUNT=0x1",
+        "RRULE:FREQ=DAILY;COUNT=1.0",
+        "RRULE:FREQ=DAILY;COUNT=",
+        "RRULE:FREQ=DAILY;INTERVAL=1.5",
+        "RRULE:FREQ=DAILY;INTERVAL=-1",
+        "RRULE:FREQ=DAILY;INTERVAL=99999999999999999999",
+        "RRULE:FREQ=DAILY;BYMONTH=0x1",
+        "RRULE:FREQ=DAILY;BYMONTH=1e0",
+        "RRULE:FREQ=DAILY;BYMONTH=13",
+        "RRULE:FREQ=DAILY;BYHOUR=24",
+        "RRULE:FREQ=DAILY;FREQ=WEEKLY",
+        "RRULE:FREQ=DAILY;COUNT=1;COUNT=2",
+        "RRULE:FREQ=DAILY;INTERVAL=1;INTERVAL=1",
+        "RRULE:FREQ=DAILY;freq=DAILY",
+        "RRULE:FREQ=DAILY;",
+        "RRULE:FREQ=DAILY;;COUNT=1",
+        "RRULE:FREQ=DAILY; COUNT=1",
+        "RRULE:FREQ=DAILY;COUNT=1;extra",
+        "RRULE:FREQ=DAILY!",
+        "RRULE:",
+        "RRULE:COUNT=1",
+        "RRULE;X=1:FREQ=DAILY",
+        "RRULE:FREQ=WEEKLY;BYDAY=MO,,TU",
+        "RRULE:FREQ=WEEKLY;BYDAY=",
+        "RRULE:FREQ=WEEKLY;BYDAY=MO;BYDAY=TU",
+        "RRULE:FREQ=MONTHLY;BYDAY=+MO",
+        "RRULE:FREQ=MONTHLY;BYDAY=0MO",
+        "RRULE:FREQ=MONTHLY;BYDAY=54MO",
+        "RRULE:FREQ=MONTHLY;BYDAY=100MO",
+        "RRULE:FREQ=MONTHLY;BYDAY=1e1MO",
+        "RRULE:FREQ=DAILY;RSCALE=GREGORIAN",
+        "RRULE:FREQ=MONTHLY;SKIP=FORWARD",
+    ])("returns undefined for %s", (line) => {
+        expect(parseRecurrenceRule(`${header}${line}`)).toBeUndefined();
+    });
+
+    it.each([
+        {
+            scenario: "two DTSTART lines",
+            text: `${header}${header}RRULE:FREQ=DAILY`,
+        },
+        {
+            scenario: "two RRULE lines",
+            text: `${header}RRULE:FREQ=DAILY\nRRULE:FREQ=WEEKLY`,
+        },
+        {
+            scenario: "an unknown line",
+            text: `${header}RRULE:FREQ=DAILY\nX-FOO:1`,
+        },
+        {
+            scenario: "an EXRULE line",
+            text: `${header}RRULE:FREQ=DAILY\nEXRULE:FREQ=DAILY`,
+        },
+        { scenario: "text with no RRULE", text: header },
+        { scenario: "text with no DTSTART", text: "RRULE:FREQ=DAILY" },
+        {
+            scenario: "a DTSTART with two dates",
+            text: "DTSTART:20260101T000000Z,20260102T000000Z\nRRULE:FREQ=DAILY",
+        },
+        {
+            scenario: "a DTSTART with a day that does not exist",
+            text: "DTSTART:20260230T000000Z\nRRULE:FREQ=DAILY",
+        },
+        {
+            scenario: "a DTSTART with an hour of 24",
+            text: "DTSTART:20260101T240000Z\nRRULE:FREQ=DAILY",
+        },
+        {
+            scenario: "a DTSTART with an unknown zone",
+            text: "DTSTART;TZID=Mars/Base:20260101T000000\nRRULE:FREQ=DAILY",
+        },
+        {
+            scenario: "a DTSTART with an unknown parameter",
+            text: "DTSTART;X=1:20260101T000000Z\nRRULE:FREQ=DAILY",
+        },
+        {
+            scenario: "an EXDATE with an unknown zone",
+            text: `${header}RRULE:FREQ=DAILY\nEXDATE;TZID=Mars/Base:20260102T000000`,
+        },
+        {
+            scenario: "an RDATE with a PERIOD value",
+            text: `${header}RRULE:FREQ=DAILY\nRDATE;VALUE=PERIOD:20260102T000000Z/PT1H`,
+        },
+        {
+            scenario: "an RDATE with a repeated parameter",
+            text: `${header}RRULE:FREQ=DAILY\nRDATE;TZID=UTC;TZID=UTC:20260102T000000`,
+        },
+        {
+            scenario: "an RDATE with an empty item",
+            text: `${header}RRULE:FREQ=DAILY\nRDATE:20260102T000000Z,`,
+        },
+        {
+            scenario: "BYYEARDAY with a daily rule",
+            text: `${header}RRULE:FREQ=DAILY;BYYEARDAY=1`,
+        },
+        {
+            scenario: "BYMONTHDAY with a weekly rule",
+            text: `${header}RRULE:FREQ=WEEKLY;BYMONTHDAY=1`,
+        },
+        {
+            scenario: "BYWEEKNO with a monthly rule",
+            text: `${header}RRULE:FREQ=MONTHLY;BYWEEKNO=1`,
+        },
+        {
+            scenario: "BYSETPOS with nothing to pick from",
+            text: `${header}RRULE:FREQ=MONTHLY;BYSETPOS=1`,
+        },
+        {
+            scenario: "a numbered BYDAY with BYWEEKNO",
+            text: `${header}RRULE:FREQ=YEARLY;BYWEEKNO=1;BYDAY=1MO`,
+        },
+    ])("returns undefined for $scenario", ({ text }) => {
+        expect(parseRecurrenceRule(text)).toBeUndefined();
+    });
+
+    it("accepts blank lines, CRLF, spaces around lines, and lower case names", () => {
+        expect(
+            parseRecurrenceRule(
+                `\r\n  dtstart:20260101T000000Z  \r\n\r\nrrule:freq=weekly;byday=mo,fr;wkst=su\r\n`,
+            ),
+        ).toMatchObject({
+            frequency: "weekly",
+            weekStart: 7,
+            byWeekday: [{ weekday: 1 }, { weekday: 5 }],
+        });
+    });
+
+    it("reads an EXDATE and an RDATE with their own zone, wherever the DTSTART line is", () => {
+        const rule = parseRecurrenceRule(
+            [
+                "RDATE;TZID=Europe/London:20261201T090000",
+                "EXDATE;TZID=America/New_York:20261127T090000,20261128T090000Z",
+                "DTSTART:20261126T090000Z",
+                "RRULE:FREQ=DAILY",
+            ].join("\n"),
+        );
+        expect(
+            rule?.additionalDates?.map((date) => date.toISOString()),
+        ).toEqual(["2026-12-01T09:00:00.000Z"]);
+        expect(rule?.excludedDates?.map((date) => date.toISOString())).toEqual([
+            "2026-11-27T14:00:00.000Z",
+            "2026-11-28T09:00:00.000Z",
+        ]);
+    });
+
+    it("reads a stamp with no zone in the zone of the DTSTART, even when the RDATE comes first", () => {
+        const rule = parseRecurrenceRule(
+            [
+                "RDATE:20261201T090000",
+                "EXDATE;VALUE=DATE:20261127",
+                "DTSTART;TZID=America/New_York:20261126T090000",
+                "RRULE:FREQ=DAILY;UNTIL=20261130T090000",
+            ].join("\n"),
+        );
+        expect(rule?.timeZone).toBe("America/New_York");
+        expect(
+            rule?.additionalDates?.map((date) => date.toISOString()),
+        ).toEqual(["2026-12-01T14:00:00.000Z"]);
+        expect(rule?.excludedDates?.map((date) => date.toISOString())).toEqual([
+            "2026-11-27T05:00:00.000Z",
+        ]);
+        expect(rule?.until?.toISOString()).toBe("2026-11-30T14:00:00.000Z");
+    });
+
+    it("lists no RDATE before the DTSTART", () => {
+        const rule = parseRecurrenceRule(
+            "DTSTART:20260201T090000Z\nRRULE:FREQ=DAILY;COUNT=1\nRDATE:20260101T090000Z",
+        );
+        expect(
+            listRecurrenceOccurrences({
+                rule: rule as never,
+                start: new Date("2025-01-01T00:00:00Z"),
+                end: new Date("2027-01-01T00:00:00Z"),
+            })?.map((date) => date.toISOString()),
+        ).toEqual(["2026-02-01T09:00:00.000Z"]);
+    });
+});
+
+describe("parseRecurrenceRule and formatRecurrenceRule round trip", () => {
+    it.each([
+        "DTSTART:20261126T090000Z\nRRULE:FREQ=DAILY",
+        "DTSTART:20261126T090000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=9;WKST=SU;BYDAY=MO,FR;BYHOUR=9,17;BYMINUTE=0,30;BYSECOND=15",
+        "DTSTART;TZID=America/New_York:20261126T090000\nRRULE:FREQ=MONTHLY;UNTIL=20271231T000000Z;BYMONTH=1,6,12;BYDAY=2TU,-1FR;BYSETPOS=1,-1\nRDATE;TZID=America/New_York:20261201T090000,20261202T090000\nEXDATE;TZID=America/New_York:20261127T090000",
+        "DTSTART;TZID=Asia/Kolkata:20261126T090000\nRRULE:FREQ=YEARLY;BYWEEKNO=1,-1;BYYEARDAY=1,-1;BYMONTHDAY=1,-1",
+        "DTSTART:20261126T090000Z\nRRULE:FREQ=SECONDLY;INTERVAL=30;BYMONTH=3",
+        "DTSTART:20261126T090000Z\nRRULE:FREQ=DAILY\nRDATE:20261201T090000Z\nEXDATE:20261127T090000Z",
+    ])("reads %j back to the same rule", (text) => {
+        const rule = parseRecurrenceRule(text);
+        expect(rule).toBeDefined();
+        const written = formatRecurrenceRule(rule as never);
+        expect(written).toBe(text);
+        expect(parseRecurrenceRule(written as string)).toEqual(rule);
+    });
+});
+
+describe("parseRecurrenceRule folded lines and weekday numbers", () => {
+    it("reads a line folded with a space or a tab as one line", () => {
+        expect(
+            parseRecurrenceRule(
+                "DTSTART:20261126T0\r\n 90000Z\r\nRRULE:FREQ=DA\n\tILY;COUNT=2",
+            ),
+        ).toMatchObject({ frequency: "daily", count: 2 });
+    });
+
+    it.each([
+        "FREQ=MONTHLY;BYDAY=6MO",
+        "FREQ=MONTHLY;BYDAY=-6MO",
+        "FREQ=YEARLY;BYMONTH=1;BYDAY=6MO",
+    ])("returns undefined for %s", (line) => {
+        expect(
+            parseRecurrenceRule(`DTSTART:20260101T000000Z\nRRULE:${line}`),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        "FREQ=MONTHLY;BYDAY=5MO",
+        "FREQ=MONTHLY;BYDAY=-5MO",
+        "FREQ=YEARLY;BYMONTH=1;BYDAY=-5MO",
+        "FREQ=YEARLY;BYDAY=53MO",
+        "FREQ=YEARLY;BYDAY=-53MO",
+    ])("reads %s", (line) => {
+        expect(
+            parseRecurrenceRule(`DTSTART:20260101T000000Z\nRRULE:${line}`),
+        ).toBeDefined();
     });
 });

@@ -23,7 +23,10 @@ export type RecurrenceWeekdayType = {
  * A recurrence rule in the shape of RFC 5545, plus extra and excluded dates.
  *
  * `timeZone` absent means the rule is floating and is evaluated in UTC.
- * `count` and `until` cannot both be set.
+ * `count` and `until` cannot both be set. Every function that takes a rule
+ * returns `undefined` when the rule breaks RFC 5545:
+ * a value out of range, an empty list, or a part the frequency cannot take,
+ * such as `byYearDay` on a daily rule or a numbered `byWeekday` on a weekly one.
  */
 export type RecurrenceRuleType = {
     /** The first instant the rule can produce. */
@@ -78,8 +81,14 @@ export type RecurrenceRuleType = {
     bySecond?: readonly number[];
     /** Positions to keep after the other filters. The `BYSETPOS` part. */
     bySetPosition?: readonly number[];
-    /** Extra instants to include, the `RDATE` lines. */
+    /**
+     * Extra instants to include, the `RDATE` lines. `count` does not count
+     * them, and one before `start` is ignored.
+     */
     additionalDates?: readonly Date[];
-    /** Instants to leave out, the `EXDATE` lines. */
+    /**
+     * Instants to leave out, the `EXDATE` lines. They are removed after
+     * `count` has counted the rule's occurrences.
+     */
     excludedDates?: readonly Date[];
 };

@@ -67,14 +67,14 @@ const sizeLimitConfig = [
         name: "recurrence",
         path: "dist/recurrence.js",
         import: "*",
-        limit: "9.15 kB",
+        limit: "12.5 kB",
         brotli: true,
     },
     {
         name: "cron",
         path: "dist/cron.js",
         import: "*",
-        limit: "8.6 kB",
+        limit: "10.1 kB",
         brotli: true,
     },
     {

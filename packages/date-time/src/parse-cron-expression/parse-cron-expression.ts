@@ -1,5 +1,4 @@
 import type { CronScheduleType } from "../types/cron.type.js";
-import { rangeError, typeError } from "../utils/error.util.js";
 import { parseCronText } from "../utils/cron.util.js";
 import type { ParseCronExpressionArgumentsType } from "./parse-cron-expression.type.js";
 
@@ -8,9 +7,11 @@ import type { ParseCronExpressionArgumentsType } from "./parse-cron-expression.t
  *
  * Five fields are minute, hour, day of month, month, and day of week.
  * A sixth leading field is seconds. `?`, lists, ranges, steps, month and
- * weekday names, `L`, `L-n`, `W`, `LW`, `#`, and `nL` are accepted.
- * `@yearly`, `@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight`,
- * and `@hourly` are nicknames. `@reboot` does not parse.
+ * weekday names, `L`, `L-n`, `W`, `LW`, `#`, and `nL` are accepted. Numbers
+ * are plain digits. A step after a single number, as in `5/15`, runs from
+ * that number to the end of the field. `@yearly`, `@annually`, `@monthly`,
+ * `@weekly`, `@daily`, `@midnight`, and `@hourly` are nicknames that work
+ * with every `seconds` mode. `@reboot` does not parse.
  *
  * @returns The schedule, or `undefined` when the text is not a cron expression.
  * @throws {@link TypeError} When `expression` is not a string.
@@ -20,29 +21,11 @@ import type { ParseCronExpressionArgumentsType } from "./parse-cron-expression.t
  */
 export function parseCronExpression({
     expression,
-    seconds = "optional",
+    seconds,
 }: ParseCronExpressionArgumentsType): CronScheduleType | undefined {
-    if (typeof expression !== "string") {
-        throw typeError({
-            functionName: "parseCronExpression",
-            argumentName: "expression",
-            requirement: "a string",
-            value: expression,
-        });
-    }
-
-    if (
-        seconds !== "optional" &&
-        seconds !== "required" &&
-        seconds !== "none"
-    ) {
-        throw rangeError({
-            functionName: "parseCronExpression",
-            argumentName: "seconds",
-            requirement: `"optional", "required", or "none"`,
-            value: seconds,
-        });
-    }
-
-    return parseCronText({ expression, seconds });
+    return parseCronText({
+        expression,
+        seconds,
+        functionName: "parseCronExpression",
+    });
 }

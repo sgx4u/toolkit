@@ -65,3 +65,28 @@ describe("isValidRecurrenceRule", () => {
         ).toBe(false);
     });
 });
+
+describe("isValidRecurrenceRule applies the same checks as parseRecurrenceRule", () => {
+    const header = "DTSTART:20260101T000000Z\n";
+
+    it.each([
+        "RRULE:FREQ=DAILY;COUNT=1e1",
+        "RRULE:FREQ=DAILY;BYHOUR=",
+        "RRULE:FREQ=DAILY;FREQ=DAILY",
+        "RRULE:FREQ=DAILY;BYYEARDAY=1",
+        "RRULE:FREQ=DAILY;COUNT=1;UNTIL=20260102T000000Z",
+        "RRULE:FREQ=DAILY;INTERVAL=0",
+        "RRULE:FREQ=WEEKLY;BYDAY=1MO",
+        "RRULE:FREQ=DAILY;",
+    ])("rejects %s", (line) => {
+        expect(isValidRecurrenceRule(`${header}${line}`)).toBe(false);
+    });
+
+    it.each([
+        "RRULE:FREQ=DAILY;COUNT=10",
+        "RRULE:FREQ=YEARLY;BYYEARDAY=1,-1;BYMONTH=1,12",
+        "RRULE:FREQ=MONTHLY;BYDAY=1MO,-1FR;BYSETPOS=1",
+    ])("accepts %s", (line) => {
+        expect(isValidRecurrenceRule(`${header}${line}`)).toBe(true);
+    });
+});

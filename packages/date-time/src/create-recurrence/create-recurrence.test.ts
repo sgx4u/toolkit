@@ -45,7 +45,7 @@ describe("createRecurrence", () => {
     });
 
     it("describes a rule with a non-empty sentence", () => {
-        expect(recurrence.describeRecurrenceRule(rule).length).toBeGreaterThan(
+        expect(recurrence.describeRecurrenceRule(rule)?.length).toBeGreaterThan(
             0,
         );
     });
@@ -58,7 +58,7 @@ describe("createRecurrence", () => {
                     start: "2026-06-15T00:00:00Z",
                     end: "2026-06-17T00:00:00Z",
                 })
-                .map((occurrence) => occurrence.toISOString()),
+                ?.map((occurrence) => occurrence.toISOString()),
         ).toEqual(["2026-06-15T09:00:00.000Z", "2026-06-16T09:00:00.000Z"]);
     });
 

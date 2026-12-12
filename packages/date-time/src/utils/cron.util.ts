@@ -1,16 +1,35 @@
 import type { CronScheduleType } from "../types/cron.type.js";
 import type { DatePartsType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { adjacentDayStart } from "./arithmetic.util.js";
+import { createDayClock } from "./civil-day.util.js";
+import { dateFromInstant } from "./date-input.util.js";
 import {
-    addDurationToInstant,
-    adjacentDayStart,
-    startOfInstant,
-} from "./arithmetic.util.js";
+    describeNumberRuns,
+    formatOrdinal,
+    joinWithAnd,
+} from "./description.util.js";
+import {
+    longMonthNames,
+    longWeekdayNames,
+    padTwoDigits,
+} from "./english-names.util.js";
+import { rangeError, typeError } from "./error.util.js";
 import {
     daysInGregorianMonth,
+    gregorianDayNumber,
+    ISOWeekdayNumber,
+    readUTCParts,
+    UTCEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
-import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
+import { isIntegerList, rangeOf } from "./integer-list.util.js";
+import {
+    findWallTimeInstants,
+    instantFromWallTime,
+    offsetMillisecondsAt,
+    readDateParts,
+} from "./time-zone.util.js";
 
 const monthNames = [
     "jan",
@@ -27,31 +46,21 @@ const monthNames = [
     "dec",
 ];
 const weekdayNames = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-const weekdayLabels = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-];
 
-const nicknames: Readonly<Record<string, string>> = {
-    "@yearly": "0 0 0 1 1 *",
-    "@annually": "0 0 0 1 1 *",
-    "@monthly": "0 0 0 1 * *",
-    "@weekly": "0 0 0 * * 0",
-    "@daily": "0 0 0 * * *",
-    "@midnight": "0 0 0 * * *",
-    "@hourly": "0 0 * * * *",
-};
+const nicknames: ReadonlyMap<string, string> = new Map([
+    ["@yearly", "0 0 1 1 *"],
+    ["@annually", "0 0 1 1 *"],
+    ["@monthly", "0 0 1 * *"],
+    ["@weekly", "0 0 * * 0"],
+    ["@daily", "0 0 * * *"],
+    ["@midnight", "0 0 * * *"],
+    ["@hourly", "0 * * * *"],
+]);
 
 /** A parsed day field, including cron's last-day and nth-weekday marks. */
 type ParsedDayFieldType = {
     values: readonly number[] | "any";
-    last: boolean;
-    lastOffset?: number;
+    lastOffsets: number[];
     nearestWeekday?: number;
     lastWeekday: boolean;
     nth: { dayOfWeek: number; occurrence: number }[];
@@ -62,22 +71,49 @@ type ParsedDayFieldType = {
  * Parses a cron expression.
  *
  * @param seconds - Whether a seconds field is optional, required, or forbidden.
+ * A nickname such as `@daily` is accepted in every mode.
+ * @param functionName - The public function that is parsing.
  * @returns The schedule, or `undefined` when the text is not a cron expression.
- * @throws {@link TypeError} When `expression` is not a string.
  * @throws {@link RangeError} When `seconds` is not a known mode.
+ * @throws {@link TypeError} When `expression` is not a string.
  */
 export function parseCronText({
     expression,
     seconds = "optional",
+    functionName,
 }: {
-    expression: string;
-    seconds?: "optional" | "required" | "none" | undefined;
+    functionName: string;
+    expression: unknown;
+    seconds?: unknown;
 }): CronScheduleType | undefined {
-    const trimmed = expression.trim().replace(/\s+/g, " ");
-    if (trimmed.toLowerCase() === "@reboot") return undefined;
+    if (
+        seconds !== "optional" &&
+        seconds !== "required" &&
+        seconds !== "none"
+    ) {
+        throw rangeError({
+            functionName,
+            argumentName: "seconds",
+            requirement: `"optional", "required", or "none"`,
+            value: seconds,
+        });
+    }
 
-    const expanded = nicknames[trimmed.toLowerCase()] ?? trimmed;
-    const fieldTexts = splitCronFields({ expanded, seconds });
+    if (typeof expression !== "string") {
+        throw typeError({
+            functionName,
+            argumentName: "expression",
+            requirement: "a string",
+            value: expression,
+        });
+    }
+
+    const trimmed = expression.trim().replace(/\s+/g, " ");
+    const nickname = nicknames.get(trimmed.toLowerCase());
+    const fieldTexts = splitCronFields({
+        expanded: nickname ?? trimmed,
+        seconds: nickname === undefined ? seconds : "optional",
+    });
     if (fieldTexts === undefined) return undefined;
 
     const {
@@ -123,21 +159,16 @@ export function parseCronText({
         return undefined;
     }
 
-    return {
+    return normalizeSchedule({
         expression: trimmed,
-        seconds:
-            secondValues === "any"
-                ? range({ minimum: 0, maximum: 59 })
-                : secondValues,
-        minutes:
-            minutes === "any" ? range({ minimum: 0, maximum: 59 }) : minutes,
-        hours: hours === "any" ? range({ minimum: 0, maximum: 23 }) : hours,
+        seconds: secondValues === "any" ? rangeOf(0, 59) : secondValues,
+        minutes: minutes === "any" ? rangeOf(0, 59) : minutes,
+        hours: hours === "any" ? rangeOf(0, 23) : hours,
         daysOfMonth: dayOfMonth.values,
-        months: months === "any" ? range({ minimum: 1, maximum: 12 }) : months,
+        months: months === "any" ? rangeOf(1, 12) : months,
         daysOfWeek: dayOfWeek.values,
-        lastDayOfMonth: dayOfMonth.last,
-        ...(dayOfMonth.lastOffset !== undefined
-            ? { lastDayOfMonthOffset: dayOfMonth.lastOffset }
+        ...(dayOfMonth.lastOffsets.length > 0
+            ? { lastDayOffsets: dayOfMonth.lastOffsets }
             : {}),
         ...(dayOfMonth.nearestWeekday !== undefined
             ? { nearestWeekdayToDay: dayOfMonth.nearestWeekday }
@@ -149,7 +180,7 @@ export function parseCronText({
         ...(dayOfWeek.lastOfWeekday.length > 0
             ? { lastWeekdayOfWeekInMonth: dayOfWeek.lastOfWeekday }
             : {}),
-    };
+    });
 }
 
 type CronFieldTextsType = {
@@ -162,13 +193,147 @@ type CronFieldTextsType = {
 };
 
 /**
+ * Reads a schedule argument.
+ *
+ * @returns The schedule, or `undefined` when the text does not parse or the
+ * object is not a parsed schedule.
+ * @throws {@link TypeError} When `schedule` is neither a string nor an object.
+ */
+export function readCronSchedule({
+    schedule,
+    functionName,
+}: {
+    schedule: unknown;
+    functionName: string;
+}): CronScheduleType | undefined {
+    if (typeof schedule === "string") {
+        return parseCronText({ expression: schedule, functionName });
+    }
+
+    if (schedule === null || typeof schedule !== "object") {
+        throw typeError({
+            functionName,
+            argumentName: "schedule",
+            requirement: "a cron expression or a parsed schedule",
+            value: schedule,
+        });
+    }
+
+    return isCronSchedule(schedule as Record<string, unknown>)
+        ? normalizeSchedule(schedule as CronScheduleType)
+        : undefined;
+}
+
+/** A copy of a schedule with every list sorted and free of repeats. */
+function normalizeSchedule(schedule: CronScheduleType): CronScheduleType {
+    const sorted = (values: readonly number[]): number[] =>
+        [...new Set(values)].sort((first, second) => first - second);
+    const nth = [
+        ...new Map(
+            (schedule.nthWeekdayOfMonth ?? []).map(
+                ({ dayOfWeek, occurrence }) => [
+                    `${dayOfWeek}#${occurrence}`,
+                    { dayOfWeek, occurrence },
+                ],
+            ),
+        ).values(),
+    ].sort(
+        (first, second) =>
+            first.dayOfWeek - second.dayOfWeek ||
+            first.occurrence - second.occurrence,
+    );
+
+    return {
+        ...schedule,
+        seconds: sorted(schedule.seconds),
+        minutes: sorted(schedule.minutes),
+        hours: sorted(schedule.hours),
+        months: sorted(schedule.months),
+        daysOfMonth:
+            schedule.daysOfMonth === "any"
+                ? "any"
+                : sorted(schedule.daysOfMonth),
+        daysOfWeek:
+            schedule.daysOfWeek === "any" ? "any" : sorted(schedule.daysOfWeek),
+        ...(schedule.lastDayOffsets === undefined
+            ? {}
+            : { lastDayOffsets: sorted(schedule.lastDayOffsets) }),
+        ...(schedule.lastWeekdayOfWeekInMonth === undefined
+            ? {}
+            : {
+                  lastWeekdayOfWeekInMonth: sorted(
+                      schedule.lastWeekdayOfWeekInMonth,
+                  ),
+              }),
+        ...(schedule.nthWeekdayOfMonth === undefined
+            ? {}
+            : { nthWeekdayOfMonth: nth }),
+    };
+}
+
+/** The list fields of a schedule: name, smallest value, largest value, and the text or absence that also counts. */
+const scheduleLists: readonly (readonly [string, number, number, unknown])[] = [
+    ["seconds", 0, 59, null],
+    ["minutes", 0, 59, null],
+    ["hours", 0, 23, null],
+    ["months", 1, 12, null],
+    ["daysOfMonth", 1, 31, "any"],
+    ["daysOfWeek", 0, 6, "any"],
+    ["lastDayOffsets", 0, 30, undefined],
+    ["lastWeekdayOfWeekInMonth", 0, 6, undefined],
+];
+
+/** Whether an object has the fields of a parsed schedule. */
+function isCronSchedule(value: Record<string, unknown>): boolean {
+    const nth = value.nthWeekdayOfMonth as
+        | readonly ({ dayOfWeek?: unknown; occurrence?: unknown } | null)[]
+        | undefined;
+
+    return (
+        scheduleLists.every(
+            ([key, minimum, maximum, other]) =>
+                value[key] === other ||
+                isIntegerList({ value: value[key], minimum, maximum }),
+        ) &&
+        typeof value.lastWeekdayOfMonth === "boolean" &&
+        (value.nearestWeekdayToDay === undefined ||
+            isIntegerList({
+                value: [value.nearestWeekdayToDay],
+                minimum: 1,
+                maximum: 31,
+            })) &&
+        (nth === undefined ||
+            (Array.isArray(nth) &&
+                isIntegerList({
+                    value: nth.map((item) => item?.dayOfWeek),
+                    minimum: 0,
+                    maximum: 6,
+                }) &&
+                isIntegerList({
+                    value: nth.map((item) => item?.occurrence),
+                    minimum: 1,
+                    maximum: 5,
+                })))
+    );
+}
+
+/**
+ * How far the searches look, in milliseconds: 400 Gregorian years. The dates
+ * and weekdays of the calendar repeat after that, so a schedule that can
+ * match at all does within it. The longest gaps are a 29 February that skips
+ * a century year (eight years) and a numbered weekday of February (28 years,
+ * or 40 across a century year).
+ */
+const searchHorizon = 146_097 * MILLISECONDS_PER_DAY;
+
+/**
  * The next instants at which a schedule fires.
  *
  * A skipped wall time does not run. A repeated wall time runs once, at the
  * earlier instant.
  *
  * @param start - A matching run at this instant is included.
- * @param end - An exclusive bound. The search also stops after 366 days.
+ * @param end - An exclusive bound. The search also stops after 400 years.
  * @returns The runs, oldest first.
  */
 export function upcomingCronRuns({
@@ -188,12 +353,11 @@ export function upcomingCronRuns({
 }): Date[] {
     const runs: Date[] = [];
     if (
-        start % 1_000 === 0 &&
-        cronMatches({ schedule, epochMilliseconds: start, timeZone }) &&
-        !isLaterRepeatedInstant({
-            functionName: functionName,
+        cronMatches({
+            schedule,
             epochMilliseconds: start,
             timeZone,
+            functionName,
         }) &&
         (end === undefined || start < end)
     ) {
@@ -201,7 +365,7 @@ export function upcomingCronRuns({
     }
 
     let cursor = start;
-    const limit = start + 366 * MILLISECONDS_PER_DAY;
+    const limit = start + searchHorizon;
     let steps = 0;
     while (runs.length < count && steps < 400_000) {
         const next = nextCandidate({
@@ -209,16 +373,19 @@ export function upcomingCronRuns({
             after: cursor,
             schedule,
             timeZone,
+            lastDay: Math.floor(limit / MILLISECONDS_PER_DAY) + 1,
         });
+        const run = next === undefined ? undefined : dateFromInstant(next);
         if (
             next === undefined ||
+            run === undefined ||
             next > limit ||
             (end !== undefined && next >= end)
         ) {
             break;
         }
 
-        runs.push(new Date(next));
+        runs.push(run);
         cursor = next;
         steps += 1;
     }
@@ -229,12 +396,16 @@ export function upcomingCronRuns({
 /**
  * Earlier instants at which a schedule fired.
  *
+ * The search goes back 400 years from `before`.
+ *
  * @param before - The exclusive end. A run at this instant is not returned.
+ * @param after - The exclusive start. A run at this instant is not returned.
  * @returns The runs, newest first.
  */
 export function earlierCronRuns({
     schedule,
     before,
+    after,
     count,
     timeZone,
     functionName,
@@ -242,47 +413,158 @@ export function earlierCronRuns({
     functionName: string;
     schedule: CronScheduleType;
     before: number;
+    after: number | undefined;
     count: number;
     timeZone: string;
 }): Date[] {
     const runs: Date[] = [];
-    let dayStart = startOfInstant({
-        functionName: functionName,
+    const lowest = Math.max(
+        -8_640_000_000_000_000,
+        before - searchHorizon,
+        after === undefined ? Number.NEGATIVE_INFINITY : after + 1,
+    );
+    const lastParts = readDateParts({
         epochMilliseconds: before - 1,
-        unit: "day",
         timeZone,
-        weekStartsOn: 1,
     });
-    for (let day = 0; day < 400 && runs.length < count; day += 1) {
-        const matches = instantsOnDay({
+    const lastIsRepeated = isLaterRepeatedInstant({
+        functionName,
+        epochMilliseconds: before - 1,
+        timeZone,
+    });
+    const firstDay = Math.floor(lowest / MILLISECONDS_PER_DAY) - 1;
+    let day = gregorianDayNumber(lastParts);
+    while (runs.length < count && day >= firstDay) {
+        const matching = previousMatchingDay({
+            schedule,
+            dayNumber: day,
+            firstDay,
+        });
+        if (matching === undefined) break;
+
+        const dayStart = createDayClock({ timeZone }).startOf({
+            day: matching,
+        });
+        // A day that a zone skips whole, as Samoa skipped 30 December 2011,
+        // starts where the next day does and has no runs of its own.
+        if (
+            gregorianDayNumber(
+                readDateParts({ epochMilliseconds: dayStart, timeZone }),
+            ) !== matching
+        ) {
+            day = matching - 1;
+            continue;
+        }
+
+        // This day and every earlier one end before `lowest`.
+        if (
+            createDayClock({ timeZone }).startOf({ day: matching + 1 }) <=
+            lowest
+        ) {
+            break;
+        }
+
+        for (const instant of latestInstantsOnDay({
             functionName: functionName,
             dayStart,
             schedule,
             timeZone,
-        })
-            .filter((instant) => instant < before)
-            .reverse();
-        for (const instant of matches) {
-            runs.push(new Date(instant));
-            if (runs.length === count) {
-                break;
-            }
+            before,
+            lowest,
+            needed: count - runs.length,
+            lastParts,
+            lastIsRepeated,
+        })) {
+            const run = dateFromInstant(instant);
+            if (run !== undefined) runs.push(run);
         }
-        dayStart = addDurationToInstant({
-            functionName: functionName,
-            epochMilliseconds: dayStart,
-            duration: { days: -1 },
-            timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
-        });
+
+        day = matching - 1;
     }
 
     return runs;
 }
 
 /**
+ * The calendar date of a day number, with its weekday.
+ */
+function civilDay(dayNumber: number): {
+    year: number;
+    month: number;
+    day: number;
+    weekday: number;
+} {
+    const date = readUTCParts(dayNumber * MILLISECONDS_PER_DAY);
+
+    return { ...date, weekday: ISOWeekdayNumber(date) };
+}
+
+/**
+ * @returns The first day from `dayNumber` through `lastDay` that the schedule
+ * keeps, or `undefined`. It reads no zone, and skips a month the schedule
+ * leaves out whole, so a schedule that never matches is ruled out cheaply.
+ */
+function nextMatchingDay({
+    schedule,
+    dayNumber,
+    lastDay,
+}: {
+    schedule: CronScheduleType;
+    dayNumber: number;
+    lastDay: number;
+}): number | undefined {
+    for (let day = dayNumber; day <= lastDay;) {
+        const parts = civilDay(day);
+        if (!schedule.months.includes(parts.month)) {
+            day = gregorianDayNumber({
+                year: parts.year + Math.floor(parts.month / 12),
+                month: (parts.month % 12) + 1,
+                day: 1,
+            });
+        } else if (dayMatches({ schedule, parts })) {
+            return day;
+        } else {
+            day += 1;
+        }
+    }
+
+    return undefined;
+}
+
+/** @returns The last day from `dayNumber` back to `firstDay` that the schedule keeps, or `undefined`. */
+function previousMatchingDay({
+    schedule,
+    dayNumber,
+    firstDay,
+}: {
+    schedule: CronScheduleType;
+    dayNumber: number;
+    firstDay: number;
+}): number | undefined {
+    for (let day = dayNumber; day >= firstDay;) {
+        const parts = civilDay(day);
+        if (!schedule.months.includes(parts.month)) {
+            day =
+                gregorianDayNumber({
+                    year: parts.year,
+                    month: parts.month,
+                    day: 1,
+                }) - 1;
+        } else if (dayMatches({ schedule, parts })) {
+            return day;
+        } else {
+            day -= 1;
+        }
+    }
+
+    return undefined;
+}
+
+/**
  * English text for a schedule.
+ *
+ * Every field is written, so two schedules that fire at different times
+ * read differently.
  *
  * @param hourCycle - `"h12"` writes AM/PM. `"h23"` writes 00–23.
  * @returns A sentence such as `At 09:00 AM, Monday through Friday`.
@@ -294,18 +576,18 @@ export function describeCronSchedule({
     schedule: CronScheduleType;
     hourCycle: "h12" | "h23";
 }): string {
-    const minute =
-        schedule.minutes.length === 1 ? schedule.minutes[0] : undefined;
-    const hour = schedule.hours.length === 1 ? schedule.hours[0] : undefined;
-    let clock = "every minute";
-    if (hour !== undefined && minute !== undefined) {
-        clock = formatClock({ hour, minute, hourCycle });
-    } else if (minute !== undefined && schedule.hours.length === 24) {
-        clock = `minute ${String(minute).padStart(2, "0")} of every hour`;
-    }
-
-    const days = describeDays(schedule);
-    return days === "" ? `At ${clock}` : `At ${clock}, ${days}`;
+    return [
+        describeTime({ schedule, hourCycle }),
+        describeDays(schedule),
+        schedule.months.length === 12
+            ? ""
+            : `in ${describeNumberRuns({
+                  values: schedule.months,
+                  label: (month) => longMonthNames[month - 1] as string,
+              })}`,
+    ]
+        .filter((clause) => clause !== "")
+        .join(", ");
 }
 
 /**
@@ -359,7 +641,7 @@ function parseDayField({
     if (text === "*" || text === "?") {
         return {
             values: "any",
-            last: false,
+            lastOffsets: [],
             lastWeekday: false,
             nth: [],
             lastOfWeekday: [],
@@ -368,8 +650,7 @@ function parseDayField({
 
     const pieces = text.split(",");
     const values = new Set<number>();
-    let last = false;
-    let lastOffset: number | undefined;
+    const lastOffsets = new Set<number>();
     let nearestWeekday: number | undefined;
     let lastWeekday = false;
     const nth: { dayOfWeek: number; occurrence: number }[] = [];
@@ -378,7 +659,7 @@ function parseDayField({
     for (const piece of pieces) {
         const lower = piece.toLowerCase();
         if (kind === "month" && lower === "l") {
-            last = true;
+            lastOffsets.add(0);
             continue;
         }
 
@@ -389,8 +670,9 @@ function parseDayField({
 
         const offset = kind === "month" ? /^l-(\d+)$/i.exec(piece) : null;
         if (offset?.[1] !== undefined) {
-            last = true;
-            lastOffset = Number(offset[1]);
+            if (Number(offset[1]) > 30) return undefined;
+
+            lastOffsets.add(Number(offset[1]));
             continue;
         }
 
@@ -448,8 +730,7 @@ function parseDayField({
         values: sawNumber
             ? [...values].sort((first, second) => first - second)
             : "any",
-        last,
-        ...(lastOffset !== undefined ? { lastOffset } : {}),
+        lastOffsets: [...lastOffsets].sort((first, second) => first - second),
         ...(nearestWeekday !== undefined ? { nearestWeekday } : {}),
         lastWeekday,
         nth,
@@ -488,54 +769,36 @@ function parseNumberField({
     return [...values].sort((first, second) => first - second);
 }
 
-function range({
-    minimum,
-    maximum,
-}: {
-    minimum: number;
-    maximum: number;
-}): number[] {
-    const values: number[] = [];
-    for (let value = minimum; value <= maximum; value += 1) {
-        values.push(value);
-    }
-
-    return values;
-}
-
 /**
  * Whether a schedule fires at an instant.
  *
- * When both the day of the month and the day of the week are restricted,
- * either field matching is enough.
+ * The instant must be a whole second. When both the day of the month and
+ * the day of the week are restricted, either field matching is enough. The
+ * later pass through a repeated wall time does not fire.
  */
 export function cronMatches({
     schedule,
     epochMilliseconds,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     schedule: CronScheduleType;
     epochMilliseconds: number;
     timeZone: string;
 }): boolean {
+    if (epochMilliseconds % 1_000 !== 0) return false;
+
     const parts = readDateParts({ epochMilliseconds, timeZone });
-    if (!schedule.months.includes(parts.month)) return false;
-    if (!schedule.hours.includes(parts.hour)) return false;
-    if (!schedule.minutes.includes(parts.minute)) return false;
-    if (!schedule.seconds.includes(parts.second)) return false;
 
-    const dayOfMonthRestricted = isDayOfMonthRestricted(schedule);
-    const dayOfWeekRestricted = isDayOfWeekRestricted(schedule);
-    const dayOfMonthMatches = dayOfMonthMatchesSchedule({ schedule, parts });
-    const dayOfWeekMatches = dayOfWeekMatchesSchedule({ schedule, parts });
-    if (dayOfMonthRestricted && dayOfWeekRestricted) {
-        return dayOfMonthMatches || dayOfWeekMatches;
-    }
-
-    if (dayOfMonthRestricted) return dayOfMonthMatches;
-    if (dayOfWeekRestricted) return dayOfWeekMatches;
-
-    return true;
+    return (
+        schedule.months.includes(parts.month) &&
+        schedule.hours.includes(parts.hour) &&
+        schedule.minutes.includes(parts.minute) &&
+        schedule.seconds.includes(parts.second) &&
+        dayMatches({ schedule, parts }) &&
+        !isLaterRepeatedInstant({ functionName, epochMilliseconds, timeZone })
+    );
 }
 
 /**
@@ -546,33 +809,38 @@ function nextCandidate({
     after,
     schedule,
     timeZone,
+    lastDay,
     functionName,
 }: {
     functionName: string;
     after: number;
     schedule: CronScheduleType;
     timeZone: string;
+    lastDay: number;
 }): number | undefined {
     let cursor = alignForward({ after, schedule, timeZone });
-    for (let step = 0; step < 2_000; step += 1) {
-        const parts = readDateParts({ epochMilliseconds: cursor, timeZone });
-        if (!schedule.months.includes(parts.month)) {
-            cursor = firstOfNextListedMonth({
-                functionName: functionName,
-                year: parts.year,
-                month: parts.month,
-                schedule,
-                timeZone,
-            });
-            continue;
+    // Every step moves the cursor on, and the search ends at the last day.
+    for (;;) {
+        if (
+            dateFromInstant(cursor) === undefined ||
+            cursor > (lastDay + 1) * MILLISECONDS_PER_DAY
+        ) {
+            return undefined;
         }
 
-        if (!dayMatches({ schedule, parts })) {
-            cursor = nextDayStart({
-                functionName: functionName,
-                epochMilliseconds: cursor,
-                timeZone,
+        const parts = readDateParts({ epochMilliseconds: cursor, timeZone });
+        if (
+            !schedule.months.includes(parts.month) ||
+            !dayMatches({ schedule, parts })
+        ) {
+            const nextDay = nextMatchingDay({
+                schedule,
+                dayNumber: gregorianDayNumber(parts) + 1,
+                lastDay,
             });
+            if (nextDay === undefined) return undefined;
+
+            cursor = createDayClock({ timeZone }).startOf({ day: nextDay });
             continue;
         }
 
@@ -599,29 +867,72 @@ function nextCandidate({
         }
 
         if (!schedule.seconds.includes(parts.second)) {
-            cursor += 1_000;
+            const nextSecond = schedule.seconds.find(
+                (value) => value > parts.second,
+            );
+            cursor +=
+                nextSecond === undefined
+                    ? 60_000 - parts.second * 1_000
+                    : (nextSecond - parts.second) * 1_000;
             continue;
         }
 
-        if (
-            isLaterRepeatedInstant({
-                functionName: functionName,
+        const repeat = laterRepeatedShift({
+            functionName,
+            epochMilliseconds: cursor,
+            timeZone,
+        });
+        if (repeat > 0) {
+            // The instants of a repeated stretch are skipped, so go to its end.
+            cursor = endOfRepeatedStretch({
+                functionName,
                 epochMilliseconds: cursor,
+                shift: repeat,
                 timeZone,
-            })
-        ) {
-            // Every instant of a repeated hour is skipped, so move a minute at a time.
-            cursor = (Math.floor(cursor / 60_000) + 1) * 60_000;
+            });
             continue;
         }
 
         return cursor;
     }
-
-    return undefined;
 }
 
-function isLaterRepeatedInstant({
+/**
+ * @returns The first instant after the later pass of a repeated stretch that
+ * holds `epochMilliseconds`. The stretch is `shift` long.
+ */
+function endOfRepeatedStretch({
+    epochMilliseconds,
+    shift,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    epochMilliseconds: number;
+    shift: number;
+    timeZone: string;
+}): number {
+    let low = epochMilliseconds;
+    let high = epochMilliseconds + shift;
+    while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (
+            laterRepeatedShift({
+                functionName,
+                epochMilliseconds: middle,
+                timeZone,
+            }) > 0
+        ) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+
+    return high;
+}
+
+function laterRepeatedShift({
     epochMilliseconds,
     timeZone,
     functionName,
@@ -629,7 +940,7 @@ function isLaterRepeatedInstant({
     functionName: string;
     epochMilliseconds: number;
     timeZone: string;
-}): boolean {
+}): number {
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const earlier = instantFromWallTime({
         functionName: functionName,
@@ -637,21 +948,52 @@ function isLaterRepeatedInstant({
         timeZone,
         disambiguation: "earlier",
     });
+    const shift = epochMilliseconds - earlier;
 
-    return Math.abs(earlier - epochMilliseconds) > 1_000;
+    return shift > 1_000 ? shift : 0;
 }
 
-/** @returns Matching instants on that day, oldest first. */
-function instantsOnDay({
+/** Whether an instant is in the later pass of a wall time that a zone repeats. */
+function isLaterRepeatedInstant(options: {
+    functionName: string;
+    epochMilliseconds: number;
+    timeZone: string;
+}): boolean {
+    return laterRepeatedShift(options) > 0;
+}
+
+/**
+ * The matching instants on one day, newest first.
+ *
+ * @param before - Instants at or after this are left out.
+ * @param lowest - Instants before this are left out.
+ * @param needed - Stops once this many are found.
+ * @param lastParts - The wall clock just before `before`. Later wall times on
+ * its day are not tried.
+ * @param lastIsRepeated - Whether that wall time is the later pass of a
+ * repeated one. Then only whole hours are skipped, because the earlier pass
+ * of the same hour has later wall times that are still before `before`.
+ */
+function latestInstantsOnDay({
     dayStart,
     schedule,
     timeZone,
+    before,
+    lowest,
+    needed,
+    lastParts,
+    lastIsRepeated,
     functionName,
 }: {
     functionName: string;
     dayStart: number;
     schedule: CronScheduleType;
     timeZone: string;
+    before: number;
+    lowest: number;
+    needed: number;
+    lastParts: DatePartsType;
+    lastIsRepeated: boolean;
 }): number[] {
     const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
     if (
@@ -662,16 +1004,35 @@ function instantsOnDay({
     }
 
     const instants: number[] = [];
+    const isLastDay =
+        parts.year === lastParts.year &&
+        parts.month === lastParts.month &&
+        parts.day === lastParts.day;
+    for (const hour of [...schedule.hours].reverse()) {
+        // In the later pass, a later hour on the clock can already be over.
+        if (isLastDay && !lastIsRepeated && hour > lastParts.hour) continue;
 
-    for (const hour of schedule.hours) {
-        for (const minute of schedule.minutes) {
-            for (const second of schedule.seconds) {
+        const inLastHour =
+            isLastDay && !lastIsRepeated && hour === lastParts.hour;
+        for (const minute of [...schedule.minutes].reverse()) {
+            if (inLastHour && minute > lastParts.minute) continue;
+
+            const inLastMinute = inLastHour && minute === lastParts.minute;
+            for (const second of [...schedule.seconds].reverse()) {
+                if (instants.length >= needed) return instants;
+                if (inLastMinute && second > lastParts.second) continue;
+
                 const instant = readScheduledInstant({
                     functionName: functionName,
                     parts: { ...parts, hour, minute, second },
                     timeZone,
                 });
-                if (instant !== undefined) instants.push(instant);
+                // The times only get earlier, so nothing below `lowest` is left.
+                if (instant !== undefined && instant < lowest) return instants;
+
+                if (instant !== undefined && instant < before) {
+                    instants.push(instant);
+                }
             }
         }
     }
@@ -679,47 +1040,164 @@ function instantsOnDay({
     return instants;
 }
 
-/** @param hour - The hour from 0 through 23. */
+/** @returns Text such as `At 09:00 AM` or `At minute 05 of every hour`. */
+function describeTime({
+    schedule,
+    hourCycle,
+}: {
+    schedule: CronScheduleType;
+    hourCycle: "h12" | "h23";
+}): string {
+    const { seconds, minutes, hours } = schedule;
+    const second = seconds.length === 1 ? seconds[0] : undefined;
+    const minute = minutes.length === 1 ? minutes[0] : undefined;
+    const hour = hours.length === 1 ? hours[0] : undefined;
+    if (hour !== undefined && minute !== undefined && second !== undefined) {
+        return `At ${formatClock({ hour, minute, second, hourCycle })}`;
+    }
+
+    const minutePhrase = describeUnit({
+        values: minutes,
+        size: 60,
+        unit: "minute",
+    });
+    const secondPhrase =
+        second === 0
+            ? undefined
+            : describeUnit({ values: seconds, size: 60, unit: "second" });
+    let text =
+        secondPhrase === undefined
+            ? minutePhrase
+            : secondPhrase.startsWith("every") && minutes.length === 60
+              ? secondPhrase
+              : `${secondPhrase} of ${minutePhrase}`;
+    if (hours.length < 24) {
+        const hourPhrase = describeUnit({
+            values: hours,
+            size: 24,
+            unit: "hour",
+        });
+        text += `${hourPhrase.startsWith("every") ? " of" : " past"} ${hourPhrase}`;
+    } else if (minutes.length < 60 && !minutePhrase.startsWith("every")) {
+        text += " of every hour";
+    }
+
+    return text.startsWith("every") ? `E${text.slice(1)}` : `At ${text}`;
+}
+
+/**
+ * @returns `every minute`, `every 15 minutes` for values spaced evenly from
+ * zero, `minute 05`, or `minutes 00, 10 and 15`.
+ */
+function describeUnit({
+    values,
+    size,
+    unit,
+}: {
+    values: readonly number[];
+    size: number;
+    unit: string;
+}): string {
+    if (values.length === size) return `every ${unit}`;
+
+    const step = values[1] ?? 0;
+    if (
+        values.length > 1 &&
+        size % step === 0 &&
+        values.length === size / step &&
+        values.every((value, index) => value === index * step)
+    ) {
+        return `every ${step} ${unit}s`;
+    }
+
+    return `${unit}${values.length > 1 ? "s" : ""} ${describeNumberRuns({
+        values,
+        label: padTwoDigits,
+    })}`;
+}
+
+/**
+ * @param hour - The hour from 0 through 23.
+ * @param second - Written only when it is not zero.
+ */
 function formatClock({
     hour,
     minute,
+    second,
     hourCycle,
 }: {
     hour: number;
     minute: number;
+    second: number;
     hourCycle: "h12" | "h23";
 }): string {
-    const paddedMinute = String(minute).padStart(2, "0");
-    if (hourCycle === "h23") {
-        return `${String(hour).padStart(2, "0")}:${paddedMinute}`;
-    }
+    const hour12 = hourCycle === "h12";
+    const shownHour = hour12 ? hour % 12 || 12 : hour;
+    const time = [shownHour, minute, ...(second === 0 ? [] : [second])]
+        .map(padTwoDigits)
+        .join(":");
 
-    const period = hour < 12 ? "AM" : "PM";
-    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-
-    return `${String(hour12).padStart(2, "0")}:${paddedMinute} ${period}`;
+    return hour12 ? `${time} ${hour < 12 ? "AM" : "PM"}` : time;
 }
 
 /**
  * @returns The day clause, or an empty string when the schedule is every day.
+ * A schedule that restricts both the day of the month and the day of the week
+ * fires when either matches, which the text writes as `or`.
  */
 function describeDays(schedule: CronScheduleType): string {
+    const weekdayLabel = (day: number): string =>
+        longWeekdayNames[(day + 6) % 7] as string;
+    const monthItems = [
+        ...(schedule.daysOfMonth === "any"
+            ? []
+            : [
+                  `the ${describeNumberRuns({ values: schedule.daysOfMonth, label: formatOrdinal })}`,
+              ]),
+        ...(schedule.lastDayOffsets ?? []).map(
+            (offset) => `the ${formatOrdinal(-1 - offset)} day of the month`,
+        ),
+        ...(schedule.lastWeekdayOfMonth
+            ? ["the last weekday of the month"]
+            : []),
+        ...(schedule.nearestWeekdayToDay === undefined
+            ? []
+            : [
+                  `the weekday nearest day ${schedule.nearestWeekdayToDay} of the month`,
+              ]),
+    ];
+    const weekItems = [
+        ...(schedule.daysOfWeek === "any"
+            ? []
+            : [
+                  describeNumberRuns({
+                      values: schedule.daysOfWeek,
+                      label: weekdayLabel,
+                  }),
+              ]),
+        ...[
+            ...(schedule.nthWeekdayOfMonth ?? []),
+            ...(schedule.lastWeekdayOfWeekInMonth ?? []).map((dayOfWeek) => ({
+                dayOfWeek,
+                occurrence: -1,
+            })),
+        ].map(
+            (item) =>
+                `the ${formatOrdinal(item.occurrence)} ${weekdayLabel(item.dayOfWeek)} of the month`,
+        ),
+    ];
     if (
-        schedule.daysOfWeek !== "any" &&
-        schedule.daysOfWeek.length > 0 &&
-        schedule.daysOfMonth === "any"
+        monthItems.length === 0 &&
+        weekItems.length === 1 &&
+        schedule.daysOfWeek !== "any"
     ) {
-        const labels = schedule.daysOfWeek.map(
-            (day) => weekdayLabels[day] as string,
-        );
-        if (isContiguous(schedule.daysOfWeek) && labels.length > 1) {
-            return `${labels[0]} through ${labels[labels.length - 1]}`;
-        }
-
-        return labels.join(" and ");
+        return weekItems[0] as string;
     }
 
-    return "";
+    return [monthItems, weekItems]
+        .filter((items) => items.length > 0)
+        .map((items) => joinWithAnd(items.map((item) => `on ${item}`)))
+        .join(" or ");
 }
 
 /** @returns The expanded values, or `undefined`. */
@@ -734,11 +1212,12 @@ function parsePiece({
     maximum: number;
     names?: readonly string[] | undefined;
 }): number[] | undefined {
-    const [span = "", stepText] = piece.split("/");
-    if (span.length === 0 || piece.split("/").length > 2) return undefined;
+    const [span = "", stepText, ...extra] = piece.split("/");
+    if (span.length === 0 || extra.length > 0) return undefined;
+    if (stepText !== undefined && !/^\d+$/.test(stepText)) return undefined;
 
     const step = stepText === undefined ? 1 : Number(stepText);
-    if (!Number.isInteger(step) || step < 1) return undefined;
+    if (step < 1) return undefined;
 
     let start = minimum;
     let end = maximum;
@@ -760,7 +1239,9 @@ function parsePiece({
                       maximum,
                       names,
                   })
-                : parsedStart;
+                : stepText === undefined
+                  ? parsedStart
+                  : maximum;
         if (
             parsedStart === undefined ||
             parsedEnd === undefined ||
@@ -809,56 +1290,6 @@ function alignForward({
     return minuteStart + 60_000;
 }
 
-function firstOfNextListedMonth({
-    year,
-    month,
-    schedule,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    year: number;
-    month: number;
-    schedule: CronScheduleType;
-    timeZone: string;
-}): number {
-    for (let offset = 1; offset <= 12; offset += 1) {
-        const nextMonth = ((month - 1 + offset) % 12) + 1;
-        const nextYear = year + Math.floor((month - 1 + offset) / 12);
-        if (schedule.months.includes(nextMonth)) {
-            return instantFromWallTime({
-                functionName: functionName,
-                parts: {
-                    year: nextYear,
-                    month: nextMonth,
-                    day: 1,
-                    hour: 0,
-                    minute: 0,
-                    second: 0,
-                    millisecond: 0,
-                },
-                timeZone,
-                disambiguation: "compatible",
-            });
-        }
-    }
-
-    return instantFromWallTime({
-        functionName: functionName,
-        parts: {
-            year: year + 1,
-            month: 1,
-            day: 1,
-            hour: 0,
-            minute: 0,
-            second: 0,
-            millisecond: 0,
-        },
-        timeZone,
-        disambiguation: "compatible",
-    });
-}
-
 function dayMatches({
     schedule,
     parts,
@@ -868,22 +1299,13 @@ function dayMatches({
 }): boolean {
     const dayOfMonthRestricted = isDayOfMonthRestricted(schedule);
     const dayOfWeekRestricted = isDayOfWeekRestricted(schedule);
-    if (dayOfMonthRestricted && dayOfWeekRestricted) {
-        return (
-            dayOfMonthMatchesSchedule({ schedule, parts }) ||
-            dayOfWeekMatchesSchedule({ schedule, parts })
-        );
-    }
 
-    if (dayOfMonthRestricted) {
-        return dayOfMonthMatchesSchedule({ schedule, parts });
-    }
-
-    if (dayOfWeekRestricted) {
-        return dayOfWeekMatchesSchedule({ schedule, parts });
-    }
-
-    return true;
+    return (
+        (!dayOfMonthRestricted && !dayOfWeekRestricted) ||
+        (dayOfMonthRestricted &&
+            dayOfMonthMatchesSchedule({ schedule, parts })) ||
+        (dayOfWeekRestricted && dayOfWeekMatchesSchedule({ schedule, parts }))
+    );
 }
 
 function dayOfWeekMatchesSchedule({
@@ -942,9 +1364,10 @@ function dayOfMonthMatchesSchedule({
         year: parts.year,
         month: parts.month,
     });
-    if (schedule.lastDayOfMonth) {
-        const offset = schedule.lastDayOfMonthOffset ?? 0;
-        if (parts.day === length - offset) return true;
+    if (
+        schedule.lastDayOffsets?.some((offset) => parts.day === length - offset)
+    ) {
+        return true;
     }
 
     if (
@@ -968,7 +1391,10 @@ function dayOfMonthMatchesSchedule({
     return false;
 }
 
-/** @param day - The day `n` in `nW`. */
+/**
+ * @param day - The day `n` in `nW`.
+ * @returns The nearest weekday, or `undefined` when the month has no day `n`.
+ */
 function nearestWeekday({
     year,
     month,
@@ -977,14 +1403,15 @@ function nearestWeekday({
     year: number;
     month: number;
     day: number;
-}): number {
+}): number | undefined {
     const length = daysInGregorianMonth({ year, month });
-    const bounded = Math.min(day, length);
-    const weekday = weekdayOf({ year, month, day: bounded });
-    if (weekday === 6) return bounded === 1 ? 3 : bounded - 1;
-    if (weekday === 7) return bounded === length ? bounded - 2 : bounded + 1;
+    if (day > length) return undefined;
 
-    return bounded;
+    const weekday = weekdayOf({ year, month, day });
+    if (weekday === 6) return day === 1 ? 3 : day - 1;
+    if (weekday === 7) return day === length ? day - 2 : day + 1;
+
+    return day;
 }
 
 function lastWeekday({ year, month }: { year: number; month: number }): number {
@@ -1026,7 +1453,7 @@ function isDayOfWeekRestricted(schedule: CronScheduleType): boolean {
 function isDayOfMonthRestricted(schedule: CronScheduleType): boolean {
     return (
         schedule.daysOfMonth !== "any" ||
-        schedule.lastDayOfMonth ||
+        (schedule.lastDayOffsets?.length ?? 0) > 0 ||
         schedule.nearestWeekdayToDay !== undefined ||
         schedule.lastWeekdayOfMonth
     );
@@ -1062,7 +1489,6 @@ function nextListedMinute({
     }
 
     return wallInstantNotBefore({
-        functionName: functionName,
         parts: { ...parts, minute: nextMinute, second: 0, millisecond: 0 },
         timeZone,
         epochMilliseconds,
@@ -1094,7 +1520,6 @@ function nextListedHour({
     }
 
     return wallInstantNotBefore({
-        functionName: functionName,
         parts: {
             ...parts,
             hour: nextHour,
@@ -1133,7 +1558,8 @@ function nextDayStart({
  *
  * A repeated wall time resolves to its earlier instant.
  *
- * @returns `undefined` when a zone transition skips or shifts the wall time.
+ * @returns `undefined` when a zone transition skips or shifts the wall time,
+ * and negative infinity for an instant below the range of `Date`.
  */
 function readScheduledInstant({
     parts,
@@ -1150,6 +1576,11 @@ function readScheduledInstant({
         timeZone,
         disambiguation: "earlier",
     });
+    if (dateFromInstant(instant) === undefined) {
+        // Below the range, so a search that goes back has nothing earlier.
+        return instant < 0 ? Number.NEGATIVE_INFINITY : undefined;
+    }
+
     const resolved = readDateParts({
         epochMilliseconds: instant,
         timeZone,
@@ -1161,14 +1592,6 @@ function readScheduledInstant({
         resolved.day === parts.day;
 
     return readsBackUnchanged ? instant : undefined;
-}
-
-function isContiguous(values: readonly number[]): boolean {
-    for (let index = 1; index < values.length; index += 1) {
-        if (values[index] !== (values[index - 1] as number) + 1) return false;
-    }
-
-    return true;
 }
 
 /**
@@ -1187,11 +1610,11 @@ function namedNumber({
     names?: readonly string[] | undefined;
 }): number | undefined {
     const nameIndex = names?.indexOf(text.toLowerCase()) ?? -1;
+    if (nameIndex < 0 && !/^\d+$/.test(text)) return undefined;
+
     const value =
         nameIndex >= 0 ? nameIndex + (minimum === 0 ? 0 : 1) : Number(text);
-    if (!Number.isInteger(value) || value < minimum || value > maximum) {
-        return undefined;
-    }
+    if (value < minimum || value > maximum) return undefined;
 
     return value;
 }
@@ -1207,25 +1630,44 @@ function wallInstantNotBefore({
     parts,
     timeZone,
     epochMilliseconds,
-    functionName,
 }: {
-    functionName: string;
     parts: GregorianPartsType;
     timeZone: string;
     epochMilliseconds: number;
 }): number {
-    const compatible = instantFromWallTime({
-        functionName: functionName,
-        parts,
-        timeZone,
-        disambiguation: "compatible",
-    });
-    if (compatible >= epochMilliseconds) return compatible;
+    const { matches, candidates } = findWallTimeInstants({ parts, timeZone });
+    const first = candidates[0] as number;
+    const last = candidates[candidates.length - 1] as number;
+    if (matches.length === 0) {
+        // A skipped wall time: the first instant at or after it is where the
+        // clock lands, which is the end of the gap.
+        const wallAsUTC = UTCEpochMilliseconds({
+            ...parts,
+            monthIndex: parts.month - 1,
+        });
+        let low = first;
+        let high = last;
+        while (high - low > 1) {
+            const middle = Math.floor((low + high) / 2);
+            if (
+                middle +
+                    offsetMillisecondsAt({
+                        epochMilliseconds: middle,
+                        timeZone,
+                    }) >=
+                wallAsUTC
+            ) {
+                high = middle;
+            } else {
+                low = middle;
+            }
+        }
 
-    return instantFromWallTime({
-        functionName: functionName,
-        parts,
-        timeZone,
-        disambiguation: "later",
-    });
+        return Math.max(high, epochMilliseconds);
+    }
+
+    return (
+        matches.find((instant) => instant >= epochMilliseconds) ??
+        (matches[matches.length - 1] as number)
+    );
 }
