@@ -145,15 +145,15 @@ pnpm install
 pnpm check
 ```
 
-| Command          | What it runs                                                                                                                                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`       | `turbo run dev`. The task stays running. A library that builds with tsdown runs `tsdown --watch`.                                                                                                                      |
-| `pnpm lint`      | Package lint tasks, then `pnpm lint:repo`: root ESLint, Prettier, `turbo boundaries`, sherif and `scripts/check-links.mjs`. The root ESLint config ignores `packages/**` and `config/**`, so each file is linted once. |
-| `pnpm typecheck` | Package typecheck tasks, then `tsc --noEmit` for the generator.                                                                                                                                                        |
-| `pnpm test`      | Package tests, then `node --test` on `scripts/*.test.mjs`.                                                                                                                                                             |
-| `pnpm build`     | `turbo run build`.                                                                                                                                                                                                     |
-| `pnpm check`     | Everything CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, then `turbo run check:package` (publint, attw, size limits) and `scripts/check-pack.mjs`.                                                              |
-| `pnpm format`    | Prettier write. `pnpm lint` runs the Prettier check.                                                                                                                                                                   |
+| Command          | What it runs                                                                                                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`       | `turbo run dev`. The task stays running. A library that builds with tsdown runs `tsdown --watch`.                                                                                                                                                         |
+| `pnpm lint`      | Package lint tasks, then `pnpm lint:repo`: root ESLint, Prettier, `turbo boundaries`, sherif, `scripts/check-links.mjs` and `scripts/check-package-rules.mjs`. The root ESLint config ignores `packages/**` and `config/**`, so each file is linted once. |
+| `pnpm typecheck` | Package typecheck tasks, then `tsc --noEmit` for the generator.                                                                                                                                                                                           |
+| `pnpm test`      | Package tests, then `node --test` on `scripts/*.test.mjs`.                                                                                                                                                                                                |
+| `pnpm build`     | `turbo run build`.                                                                                                                                                                                                                                        |
+| `pnpm check`     | Everything CI runs: `pnpm lint`, `pnpm typecheck`, `pnpm test`, then `turbo run check:package` (publint, attw, size limits) and `scripts/check-pack.mjs`.                                                                                                 |
+| `pnpm format`    | Prettier write. `pnpm lint` runs the Prettier check.                                                                                                                                                                                                      |
 
 Changesets start with the first public release. Until then, pull requests do not add a release note. The format remains in [.changeset/README.md](./.changeset/README.md).
 
