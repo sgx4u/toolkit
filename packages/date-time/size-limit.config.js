@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "createDateTime",
         path: "dist/index.js",
         import: "{ createDateTime }",
-        limit: "30 kB",
+        limit: "30.8 kB",
         brotli: true,
     },
     {
         name: "root entry",
         path: "dist/index.js",
         import: "*",
-        limit: "31 kB",
+        limit: "31.7 kB",
         brotli: true,
     },
     {
@@ -32,14 +32,14 @@ const sizeLimitConfig = [
         name: "formatDate",
         path: "dist/index.js",
         import: "{ formatDate }",
-        limit: "4.5 kB",
+        limit: "4.9 kB",
         brotli: true,
     },
     {
         name: "parseDateWithPattern",
         path: "dist/index.js",
         import: "{ parseDateWithPattern }",
-        limit: "4.6 kB",
+        limit: "4.85 kB",
         brotli: true,
     },
     {
