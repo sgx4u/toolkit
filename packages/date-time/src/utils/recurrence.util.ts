@@ -139,6 +139,7 @@ export function parseRecurrenceText({
         ...(excluded.length > 0 ? { excludedDates: excluded } : {}),
     };
 }
+import { readValidatedParts } from "./validated-parts.util.js";
 
 /** Writes a rule as RFC 5545 text. */
 export function formatRecurrenceText(rule: RecurrenceRuleType): string {
@@ -612,20 +613,22 @@ function parseStamp({
     );
     if (match === null) return undefined;
 
+    const parts = readValidatedParts({
+        year: Number(match[1]),
+        month: Number(match[2]),
+        day: Number(match[3]),
+        hour: Number(match[4] ?? "0"),
+        minute: Number(match[5] ?? "0"),
+        second: Number(match[6] ?? "0"),
+    });
+    if (parts === undefined) return undefined;
+
     const zone = match[7] === "Z" ? "UTC" : timeZone;
     try {
         return new Date(
             instantFromWallTime({
                 functionName: functionName,
-                parts: {
-                    year: Number(match[1]),
-                    month: Number(match[2]),
-                    day: Number(match[3]),
-                    hour: Number(match[4] ?? "0"),
-                    minute: Number(match[5] ?? "0"),
-                    second: Number(match[6] ?? "0"),
-                    millisecond: 0,
-                },
+                parts,
                 timeZone: zone,
                 disambiguation: "compatible",
             }),

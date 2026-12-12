@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import fc from "fast-check";
 import { findDatesInText } from "../natural-language.js";
 
 const now = "2026-11-26T12:00:00Z";
+
+fc.configureGlobal({ seed: 20_261_212 });
 
 describe("findDatesInText", () => {
     it("finds tomorrow and a weekday range from the supplied now", () => {
@@ -115,5 +118,160 @@ describe("findDatesInText phrases that match the scan but are not dates", () => 
                 timeZone: "UTC",
             }),
         ).toEqual([]);
+    });
+});
+
+describe("findDatesInText word boundaries and phrase ends", () => {
+    const found = (text: string, preferFuture?: boolean) =>
+        findDatesInText({
+            text,
+            now,
+            timeZone: "UTC",
+            ...(preferFuture === undefined ? {} : { preferFuture }),
+        }).map((item) => ({
+            text: item.text,
+            start: item.start.toISOString(),
+            end: item.end?.toISOString(),
+        }));
+
+    it("does not find a keyword inside a longer word", () => {
+        expect(found("nowhere to go, yesterdays and todayish")).toEqual([]);
+    });
+
+    it("finds next weekend as the whole phrase, not as next week", () => {
+        expect(found("Let us meet next weekend.")).toEqual([
+            {
+                text: "next weekend",
+                start: "2026-12-05T00:00:00.000Z",
+                end: "2026-12-07T00:00:00.000Z",
+            },
+        ]);
+    });
+
+    it("finds last week and last weekend", () => {
+        expect(found("last week")).toEqual([
+            {
+                text: "last week",
+                start: "2026-11-16T00:00:00.000Z",
+                end: "2026-11-23T00:00:00.000Z",
+            },
+        ]);
+        expect(found("last weekend")).toEqual([
+            {
+                text: "last weekend",
+                start: "2026-11-21T00:00:00.000Z",
+                end: "2026-11-23T00:00:00.000Z",
+            },
+        ]);
+    });
+
+    it("keeps the year after a comma", () => {
+        expect(found("Dec 25, 2027")).toEqual([
+            {
+                text: "Dec 25, 2027",
+                start: "2027-12-25T00:00:00.000Z",
+                end: undefined,
+            },
+        ]);
+    });
+
+    it("does not take a number that is not a time as the clock", () => {
+        expect(found("tomorrow 2 apples")).toEqual([
+            {
+                text: "tomorrow",
+                start: "2026-11-27T00:00:00.000Z",
+                end: undefined,
+            },
+        ]);
+    });
+
+    it("finds a clock written with at, noon, or midnight", () => {
+        expect(found("tomorrow at noon").map((item) => item.start)).toEqual([
+            "2026-11-27T12:00:00.000Z",
+        ]);
+        expect(found("tomorrow at midnight").map((item) => item.start)).toEqual(
+            ["2026-11-27T00:00:00.000Z"],
+        );
+        expect(found("tomorrow at 5").map((item) => item.start)).toEqual([
+            "2026-11-27T05:00:00.000Z",
+        ]);
+        expect(found("tomorrow 5:30 pm.")[0]?.text).toBe("tomorrow 5:30 pm");
+    });
+
+    it("finds a day that exists in no year before the next leap year", () => {
+        expect(found("on feb 29")[0]?.start).toBe("2028-02-29T00:00:00.000Z");
+        expect(found("on feb 29", false)[0]?.start).toBe(
+            "2024-02-29T00:00:00.000Z",
+        );
+    });
+
+    it("returns nothing for a span that runs backwards", () => {
+        expect(found("dec 30-2")).toEqual([]);
+    });
+
+    it("returns nothing for an offset past the Date range", () => {
+        expect(found("in 99999999999 days")).toEqual([]);
+    });
+
+    it("reports a match whose text is the exact slice of the source", () => {
+        const pieces = [
+            "tomorrow",
+            "at 5pm",
+            "at noon",
+            "Dec 25, 2027",
+            "next week",
+            "next weekend",
+            "now",
+            "nowhere",
+            "2 apples",
+            "last friday",
+            "  ",
+            "!",
+            "in 3 days",
+        ];
+        fc.assert(
+            fc.property(
+                fc.array(fc.constantFrom(...pieces), { maxLength: 6 }),
+                fc.constantFrom(" ", "  ", ", ", ". "),
+                (chosen, separator) => {
+                    const text = chosen.join(separator);
+                    for (const item of findDatesInText({
+                        text,
+                        now,
+                        timeZone: "UTC",
+                    })) {
+                        expect(
+                            text.slice(
+                                item.index,
+                                item.index + item.text.length,
+                            ),
+                        ).toBe(item.text);
+                        expect(item.text).toBe(item.text.trim());
+                    }
+                },
+            ),
+        );
+    });
+});
+
+describe("findDatesInText space before a meridiem", () => {
+    it("does not end a match with the space before a missing meridiem", () => {
+        const found = findDatesInText({
+            text: "next monday 12:00 , ok",
+            now,
+            timeZone: "UTC",
+        });
+
+        expect(found.map((item) => item.text)).toEqual(["next monday 12:00"]);
+    });
+
+    it("keeps the space inside a meridiem", () => {
+        expect(
+            findDatesInText({
+                text: "tomorrow 5:30 pm, ok",
+                now,
+                timeZone: "UTC",
+            })[0]?.text,
+        ).toBe("tomorrow 5:30 pm");
     });
 });

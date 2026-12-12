@@ -26,3 +26,10 @@ describe("fromUnixSeconds", () => {
         expect(fromUnixSeconds(1e16)).toBeUndefined();
     });
 });
+
+describe("fromUnixSeconds fractions", () => {
+    it("rounds to the nearest millisecond", () => {
+        // 1.005 * 1000 is 1004.9999999999999 in binary floating point.
+        expect(fromUnixSeconds(1.005)?.getTime()).toBe(1_005);
+    });
+});

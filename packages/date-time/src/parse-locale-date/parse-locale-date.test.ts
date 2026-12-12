@@ -68,3 +68,106 @@ describe("parseLocaleDate shape checks and literal pattern parts", () => {
         ).toBeUndefined();
     });
 });
+
+describe("parseLocaleDate round trips with the numeric Intl format", () => {
+    const locales = [
+        "en-US",
+        "en-GB",
+        "de",
+        "fr",
+        "ja",
+        "ko",
+        "hu",
+        "bg",
+        "sr",
+        "he",
+        "ar",
+        "ar-EG",
+        "fa-IR",
+        "th-TH",
+        "hi-IN-u-nu-deva",
+        "ja-JP-u-ca-japanese",
+        "th-TH-u-ca-buddhist",
+        "zh-TW",
+        "nl",
+        "pl",
+    ];
+    const days = ["2000-11-26", "2026-01-05", "2026-12-31", "2024-02-29"];
+
+    it.each(locales)("reads what Intl writes for %s", (locale) => {
+        for (const day of days) {
+            const text = new Intl.DateTimeFormat(locale, {
+                timeZone: "UTC",
+                calendar: "gregory",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            }).format(new Date(`${day}T00:00:00Z`));
+
+            expect(
+                parseLocaleDate({
+                    value: text,
+                    locale,
+                    timeZone: "UTC",
+                })?.toISOString(),
+            ).toBe(`${day}T00:00:00.000Z`);
+        }
+    });
+
+    it("reads the Buddhist-calendar locale as Gregorian", () => {
+        expect(
+            parseLocaleDate({
+                value: "26/11/2026",
+                locale: "th-TH",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-26T00:00:00.000Z");
+    });
+
+    it("reads Arabic-Indic digits and direction marks", () => {
+        expect(
+            parseLocaleDate({
+                value: "٢٦‏/١١‏/٢٠٢٦",
+                locale: "ar-EG",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-26T00:00:00.000Z");
+        expect(
+            parseLocaleDate({
+                value: "26‏/11‏/2026",
+                locale: "ar",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-26T00:00:00.000Z");
+    });
+
+    it("reads a suffix with or without its marker", () => {
+        for (const value of ["26.11.2026 г.", "26.11.2026"]) {
+            expect(
+                parseLocaleDate({
+                    value,
+                    locale: "bg",
+                    timeZone: "UTC",
+                })?.toISOString(),
+            ).toBe("2026-11-26T00:00:00.000Z");
+        }
+    });
+
+    it.each(["1e1/1e1/2026", "+1/+2/2026", "1/2/2026x", "1/2/26", "١/2/2026"])(
+        "rejects %s",
+        (value) => {
+            expect(
+                parseLocaleDate({ value, locale: "en-US", timeZone: "UTC" }),
+            ).toBeUndefined();
+        },
+    );
+
+    it("reports a bad zone or locale even when the text does not match", () => {
+        expect(() =>
+            parseLocaleDate({ value: "nope", timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+        expect(() =>
+            parseLocaleDate({ value: "nope", locale: "not a tag" }),
+        ).toThrow(RangeError);
+    });
+});

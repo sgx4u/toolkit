@@ -76,7 +76,7 @@ getFiscalYearInterval({
 
 ## Edge cases
 
-A non-integer `fiscalYear` returns `undefined`. Missing or invalid fiscal options or `timeZone` throws.
+A non-integer `fiscalYear`, or one outside the range of `Date`, returns `undefined`. Missing or invalid fiscal options or `timeZone` throws.
 
 ## Related
 

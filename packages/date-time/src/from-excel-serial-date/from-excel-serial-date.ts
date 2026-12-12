@@ -5,6 +5,7 @@ import {
 } from "../utils/time-zone.util.js";
 import { readDateSystem } from "../to-excel-serial-date/to-excel-serial-date.js";
 import type { FromExcelSerialDateArgumentsType } from "./from-excel-serial-date.type.js";
+import { dateFromInstant } from "../utils/date-input.util.js";
 
 /**
  * Returns the date named by a spreadsheet serial number.
@@ -22,23 +23,24 @@ export function fromExcelSerialDate({
     timeZone,
     dateSystem,
 }: FromExcelSerialDateArgumentsType): Date | undefined {
-    if (typeof serial !== "number" || !Number.isFinite(serial)) {
-        return undefined;
-    }
-
-    const system = readDateSystem(dateSystem);
+    const system = readDateSystem({
+        functionName: "fromExcelSerialDate",
+        value: dateSystem,
+    });
+    const zone = resolveTimeZone({
+        functionName: "fromExcelSerialDate",
+        timeZone,
+    });
+    if (!Number.isFinite(serial)) return undefined;
     if (system === 1900 && serial < 1) return undefined;
     if (system === 1904 && serial < 0) return undefined;
 
     const parts = partsFromSerial({ serial, dateSystem: system });
-    return new Date(
+    return dateFromInstant(
         instantFromWallTime({
             functionName: "fromExcelSerialDate",
             parts,
-            timeZone: resolveTimeZone({
-                functionName: "fromExcelSerialDate",
-                timeZone,
-            }),
+            timeZone: zone,
             disambiguation: "compatible",
         }),
     );

@@ -41,7 +41,7 @@ parseUTCOffset("-08:00");
 
 ## Edge cases
 
-Text that does not match returns `undefined`. Accepted forms are `Z`, `z`, `±HH:mm`, `±HHmm`, and `±HH`. `+5:30`, a bare `05:30`, `UTC`, and an hour or minute past the clock range return `undefined`. A value that is not a string throws `TypeError`. The result is a fixed number of minutes east of UTC.
+Text that does not match returns `undefined`. Accepted forms are `Z`, `z`, `±HH:mm`, `±HHmm`, `±HH`, and the forms with seconds, `±HH:mm:ss` and `±HHmmss`, which give a fraction of a minute. `+5:30`, a bare `05:30`, `UTC`, and an hour or minute past the clock range return `undefined`. A value that is not a string throws `TypeError`. The result is a fixed number of minutes east of UTC.
 
 ## Related
 

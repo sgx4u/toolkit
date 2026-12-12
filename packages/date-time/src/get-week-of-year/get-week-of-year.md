@@ -73,7 +73,7 @@ getWeekOfYear({
 
 ## Edge cases
 
-Week 1 is the first week, starting on `weekStartsOn`, that contains at least `minimumDaysInFirstWeek` days of the year. Monday and `4` match the ISO week. `minimumDaysInFirstWeek` outside 1 through 7 throws a `RangeError`.
+Week 1 is the first week, starting on `weekStartsOn`, that contains at least `minimumDaysInFirstWeek` days of the year. Monday and `4` match the ISO week. A date that is not a real date returns `undefined`. `minimumDaysInFirstWeek` outside 1 through 7 throws a `RangeError`.
 
 ## Related
 

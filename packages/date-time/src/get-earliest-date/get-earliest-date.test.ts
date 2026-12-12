@@ -21,13 +21,13 @@ describe("getEarliestDate", () => {
             })?.toISOString(),
         ).toBe("2024-01-02T00:00:00.000Z");
     });
-    it("throws when dates is not an array", () => {
+    it("throws a TypeError when dates is not an array", () => {
         expect(() => getEarliestDate({ dates: null as never })).toThrow(
             TypeError,
         );
     });
 
-    it("throws when an entry is not a real date", () => {
-        expect(() => getEarliestDate({ dates: ["nope"] })).toThrow(RangeError);
+    it("returns undefined when an entry is not a real date", () => {
+        expect(getEarliestDate({ dates: ["nope"] })).toBeUndefined();
     });
 });

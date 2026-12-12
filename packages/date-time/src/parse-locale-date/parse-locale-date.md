@@ -69,7 +69,7 @@ parseLocaleDate({ value: "02/30/2026", locale: "en-US", timeZone: "UTC" });
 
 ## Edge cases
 
-Text that does not match the locale's numeric pattern returns `undefined`. Separators may be `/`, `.`, `-`, or a space. Day and month may be one or two digits. The year must be `1000` through `9999`. An impossible day, such as February 30, returns `undefined`. A value that is not a string throws `TypeError`.
+The order of day, month, and year, the digits, and any suffix such as the Bulgarian `г.` are the ones `Intl` writes for the locale in the Gregorian calendar, so what `Intl` writes round trips, including `th-TH` (2026, not 2569), `ar` with direction marks, `ar-EG` with Arabic-Indic digits, and `fa-IR`. Text that does not match the locale's numeric pattern returns `undefined`, and so does a number such as `1e1`. An unusable `timeZone` or `locale` throws `RangeError`, even when the text does not match. Separators may be `/`, `.`, `-`, or a space. Day and month may be one or two digits. The year must be `1000` through `9999`. An impossible day, such as February 30, returns `undefined`. A value that is not a string throws `TypeError`.
 
 The result is midnight in `timeZone`, using compatible disambiguation. A daylight-saving gap that skips midnight moves forward to the first instant that exists. In `America/Santiago`, September 8, 2024 is `2024-09-08T04:00:00.000Z`. A repeated midnight keeps the earlier instant.
 

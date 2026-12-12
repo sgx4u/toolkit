@@ -34,6 +34,9 @@ const validCalendarDates = [
     "0004-02-29",
     "2000-02-29",
     "9999-12-31",
+    "+002024-02-29",
+    "+010000-01-01",
+    "-000001-12-31",
 ] as const;
 
 const invalidCalendarDates = [
@@ -62,7 +65,9 @@ const invalidCalendarDates = [
     "   ",
     "1700000000000",
     "Feb 29, 2024",
-    "+002024-02-29",
+    "-000000-01-01",
+    "+02024-02-29",
+    "+999999-01-01",
 ] as const;
 
 const validDateTimes = [
@@ -105,6 +110,7 @@ const invalidDateTimes = [
     "2024-02-29T00:00:00 Z",
     "2024-02-29T00:00:00+5:30",
     "2024-13-01T00:00:00Z",
+    "2024-02-29T00:00:00+00:00:60",
 ] as const;
 
 describe("isValidDate", () => {

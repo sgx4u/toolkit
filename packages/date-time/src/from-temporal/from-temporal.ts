@@ -1,4 +1,5 @@
 import type { TemporalInstantLikeType } from "../types/temporal.type.js";
+import { dateFromInstant } from "../utils/date-input.util.js";
 
 /**
  * Returns a `Date` from a Temporal instant or zoned date-time.
@@ -15,10 +16,10 @@ export function fromTemporal(value: TemporalInstantLikeType): Date | undefined {
     if (
         value === null ||
         typeof value !== "object" ||
-        !Number.isFinite(value.epochMilliseconds)
+        typeof value.epochMilliseconds !== "number"
     ) {
         return undefined;
     }
 
-    return new Date(value.epochMilliseconds);
+    return dateFromInstant(value.epochMilliseconds);
 }

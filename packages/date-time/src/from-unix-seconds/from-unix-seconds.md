@@ -32,7 +32,7 @@ fromUnixSeconds(0)?.toISOString();
 
 ## Edge cases
 
-A non-finite value, or seconds outside the range `Date` can store, returns `undefined`.
+A non-finite value, or seconds outside the range `Date` can store, returns `undefined`. The result is rounded to the nearest millisecond.
 
 ## Related
 

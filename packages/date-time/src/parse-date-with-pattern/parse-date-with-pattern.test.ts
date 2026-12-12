@@ -155,12 +155,6 @@ describe("parseDateWithPattern tokens and mismatches", () => {
 
     it.each([
         {
-            scenario: "a two-digit year",
-            value: "26-11-26",
-            pattern: "yy-MM-dd",
-            expected: "2026-11-26T00:00:00.000Z",
-        },
-        {
             scenario: "tenths of a second",
             value: "2026-11-26 10:20:30.5",
             pattern: "yyyy-MM-dd HH:mm:ss.S",
@@ -207,12 +201,6 @@ describe("parseDateWithPattern tokens and mismatches", () => {
             value: "Thu 2026-11-26",
             pattern: "EEE yyyy-MM-dd",
             expected: "2026-11-26T00:00:00.000Z",
-        },
-        {
-            scenario: "a narrow weekday name shared by two days",
-            value: "T 2026-11-24",
-            pattern: "EEEEE yyyy-MM-dd",
-            expected: "2026-11-24T00:00:00.000Z",
         },
         {
             scenario: "a narrow weekday name that is unique",
@@ -311,5 +299,152 @@ describe("parseDateWithPattern short month names", () => {
                 locale: "en-US",
             })?.toISOString(),
         ).toBe("2026-11-26T00:00:00.000Z");
+    });
+});
+
+describe("parseDateWithPattern options, tokens, and round trips", () => {
+    const base = { timeZone: "UTC", locale: "en-US" } as const;
+    const referenceDate = "2026-06-15T00:00:00Z";
+    const read = (value: string, pattern: string) =>
+        parseDateWithPattern({
+            value,
+            pattern,
+            referenceDate,
+            ...base,
+        })?.toISOString();
+
+    it("reports a bad disambiguation even when the text does not match", () => {
+        expect(() =>
+            parseDateWithPattern({
+                value: "nope",
+                pattern: "yyyy-MM-dd",
+                disambiguation: "sometimes" as never,
+                ...base,
+            }),
+        ).toThrow(
+            'parseDateWithPattern: expected "disambiguation" to be "compatible", "earlier", "later", or "reject", but received "sometimes".',
+        );
+    });
+
+    it("reports a bad option before an unusable reference date", () => {
+        expect(() =>
+            parseDateWithPattern({
+                value: "2026",
+                pattern: "yyyy",
+                referenceDate: "nope",
+                locale: "not a tag",
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+        expect(() =>
+            parseDateWithPattern({
+                value: "2026",
+                pattern: "yyyy QQQ",
+                referenceDate: "nope",
+                ...base,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it.each([
+        "yy",
+        "Q",
+        "QQQ",
+        "Y",
+        "YYYY",
+        "w",
+        "D",
+        "DDD",
+        "e",
+        "X",
+        "XXX",
+        "x",
+        "O",
+        "z",
+        "VV",
+    ])("throws a RangeError naming the pattern for the token %s", (token) => {
+        const pattern = `yyyy ${token}`;
+
+        expect(() => read("2026 1", pattern)).toThrow(
+            `parseDateWithPattern: expected "pattern" to be a pattern of readable tokens (${JSON.stringify(token)} is not), but received ${JSON.stringify(pattern)}.`,
+        );
+    });
+
+    it("reads hour 0 on the 0 through 11 clock", () => {
+        expect(read("0:30 AM", "K:mm a")).toBe("2026-06-15T00:30:00.000Z");
+        expect(read("11:30 PM", "KK:mm a")).toBe("2026-06-15T23:30:00.000Z");
+        expect(read("12:30 PM", "K:mm a")).toBeUndefined();
+        expect(read("0:30 AM", "h:mm a")).toBeUndefined();
+    });
+
+    it("shares digits between unpadded numeric tokens", () => {
+        expect(read("930", "Hmm")).toBe("2026-06-15T09:30:00.000Z");
+        expect(read("2130", "Hmm")).toBe("2026-06-15T21:30:00.000Z");
+        expect(read("20261126", "yyyyMd")).toBe("2026-11-26T00:00:00.000Z");
+        expect(read("2026112", "yyyyMd")).toBe("2026-11-02T00:00:00.000Z");
+        expect(read("1:2:3", "H:m:s")).toBe("2026-06-15T01:02:03.000Z");
+        expect(read("123", "H")).toBeUndefined();
+    });
+
+    it("reads a fraction of a second at exactly its width", () => {
+        expect(read("5", "S")).toBe("2026-06-15T00:00:00.500Z");
+        expect(read("57", "SS")).toBe("2026-06-15T00:00:00.570Z");
+        expect(read("057", "SSS")).toBe("2026-06-15T00:00:00.057Z");
+        expect(read("0575", "SSS")).toBeUndefined();
+    });
+
+    it("rejects a narrow name that fits more than one value", () => {
+        expect(read("J 5, 2026", "MMMMM d, yyyy")).toBeUndefined();
+        expect(read("F 5, 2026", "MMMMM d, yyyy")).toBe(
+            "2026-02-05T00:00:00.000Z",
+        );
+        expect(read("T 2026-11-24", "EEEEE yyyy-MM-dd")).toBeUndefined();
+        expect(read("W 2026-11-25", "EEEEE yyyy-MM-dd")).toBe(
+            "2026-11-25T00:00:00.000Z",
+        );
+    });
+
+    it("reads the year of the era and signed years", () => {
+        expect(read("BC 5", "G y")).toBe("-000004-06-15T00:00:00.000Z");
+        expect(read("-4", "y")).toBe("-000004-06-15T00:00:00.000Z");
+        expect(read("-0004-03-05", "yyyy-MM-dd")).toBe(
+            "-000004-03-05T00:00:00.000Z",
+        );
+        expect(read("12345-03-05", "yyyy-MM-dd")).toBe(
+            "+012345-03-05T00:00:00.000Z",
+        );
+    });
+
+    it("uses the Gregorian calendar for names", () => {
+        expect(
+            parseDateWithPattern({
+                value: "26 พฤศจิกายน 2026",
+                pattern: "d MMMM yyyy",
+                timeZone: "UTC",
+                locale: "th-TH",
+            })?.toISOString(),
+        ).toBe("2026-11-26T00:00:00.000Z");
+    });
+
+    it("returns undefined for a result outside the Date range", () => {
+        expect(read("275760-09-14", "yyyy-MM-dd")).toBeUndefined();
+        expect(read("275759-09-14", "yyyy-MM-dd")).toBe(
+            "+275759-09-14T00:00:00.000Z",
+        );
+    });
+});
+
+describe("parseDateWithPattern repeated unpadded tokens", () => {
+    it("fails fast when many numeric tokens share too few digits", () => {
+        const started = Date.now();
+
+        expect(
+            parseDateWithPattern({
+                value: `${"9".repeat(40)}x`,
+                pattern: "dM".repeat(16),
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+        expect(Date.now() - started).toBeLessThan(1000);
     });
 });

@@ -1,6 +1,8 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
-import { formatCalendarText, formatOffsetText } from "../utils/iso.util.js";
+import { padTwoDigits as pad } from "../utils/english-names.util.js";
+import { formatCalendarText } from "../utils/iso.util.js";
+import { formatOffsetText } from "../utils/offset-text.util.js";
 import {
     parseFixedOffsetMinutes,
     readDateParts,
@@ -11,9 +13,12 @@ import type { FormatISODateTimeArgumentsType } from "./format-iso-date-time.type
 /**
  * Formats an instant as an ISO date-time with a numeric offset.
  *
- * The offset is `Z` only when `timeZone` is `"UTC"`. A fixed offset is
- * written as `±HH:mm`. `includeTimeZoneName` appends `[zone]` for an IANA
- * name only.
+ * The offset is `Z` only when `timeZone` is `"UTC"`. Otherwise it is
+ * written as `±HH:mm`, or `±HH:mm:ss` when the zone had an offset with
+ * seconds at that instant, as many zones did before the 20th century, so
+ * the text always names the same instant. A year outside 0 through 9999 is
+ * written as an ISO 8601 expanded year, such as `+012345`.
+ * `includeTimeZoneName` appends `[zone]` for an IANA name only.
  *
  * @returns The ISO text, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When the zone or `precision` is invalid.
@@ -68,6 +73,7 @@ export function formatISODateTime({
     }
     text += formatOffsetText({
         offsetMinutes: parts.offsetMinutes,
+        style: "extended",
         useZuluForZero: zone === "UTC",
     });
     if (
@@ -78,12 +84,4 @@ export function formatISODateTime({
     }
 
     return text;
-}
-
-/**
- * @param value - A number from 0 through 59.
- * @returns Two digits.
- */
-function pad(value: number): string {
-    return String(value).padStart(2, "0");
 }

@@ -78,7 +78,7 @@ findDatesInText({
 
 ## Edge cases
 
-Unrecognized text returns `[]`. `text` must be a string; any other type throws `TypeError`. An unusable `now` returns `[]`. A date written as `YYYY-MM-DD` is midnight in `timeZone`. In `America/New_York`, `2024-03-10` starts at `2024-03-10T05:00:00.000Z` and `2024-03-11` starts at `2024-03-11T04:00:00.000Z`.
+Unrecognized text returns `[]`. A phrase must end at a word boundary, so `nowhere` is not `now` and `next weekend` is not `next week`. A clock is part of the match only when it is a time, as in `tomorrow at 5`, `tomorrow 5pm`, or `tomorrow at noon`, so `tomorrow 2 apples` matches `tomorrow`. A match never starts or ends with a space (the space before `pm` belongs to the match only when `pm` is there), and `text.slice(index, index + match.text.length)` is the match text. A year after a comma is kept, as in `Dec 25, 2027`. `text` must be a string; any other type throws `TypeError`. An unusable `now` returns `[]`. A date written as `YYYY-MM-DD` is midnight in `timeZone`. In `America/New_York`, `2024-03-10` starts at `2024-03-10T05:00:00.000Z` and `2024-03-11` starts at `2024-03-11T04:00:00.000Z`.
 
 ## Related
 

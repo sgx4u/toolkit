@@ -10,7 +10,7 @@ describe("parseRFC2822Date", () => {
             "2026-11-25T22:00:00.000Z",
         );
         expect(
-            parseRFC2822Date("Fri, 26 Nov 2026 00:00:00 GMT")?.toISOString(),
+            parseRFC2822Date("Thu, 26 Nov 2026 00:00:00 GMT")?.toISOString(),
         ).toBe("2026-11-26T00:00:00.000Z");
         expect(
             parseRFC2822Date("  26 Nov 2026 00:00:00 +0000")?.toISOString(),
@@ -81,5 +81,43 @@ describe("parseRFC2822Date negative offsets", () => {
         expect(
             parseRFC2822Date("Thu, 26 Nov 2026 03:30:00 -0500")?.toISOString(),
         ).toBe("2026-11-26T08:30:00.000Z");
+    });
+});
+
+describe("parseRFC2822Date comments and weekdays", () => {
+    it("ignores comments after the zone", () => {
+        for (const value of [
+            "Thu, 26 Nov 2026 03:30:00 +0530 (IST)",
+            "Thu, 26 Nov 2026 03:30:00 +0530  (India Standard Time)",
+            "Thu, 26 Nov 2026 03:30:00 +0530 (a) (b)",
+        ]) {
+            expect(parseRFC2822Date(value)?.toISOString()).toBe(
+                "2026-11-25T22:00:00.000Z",
+            );
+        }
+    });
+
+    it("does not read a comment that is not closed", () => {
+        expect(
+            parseRFC2822Date("Thu, 26 Nov 2026 03:30:00 +0530 (IST"),
+        ).toBeUndefined();
+    });
+
+    it("rejects a weekday that is not the day of the date", () => {
+        expect(
+            parseRFC2822Date("Fri, 26 Nov 2026 03:30:00 +0530"),
+        ).toBeUndefined();
+        expect(
+            parseRFC2822Date("Thu, 26 Nov 2026 03:30:00 +0530")?.toISOString(),
+        ).toBe("2026-11-25T22:00:00.000Z");
+        expect(
+            parseRFC2822Date("thu, 26 NOV 2026 03:30:00 +0530")?.toISOString(),
+        ).toBe("2026-11-25T22:00:00.000Z");
+    });
+
+    it("keeps the weekday of the written day, not of the UTC day", () => {
+        expect(
+            parseRFC2822Date("Thu, 26 Nov 2026 00:30:00 +0530")?.toISOString(),
+        ).toBe("2026-11-25T19:00:00.000Z");
     });
 });

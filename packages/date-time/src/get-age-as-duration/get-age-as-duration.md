@@ -76,7 +76,7 @@ getAgeAsDuration({
 
 ## Edge cases
 
-Invalid inputs return `undefined`, as for `getAge`. Unknown `leapDayBirthdayInCommonYears` or an invalid `timeZone` throws.
+Invalid inputs return `undefined`, as for `getAge`. Months are counted from the birth day itself, so a birthday on the 31st stays on the last day of every shorter month. A February 29 birthday reached on March 1 counts its days from March 1, so `2000-02-29` to `2021-03-14` is `{ years: 21, days: 13 }`. `addDuration` would count from February 28 and land a day earlier. Unknown `leapDayBirthdayInCommonYears` or an invalid `timeZone` throws.
 
 ## Related
 

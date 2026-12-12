@@ -58,7 +58,7 @@ getPreviousTimeZoneTransition({
 
 ## Edge cases
 
-A transition at the exact instant is not returned. The search looks at most two years back. A fixed offset never changes, so the result is `undefined`. An unknown zone throws a `RangeError`.
+A transition at the exact instant is not returned. The search looks at most two years back. A fixed offset never changes, so the result is `undefined`. A date that is not a real date also returns `undefined`. An unknown zone throws a `RangeError`.
 
 ## Related
 

@@ -41,7 +41,7 @@ formatHTTPDate("2025-01-01T00:00:00.000Z");
 
 ## Edge cases
 
-The text is always GMT. Milliseconds are truncated, so `23:59:59.999` stays on that second. A value that is not a real date returns `undefined`, including `"nope"` and an invalid `Date`.
+The text is always GMT. Milliseconds are truncated, so `23:59:59.999` stays on that second. A value that is not a real date returns `undefined`, including `"nope"` and an invalid `Date`. So does a year outside 0 through 9999, because the format has four digits.
 
 ## Related
 

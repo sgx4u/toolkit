@@ -1,15 +1,13 @@
 import { assertInteger, assertIntegerInRange } from "../utils/assert.util.js";
 import {
-    addGregorianDays,
     daysInGregorianMonth,
     ISOWeekdayNumber,
 } from "../utils/gregorian.util.js";
 import { rangeError } from "../utils/error.util.js";
-import {
-    instantFromWallTime,
-    resolveTimeZone,
-} from "../utils/time-zone.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetNthWeekdayOfMonthArgumentsType } from "./get-nth-weekday-of-month.type.js";
+import { dateFromInstant } from "../utils/date-input.util.js";
+import { startOfCivilDay } from "../utils/wall-time.util.js";
 
 /**
  * Returns the start of the nth weekday in a month.
@@ -19,7 +17,7 @@ import type { GetNthWeekdayOfMonthArgumentsType } from "./get-nth-weekday-of-mon
  * in a short month.
  *
  * @throws {@link TypeError} When a number argument is not a number.
- * @throws {@link RangeError} When `month`, `weekday`, or `occurrence` is out of range.
+ * @throws {@link RangeError} When `month`, `weekday`, or `occurrence` is out of range, or `timeZone` is not usable.
  * @example
  * getNthWeekdayOfMonth({
  *   year: 2026,
@@ -36,6 +34,10 @@ export function getNthWeekdayOfMonth({
     occurrence,
     timeZone,
 }: GetNthWeekdayOfMonthArgumentsType): Date | undefined {
+    const zone = resolveTimeZone({
+        functionName: "getNthWeekdayOfMonth",
+        timeZone,
+    });
     const yearNumber = assertInteger({
         functionName: "getNthWeekdayOfMonth",
         value: year,
@@ -92,29 +94,10 @@ export function getNthWeekdayOfMonth({
     const day = firstMatchingDay + indexFromStart * 7;
     if (indexFromStart < 0 || day > length) return undefined;
 
-    const calendar = addGregorianDays({
-        year: yearNumber,
-        month: monthNumber,
-        day: 1,
-        dayCount: day - 1,
-    });
-    return new Date(
-        instantFromWallTime({
-            functionName: "getNthWeekdayOfMonth",
-            parts: {
-                year: calendar.year,
-                month: calendar.month,
-                day: calendar.day,
-                hour: 0,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone: resolveTimeZone({
-                functionName: "getNthWeekdayOfMonth",
-                timeZone,
-            }),
-            disambiguation: "compatible",
+    return dateFromInstant(
+        startOfCivilDay({
+            date: { year: yearNumber, month: monthNumber, day },
+            timeZone: zone,
         }),
     );
 }

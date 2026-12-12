@@ -102,7 +102,7 @@ formatDateWithStyle({
 
 ## Edge cases
 
-When only `timeStyle` is set, the date is omitted. A date that is not usable returns `undefined`. An unusable zone throws `RangeError`. `2024-02-29T00:00:00Z` in UTC with `en-US` and a medium date is `"Feb 29, 2024"`.
+When only `timeStyle` is set, the date is omitted. A date that is not usable returns `undefined`. An unusable zone, an unknown style, calendar, numbering system, hour cycle, or locale throws `RangeError`, and it is reported before the date is read. The calendar is Gregorian unless `calendar` names another, so `th-TH` writes 2026, not 2569. `2024-02-29T00:00:00Z` in UTC with `en-US` and a medium date is `"Feb 29, 2024"`.
 
 ## Related
 

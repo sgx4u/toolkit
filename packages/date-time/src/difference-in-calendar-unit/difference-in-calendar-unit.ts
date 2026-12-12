@@ -54,6 +54,10 @@ export function differenceInCalendarUnit({
         functionName: "differenceInCalendarUnit",
         timeZone,
     });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "differenceInCalendarUnit",
+    });
     const laterInstant = readDateInput({
         functionName: "differenceInCalendarUnit",
         value: later,
@@ -75,9 +79,6 @@ export function differenceInCalendarUnit({
         earlierEpoch: earlierInstant.getTime(),
         unit,
         timeZone: zone,
-        weekStartsOn: resolveWeekStartsOn({
-            weekStartsOn: weekStartsOn,
-            functionName: "differenceInCalendarUnit",
-        }),
+        weekStartsOn: weekStart,
     });
 }

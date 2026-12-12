@@ -177,3 +177,14 @@ describe("formatRelativeTime current time", () => {
         }
     });
 });
+
+describe("formatRelativeTime locale", () => {
+    it("throws a RangeError naming the function for a bad locale", () => {
+        expect(() =>
+            formatRelativeTime({
+                date: "nope",
+                locale: "not a tag",
+            }),
+        ).toThrow('formatRelativeTime: expected "locale"');
+    });
+});

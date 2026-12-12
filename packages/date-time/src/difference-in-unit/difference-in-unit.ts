@@ -48,6 +48,10 @@ export function differenceInUnit({
         functionName: "differenceInUnit",
         timeZone,
     });
+    const checkedUnit = assertTimeUnit({
+        functionName: "differenceInUnit",
+        value: unit,
+    });
     const laterInstant = readDateInput({
         functionName: "differenceInUnit",
         value: later,
@@ -66,7 +70,7 @@ export function differenceInUnit({
         functionName: "differenceInUnit",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
-        unit: assertTimeUnit({ functionName: "differenceInUnit", value: unit }),
+        unit: checkedUnit,
         timeZone: zone,
         rounding,
     });

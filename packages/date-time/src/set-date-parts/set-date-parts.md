@@ -80,7 +80,7 @@ setDateParts({
 
 ## Edge cases
 
-Omitted fields stay as they are in `timeZone`. A day that does not exist is clamped to the last real day when `overflow` is `"constrain"`. `"reject"` throws `RangeError` for that day. A field outside its range throws `RangeError`. A value of the wrong type throws `TypeError`.
+Omitted fields stay as they are in `timeZone`. A day that does not exist is clamped to the last real day when `overflow` is `"constrain"`. `"reject"` throws `RangeError` for that day. A `date` or field that is not usable, such as month `13`, returns `undefined`. `parts` that is not an object throws `TypeError`.
 
 `"compatible"` moves a skipped wall time forward by the gap and keeps the earlier instant of a repeated time. On 2024-03-10 in `America/New_York`, hour `2` and minute `30` do not exist, so the result is 3:30 local, `2024-03-10T07:30:00.000Z`. `"reject"` throws on that gap. On the 2024-11-03 overlap, `"later"` selects the second 1:30, `2024-11-03T06:30:00.000Z`.
 

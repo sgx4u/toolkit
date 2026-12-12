@@ -74,7 +74,7 @@ formatTimeZoneName({
 
 ## Edge cases
 
-Names can change with daylight saving, so `at` selects which name is read. An unknown zone or style throws `RangeError`. A value of `at` that is not a real date returns `undefined`.
+Names can change with daylight saving, so `at` selects which name is read. An unknown zone, style, or locale throws `RangeError`. A value of `at` that is not a real date returns `undefined`.
 
 ## Related
 

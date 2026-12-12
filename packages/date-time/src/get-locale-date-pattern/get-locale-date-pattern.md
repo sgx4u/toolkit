@@ -18,13 +18,6 @@ function getLocaleDatePattern(
 
 ## Parameters
 
-### `style`
-
-- **Type:** `"short" | "medium"`
-- **Required:** no
-- **Default:** `"short"`
-- **Meaning:** The `Intl` date style used to discover the pattern.
-
 ### `locale`
 
 - **Type:** `string | readonly string[]`
@@ -43,13 +36,13 @@ getLocaleDatePattern({ locale: "en-US" });
 getLocaleDatePattern({ locale: "en-GB" });
 // "dd/MM/yyyy"
 
-getLocaleDatePattern({ locale: "en-US", style: "medium" });
-// "MM/dd/yyyy"
+getLocaleDatePattern({ locale: "th-TH" });
+// "dd/MM/yyyy"
 ```
 
 ## Edge cases
 
-Invalid `locale` or `style` throws.
+The pattern is the one `Intl` writes in the Gregorian calendar, so `th-TH` is `dd/MM/yyyy` and not the Buddhist year. Separators and suffixes such as the Bulgarian `г.` are copied. The day and month are always two digits in the pattern. An invalid `locale` throws.
 
 ## Related
 

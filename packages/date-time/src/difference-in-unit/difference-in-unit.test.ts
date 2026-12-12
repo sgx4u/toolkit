@@ -151,3 +151,23 @@ describe("differenceInUnit spans of thousands of years", () => {
         ).toBe((later.getTime() - earlier.getTime()) / 86_400_000);
     });
 });
+
+describe("differenceInUnit rounding at a half", () => {
+    it.each([
+        { hours: 12, expected: 1 },
+        { hours: -12, expected: -1 },
+        { hours: 36, expected: 2 },
+        { hours: -36, expected: -2 },
+    ])("rounds $hours hours away from zero", ({ hours, expected }) => {
+        const earlier = new Date("2026-06-15T00:00:00Z");
+        expect(
+            differenceInUnit({
+                later: new Date(earlier.getTime() + hours * 3_600_000),
+                earlier,
+                unit: "day",
+                rounding: "round",
+                timeZone: "UTC",
+            }),
+        ).toBe(expected);
+    });
+});

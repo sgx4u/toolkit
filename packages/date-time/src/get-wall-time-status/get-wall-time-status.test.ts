@@ -33,11 +33,11 @@ describe("time zone transitions", () => {
             },
             timeZone: "America/New_York",
         });
-        expect(transitions[0]?.instant.toISOString()).toBe(
+        expect(transitions?.[0]?.instant.toISOString()).toBe(
             "2024-03-10T07:00:00.000Z",
         );
-        expect(transitions[0]?.offsetMinutesBefore).toBe(-300);
-        expect(transitions[0]?.offsetMinutesAfter).toBe(-240);
+        expect(transitions?.[0]?.offsetMinutesBefore).toBe(-300);
+        expect(transitions?.[0]?.offsetMinutesAfter).toBe(-240);
         expect(
             getNextTimeZoneTransition({
                 date: "2024-03-10T00:00:00Z",
@@ -76,10 +76,8 @@ describe("getWallTimeStatus validation", () => {
             scenario: "a fractional day",
             parts: { year: 2026, month: 1, day: 1.5 },
         },
-    ])("throws a RangeError for $scenario", ({ parts }) => {
-        expect(() => getWallTimeStatus({ parts, timeZone: "UTC" })).toThrow(
-            RangeError,
-        );
+    ])("returns undefined for $scenario", ({ parts }) => {
+        expect(getWallTimeStatus({ parts, timeZone: "UTC" })).toBeUndefined();
     });
 
     it("accepts February 29 in a leap year and defaults omitted fields", () => {
@@ -133,10 +131,10 @@ describe("getWallTimeStatus validation", () => {
 });
 
 describe("getWallTimeStatus out-of-range year", () => {
-    it("throws a RangeError for a year no instant can represent", () => {
-        expect(() =>
+    it("returns undefined for a year no instant can represent", () => {
+        expect(
             getWallTimeStatus({ parts: { year: 300_000 }, timeZone: "UTC" }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
     });
 });
 
@@ -145,10 +143,18 @@ describe("getWallTimeStatus unusable parts", () => {
         { scenario: "null", parts: null },
         { scenario: "an array", parts: [] },
         { scenario: "a string", parts: "2026-01-01" },
-        { scenario: "an object without a year", parts: { month: 1 } },
-    ])("throws a RangeError when parts is $scenario", ({ parts }) => {
+    ])("throws a TypeError when parts is $scenario", ({ parts }) => {
         expect(() =>
             getWallTimeStatus({ parts: parts as never, timeZone: "UTC" }),
-        ).toThrow(RangeError);
+        ).toThrow(TypeError);
+    });
+
+    it("returns undefined when parts has no year", () => {
+        expect(
+            getWallTimeStatus({
+                parts: { month: 1 } as never,
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
     });
 });

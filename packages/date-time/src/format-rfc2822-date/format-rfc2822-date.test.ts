@@ -41,13 +41,13 @@ describe("formatRFC2822Date", () => {
                 date: new Date(Date.UTC(10000, 0, 1)),
                 timeZone: "UTC",
             }),
-        ).toMatch(/^\w{3}, 01 Jan 10000 00:00:00 \+0000$/);
+        ).toBeUndefined();
         expect(
             formatRFC2822Date({
                 date: new Date(Date.UTC(-5, 0, 1)),
                 timeZone: "UTC",
             }),
-        ).toMatch(/^\w{3}, 01 Jan -0005 00:00:00 \+0000$/);
+        ).toBeUndefined();
     });
 
     it("uses the system zone when timeZone is omitted", () => {
@@ -66,5 +66,35 @@ describe("formatRFC2822Date", () => {
         expect(() =>
             formatRFC2822Date({ date: 0, timeZone: "Mars/Base" }),
         ).toThrow("IANA time zone");
+    });
+});
+
+describe("formatRFC2822Date offsets", () => {
+    it("writes the instant in +0000 when the zone offset has seconds", () => {
+        expect(
+            formatRFC2822Date({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "Asia/Kolkata",
+            }),
+        ).toBe("Mon, 01 Jan 1900 00:00:00 +0000");
+        expect(
+            formatRFC2822Date({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "Asia/Kolkata",
+            }),
+        ).toBe(
+            formatRFC2822Date({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        );
+    });
+
+    it("returns undefined at the limits of the Date range", () => {
+        for (const date of [8.64e15, -8.64e15]) {
+            expect(
+                formatRFC2822Date({ date, timeZone: "Asia/Kolkata" }),
+            ).toBeUndefined();
+        }
     });
 });

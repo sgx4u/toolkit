@@ -4,9 +4,10 @@ import { parseRFC2822Text } from "../utils/rfc2822.util.js";
 /**
  * Parses an email date header.
  *
- * The weekday and the seconds are optional. Numeric offsets and the
- * obsolete zone names are accepted. Text that does not match returns
- * `undefined`.
+ * The weekday and the seconds are optional, and a weekday that is not the
+ * day of the date returns `undefined`. Numeric offsets and the obsolete
+ * zone names are accepted, and comments in parentheses after the zone are
+ * ignored. Text that does not match returns `undefined`.
  *
  * @throws {@link TypeError} When `value` is not a string.
  * @example

@@ -20,7 +20,14 @@ export type ChosenRelativeTimeType = {
  *
  * @param unit - `"auto"` or a fixed unit.
  */
-export function chooseRelativeTime({
+export function chooseRelativeTime(
+    chooseArguments: Parameters<typeof pickRelativeTime>[0],
+): ChosenRelativeTimeType {
+    const chosen = pickRelativeTime(chooseArguments);
+    return chosen.value === 0 ? { ...chosen, value: 0 } : chosen;
+}
+
+function pickRelativeTime({
     laterEpoch,
     earlierEpoch,
     timeZone,

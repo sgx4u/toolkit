@@ -1,10 +1,12 @@
 import { typeError } from "../utils/error.util.js";
-import { parseFixedOffsetMinutes } from "../utils/time-zone.util.js";
+import { parseOffsetText } from "../utils/offset-text.util.js";
 
 /**
  * Parses a UTC offset into minutes.
  *
- * `Z` is zero. `+05:30`, `+0530`, and `+05` are accepted.
+ * `Z` is zero. `+05:30`, `+0530`, and `+05` are accepted, and so are
+ * offsets with seconds, `+05:21:10` and `+052110`, which give a fraction
+ * of a minute.
  *
  * @returns Minutes east of UTC, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` is not a string.
@@ -21,7 +23,5 @@ export function parseUTCOffset(value: string): number | undefined {
         });
     }
 
-    if (value === "Z" || value === "z") return 0;
-
-    return parseFixedOffsetMinutes(value);
+    return parseOffsetText(value);
 }

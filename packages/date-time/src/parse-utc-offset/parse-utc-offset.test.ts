@@ -46,3 +46,12 @@ describe("parseUTCOffset", () => {
         );
     });
 });
+
+describe("parseUTCOffset seconds", () => {
+    it("reads an offset with seconds as a fraction of a minute", () => {
+        expect(parseUTCOffset("+05:21:10")).toBeCloseTo(321 + 10 / 60, 10);
+        expect(parseUTCOffset("-052110")).toBeCloseTo(-(321 + 10 / 60), 10);
+        expect(parseUTCOffset("+05:21:60")).toBeUndefined();
+        expect(parseUTCOffset("+05:2110")).toBeUndefined();
+    });
+});

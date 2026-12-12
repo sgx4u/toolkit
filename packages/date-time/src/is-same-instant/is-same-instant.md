@@ -32,6 +32,13 @@ function isSameInstant(
 - **Default:**
 - **Meaning:** The second date.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -52,7 +59,7 @@ isSameInstant({ first: "2024-01-01T00:00:00Z", second: 0 });
 
 ## Edge cases
 
-A number is Unix time in milliseconds. Text with a `Z` or numeric offset is an instant. A value that is not a real date returns `false`.
+A number is Unix time in milliseconds. Text with a `Z` or numeric offset is an instant. A value that is not a real date returns `false`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

@@ -66,7 +66,7 @@ parseNaturalDateRange({ text: "tomorrow", ...now });
 
 ## Edge cases
 
-A phrase that is not a range returns `undefined`. A single day such as `tomorrow` returns `undefined`. Recognized ranges include `from Monday to Wednesday`, `Dec 24-26`, `this weekend`, and `next week`. The interval is half-open and includes the last named day, so the end is midnight at the start of the following day. A value that is not a string throws `TypeError`. An unusable `timeZone` throws `RangeError`.
+A phrase that is not a range returns `undefined`. A single day such as `tomorrow` returns `undefined`. Recognized ranges include `from Monday to Wednesday`, `Dec 24-26`, `this weekend`, `next week`, and `last week` and `last weekend`. A span whose last day is before its first, such as `Dec 30-2`, returns `undefined`, and both days of a span are in the same year. The interval is half-open and includes the last named day, so the end is midnight at the start of the following day. A value that is not a string throws `TypeError`. An unusable `timeZone` throws `RangeError`.
 
 Each boundary is local midnight, using compatible disambiguation. A skipped midnight moves forward by the daylight-saving gap. Around the 2024 spring-forward in `America/New_York`, `this weekend` with `now` of `2024-03-10T06:00:00Z` starts at `2024-03-09T05:00:00.000Z` and ends at `2024-03-11T04:00:00.000Z`.
 

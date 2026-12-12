@@ -87,3 +87,18 @@ describe("compareTimesOfDay unusable times", () => {
         ).toBeUndefined();
     });
 });
+
+describe("compareTimesOfDay fields outside a clock", () => {
+    it.each([{ hour: 99 }, { minute: 60 }, { second: -1 }, { hour: 1.5 }])(
+        "returns undefined for %o",
+        (field) => {
+            const noon = { hour: 12, minute: 0, second: 0, millisecond: 0 };
+            expect(
+                compareTimesOfDay({
+                    first: { ...noon, ...field },
+                    second: noon,
+                }),
+            ).toBeUndefined();
+        },
+    );
+});

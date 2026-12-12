@@ -1,37 +1,13 @@
-import { readUTCParts, UTCEpochMilliseconds } from "./gregorian.util.js";
-
-const shortWeekdays = [
-    "Sun",
-    "Mon",
-    "Tue",
-    "Wed",
-    "Thu",
-    "Fri",
-    "Sat",
-] as const;
-const longWeekdays = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-] as const;
-const shortMonths = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-] as const;
+import {
+    padTwoDigits as pad,
+    shortMonthNames,
+    shortWeekdayNames,
+} from "./english-names.util.js";
+import {
+    ISOWeekdayNumber,
+    readUTCParts,
+    UTCEpochMilliseconds,
+} from "./gregorian.util.js";
 
 const fixdateExpression =
     /^(?<weekday>Sun|Mon|Tue|Wed|Thu|Fri|Sat), (?<day>\d{2}) (?<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?<year>\d{4}) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) GMT$/;
@@ -42,23 +18,29 @@ const rfc850Expression =
 const asctimeExpression =
     /^(?<weekday>Sun|Mon|Tue|Wed|Thu|Fri|Sat) (?<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (?<day>[\d ]\d) (?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2}) (?<year>\d{4})$/;
 
-/** Formats an instant as an IMF-fixdate in GMT. */
-export function formatHTTPDateText(epochMilliseconds: number): string {
+/**
+ * Formats an instant as an IMF-fixdate in GMT.
+ *
+ * @returns The text, or `undefined` when the year is not four digits.
+ */
+export function formatHTTPDateText(
+    epochMilliseconds: number,
+): string | undefined {
     const parts = readUTCParts(epochMilliseconds);
-    const weekday = shortWeekdays[
-        new Date(epochMilliseconds).getUTCDay()
-    ] as string;
-    const month = shortMonths[parts.month - 1] as string;
+    if (!(parts.year >= 0 && parts.year <= 9999)) return undefined;
 
-    return `${weekday}, ${pad(parts.day)} ${month} ${padYear(parts.year)} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)} GMT`;
+    const weekday = shortWeekdayNames[ISOWeekdayNumber(parts) - 1] as string;
+    const month = shortMonthNames[parts.month - 1] as string;
+
+    return `${weekday}, ${pad(parts.day)} ${month} ${String(parts.year).padStart(4, "0")} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)} GMT`;
 }
 
 /**
  * Parses an HTTP date in IMF-fixdate, RFC 850, or asctime form.
  *
- * A two-digit year from 00 through 49 is 20xx unless that year is more
- * than 50 years after the current year, in which case it is 19xx. Years
- * 50 through 99 are 19xx.
+ * A two-digit RFC 850 year is the latest year with those last two digits
+ * that is not more than 50 years after the current year, as RFC 9110
+ * requires.
  *
  * @returns The instant, or `undefined` when the text does not match.
  */
@@ -71,23 +53,25 @@ export function parseHTTPDateText({
 }): number | undefined {
     const fixdate = fixdateExpression.exec(value)?.groups;
     if (fixdate !== undefined) {
-        return buildHTTPInstant({ groups: fixdate, yearLength: 4 });
+        return buildHTTPInstant({
+            groups: fixdate,
+            year: Number(fixdate.year),
+        });
     }
 
     const rfc850 = rfc850Expression.exec(value)?.groups;
     if (rfc850 !== undefined) {
-        const year = expandTwoDigitYear({ year: Number(rfc850.year), now });
         return buildHTTPInstant({
-            groups: { ...rfc850, year: String(year) },
-            yearLength: 4,
+            groups: rfc850,
+            year: expandTwoDigitYear({ year: Number(rfc850.year), now }),
         });
     }
 
     const asctime = asctimeExpression.exec(value)?.groups;
     if (asctime !== undefined) {
         return buildHTTPInstant({
-            groups: { ...asctime, day: asctime.day?.trim() },
-            yearLength: 4,
+            groups: asctime,
+            year: Number(asctime.year),
         });
     }
 
@@ -95,33 +79,22 @@ export function parseHTTPDateText({
 }
 
 /**
- * @param groups - Named date fields. `year` may already be four digits.
- * @param yearLength - Expected digit count before expansion. Unused after expansion.
+ * @param groups - Named date fields, matched by one of the expressions above.
+ * @param year - The four-digit year.
  */
 function buildHTTPInstant({
     groups,
-    yearLength,
+    year,
 }: {
     groups: Record<string, string | undefined>;
-    yearLength: number;
+    year: number;
 }): number | undefined {
-    void yearLength;
-    const year = Number(groups.year);
-    const month =
-        shortMonths.indexOf(groups.month as (typeof shortMonths)[number]) + 1;
+    const month = shortMonthNames.indexOf(groups.month as string) + 1;
     const day = Number(groups.day);
     const hour = Number(groups.hour);
     const minute = Number(groups.minute);
     const second = Number(groups.second);
-    if (
-        month < 1 ||
-        hour > 23 ||
-        minute > 59 ||
-        second > 59 ||
-        !Number.isInteger(day)
-    ) {
-        return undefined;
-    }
+    if (hour > 23 || minute > 59 || second > 59) return undefined;
 
     const instant = UTCEpochMilliseconds({
         year,
@@ -132,24 +105,20 @@ function buildHTTPInstant({
         second,
         millisecond: 0,
     });
-    const parts = readUTCParts(instant);
-    if (parts.year !== year || parts.month !== month || parts.day !== day) {
-        return undefined;
-    }
+    // A day the month does not have carries into another month and changes.
+    if (readUTCParts(instant).day !== day) return undefined;
 
-    const weekday = new Date(instant).getUTCDay();
-    const shortName = shortWeekdays[weekday];
-    const longName = longWeekdays[weekday];
-    if (groups.weekday !== shortName && groups.weekday !== longName) {
-        return undefined;
-    }
+    const weekday =
+        shortWeekdayNames[ISOWeekdayNumber({ year, month, day }) - 1];
+    if (groups.weekday?.slice(0, 3) !== weekday) return undefined;
 
     return instant;
 }
 
 /**
  * @param year - A year from 0 through 99.
- * @returns A four-digit year.
+ * @returns The latest year with those last two digits that is not more
+ * than 50 years after the current year.
  */
 function expandTwoDigitYear({
     year,
@@ -158,24 +127,9 @@ function expandTwoDigitYear({
     year: number;
     now: number;
 }): number {
-    if (year >= 50) return 1900 + year;
-
-    const candidate = 2000 + year;
     const currentYear = readUTCParts(now).year;
-    if (candidate - currentYear > 50) return 1900 + year;
+    let candidate = currentYear - (currentYear % 100) + year + 100;
+    while (candidate - currentYear > 50) candidate -= 100;
 
     return candidate;
-}
-
-/**
- * @param value - A number from 0 through 59.
- * @returns Two digits.
- */
-function pad(value: number): string {
-    return String(value).padStart(2, "0");
-}
-
-/** @returns Four digits. */
-function padYear(year: number): string {
-    return String(year).padStart(4, "0");
 }

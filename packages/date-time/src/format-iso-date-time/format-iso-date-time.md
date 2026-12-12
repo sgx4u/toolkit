@@ -75,7 +75,7 @@ formatISODateTime({
 
 ## Edge cases
 
-The offset is `Z` only when `timeZone` is `"UTC"`. A fixed offset is written as `±HH:mm`. `includeTimeZoneName` appends `[zone]` for an IANA name, including `[UTC]`. An unknown `precision` throws `RangeError`. A date that is not usable returns `undefined`. On the New York spring-forward morning, `2024-03-10T06:30:00.000Z` is still `01:30-05:00`.
+The offset is `Z` only when `timeZone` is `"UTC"`. Any other offset is written as `±HH:mm`, or `±HH:mm:ss` when the zone's offset at that instant has seconds, as many zones did before 1950, so the text names the same instant and `parseISODateTime` reads it back. A year outside 0 through 9999 is an expanded year such as `+012345`. `includeTimeZoneName` appends `[zone]` for an IANA name, including `[UTC]`. An unknown `precision` throws `RangeError`. A date that is not usable returns `undefined`. On the New York spring-forward morning, `2024-03-10T06:30:00.000Z` is still `01:30-05:00`.
 
 ## Related
 

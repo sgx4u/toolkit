@@ -124,3 +124,44 @@ describe("parseISODate", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("parseISODate options and expanded years", () => {
+    it("reports a bad zone even when the text does not match", () => {
+        expect(() =>
+            parseISODate({ value: "nope", timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads an expanded year", () => {
+        expect(
+            parseISODate({
+                value: "+012345-06-07",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("+012345-06-07T00:00:00.000Z");
+        expect(
+            parseISODate({
+                value: "-000001-06-07",
+                timeZone: "UTC",
+            })?.getUTCFullYear(),
+        ).toBe(-1);
+        expect(
+            parseISODate({ value: "-000000-06-07", timeZone: "UTC" }),
+        ).toBeUndefined();
+        expect(
+            parseISODate({ value: "12345-06-07", timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+
+    it("returns undefined for a day outside the Date range", () => {
+        expect(
+            parseISODate({ value: "+275760-09-14", timeZone: "UTC" }),
+        ).toBeUndefined();
+        expect(
+            parseISODate({
+                value: "+275760-09-13",
+                timeZone: "America/New_York",
+            }),
+        ).toBeUndefined();
+    });
+});

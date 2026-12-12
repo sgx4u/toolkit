@@ -55,7 +55,7 @@ getNextTimeZoneTransition({ date: "2024-03-10T00:00:00Z", timeZone: "UTC" });
 
 ## Edge cases
 
-A transition at the exact instant is not returned. The search looks at most two years ahead and returns `undefined` when the offset does not change, which includes every fixed offset. An unknown zone throws a `RangeError`.
+A transition at the exact instant is not returned. The search looks at most two years ahead and returns `undefined` when the offset does not change, which includes every fixed offset. A date that is not a real date also returns `undefined`. An unknown zone throws a `RangeError`.
 
 ## Related
 

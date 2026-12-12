@@ -81,7 +81,7 @@ formatDate({
 
 ## Edge cases
 
-Quoted text is literal and `''` is one quote. An unsupported ASCII letter run throws `RangeError`. `XXX` is `Z` when the offset is zero. Month and weekday names come from `Intl`. Numeric fields use Latin digits. A date that is not usable returns `undefined`.
+Quoted text is literal and `''` is one quote. An unsupported ASCII letter run throws `RangeError`, even when `date` is not usable. `XXX` is `Z` when the offset is zero, and `X` adds the minutes only when they are not zero. Month, weekday, and era names come from `Intl` in the Gregorian calendar, whatever the locale's usual calendar. When the pattern has an era (`G`), `y` is the year of the era, so year -4 is `BC 5`. Numeric fields use Latin digits. A `locale` that is not a BCP 47 tag throws `RangeError`. A date that is not usable returns `undefined`.
 
 ## Related
 

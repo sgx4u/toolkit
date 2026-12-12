@@ -10,7 +10,8 @@ import type { DifferenceAsDurationArgumentsType } from "./difference-as-duration
  *
  * Adding the result to `earlier` with `addDuration` in the same zone
  * returns `later` when `smallestUnit` is `"millisecond"`. A smaller clock
- * unit may be fractional so the elapsed time still matches.
+ * unit may be fractional so the elapsed time still matches. Weeks appear
+ * only when `largestUnit` or `smallestUnit` is `"week"`.
  *
  * @returns The broken-down duration. Zero fields are omitted, or `undefined` when either date is not usable.
  * @throws {@link TypeError} When a unit is not a string.
@@ -33,6 +34,16 @@ export function differenceAsDuration({
         functionName: "differenceAsDuration",
         timeZone,
     });
+    const largest = assertTimeUnit({
+        functionName: "differenceAsDuration",
+        value: largestUnit,
+        argumentName: "largestUnit",
+    });
+    const smallest = assertTimeUnit({
+        functionName: "differenceAsDuration",
+        value: smallestUnit,
+        argumentName: "smallestUnit",
+    });
     const laterInstant = readDateInput({
         functionName: "differenceAsDuration",
         value: later,
@@ -53,13 +64,7 @@ export function differenceAsDuration({
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
         timeZone: zone,
-        largestUnit: assertTimeUnit({
-            functionName: "differenceAsDuration",
-            value: largestUnit,
-        }),
-        smallestUnit: assertTimeUnit({
-            functionName: "differenceAsDuration",
-            value: smallestUnit,
-        }),
+        largestUnit: largest,
+        smallestUnit: smallest,
     });
 }
