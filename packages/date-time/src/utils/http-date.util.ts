@@ -1,5 +1,4 @@
 import {
-    longWeekdayNames,
     padTwoDigits as pad,
     shortMonthNames,
     shortWeekdayNames,
@@ -71,7 +70,7 @@ export function parseHTTPDateText({
     const asctime = asctimeExpression.exec(value)?.groups;
     if (asctime !== undefined) {
         return buildHTTPInstant({
-            groups: { ...asctime, day: asctime.day?.trim() },
+            groups: asctime,
             year: Number(asctime.year),
         });
     }
@@ -80,7 +79,7 @@ export function parseHTTPDateText({
 }
 
 /**
- * @param groups - Named date fields.
+ * @param groups - Named date fields, matched by one of the expressions above.
  * @param year - The four-digit year.
  */
 function buildHTTPInstant({
@@ -95,15 +94,7 @@ function buildHTTPInstant({
     const hour = Number(groups.hour);
     const minute = Number(groups.minute);
     const second = Number(groups.second);
-    if (
-        month < 1 ||
-        hour > 23 ||
-        minute > 59 ||
-        second > 59 ||
-        !Number.isInteger(day)
-    ) {
-        return undefined;
-    }
+    if (hour > 23 || minute > 59 || second > 59) return undefined;
 
     const instant = UTCEpochMilliseconds({
         year,
@@ -114,18 +105,12 @@ function buildHTTPInstant({
         second,
         millisecond: 0,
     });
-    const parts = readUTCParts(instant);
-    if (parts.year !== year || parts.month !== month || parts.day !== day) {
-        return undefined;
-    }
+    // A day the month does not have carries into another month and changes.
+    if (readUTCParts(instant).day !== day) return undefined;
 
-    const weekdayIndex = ISOWeekdayNumber({ year, month, day }) - 1;
-    if (
-        groups.weekday !== shortWeekdayNames[weekdayIndex] &&
-        groups.weekday !== longWeekdayNames[weekdayIndex]
-    ) {
-        return undefined;
-    }
+    const weekday =
+        shortWeekdayNames[ISOWeekdayNumber({ year, month, day }) - 1];
+    if (groups.weekday?.slice(0, 3) !== weekday) return undefined;
 
     return instant;
 }
@@ -143,8 +128,7 @@ function expandTwoDigitYear({
     now: number;
 }): number {
     const currentYear = readUTCParts(now).year;
-    let candidate =
-        currentYear - (((currentYear % 100) + 100) % 100) + year + 100;
+    let candidate = currentYear - (currentYear % 100) + year + 100;
     while (candidate - currentYear > 50) candidate -= 100;
 
     return candidate;

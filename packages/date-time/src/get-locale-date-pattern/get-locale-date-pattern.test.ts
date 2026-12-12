@@ -26,14 +26,15 @@ describe("getLocaleDatePattern", () => {
     it("keeps a literal suffix, so formatDate can write the pattern", () => {
         const pattern = getLocaleDatePattern({ locale: "bg" });
 
-        expect(pattern).toBe("dd.MM.yyyy г.");
+        // Intl versions differ in the kind of space before the suffix.
+        expect(pattern).toMatch(/^dd\.MM\.yyyy\sг\.$/u);
         expect(
             formatDate({
                 date: "2000-11-26T00:00:00Z",
                 pattern,
                 timeZone: "UTC",
             }),
-        ).toBe("26.11.2000 г.");
+        ).toBe(pattern.replace("dd.MM.yyyy", "26.11.2000"));
     });
 
     it("throws for a bad locale", () => {
