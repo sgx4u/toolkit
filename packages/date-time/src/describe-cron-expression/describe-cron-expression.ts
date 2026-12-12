@@ -1,20 +1,20 @@
-import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-import { describeCronSchedule } from "../utils/cron.util.js";
+import { describeCronSchedule, readCronSchedule } from "../utils/cron.util.js";
 import { rangeError } from "../utils/error.util.js";
 import type { DescribeCronExpressionArgumentsType } from "./describe-cron-expression.type.js";
 
 /**
  * Describes a cron expression in English.
  *
- * @returns Text such as `At 09:00 AM, Monday through Friday`. An expression that does not parse returns an empty string.
+ * @returns Text such as `At 09:00 AM, Monday through Friday`. An expression that does not parse, or an object that is not a parsed schedule, returns `undefined`.
  * @throws {@link RangeError} When `hourCycle` is unknown.
+ * @throws {@link TypeError} When `schedule` is neither a string nor an object.
  * @example
  * describeCronExpression({ schedule: "0 9 * * 1-5" }); // "At 09:00 AM, Monday through Friday"
  */
 export function describeCronExpression({
     schedule,
     hourCycle = "h12",
-}: DescribeCronExpressionArgumentsType): string {
+}: DescribeCronExpressionArgumentsType): string | undefined {
     if (hourCycle !== "h12" && hourCycle !== "h23") {
         throw rangeError({
             functionName: "describeCronExpression",
@@ -24,11 +24,11 @@ export function describeCronExpression({
         });
     }
 
-    const parsed =
-        typeof schedule === "string"
-            ? parseCronExpression({ expression: schedule })
-            : schedule;
-    if (parsed === undefined) return "";
+    const parsed = readCronSchedule({
+        schedule,
+        functionName: "describeCronExpression",
+    });
+    if (parsed === undefined) return undefined;
 
     return describeCronSchedule({ schedule: parsed, hourCycle });
 }

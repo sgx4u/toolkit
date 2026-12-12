@@ -37,7 +37,7 @@ function getPreviousCronRuns(
 - **Type:** `DateInputType`
 - **Required:** no
 - **Default:**
-- **Meaning:** Runs at or before this instant are excluded.
+- **Meaning:** The search stops here. A run at this instant is excluded, so `startDate` is exclusive.
 
 ### `now`
 
@@ -62,7 +62,7 @@ getPreviousCronRuns({
     schedule: "0 9 * * *",
     now: "2026-11-26T10:00:00Z",
     timeZone: "UTC",
-})[0]?.toISOString();
+})?.[0]?.toISOString();
 // "2026-11-26T09:00:00.000Z"
 
 getPreviousCronRuns({
@@ -70,7 +70,7 @@ getPreviousCronRuns({
     now: "2026-11-26T10:00:00Z",
     timeZone: "UTC",
     count: 2,
-}).map((date) => date.toISOString());
+})?.map((date) => date.toISOString());
 // ["2026-11-26T09:00:00.000Z", "2026-11-25T09:00:00.000Z"]
 
 getPreviousCronRuns({
@@ -78,12 +78,12 @@ getPreviousCronRuns({
     now: "2026-11-26T10:00:00Z",
     timeZone: "UTC",
 });
-// []
+// undefined
 ```
 
 ## Edge cases
 
-The newest run is first. A run at `now` is not included. An expression that does not parse, including `@reboot`, returns `[]`. A `now` or `startDate` that is not a date returns `undefined`. `count` outside 1 through 1000 throws a `RangeError`. The backward search stops at `startDate` and after 366 days.
+The newest run is first. A run at `now` is not included. A wall time skipped by daylight saving does not run, and a repeated wall time runs once, at the earlier instant, as in [`getNextCronRuns`](../get-next-cron-runs/get-next-cron-runs.md). A valid schedule with no run returns `[]`. An expression that does not parse, including `@reboot`, an object that is not a parsed schedule, and a `now` or `startDate` that is not a date return `undefined`. A `schedule` that is neither a string nor an object throws `TypeError`. `31W` in a month with 30 days skips that month. A run before the start of the `Date` range is not returned. `count` outside 1 through 1000 and an unusable `timeZone` throw `RangeError`. Options are checked before the schedule. The backward search stops at `startDate` and 400 years before `now`, the same span `getNextCronRuns` looks ahead. It builds the runs newest first, so a schedule that runs every second is cheap.
 
 ## Related
 

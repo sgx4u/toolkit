@@ -1,15 +1,19 @@
-import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
 import { assertIntegerInRange } from "../utils/assert.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
-import { earlierCronRuns } from "../utils/cron.util.js";
+import { earlierCronRuns, readCronSchedule } from "../utils/cron.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetPreviousCronRunsArgumentsType } from "./get-previous-cron-runs.type.js";
 
 /**
  * Returns earlier times a cron schedule fired, newest first.
  *
- * @returns The runs. An expression that does not parse returns `[]`. Returns `undefined` when `now` or `startDate` is not usable.
- * @throws {@link RangeError} When `count` is not an integer from 1 through 1000.
+ * A run at `now` or at `startDate` is not included. A wall time skipped by
+ * daylight saving does not run, and a repeated wall time runs once, at the
+ * earlier instant. The search stops at `startDate` and 400 years before `now`.
+ *
+ * @returns The runs. Returns `[]` when a valid schedule has no run, and `undefined` when the expression or object is not a schedule, or `now` or `startDate` is not usable.
+ * @throws {@link RangeError} When `count` is not an integer from 1 through 1000, or `timeZone` is not usable.
+ * @throws {@link TypeError} When `schedule` is neither a string nor an object.
  * @example
  * getPreviousCronRuns({
  *   schedule: "0 9 * * *",
@@ -24,15 +28,9 @@ export function getPreviousCronRuns({
     startDate,
     timeZone,
 }: GetPreviousCronRunsArgumentsType): Date[] | undefined {
-    const parsed =
-        typeof schedule === "string"
-            ? parseCronExpression({ expression: schedule })
-            : schedule;
-    if (parsed === undefined) return [];
-
     const count = assertIntegerInRange({
         functionName: "getPreviousCronRuns",
-        value: requestedCount ?? 1,
+        value: requestedCount === undefined ? 1 : requestedCount,
         argumentName: "count",
         minimum: 1,
         maximum: 1_000,
@@ -41,6 +39,12 @@ export function getPreviousCronRuns({
         functionName: "getPreviousCronRuns",
         timeZone,
     });
+    const parsed = readCronSchedule({
+        schedule,
+        functionName: "getPreviousCronRuns",
+    });
+    if (parsed === undefined) return undefined;
+
     const before =
         now === undefined
             ? resolveNow().getTime()
@@ -65,7 +69,8 @@ export function getPreviousCronRuns({
         functionName: "getPreviousCronRuns",
         schedule: parsed,
         before,
+        after: earliest,
         count,
         timeZone: zone,
-    }).filter((run) => earliest === undefined || run.getTime() > earliest);
+    });
 }

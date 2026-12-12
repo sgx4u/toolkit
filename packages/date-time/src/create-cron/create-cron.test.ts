@@ -42,7 +42,7 @@ describe("createCron", () => {
 
     it("describes a schedule with a non-empty sentence", () => {
         expect(
-            cron.describeCronExpression({ schedule: "0 9 * * *" }).length,
+            cron.describeCronExpression({ schedule: "0 9 * * *" })?.length,
         ).toBeGreaterThan(0);
     });
 

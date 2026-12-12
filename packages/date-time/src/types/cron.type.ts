@@ -13,8 +13,11 @@ export type CronScheduleType = {
     daysOfMonth: readonly number[] | "any";
     months: readonly number[];
     daysOfWeek: readonly number[] | "any";
-    lastDayOfMonth: boolean;
-    lastDayOfMonthOffset?: number;
+    /**
+     * Days counted back from the last day of the month, from `L` and `L-n`.
+     * `L` is `0` and `L-2` is `2`.
+     */
+    lastDayOffsets?: readonly number[];
     nearestWeekdayToDay?: number;
     lastWeekdayOfMonth: boolean;
     nthWeekdayOfMonth?: readonly { dayOfWeek: number; occurrence: number }[];

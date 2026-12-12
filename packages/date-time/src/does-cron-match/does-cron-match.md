@@ -69,11 +69,18 @@ doesCronMatch({
     timeZone: "America/New_York",
 });
 // true
+
+doesCronMatch({
+    schedule: "30 1 * * *",
+    date: "2024-11-03T06:30:00Z",
+    timeZone: "America/New_York",
+});
+// false
 ```
 
 ## Edge cases
 
-When both the day of the month and the day of the week are restricted, either field matching is enough. An expression that does not parse returns `false`. A date that is not usable returns `false`. On the New York fall-back, both 01:30 instants (`2024-11-03T05:30:00Z` and `2024-11-03T06:30:00Z`) match `30 1 * * *`. The skipped 02:30 on `2024-03-10` does not match `30 2 * * *`.
+When both the day of the month and the day of the week are restricted, either field matching is enough. An expression that does not parse returns `false`. A date that is not usable returns `false`. A date with a fractional second returns `false`, because a schedule fires on whole seconds. This agrees with [`getNextCronRuns`](../get-next-cron-runs/get-next-cron-runs.md): a repeated wall time fires once, at the earlier instant. On the New York fall-back, `2024-11-03T05:30:00Z` matches `30 1 * * *` and the repeat at `2024-11-03T06:30:00Z` does not. The skipped 02:30 on `2024-03-10` does not match `30 2 * * *`. A `schedule` that is neither a string nor an object throws `TypeError`, and an object that is not a parsed schedule returns `false`. An unusable `timeZone` throws `RangeError`, and it is checked before the schedule.
 
 ## Related
 

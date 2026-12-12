@@ -69,7 +69,7 @@ describe("getNextCronRuns", () => {
                     count: 2,
                 }) ?? []
             ).map((date) => date.toISOString()),
-        ).toEqual(["2024-02-29T00:00:00.000Z"]);
+        ).toEqual(["2024-02-29T00:00:00.000Z", "2028-02-29T00:00:00.000Z"]);
     });
 
     it("skips a missing 02:00 and runs a repeated 01:30 only once", () => {
@@ -112,14 +112,14 @@ describe("getNextCronRuns", () => {
         ).toEqual(["2026-11-26T03:30:00.000Z"]);
     });
 
-    it("returns an empty list for an unparsed expression and rejects a bad count", () => {
+    it("returns undefined for an unparsed expression and rejects a bad count", () => {
         expect(
             getNextCronRuns({
                 schedule: "not cron",
                 now: "2026-11-26T08:00:00Z",
                 timeZone: "UTC",
             }),
-        ).toEqual([]);
+        ).toBeUndefined();
         expect(() =>
             getNextCronRuns({
                 schedule: "* * * * *",
@@ -247,7 +247,7 @@ describe("getNextCronRuns boundaries, repeated hours, and unreachable schedules"
         ).toEqual([]);
     });
 
-    it("returns nothing for a schedule object with no months", () => {
+    it("returns undefined for a schedule object with no months", () => {
         const parsed = parseCronExpression({ expression: "0 0 * * *" });
         expect(
             getNextCronRuns({
@@ -255,7 +255,7 @@ describe("getNextCronRuns boundaries, repeated hours, and unreachable schedules"
                 now: "2026-01-01T00:00:00Z",
                 timeZone: "UTC",
             }),
-        ).toEqual([]);
+        ).toBeUndefined();
     });
 });
 
@@ -364,5 +364,89 @@ describe("getNextCronRuns when now has a fractional second", () => {
                 timeZone: "UTC",
             })?.map((date) => date.toISOString()),
         ).toEqual(["2026-11-20T21:15:00.000Z", "2026-11-20T21:30:00.000Z"]);
+    });
+});
+
+describe("getNextCronRuns arguments", () => {
+    it("checks options before data", () => {
+        expect(() =>
+            getNextCronRuns({ schedule: "not a cron", count: 0 }),
+        ).toThrow(RangeError);
+        expect(() =>
+            getNextCronRuns({ schedule: "not a cron", timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+        expect(getNextCronRuns({ schedule: "not a cron" })).toBeUndefined();
+    });
+
+    it("throws for a schedule of the wrong shape and returns undefined for a broken schedule object", () => {
+        expect(() =>
+            getNextCronRuns({ schedule: 42 as never, timeZone: "UTC" }),
+        ).toThrow(
+            'getNextCronRuns: expected "schedule" to be a cron expression or a parsed schedule, but received 42.',
+        );
+        expect(
+            getNextCronRuns({
+                schedule: { hours: [99] } as never,
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("runs once at the earlier instant of a repeated 01:30 and agrees with the fixed-time schedule", () => {
+        expect(
+            (
+                getNextCronRuns({
+                    schedule: "30 1 * * *",
+                    count: 2,
+                    now: "2024-11-03T04:00:00Z",
+                    timeZone: "America/New_York",
+                }) ?? []
+            ).map((run) => run.toISOString()),
+        ).toEqual(["2024-11-03T05:30:00.000Z", "2024-11-04T06:30:00.000Z"]);
+    });
+});
+
+describe("getNextCronRuns around repeated and skipped wall times", () => {
+    const iso = (runs: Date[] | undefined): string[] | undefined =>
+        runs?.map((run) => run.toISOString());
+
+    it.each([
+        {
+            zone: "America/New_York",
+            now: "2024-11-03T05:59:49Z",
+            expected: ["2024-11-03T07:00:48.000Z", "2024-11-03T07:01:48.000Z"],
+        },
+        {
+            zone: "Europe/London",
+            now: "2024-10-27T00:59:49Z",
+            expected: ["2024-10-27T02:00:48.000Z", "2024-10-27T02:01:48.000Z"],
+        },
+    ])(
+        "finds the runs after the repeated hour in $zone",
+        ({ zone, now, expected }) => {
+            expect(
+                iso(
+                    getNextCronRuns({
+                        schedule: "48 * * * * *",
+                        now,
+                        count: 2,
+                        timeZone: zone,
+                    }),
+                ),
+            ).toEqual(expected);
+        },
+    );
+
+    it("keeps a day whose gap starts at 00:01", () => {
+        expect(
+            iso(
+                getNextCronRuns({
+                    schedule: "30 1 * * *",
+                    now: "2010-03-25T22:01:00Z",
+                    count: 2,
+                    timeZone: "Asia/Gaza",
+                }),
+            ),
+        ).toEqual(["2010-03-25T23:30:00.000Z", "2010-03-26T22:30:00.000Z"]);
     });
 });

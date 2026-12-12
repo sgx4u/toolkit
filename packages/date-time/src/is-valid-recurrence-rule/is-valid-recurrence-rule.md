@@ -40,7 +40,7 @@ isValidRecurrenceRule("RRULE:FREQ=WEEKLY;BYDAY=MO");
 
 ## Edge cases
 
-This is `true` when the text parses as a supported rule. A supported rule includes a `DTSTART` line; an `RRULE` line on its own returns `false`. `value` must be a string, and any other type throws a `TypeError`. Unsupported text returns `false`.
+This is `true` when the text parses as a supported rule, with the same checks as [`parseRecurrenceRule`](../parse-recurrence-rule/parse-recurrence-rule.md). A supported rule includes a `DTSTART` line; an `RRULE` line on its own returns `false`. `value` must be a string, and any other type throws a `TypeError`. Unsupported text returns `false`.
 
 ## Related
 

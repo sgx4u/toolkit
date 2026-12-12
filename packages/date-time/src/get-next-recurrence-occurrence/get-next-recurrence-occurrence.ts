@@ -1,12 +1,23 @@
-import { resolveDateInput, resolveNow } from "../utils/date-input.util.js";
-import { adjacentOccurrence } from "../utils/recurrence.util.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
+import {
+    adjacentOccurrence,
+    readRecurrenceRule,
+} from "../utils/recurrence.util.js";
 import type { GetNextRecurrenceOccurrenceArgumentsType } from "./get-next-recurrence-occurrence.type.js";
 
 /**
  * Returns the next occurrence of a rule.
  *
- * @returns The occurrence, or `undefined` when the rule has none ahead.
- * @throws {@link RangeError} When `now` is not a real date.
+ * The search starts at `now`, or at the start of the rule when that is later.
+ * It covers 400 years, times the interval for a daily or longer rule, up to the
+ * range of `Date`. A rule with `COUNT` is counted from its start.
+ * `additionalDates` count as occurrences at any distance, and a date before the
+ * start of the rule is ignored.
+ *
+ * @returns The occurrence, or `undefined` when the rule has none ahead, does not follow RFC 5545, or `now` is not a real date.
+ * @throws {@link TypeError} When `rule` is not an object or `includeNow` is not a boolean.
+ * @throws {@link RangeError} When the rule's `timeZone` is not usable.
  * @example
  * getNextRecurrenceOccurrence({
  *   rule: { start: new Date("2026-11-26T09:00:00Z"), frequency: "daily" },
@@ -18,20 +29,34 @@ export function getNextRecurrenceOccurrence({
     now,
     includeNow = false,
 }: GetNextRecurrenceOccurrenceArgumentsType): Date | undefined {
-    const timeZone = rule.timeZone ?? "UTC";
+    if (typeof includeNow !== "boolean") {
+        throw typeError({
+            functionName: "getNextRecurrenceOccurrence",
+            argumentName: "includeNow",
+            requirement: "a boolean",
+            value: includeNow,
+        });
+    }
+
+    const valid = readRecurrenceRule({
+        rule,
+        functionName: "getNextRecurrenceOccurrence",
+    });
+    if (valid === undefined) return undefined;
+
     const reference =
         now === undefined
             ? resolveNow().getTime()
-            : resolveDateInput({
+            : readDateInput({
                   functionName: "getNextRecurrenceOccurrence",
                   value: now,
-                  argumentName: "now",
-                  timeZone,
-              }).getTime();
+                  timeZone: valid.timeZone ?? "UTC",
+              })?.getTime();
+    if (reference === undefined) return undefined;
 
     return adjacentOccurrence({
         functionName: "getNextRecurrenceOccurrence",
-        rule,
+        rule: valid,
         now: reference,
         direction: 1,
         includeNow,

@@ -66,7 +66,7 @@ getPreviousRecurrenceOccurrence({
 
 ## Edge cases
 
-`includeNow` defaults to `false`, so an occurrence at `now` is skipped and the previous one is returned. The result is `undefined` when nothing in the rule falls before `now`, which includes the start instant itself when `includeNow` is `false`. A floating rule is evaluated in UTC. A yearly rule with `byYearDay` expands those days of the year, the same way [`listRecurrenceOccurrences`](../list-recurrence-occurrences/list-recurrence-occurrences.md) does.
+`includeNow` defaults to `false`, so an occurrence at `now` is skipped and the previous one is returned. The search goes back from `now`, or from the end of the rule when that is earlier. It covers 400 years, times the interval for a daily, weekly, monthly or yearly rule, up to the range of `Date`, so a rule such as 29 February on a Monday, which can wait 40 years, or a yearly rule with an interval of 500, is found. The result is `undefined` when nothing in the rule falls before `now` in that range, which includes the start instant itself when `includeNow` is `false`. A rule that RFC 5545 does not allow, or a `now` that is not a real date, also returns `undefined`. A floating rule is evaluated in UTC. The rule expands the same way [`listRecurrenceOccurrences`](../list-recurrence-occurrences/list-recurrence-occurrences.md) does: a month without the day is skipped, a rule with `count` is counted from its start, and `additionalDates` count as occurrences, however far away they are. A `rule` that is not an object or an `includeNow` that is not a boolean throws `TypeError`. An unusable `timeZone` in the rule throws `RangeError`.
 
 ## Related
 

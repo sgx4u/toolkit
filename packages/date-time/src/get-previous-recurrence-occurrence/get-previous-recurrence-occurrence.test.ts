@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { getPreviousRecurrenceOccurrence } from "../recurrence.js";
+import type { RecurrenceRuleType } from "../recurrence.js";
+import {
+    getNextRecurrenceOccurrence,
+    getPreviousRecurrenceOccurrence,
+    listRecurrenceOccurrences,
+} from "../recurrence.js";
 
 const daily = {
     start: new Date("2026-11-26T09:00:00.000Z"),
@@ -47,25 +52,22 @@ describe("getPreviousRecurrenceOccurrence", () => {
         ).toBe("2026-11-26T09:00:00.000Z");
     });
 
-    it("rejects a now that is not a real date", () => {
-        expect(() =>
+    it("returns undefined for a now that is not a real date", () => {
+        expect(
             getPreviousRecurrenceOccurrence({ rule: daily, now: "nope" }),
-        ).toThrow(RangeError);
-        expect(() =>
-            getPreviousRecurrenceOccurrence({ rule: daily, now: "nope" }),
-        ).toThrow('"now"');
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             getPreviousRecurrenceOccurrence({
                 rule: daily,
                 now: null as never,
             }),
-        ).toThrow(TypeError);
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             getPreviousRecurrenceOccurrence({
                 rule: daily,
-                now: null as never,
+                now: Number.NaN,
             }),
-        ).toThrow('"now"');
+        ).toBeUndefined();
     });
 
     it("excludes now and evaluates a floating rule in UTC", () => {
@@ -120,5 +122,203 @@ describe("getPreviousRecurrenceOccurrence system clock", () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe("getPreviousRecurrenceOccurrence far from the start and across long gaps", () => {
+    const previous = (
+        rule: RecurrenceRuleType,
+        now: string,
+        includeNow = false,
+    ): string | undefined =>
+        getPreviousRecurrenceOccurrence({
+            rule,
+            now,
+            includeNow,
+        })?.toISOString();
+
+    it("finds the previous day of a rule that began over fifty years ago", () => {
+        expect(
+            previous(
+                {
+                    start: new Date("1950-01-01T09:00:00Z"),
+                    frequency: "daily",
+                },
+                "2026-12-12T10:00:00Z",
+            ),
+        ).toBe("2026-12-12T09:00:00.000Z");
+    });
+
+    it("looks back as far as 29 February on a Monday needs", () => {
+        const mondayLeapDay = {
+            start: new Date("2016-02-29T09:00:00Z"),
+            frequency: "yearly" as const,
+            byMonth: [2],
+            byMonthDay: [29],
+            byWeekday: [{ weekday: 1 as const }],
+        };
+        expect(previous(mondayLeapDay, "2112-02-28T00:00:00Z")).toBe(
+            "2072-02-29T09:00:00.000Z",
+        );
+        expect(previous(mondayLeapDay, "2112-02-29T09:00:00Z", true)).toBe(
+            "2112-02-29T09:00:00.000Z",
+        );
+        expect(previous(mondayLeapDay, "2016-02-29T09:00:00Z")).toBeUndefined();
+    });
+
+    it("returns undefined for a rule that never matches", () => {
+        expect(
+            previous(
+                {
+                    start: new Date("2020-01-01T00:00:00Z"),
+                    frequency: "daily",
+                    byMonth: [2],
+                    byMonthDay: [30],
+                },
+                "2026-06-01T00:00:00Z",
+            ),
+        ).toBeUndefined();
+    });
+
+    it("counts a COUNT rule from its start, in elapsed time for an hourly one", () => {
+        expect(
+            previous(
+                {
+                    start: new Date("1990-01-15T09:00:00Z"),
+                    frequency: "monthly",
+                    count: 400,
+                },
+                "2026-01-01T00:00:00Z",
+            ),
+        ).toBe("2023-04-15T09:00:00.000Z");
+        expect(
+            previous(
+                {
+                    start: new Date("2024-11-03T04:00:00Z"),
+                    timeZone: "America/New_York",
+                    frequency: "hourly",
+                },
+                "2024-11-03T07:00:00Z",
+            ),
+        ).toBe("2024-11-03T06:00:00.000Z");
+    }, 30_000);
+
+    it("looks at a RDATE before the rule's own occurrences", () => {
+        expect(
+            previous(
+                {
+                    start: new Date("2026-01-01T09:00:00Z"),
+                    frequency: "yearly",
+                    additionalDates: [new Date("2026-06-01T09:00:00Z")],
+                },
+                "2026-12-01T00:00:00Z",
+            ),
+        ).toBe("2026-06-01T09:00:00.000Z");
+    });
+
+    it("throws for an includeNow that is not a boolean", () => {
+        expect(() =>
+            getPreviousRecurrenceOccurrence({
+                rule: daily,
+                includeNow: 1 as never,
+            }),
+        ).toThrow(
+            'getPreviousRecurrenceOccurrence: expected "includeNow" to be a boolean, but received 1.',
+        );
+    });
+});
+
+describe("getPreviousRecurrenceOccurrence and getNextRecurrenceOccurrence agree with the listed occurrences", () => {
+    it("finds the neighbours of an instant among the listed occurrences", () => {
+        const rules: RecurrenceRuleType[] = [
+            {
+                start: new Date("2024-01-31T09:00:00Z"),
+                frequency: "monthly",
+                interval: 2,
+            },
+            {
+                start: new Date("2024-01-01T09:00:00Z"),
+                frequency: "weekly",
+                byWeekday: [{ weekday: 1 }, { weekday: 4 }],
+                interval: 3,
+            },
+            {
+                start: new Date("2024-01-01T09:00:00Z"),
+                timeZone: "America/New_York",
+                frequency: "hourly",
+                interval: 7,
+                byMinute: [0, 20],
+            },
+            {
+                start: new Date("2024-02-29T09:00:00Z"),
+                frequency: "yearly",
+                byWeekday: [{ weekday: 5, occurrence: -1 }],
+                byMonth: [2, 11],
+            },
+        ];
+        for (const rule of rules) {
+            const listed = (
+                listRecurrenceOccurrences({
+                    rule,
+                    start: new Date("2024-01-01T00:00:00Z"),
+                    end: new Date("2030-01-01T00:00:00Z"),
+                    limit: 100_000,
+                }) ?? []
+            ).map((date) => date.getTime());
+            for (const now of [
+                Date.parse("2024-06-15T12:34:56Z"),
+                Date.parse("2025-03-09T07:00:00Z"),
+                Date.parse("2026-11-01T06:00:00Z"),
+                listed[3] as number,
+            ]) {
+                expect(
+                    getNextRecurrenceOccurrence({ rule, now })?.getTime(),
+                ).toBe(listed.find((instant) => instant > now));
+                expect(
+                    getPreviousRecurrenceOccurrence({ rule, now })?.getTime(),
+                ).toBe(listed.filter((instant) => instant < now).at(-1));
+                expect(
+                    getNextRecurrenceOccurrence({
+                        rule,
+                        now,
+                        includeNow: true,
+                    })?.getTime(),
+                ).toBe(listed.find((instant) => instant >= now));
+                expect(
+                    getPreviousRecurrenceOccurrence({
+                        rule,
+                        now,
+                        includeNow: true,
+                    })?.getTime(),
+                ).toBe(listed.filter((instant) => instant <= now).at(-1));
+            }
+        }
+    }, 30_000);
+
+    it("finds an additional date more than 400 years before now", () => {
+        const rule = {
+            start: new Date("2024-01-01T00:00:00Z"),
+            frequency: "yearly",
+            byMonth: [2],
+            byMonthDay: [30],
+            excludedDates: [new Date("2026-05-05T00:00:00Z")],
+            additionalDates: [
+                new Date("2025-05-05T00:00:00Z"),
+                new Date("2026-05-05T00:00:00Z"),
+                new Date("2023-05-05T00:00:00Z"),
+            ],
+        } as const;
+        expect(
+            getPreviousRecurrenceOccurrence({
+                rule,
+                now: "3000-01-01T00:00:00Z",
+            })?.toISOString(),
+        ).toBe("2025-05-05T00:00:00.000Z");
+        expect(
+            getPreviousRecurrenceOccurrence({
+                rule,
+                now: "2025-05-05T00:00:00Z",
+            }),
+        ).toBeUndefined();
     });
 });
