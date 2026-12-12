@@ -61,7 +61,7 @@ Decide whether `@sgx4u/array` is good to go: run every check in the [verificatio
 Tick each box only when a test or check proves it.
 
 - [ ] `pnpm verify:package array` passes from a fresh checkout (V-7, V-9, V-10, V-13).
-- [ ] Coverage is 100% on lines, branches, functions and statements, and `vitest.config.ts` says 100 (now: lines 90, branches 84 (functions and statements not set)).
+- [ ] Coverage is 100% on lines, branches, functions and statements, and `vitest.config.ts` says 100 (now: 100 on all four).
 - [ ] The names and types check of [verification/T-002](../verification/T-002-static-rules-check.md) passes with an empty baseline for this package (V-5).
 - [ ] Every export has a guide, a JSDoc block and a `FUNCTIONS.md` row that say the same thing, and the README matches the code (V-3, V-4).
 - [ ] Every function that takes an options object rejects arrays, `null` and other non-objects with the shared error (V-6).
