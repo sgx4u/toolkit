@@ -1,5 +1,5 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import { civilDayNumber } from "../utils/civil-day.util.js";
+import { gregorianDayNumber } from "../utils/gregorian.util.js";
 import { readConfiguredHolidays } from "../utils/holiday.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import type {
@@ -46,7 +46,7 @@ export function isHoliday({
     const day =
         instant === undefined
             ? undefined
-            : civilDayNumber(
+            : gregorianDayNumber(
                   readDateParts({
                       epochMilliseconds: instant.getTime(),
                       timeZone: zone,

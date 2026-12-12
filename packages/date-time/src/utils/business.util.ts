@@ -7,6 +7,7 @@ import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import {
     assertWorkingDays,
     readBusinessHours,
+    weekendDaysOf,
 } from "./business-config.util.js";
 import {
     createDayClock,
@@ -51,9 +52,7 @@ export function resolveBusinessCalendar({
         workingDays === undefined
             ? defaultWorkingDays
             : assertWorkingDays({ workingDays, functionName });
-    const weekendDays = ([1, 2, 3, 4, 5, 6, 7] as const).filter(
-        (weekday) => !open.includes(weekday),
-    );
+    const weekendDays = weekendDaysOf(open);
     const ranges = readBusinessHours({
         functionName,
         businessHours: businessHours ?? defaultWorkingHours,

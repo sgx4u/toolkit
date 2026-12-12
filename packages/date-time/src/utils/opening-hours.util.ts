@@ -2,7 +2,6 @@ import type { WeeklyScheduleType } from "../types/schedule.type.js";
 import type { WeekdayType } from "../types/time.type.js";
 import { readTimeRange } from "./business-config.util.js";
 import {
-    civilDayNumber,
     createDayClock,
     rangeSpanOnDay,
     weekdayOfDay,
@@ -10,7 +9,7 @@ import {
     type SpanType,
 } from "./civil-day.util.js";
 import { rangeError, typeError } from "./error.util.js";
-import { isRealGregorianDay } from "./gregorian.util.js";
+import { gregorianDayNumber, isRealGregorianDay } from "./gregorian.util.js";
 import {
     createOpenTimeline,
     type OpenTimelineType,
@@ -289,7 +288,7 @@ function readClosures({
                 });
             }
 
-            return civilDayNumber(date);
+            return gregorianDayNumber(date);
         }),
     );
 }

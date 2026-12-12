@@ -341,3 +341,54 @@ describe("isWithinBusinessHours junk configuration", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("isWithinBusinessHours when a clock change is undone within days", () => {
+    const pairs = [
+        ["America/Recife", "2000-10-08T03:00:00Z", "2000-10-15T02:00:00Z"],
+        ["America/Noronha", "2000-10-08T02:00:00Z", "2000-10-15T01:00:00Z"],
+        ["America/Boa_Vista", "2000-10-08T04:00:00Z", "2000-10-15T03:00:00Z"],
+        ["Asia/Gaza", "2040-10-20T00:00:00Z", "2040-10-26T23:00:00Z"],
+        ["Africa/Tunis", "1943-04-17T00:00:00Z", "1943-04-25T01:00:00Z"],
+        ["Europe/Vienna", "1945-04-02T01:00:00Z", "1945-04-12T01:00:00Z"],
+        ["Europe/Tirane", "1943-03-29T01:00:00Z", "1943-04-10T01:00:00Z"],
+    ] as const;
+
+    it("matches the clock of the zone across each pair of changes", () => {
+        for (const [timeZone, from, to] of pairs) {
+            const clock = new Intl.DateTimeFormat("en-GB", {
+                timeZone,
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23",
+            });
+            const stop = Date.parse(to) + 86_400_000;
+            for (
+                let at = Date.parse(from) - 86_400_000;
+                at < stop;
+                at += 1_800_000
+            ) {
+                const [hour, minute] = clock.format(at).split(":").map(Number);
+                const expected =
+                    (hour as number) === 10 && (minute as number) < 30;
+
+                expect(
+                    isWithinBusinessHours({
+                        date: new Date(at),
+                        timeZone,
+                        workingDays: [1, 2, 3, 4, 5, 6, 7],
+                        businessHours: [{ start: "10:00", end: "10:30" }],
+                    }),
+                ).toBe(expected);
+            }
+        }
+    });
+
+    it("is open at 09:30 local time in Recife on 2000-10-10", () => {
+        expect(
+            isWithinBusinessHours({
+                date: "2000-10-10T11:30:00Z",
+                timeZone: "America/Recife",
+            }),
+        ).toBe(true);
+    });
+});

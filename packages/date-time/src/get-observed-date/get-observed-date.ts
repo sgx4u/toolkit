@@ -1,6 +1,9 @@
 import type { ObservancePolicyType } from "../types/holiday.type.js";
-import type { CalendarDateType, WeekdayType } from "../types/time.type.js";
-import { assertWorkingDays } from "../utils/business-config.util.js";
+import type { CalendarDateType } from "../types/time.type.js";
+import {
+    assertWorkingDays,
+    weekendDaysOf,
+} from "../utils/business-config.util.js";
 import { rangeError, typeError } from "../utils/error.util.js";
 import { observeDate } from "../utils/holiday.util.js";
 import type { GetObservedDateArgumentsType } from "./get-observed-date.type.js";
@@ -62,7 +65,7 @@ export function getObservedDate({
                   workingDays,
                   functionName: "getObservedDate",
               });
-    const weekendDays = weekendFromWorkingDays(open);
+    const weekendDays = weekendDaysOf(open);
 
     if (policy === "next-weekday" && weekendDays.length === 7) {
         throw rangeError({
@@ -76,20 +79,6 @@ export function getObservedDate({
     return observeDate({
         date,
         policy: policy as ObservancePolicyType,
-        weekendDays: weekendDays as WeekdayType[],
+        weekendDays,
     });
-}
-
-/** @returns Weekdays 1–7 that are not working days. */
-function weekendFromWorkingDays(
-    workingDays: readonly number[],
-): readonly number[] {
-    const weekend: number[] = [];
-    for (const day of [1, 2, 3, 4, 5, 6, 7] as const) {
-        if (!workingDays.includes(day)) {
-            weekend.push(day);
-        }
-    }
-
-    return weekend;
 }

@@ -1,11 +1,15 @@
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import type { IntervalType } from "../types/interval.type.js";
 import type { DurationType } from "../types/duration.type.js";
-import { civilDayNumber, type DayClockType } from "./civil-day.util.js";
+import type { DayClockType } from "./civil-day.util.js";
 import { readDateInput, resolveDateInput } from "./date-input.util.js";
 import { clockMilliseconds, hasCalendarUnits } from "./duration.util.js";
 import { rangeError, typeError } from "./error.util.js";
-import { addGregorianMonths, readUTCParts } from "./gregorian.util.js";
+import {
+    addGregorianMonths,
+    gregorianDayNumber,
+    readUTCParts,
+} from "./gregorian.util.js";
 
 /**
  * Whether a value is a valid half-open interval.
@@ -301,7 +305,7 @@ export function createStepper({
                 day:
                     (months === 0
                         ? local.day
-                        : civilDayNumber(
+                        : gregorianDayNumber(
                               addGregorianMonths({
                                   functionName,
                                   ...date,

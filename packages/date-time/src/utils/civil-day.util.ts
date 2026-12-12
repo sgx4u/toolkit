@@ -1,11 +1,12 @@
 import type { TimeOfDayType, WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { UTCEpochMilliseconds } from "./gregorian.util.js";
-import { parseFixedOffsetMinutes, readDateParts } from "./time-zone.util.js";
+import {
+    offsetMillisecondsAt,
+    parseFixedOffsetMinutes,
+} from "./time-zone.util.js";
 
-const gridDays = 16;
+const gridDays = 2;
 const millisecondsPerMinute = 60_000;
-const maximumTime = 8.64e15 - 2 * MILLISECONDS_PER_DAY;
 
 /** A daily window with its bounds read. */
 export type ParsedRangeType = {
@@ -41,33 +42,6 @@ export type DayClockType = {
     wallTime: (argumentsObject: { day: number; time: TimeOfDayType }) => number;
 };
 
-/**
- * The civil day number of a calendar date.
- *
- * @param month - The month, from 1.
- */
-export function civilDayNumber({
-    year,
-    month,
-    day,
-}: {
-    year: number;
-    month: number;
-    day: number;
-}): number {
-    return (
-        UTCEpochMilliseconds({
-            year,
-            monthIndex: month - 1,
-            day,
-            hour: 0,
-            minute: 0,
-            second: 0,
-            millisecond: 0,
-        }) / MILLISECONDS_PER_DAY
-    );
-}
-
 /** @returns The ISO weekday, `1` for Monday through `7` for Sunday. */
 export function weekdayOfDay(day: number): WeekdayType {
     return (((((day + 3) % 7) + 7) % 7) + 1) as WeekdayType;
@@ -77,9 +51,9 @@ export function weekdayOfDay(day: number): WeekdayType {
  * Converts civil days to instants in a zone.
  *
  * The zone is read as stretches of one UTC offset. Offsets are sampled every
- * sixteen days, which is shorter than any stretch of a real zone, and a
- * change between two samples is found by bisection, once.
- * After that, a day is plain arithmetic, so a distant day costs no more than
+ * two days, which is shorter than the six days of the shortest pair of
+ * changes in the zone database, and a change between two samples is found
+ * by bisection once per process. After that, a day is plain arithmetic, so a distant day costs no more than
  * a near one.
  *
  * @param timeZone - An IANA name or a fixed offset, already checked.
@@ -99,23 +73,16 @@ export function createDayClock({
                       offset: Math.round(fixedMinutes * millisecondsPerMinute),
                   },
               ];
-    const sampledOffsets = new Map<number, number>();
-    const changesByCell = new Map<number, OffsetChangeType[]>();
-    const stretchesByBlock = new Map<number, OffsetStretchType[]>();
+    const { sampledOffsets, changesByCell, stretchesByBlock } =
+        zoneCache(timeZone);
 
     function offsetAt(epochMilliseconds: number): number {
         return Math.round(
-            readDateParts({
-                epochMilliseconds: Math.max(
-                    -maximumTime,
-                    Math.min(maximumTime, epochMilliseconds),
-                ),
-                timeZone,
-            }).offsetMinutes * millisecondsPerMinute,
+            offsetMillisecondsAt({ epochMilliseconds, timeZone }),
         );
     }
 
-    /** The offset at grid point `point`, which is day `16 * point - 1`. */
+    /** The offset at grid point `point`, which is day `2 * point - 1`. */
     function offsetAtPoint(point: number): number {
         let offset = sampledOffsets.get(point);
         if (offset === undefined) {
@@ -155,7 +122,7 @@ export function createDayClock({
         return changes;
     }
 
-    /** The stretches of one offset that cover the sixteen days of a block. */
+    /** The stretches of one offset that cover the two days of a block. */
     function stretchesOf(day: number): OffsetStretchType[] {
         if (fixedStretches !== undefined) return fixedStretches;
 
@@ -239,6 +206,33 @@ export function createDayClock({
                     time.millisecond,
             }),
     };
+}
+
+/** What is known about one zone, kept for the life of the process. */
+type ZoneCacheType = {
+    sampledOffsets: Map<number, number>;
+    changesByCell: Map<number, OffsetChangeType[]>;
+    stretchesByBlock: Map<number, OffsetStretchType[]>;
+};
+
+const zoneCaches = new Map<string, ZoneCacheType>();
+const maximumCachedBlocks = 200_000;
+
+function zoneCache(timeZone: string): ZoneCacheType {
+    let cache = zoneCaches.get(timeZone);
+    if (
+        cache === undefined ||
+        cache.stretchesByBlock.size > maximumCachedBlocks
+    ) {
+        cache = {
+            sampledOffsets: new Map(),
+            changesByCell: new Map(),
+            stretchesByBlock: new Map(),
+        };
+        zoneCaches.set(timeZone, cache);
+    }
+
+    return cache;
 }
 
 /** A UTC offset that starts at `from` and lasts until the next stretch. */

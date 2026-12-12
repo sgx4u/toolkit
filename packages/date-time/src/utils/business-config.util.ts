@@ -47,6 +47,13 @@ export function assertWorkingDays({
     return workingDays;
 }
 
+/** @returns The ISO weekdays that are not working days, Monday first. */
+export function weekendDaysOf(workingDays: readonly number[]): WeekdayType[] {
+    return ([1, 2, 3, 4, 5, 6, 7] as const).filter(
+        (weekday) => !workingDays.includes(weekday),
+    );
+}
+
 /**
  * Guards working windows.
  *

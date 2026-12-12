@@ -105,3 +105,16 @@ describe("isBusinessDay", () => {
         ).toBe(true);
     });
 });
+
+describe("isBusinessDay date-only holidays on a skipped day", () => {
+    it("does not close the day after a day the zone skipped", () => {
+        expect(
+            isBusinessDay({
+                date: "2011-12-31",
+                workingDays: [1, 2, 3, 4, 5, 6, 7],
+                holidays: ["2011-12-30"],
+                timeZone: "Pacific/Apia",
+            }),
+        ).toBe(true);
+    });
+});

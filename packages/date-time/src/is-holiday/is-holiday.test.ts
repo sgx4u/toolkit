@@ -108,3 +108,23 @@ describe("isHoliday omitted holidays and unusable entries", () => {
         );
     });
 });
+
+describe("isHoliday date-only holidays on a skipped day", () => {
+    it("does not mark the next day when the zone skipped the holiday", () => {
+        // Samoa skipped 2011-12-30 when it crossed the date line.
+        expect(
+            isHoliday({
+                date: "2011-12-31",
+                holidays: ["2011-12-30"],
+                timeZone: "Pacific/Apia",
+            }),
+        ).toBe(false);
+        expect(
+            isHoliday({
+                date: "2011-12-29",
+                holidays: ["2011-12-29"],
+                timeZone: "Pacific/Apia",
+            }),
+        ).toBe(true);
+    });
+});

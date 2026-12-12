@@ -9,13 +9,14 @@ import type { CalendarDateType, WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { getEasterSunday } from "../get-easter-sunday/get-easter-sunday.js";
 import { assertIntegerInRange } from "./assert.util.js";
-import { civilDayNumber } from "./civil-day.util.js";
 import { readDateInput } from "./date-input.util.js";
+import { parseStrictDateString } from "./date-string.util.js";
 import { isDateValue } from "./date-value.util.js";
 import { rangeError, typeError } from "./error.util.js";
 import {
     addGregorianDays,
     daysInGregorianMonth,
+    gregorianDayNumber,
     isRealGregorianDay,
     ISOWeekdayNumber,
     UTCEpochMilliseconds,
@@ -405,7 +406,9 @@ function intlCalendarDates({
 
 /** A configured holiday as a civil day in one zone. */
 export type ConfiguredHolidayDayType = {
-    /** The civil day number, from `civilDayNumber`. */
+    /** The holiday's date, as the caller wrote it. */
+    date: DateInputType;
+    /** The civil day number, from `gregorianDayNumber`. */
     day: number;
     /** The holiday's label, when it has one. */
     name?: string;
@@ -476,12 +479,22 @@ export function readConfiguredHolidays({
             });
         }
 
-        const date = readDateInput({
-            functionName,
-            value: entry.date,
-            timeZone,
-        });
-        if (date === undefined) {
+        if (
+            !isDateLike &&
+            !isDateValue(entry.date) &&
+            typeof entry.date !== "string" &&
+            typeof entry.date !== "number"
+        ) {
+            throw typeError({
+                functionName,
+                argumentName: `${path}.date`,
+                requirement: "a date",
+                value: entry.date,
+            });
+        }
+
+        const day = civilDayOf({ value: entry.date, timeZone, functionName });
+        if (day === undefined) {
             throw rangeError({
                 functionName,
                 argumentName: isDateLike ? path : `${path}.date`,
@@ -490,12 +503,45 @@ export function readConfiguredHolidays({
             });
         }
 
-        const day = civilDayNumber(
-            readDateParts({ epochMilliseconds: date.getTime(), timeZone }),
-        );
-        return entry.name === undefined ? { day } : { day, name: entry.name };
+        return entry.name === undefined
+            ? { date: entry.date, day }
+            : { date: entry.date, day, name: entry.name };
     });
 }
+
+/**
+ * The civil day a holiday date names.
+ *
+ * A date-only string is that calendar day itself, even when `timeZone` skipped
+ * it. Any other date is the calendar day it falls on in `timeZone`.
+ *
+ * @returns The day number, or `undefined` when the value is not a real date.
+ */
+function civilDayOf({
+    value,
+    timeZone,
+    functionName,
+}: {
+    value: unknown;
+    timeZone: string;
+    functionName: string;
+}): number | undefined {
+    if (typeof value === "string" && dateOnlyExpression.test(value)) {
+        const parsed = parseStrictDateString(value);
+
+        return parsed === undefined ? undefined : gregorianDayNumber(parsed);
+    }
+
+    const date = readDateInput({ functionName, value, timeZone });
+
+    return date === undefined
+        ? undefined
+        : gregorianDayNumber(
+              readDateParts({ epochMilliseconds: date.getTime(), timeZone }),
+          );
+}
+
+const dateOnlyExpression = /^(\d{4}|[+-]\d{6})-\d{2}-\d{2}$/;
 
 /**
  * Finds the holiday that falls on a calendar date.
