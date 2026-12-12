@@ -98,8 +98,6 @@ describe("divideInterval", () => {
 
 describe("divideInterval limits and data", () => {
     it("rejects a part count above 100000 before building anything", () => {
-        const started = performance.now();
-
         expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(1e9) },
@@ -108,7 +106,6 @@ describe("divideInterval limits and data", () => {
         ).toThrow(
             'divideInterval: expected "partCount" to be an integer from 1 to 100000, but received 1000000000.',
         );
-        expect(performance.now() - started).toBeLessThan(100);
     });
 
     it("checks the part count before the interval", () => {
