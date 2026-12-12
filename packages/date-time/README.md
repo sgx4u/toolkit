@@ -442,7 +442,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getMonthNames` — RangeError When `width`, `context`, or `locale` is not a known value.
 - `getNextAnniversary` — RangeError When `timeZone` or leap-day policy options are invalid.
 - `getNextBusinessDay` — RangeError When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
-- `getNextBusinessHoursStart` — RangeError When `workingDays` has no weekday, no opening follows within 25000 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
+- `getNextBusinessHoursStart` — RangeError When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
 - `getNextClosingTime` — TypeError When `schedule` is not a weekly schedule. RangeError When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
 - `getNextCronRuns` — RangeError When `count` is not an integer from 1 through 1000, or `timeZone` is not usable. TypeError When `schedule` is neither a string nor an object.
 - `getNextOpeningTime` — TypeError When `schedule` is not a weekly schedule. RangeError When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
@@ -513,7 +513,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `parseTimeOfDay` — TypeError When `value` is not a string.
 - `parseUtcOffset` — TypeError When `value` is not a string.
 - `removeDuplicateDates` — TypeError When `dates` is not an array. RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
-- `roundDuration` — RangeError When a calendar unit has no `relativeTo`, `mode` is unknown, or `smallestUnit` is unknown.
+- `roundDuration` — RangeError When a calendar unit, or a duration with months or years, has no `relativeTo`, `mode` is unknown, or `smallestUnit` is unknown.
 - `roundToUnit` — RangeError When `increment` does not divide the next larger unit, `unit` is unknown, `mode` is unknown, or `weekStartsOn` or `timeZone` is invalid.
 - `setDateParts` — TypeError When `parts` is not an object. RangeError When `overflow` or `disambiguation` is unknown, or `"reject"` hits a missing time.
 - `sortDates` — TypeError When `dates` is not an array. RangeError When `order` is not a known direction, or `timeZone` is not usable.

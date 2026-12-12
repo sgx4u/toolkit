@@ -83,7 +83,7 @@ roundDuration({
 
 ## Edge cases
 
-A result of zero is `{}`. A negative duration keeps its sign. Clock units use fixed lengths. Without `relativeTo`, a day is 24 hours and a week is 7 of those days. `smallestUnit` of `"year"`, `"quarter"`, or `"month"` needs `relativeTo`, and a missing one throws `RangeError`. An unknown `mode` throws `RangeError`.
+A result of zero is `{}`. A negative duration keeps its sign. Clock units use fixed lengths. Without `relativeTo`, a day is 24 hours and a week is 7 of those days. `smallestUnit` of `"year"`, `"quarter"`, or `"month"` needs `relativeTo`, and so does a `duration` with months or years. A missing one throws `RangeError`. A bad `duration` or `relativeTo`, or a duration that ends outside the range of `Date`, returns `undefined`. An unknown `mode` throws `RangeError`.
 
 When `relativeTo` is set, days, weeks, months, quarters, and years are counted on the calendar from that instant in `timeZone`, and a fraction is measured against the real length of that unit. A day of 23 or 25 hours across a clock change is still one day: 11.6 hours rounds to one day on 2026-03-08 in New York.
 

@@ -343,3 +343,40 @@ describe("splitInterval in a clock gap", () => {
         });
     });
 });
+
+describe("splitInterval at the edges", () => {
+    it("gives no piece to a day that the zone skips whole", () => {
+        // Samoa went from 29 to 31 December 2011.
+        expect(
+            iso(
+                splitInterval({
+                    start: "2011-12-29",
+                    end: "2012-01-01",
+                    step: { days: 1 },
+                    timeZone: "Pacific/Apia",
+                }),
+            ),
+        ).toEqual([
+            ["2011-12-29T10:00:00.000Z", "2011-12-30T10:00:00.000Z"],
+            ["2011-12-30T10:00:00.000Z", "2011-12-31T10:00:00.000Z"],
+        ]);
+    });
+
+    it.each([
+        { years: 1e9 },
+        { weeks: Number.MAX_SAFE_INTEGER },
+        { years: 1.7e308 },
+        { hours: 1.7e308 },
+    ])("returns one piece for the step %j", (step) => {
+        expect(
+            iso(
+                splitInterval({
+                    start: "2030-04-30",
+                    end: "2030-06-01",
+                    step,
+                    timeZone: "America/New_York",
+                }),
+            ),
+        ).toEqual([["2030-04-30T04:00:00.000Z", "2030-06-01T04:00:00.000Z"]]);
+    });
+});

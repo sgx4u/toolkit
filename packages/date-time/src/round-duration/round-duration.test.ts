@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    differenceInUnit,
     getIntervalDuration,
     listDatesInInterval,
     roundDuration,
@@ -214,5 +215,116 @@ describe("roundDuration option checks", () => {
         expect(() =>
             roundDuration({ duration: null as never, smallestUnit: "month" }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("roundDuration on the calendar", () => {
+    const relativeTo = "2026-01-31T00:00:00Z";
+
+    it.each([
+        [{ days: 10 }, "week", "nearest", { weeks: 1 }],
+        [{ days: 10 }, "week", "up", { weeks: 2 }],
+        [{ days: -10 }, "week", "up", { weeks: -2 }],
+        [{ days: -10 }, "week", "down", { weeks: -1 }],
+        [{ months: 4 }, "quarter", "nearest", { months: 3 }],
+        [{ hours: 2 }, "day", "down", {}],
+    ] as const)(
+        "rounds %j to a %s, %s",
+        (duration, smallestUnit, mode, rounded) => {
+            expect(
+                roundDuration({
+                    duration,
+                    smallestUnit,
+                    mode,
+                    relativeTo,
+                    timeZone: "UTC",
+                }),
+            ).toEqual(rounded);
+        },
+    );
+
+    it.each([-6, -24, -36])(
+        "agrees with differenceInUnit for %i hours next to a day that the zone skips whole",
+        (hours) => {
+            // Samoa went from 29 to 31 December 2011.
+            const relativeTo = "2011-12-31T00:00:00+14:00";
+            const days = differenceInUnit({
+                earlier: relativeTo,
+                later: new Date(Date.parse(relativeTo) + hours * 3_600_000),
+                unit: "day",
+                timeZone: "Pacific/Apia",
+            });
+
+            expect(
+                roundDuration({
+                    duration: { hours },
+                    smallestUnit: "day",
+                    mode: "down",
+                    relativeTo,
+                    timeZone: "Pacific/Apia",
+                }),
+            ).toEqual({ days });
+        },
+    );
+
+    it.each([
+        { months: 1e9 },
+        { days: 1e12 },
+        { years: Number.MAX_SAFE_INTEGER },
+        { weeks: 1.7e308 },
+    ])(
+        "returns undefined when %j ends outside the range of Date",
+        (duration) => {
+            expect(
+                roundDuration({
+                    duration,
+                    smallestUnit: "month",
+                    relativeTo,
+                    timeZone: "UTC",
+                }),
+            ).toBeUndefined();
+        },
+    );
+
+    it("counts months across the whole range of Date", () => {
+        expect(
+            roundDuration({
+                duration: { days: 90_000_000 },
+                smallestUnit: "month",
+                mode: "down",
+                relativeTo: "2000-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toEqual({ months: 2_956_939 });
+    });
+
+    it("measures a calendar duration for a clock unit only with relativeTo", () => {
+        const month = {
+            duration: { months: 1 },
+            smallestUnit: "hour",
+        } as const;
+        expect(
+            roundDuration({ ...month, relativeTo, timeZone: "UTC" }),
+        ).toEqual({ hours: 28 * 24 });
+        expect(() => roundDuration(month)).toThrow(
+            'roundDuration: expected "duration" to be free of months and years',
+        );
+    });
+
+    it("returns undefined when relativeTo is not usable or the length is too large", () => {
+        expect(
+            roundDuration({
+                duration: { hours: 1 },
+                smallestUnit: "hour",
+                relativeTo: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+        expect(
+            roundDuration({
+                duration: { hours: Number.MAX_VALUE },
+                smallestUnit: "hour",
+            }),
+        ).toBeUndefined();
     });
 });

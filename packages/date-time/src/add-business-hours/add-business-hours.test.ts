@@ -463,3 +463,91 @@ describe("addBusinessHours with no working weekday", () => {
         );
     });
 });
+
+describe("business time at the ends of the range of Date", () => {
+    const last = new Date(8.64e15);
+    const first = new Date(-8.64e15);
+    const dayLength = 86_400_000;
+
+    it("returns undefined when the answer is past either end", () => {
+        expect(getNextBusinessDay({ date: last, ...utc })).toBeUndefined();
+        expect(getPreviousBusinessDay({ date: first, ...utc })).toBeUndefined();
+        expect(
+            getNextBusinessHoursStart({ date: last, ...utc }),
+        ).toBeUndefined();
+        expect(
+            addBusinessHours({ date: last, duration: { hours: 1 }, ...utc }),
+        ).toBeUndefined();
+        expect(
+            addBusinessHours({ date: first, duration: { hours: -1 }, ...utc }),
+        ).toBeUndefined();
+    });
+
+    it("ends the search when holidays fill the days up to either end", () => {
+        for (const [end, direction] of [
+            [last, 1],
+            [first, -1],
+        ] as const) {
+            const holidays = Array.from(
+                { length: 40 },
+                (_, index) =>
+                    new Date(end.getTime() - direction * index * dayLength),
+            );
+            const date = new Date(end.getTime() - direction * 20 * dayLength);
+
+            expect(
+                addBusinessHours({
+                    date,
+                    duration: { hours: direction },
+                    holidays,
+                    ...utc,
+                }),
+            ).toBeUndefined();
+            expect(
+                differenceInBusinessHours({
+                    earlier: date,
+                    later: end,
+                    holidays,
+                    ...utc,
+                }),
+            ).toBe(0);
+        }
+    });
+
+    it("finds the opening after a closure of forty days", () => {
+        const holidays = Array.from(
+            { length: 40 },
+            (_, index) => new Date(Date.UTC(2026, 0, 1 + index)),
+        );
+
+        expect(
+            addBusinessHours({
+                date: "2026-01-01T00:00:00Z",
+                duration: { hours: 1 },
+                holidays,
+                ...utc,
+            })?.toISOString(),
+        ).toBe("2026-02-10T10:00:00.000Z");
+    });
+
+    it("stops a move that passes 25000 working days in either direction", () => {
+        for (const hours of [30_000, -30_000]) {
+            expect(() =>
+                addBusinessHours({
+                    date: "2026-01-01T00:00:00Z",
+                    duration: { hours },
+                    businessHours: [{ start: "09:00", end: "10:00" }],
+                    ...utc,
+                }),
+            ).toThrow("within 25000 working days");
+        }
+    }, 30_000);
+
+    it("counts no business day between a date and itself", () => {
+        const date = "2026-01-05T10:00:00Z";
+
+        expect(
+            differenceInBusinessDays({ earlier: date, later: date, ...utc }),
+        ).toBe(0);
+    });
+});

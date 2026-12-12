@@ -116,3 +116,16 @@ describe("compareDurations relativeTo validation", () => {
         ).toBeUndefined();
     });
 });
+
+describe("compareDurations past the largest number", () => {
+    it("returns undefined when a length is too large", () => {
+        expect(
+            compareDurations({
+                first: { years: Number.MAX_VALUE },
+                second: { hours: 1 },
+                relativeTo: "2026-01-01",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+});

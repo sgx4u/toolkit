@@ -62,7 +62,7 @@ export function splitInterval({
     });
     const pieces: IntervalType[] = [];
     let cursor = intervalStart;
-    while (cursor < intervalEnd) {
+    for (let count = 1; cursor < intervalEnd; count += 1) {
         if (pieces.length === maximumPieceCount) {
             throw rangeError({
                 functionName: "splitInterval",
@@ -72,15 +72,10 @@ export function splitInterval({
             });
         }
 
-        const stepped = stepTo(pieces.length + 1);
-        if (stepped <= cursor) {
-            throw rangeError({
-                functionName: "splitInterval",
-                argumentName: "step",
-                requirement: "a duration that moves time forward",
-                value: stepInput,
-            });
-        }
+        const stepped = stepTo(count);
+        // A day that the zone skips whole, such as 30 December 2011 in Samoa,
+        // starts where the next day does, so it has no piece of its own.
+        if (stepped <= cursor) continue;
 
         const next = Number.isFinite(stepped)
             ? Math.min(stepped, intervalEnd)

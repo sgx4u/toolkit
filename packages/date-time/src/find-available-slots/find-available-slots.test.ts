@@ -313,3 +313,74 @@ describe("findAvailableSlots empty busy intervals, windows, and zones", () => {
         ).toEqual([]);
     });
 });
+
+describe("findAvailableSlots at the edges", () => {
+    const starts = (slots: readonly { start: Date }[] | undefined): string[] =>
+        (slots ?? []).map((slot) => slot.start.toISOString());
+
+    it("returns one slot for a day that the zone skips whole", () => {
+        // Samoa went from 29 to 31 December 2011.
+        expect(
+            starts(
+                findAvailableSlots({
+                    busy: [],
+                    within: { start: "2011-12-29", end: "2012-01-02" },
+                    slotDuration: { hours: 2 },
+                    step: { days: 1 },
+                    timeZone: "Pacific/Apia",
+                }),
+            ),
+        ).toEqual([
+            "2011-12-29T10:00:00.000Z",
+            "2011-12-30T10:00:00.000Z",
+            "2011-12-31T10:00:00.000Z",
+        ]);
+    });
+
+    it("has no slot on the day a clock change removes the daily window", () => {
+        // New York skips 02:00 to 03:00 on 8 March 2026.
+        expect(
+            starts(
+                findAvailableSlots({
+                    busy: [],
+                    within: { start: "2026-03-07", end: "2026-03-10" },
+                    slotDuration: { hours: 1 },
+                    dailyWindow: { start: "02:00", end: "03:00" },
+                    timeZone: "America/New_York",
+                }),
+            ),
+        ).toEqual(["2026-03-07T07:00:00.000Z", "2026-03-09T06:00:00.000Z"]);
+    });
+
+    it("keeps a weekly step on its weekday after a long busy time", () => {
+        expect(
+            starts(
+                findAvailableSlots({
+                    busy: [{ start: "2026-01-08", end: "2026-02-10" }],
+                    within: { start: "2026-01-01", end: "2026-02-20" },
+                    slotDuration: { hours: 1 },
+                    step: { weeks: 1 },
+                    timeZone: "UTC",
+                }),
+            ),
+        ).toEqual([
+            "2026-01-01T00:00:00.000Z",
+            "2026-02-12T00:00:00.000Z",
+            "2026-02-19T00:00:00.000Z",
+        ]);
+    });
+
+    it("throws when the search would take more than one hundred thousand steps", () => {
+        expect(() =>
+            findAvailableSlots({
+                busy: [],
+                within: { start: "2000-01-01", end: "2400-01-01" },
+                slotDuration: { hours: 2 },
+                dailyWindow: { start: "09:00", end: "10:00" },
+                timeZone: "UTC",
+            }),
+        ).toThrow(
+            'findAvailableSlots: expected "within" to be at most 100000 steps long',
+        );
+    }, 30_000);
+});

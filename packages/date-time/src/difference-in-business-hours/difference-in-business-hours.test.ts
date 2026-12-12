@@ -203,3 +203,29 @@ describe("differenceInBusinessHours with no working weekday", () => {
         );
     });
 });
+
+describe("differenceInBusinessHours at its limit", () => {
+    // 1 January 2000 is a Saturday, so 5000 weeks from it hold 25000
+    // working days and both ends are closed days.
+    const earlier = new Date(Date.UTC(2000, 0, 1));
+
+    it("measures exactly 25000 working days between two closed days", () => {
+        expect(
+            differenceInBusinessHours({
+                earlier,
+                later: new Date(Date.UTC(2000, 0, 1 + 35_000, 12)),
+                timeZone: "UTC",
+            }),
+        ).toBe(200_000);
+    }, 30_000);
+
+    it("throws for one working day more", () => {
+        expect(() =>
+            differenceInBusinessHours({
+                earlier,
+                later: new Date(Date.UTC(2000, 0, 1 + 35_002, 12)),
+                timeZone: "UTC",
+            }),
+        ).toThrow("within 25000 working days");
+    });
+});

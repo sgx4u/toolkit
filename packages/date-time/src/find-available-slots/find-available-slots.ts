@@ -146,6 +146,13 @@ export function findAvailableSlots({
         const cursor = stepTo(index);
         if (!(cursor < end)) break;
 
+        // A day that the zone skips whole, such as 30 December 2011 in Samoa,
+        // starts where the next day does, and gives one slot and not two.
+        if (cursor === slots[slots.length - 1]?.start.getTime()) {
+            index += 1;
+            continue;
+        }
+
         const slotEnd = createStepper({
             functionName: "findAvailableSlots",
             start: cursor,
