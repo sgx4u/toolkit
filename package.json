@@ -19,6 +19,7 @@
         "test": "turbo run test && node --test \"scripts/*.test.mjs\"",
         "format": "prettier --write .",
         "check": "pnpm lint && pnpm typecheck && pnpm test && turbo run check:package && node scripts/check-pack.mjs",
+        "verify:package": "node scripts/verify-package.mjs",
         "prepare": "node scripts/install-git-hooks.mjs"
     },
     "devDependencies": {
