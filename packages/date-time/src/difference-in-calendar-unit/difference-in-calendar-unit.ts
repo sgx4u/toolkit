@@ -74,7 +74,6 @@ export function differenceInCalendarUnit({
     }
 
     return calendarBoundariesBetween({
-        functionName: "differenceInCalendarUnit",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
         unit,

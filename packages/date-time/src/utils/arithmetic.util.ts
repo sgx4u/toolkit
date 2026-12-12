@@ -77,7 +77,7 @@ export function setPartsOnInstant({
     }
 
     return instantFromWallTime({
-        functionName: functionName,
+        functionName,
         parts: {
             year,
             month,
@@ -107,7 +107,6 @@ export function endOfInstant({
     timeZone,
     weekStartsOn,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     unit: TimeUnitType | "decade";
     timeZone: string;
@@ -338,9 +337,7 @@ export function calendarBoundariesBetween({
     unit,
     timeZone,
     weekStartsOn,
-    functionName,
 }: {
-    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     unit: TimeUnitType;
@@ -366,14 +363,12 @@ export function calendarBoundariesBetween({
 
     if (unit === "week") {
         const laterStart = startOfInstant({
-            functionName: functionName,
             epochMilliseconds: laterEpoch,
             unit: "week",
             timeZone,
             weekStartsOn,
         });
         const earlierStart = startOfInstant({
-            functionName: functionName,
             epochMilliseconds: earlierEpoch,
             unit: "week",
             timeZone,
@@ -408,7 +403,6 @@ export function adjacentDayStart({
     direction,
     timeZone,
 }: {
-    functionName: string;
     dayStart: number;
     direction: 1 | -1;
     timeZone: string;
@@ -453,7 +447,6 @@ export function startOfInstant({
     timeZone,
     weekStartsOn,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     unit: TimeUnitType | "decade";
     timeZone: string;
@@ -531,7 +524,7 @@ function roundClockInstant({
     }
 
     return instantFromWallTime({
-        functionName: functionName,
+        functionName,
         parts: {
             ...date,
             ...timeOfDayFromMilliseconds(targetInDay),
@@ -869,7 +862,6 @@ function countCalendarUnits({
     const isPast = (instant: number) => direction * (instant - laterEpoch) > 0;
 
     const boundaries = calendarBoundariesBetween({
-        functionName,
         laterEpoch,
         earlierEpoch: instantAfter(0),
         unit,
@@ -1031,7 +1023,7 @@ export function addDurationToInstant({
     if (hasCalendarUnits(duration)) {
         const parts = readDateParts({ epochMilliseconds, timeZone });
         const withMonths = addGregorianMonths({
-            functionName: functionName,
+            functionName,
             year: parts.year,
             month: parts.month,
             day: parts.day,
@@ -1045,7 +1037,7 @@ export function addDurationToInstant({
             dayCount: (duration.weeks ?? 0) * 7 + (duration.days ?? 0),
         });
         instant = instantFromWallTime({
-            functionName: functionName,
+            functionName,
             parts: {
                 year: withDays.year,
                 month: withDays.month,

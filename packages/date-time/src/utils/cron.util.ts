@@ -369,7 +369,7 @@ export function upcomingCronRuns({
     let steps = 0;
     while (runs.length < count && steps < 400_000) {
         const next = nextCandidate({
-            functionName: functionName,
+            functionName,
             after: cursor,
             schedule,
             timeZone,
@@ -465,7 +465,7 @@ export function earlierCronRuns({
         }
 
         for (const instant of latestInstantsOnDay({
-            functionName: functionName,
+            functionName,
             dayStart,
             schedule,
             timeZone,
@@ -846,7 +846,6 @@ function nextCandidate({
 
         if (!schedule.hours.includes(parts.hour)) {
             cursor = nextListedHour({
-                functionName: functionName,
                 epochMilliseconds: cursor,
                 hour: parts.hour,
                 schedule,
@@ -857,7 +856,6 @@ function nextCandidate({
 
         if (!schedule.minutes.includes(parts.minute)) {
             cursor = nextListedMinute({
-                functionName: functionName,
                 epochMilliseconds: cursor,
                 minute: parts.minute,
                 schedule,
@@ -943,7 +941,7 @@ function laterRepeatedShift({
 }): number {
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const earlier = instantFromWallTime({
-        functionName: functionName,
+        functionName,
         parts,
         timeZone,
         disambiguation: "earlier",
@@ -1023,7 +1021,7 @@ function latestInstantsOnDay({
                 if (inLastMinute && second > lastParts.second) continue;
 
                 const instant = readScheduledInstant({
-                    functionName: functionName,
+                    functionName,
                     parts: { ...parts, hour, minute, second },
                     timeZone,
                 });
@@ -1465,9 +1463,7 @@ function nextListedMinute({
     minute,
     schedule,
     timeZone,
-    functionName,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     minute: number;
     schedule: CronScheduleType;
@@ -1477,7 +1473,6 @@ function nextListedMinute({
     const parts = readDateParts({ epochMilliseconds, timeZone });
     if (nextMinute === undefined) {
         return nextListedHour({
-            functionName: functionName,
             epochMilliseconds,
             hour: parts.hour,
             schedule: {
@@ -1501,9 +1496,7 @@ function nextListedHour({
     hour,
     schedule,
     timeZone,
-    functionName,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     hour: number;
     schedule: CronScheduleType;
@@ -1513,7 +1506,6 @@ function nextListedHour({
     const parts = readDateParts({ epochMilliseconds, timeZone });
     if (nextHour === undefined) {
         return nextDayStart({
-            functionName: functionName,
             epochMilliseconds,
             timeZone,
         });
@@ -1539,14 +1531,11 @@ function nextListedHour({
 function nextDayStart({
     epochMilliseconds,
     timeZone,
-    functionName,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     timeZone: string;
 }): number {
     return adjacentDayStart({
-        functionName: functionName,
         dayStart: epochMilliseconds,
         direction: 1,
         timeZone,
@@ -1571,7 +1560,7 @@ function readScheduledInstant({
     timeZone: string;
 }): number | undefined {
     const instant = instantFromWallTime({
-        functionName: functionName,
+        functionName,
         parts: { ...parts, millisecond: 0 },
         timeZone,
         disambiguation: "earlier",

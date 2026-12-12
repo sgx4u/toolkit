@@ -104,7 +104,7 @@ const hourCycles = ["h11", "h12", "h23", "h24"] as const;
  * @throws {@link TypeError} When an option is not a string.
  * @throws {@link RangeError} When an option is not a value `Intl` knows.
  */
-export function assertDateTimeStyleOptions({
+function assertDateTimeStyleOptions({
     functionName,
     options,
 }: {

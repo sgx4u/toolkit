@@ -43,7 +43,7 @@ function pickRelativeTime({
     if (unit !== "auto") {
         return {
             value: differenceInInstantUnit({
-                functionName: functionName,
+                functionName,
                 laterEpoch,
                 earlierEpoch,
                 unit,
@@ -76,7 +76,7 @@ function pickRelativeTime({
     }
 
     const months = differenceInInstantUnit({
-        functionName: functionName,
+        functionName,
         laterEpoch,
         earlierEpoch,
         unit: "month",
@@ -87,7 +87,7 @@ function pickRelativeTime({
 
     return {
         value: differenceInInstantUnit({
-            functionName: functionName,
+            functionName,
             laterEpoch,
             earlierEpoch,
             unit: "year",
