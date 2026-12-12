@@ -49,3 +49,30 @@ describe("getMonthNames context", () => {
         );
     });
 });
+
+describe("getMonthNames and getWeekdayNames calendar and locale", () => {
+    it("returns Gregorian names for locales whose default calendar is not", () => {
+        expect(getMonthNames({ locale: "th-TH" }).slice(0, 2)).toEqual([
+            "มกราคม",
+            "กุมภาพันธ์",
+        ]);
+        expect(getMonthNames({ locale: "fa-IR" })[0]).toBe("ژانویه");
+        expect(getMonthNames({ locale: "fa-IR", context: "format" })[0]).toBe(
+            "ژانویه",
+        );
+        expect(getWeekdayNames({ locale: "fa-IR" }).slice(0, 2)).toEqual([
+            "دوشنبه",
+            "سه‌شنبه",
+        ]);
+    });
+
+    it("throws a RangeError naming the function for a bad locale", () => {
+        expect(() => getMonthNames({ locale: "not a tag" })).toThrow(
+            'getMonthNames: expected "locale" to be a BCP 47 language tag',
+        );
+        expect(() => getWeekdayNames({ locale: "not a tag" })).toThrow(
+            'getWeekdayNames: expected "locale" to be a BCP 47 language tag',
+        );
+        expect(() => getMonthNames({ locale: 5 as never })).toThrow(TypeError);
+    });
+});

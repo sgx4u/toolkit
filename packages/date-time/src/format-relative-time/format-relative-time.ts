@@ -1,5 +1,6 @@
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 import { chooseRelativeTime } from "../utils/relative-time.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { isTimeUnit } from "../utils/unit.util.js";
@@ -11,7 +12,7 @@ import type { FormatRelativeTimeArgumentsType } from "./format-relative-time.typ
  * The text comes from `Intl.RelativeTimeFormat`.
  *
  * @returns The localized text, or `undefined` when `date` or `now` is not usable.
- * @throws {@link RangeError} When `unit`, `style`, or `numeric` is invalid.
+ * @throws {@link RangeError} When `unit`, `style`, `numeric`, or `locale` is invalid.
  * @example
  * formatRelativeTime({
  *   date: "2026-01-04T00:00:00Z",
@@ -54,6 +55,7 @@ export function formatRelativeTime({
         });
     }
 
+    assertLocale({ locale, functionName: "formatRelativeTime" });
     const zone = resolveTimeZone({
         functionName: "formatRelativeTime",
         timeZone: undefined,

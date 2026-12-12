@@ -59,7 +59,7 @@ matchesDatePattern({ value: "11/26/2026", pattern: "yyyy-MM-dd" });
 
 ## Edge cases
 
-The text must match the pattern and be a real calendar date. 30 February does not match. `value` and `pattern` must be strings. An unknown pattern token throws a `RangeError`. `locale` supplies names when the pattern uses them.
+The text must match the pattern and be a real calendar date. 30 February does not match. `value` and `pattern` must be strings. A token that `formatDate` writes but `parseDateWithPattern` cannot read (`Q`, `Y`, `w`, `D`, `e`, `X`, `x`, `O`, `z`, `VV`), an unknown token, or a bad `locale` throws a `RangeError` naming `matchesDatePattern`. `locale` supplies names when the pattern uses them. A field the pattern omits comes from 1 January 2000, so the answer never depends on the clock and `MM-dd` accepts `02-29`.
 
 ## Related
 

@@ -1,15 +1,17 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import { rangeError } from "../utils/error.util.js";
+import { createStyledFormatter } from "../utils/locale.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { FormatDateRangeArgumentsType } from "./format-date-range.type.js";
 
 /**
  * Formats two dates as a range, collapsing shared parts.
  *
- * The text comes from `Intl.DateTimeFormat.prototype.formatRange`.
+ * The text comes from `Intl.DateTimeFormat.prototype.formatRange`. The
+ * calendar is Gregorian unless `calendar` names another.
  *
- * @returns The localized range, or `undefined` when either date is not usable.
- * @throws {@link RangeError} When `start` is after `end`, or the zone is unusable.
+ * @returns The localized range, or `undefined` when either date is not usable or `start` is after `end`.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When the zone, the locale, a style, the calendar, the numbering system, or the hour cycle is unusable.
  * @example
  * formatDateRange({
  *   start: "2026-01-03T00:00:00Z",
@@ -30,6 +32,16 @@ export function formatDateRange({
     hourCycle,
 }: FormatDateRangeArgumentsType): string | undefined {
     const zone = resolveTimeZone({ functionName: "formatDateRange", timeZone });
+    const formatter = createStyledFormatter({
+        functionName: "formatDateRange",
+        timeZone: zone,
+        locale,
+        timeStyle,
+        dateStyle,
+        calendar,
+        numberingSystem,
+        hourCycle,
+    });
     const startDate = readDateInput({
         functionName: "formatDateRange",
         value: start,
@@ -40,41 +52,13 @@ export function formatDateRange({
         value: end,
         timeZone: zone,
     });
-    if (startDate === undefined || endDate === undefined) return undefined;
-    if (startDate.getTime() > endDate.getTime()) {
-        throw rangeError({
-            functionName: "formatDateRange",
-            argumentName: "start",
-            requirement: 'a date at or before "end"',
-            value: start,
-        });
+    if (
+        startDate === undefined ||
+        endDate === undefined ||
+        startDate.getTime() > endDate.getTime()
+    ) {
+        return undefined;
     }
 
-    const formatOptions: Intl.DateTimeFormatOptions = { timeZone: zone };
-    if (timeStyle !== undefined) {
-        formatOptions.timeStyle = timeStyle;
-    }
-
-    if (dateStyle !== undefined) {
-        formatOptions.dateStyle = dateStyle;
-    } else if (timeStyle === undefined) {
-        formatOptions.dateStyle = "medium";
-    }
-
-    if (calendar !== undefined) {
-        formatOptions.calendar = calendar;
-    }
-
-    if (numberingSystem !== undefined) {
-        formatOptions.numberingSystem = numberingSystem;
-    }
-
-    if (hourCycle !== undefined) {
-        formatOptions.hourCycle = hourCycle;
-    }
-
-    return new Intl.DateTimeFormat(locale, formatOptions).formatRange(
-        startDate,
-        endDate,
-    );
+    return formatter.formatRange(startDate, endDate);
 }

@@ -90,3 +90,28 @@ describe("getRelativeTimeParts system clock", () => {
         }
     });
 });
+
+describe("getRelativeTimeParts zero", () => {
+    it.each([
+        { scenario: "a little after now", date: "2026-01-01T00:00:00.200Z" },
+        { scenario: "a little before now", date: "2025-12-31T23:59:59.800Z" },
+        { scenario: "now", date: now },
+    ])("returns a positive zero for $scenario", ({ date }) => {
+        const parts = getRelativeTimeParts({ date, now });
+
+        expect(Object.is(parts?.value, 0)).toBe(true);
+    });
+
+    it("returns a positive zero for a fixed unit", () => {
+        expect(
+            Object.is(
+                getRelativeTimeParts({
+                    date: "2025-12-31T23:59:50Z",
+                    now,
+                    unit: "minute",
+                })?.value,
+                0,
+            ),
+        ).toBe(true);
+    });
+});

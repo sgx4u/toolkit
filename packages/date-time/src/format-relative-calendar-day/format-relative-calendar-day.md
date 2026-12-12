@@ -91,7 +91,7 @@ formatRelativeCalendarDay({
 
 ## Edge cases
 
-The same calendar day is "Today at {time}". The previous and next days use yesterday and tomorrow. Days from 2 through 6 away use the weekday name. Anything further away uses a medium date and the time, such as `"Feb 1, 2026, 5:00 PM"`. `timeStyle: "medium"` writes seconds, such as `"Today at 5:00:00 PM"`. An unknown `timeStyle` throws `RangeError`. A date that is not usable returns `undefined`. On the New York spring-forward morning, `2024-03-10T06:30:00Z` is `"Today at 1:30 AM"` and `2024-03-10T07:30:00Z` is `"Today at 3:30 AM"`.
+The same calendar day is "Today at {time}". The previous and next days use yesterday and tomorrow. Days from 2 through 6 away use the weekday name. Anything further away uses a medium date and the time, such as `"Feb 1, 2026, 5:00 PM"`. `timeStyle: "medium"` writes seconds, such as `"Today at 5:00:00 PM"`. The word between the day and the time is the one `Intl` uses in the locale, so `de` writes `"Gestern um 17:00"`. Names and dates use the Gregorian calendar. An unknown `timeStyle`, `timeZone`, or `locale` throws `RangeError`. A date that is not usable returns `undefined`. On the New York spring-forward morning, `2024-03-10T06:30:00Z` is `"Today at 1:30 AM"` and `2024-03-10T07:30:00Z` is `"Today at 3:30 AM"`.
 
 ## Related
 

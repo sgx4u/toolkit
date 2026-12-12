@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { matchesDatePattern } from "../index.js";
 
 describe("matchesDatePattern", () => {
@@ -97,5 +97,45 @@ describe("matchesDatePattern", () => {
         expect(() =>
             matchesDatePattern({ value: "2026", pattern: "QQQQQ" }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("matchesDatePattern options and the clock", () => {
+    it("accepts a leap day without a year whatever the current year", () => {
+        vi.useFakeTimers();
+        try {
+            for (const now of [
+                "2025-03-01T00:00:00Z",
+                "2028-03-01T00:00:00Z",
+            ]) {
+                vi.setSystemTime(new Date(now));
+                expect(
+                    matchesDatePattern({ value: "02-29", pattern: "MM-dd" }),
+                ).toBe(true);
+                expect(
+                    matchesDatePattern({ value: "02-30", pattern: "MM-dd" }),
+                ).toBe(false);
+            }
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("names matchesDatePattern in an error", () => {
+        expect(() =>
+            matchesDatePattern({ value: "x", pattern: "QQQ" }),
+        ).toThrow(
+            'matchesDatePattern: expected "pattern" to be a pattern of readable tokens ("QQQ" is not), but received "QQQ".',
+        );
+        expect(() =>
+            matchesDatePattern({
+                value: "x",
+                pattern: "yyyy",
+                locale: "not a tag",
+            }),
+        ).toThrow('matchesDatePattern: expected "locale"');
+        expect(() =>
+            matchesDatePattern({ value: 1 as never, pattern: "yyyy" }),
+        ).toThrow('matchesDatePattern: expected "value"');
     });
 });

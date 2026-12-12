@@ -1,4 +1,5 @@
 import { rangeError } from "../utils/error.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 import type { GetMonthNamesArgumentsType } from "./get-month-names.type.js";
 
 /**
@@ -8,7 +9,7 @@ import type { GetMonthNamesArgumentsType } from "./get-month-names.type.js";
  * does not depend on the system zone. `context` chooses the standalone name
  * or the name used inside a date.
  *
- * @throws {@link RangeError} When `width` or `context` is not a known value.
+ * @throws {@link RangeError} When `width`, `context`, or `locale` is not a known value.
  * @example
  * getMonthNames({ locale: "en-US" })[0]; // "January"
  */
@@ -34,12 +35,16 @@ export function getMonthNames(
         });
     }
 
-    const formatter = new Intl.DateTimeFormat(
-        getMonthNamesArguments.locale,
-        context === "standalone"
-            ? { month: width, timeZone: "UTC" }
-            : { day: "numeric", month: width, timeZone: "UTC" },
-    );
+    assertLocale({
+        locale: getMonthNamesArguments.locale,
+        functionName: "getMonthNames",
+    });
+    const formatter = new Intl.DateTimeFormat(getMonthNamesArguments.locale, {
+        ...(context === "format" ? { day: "numeric" } : {}),
+        month: width,
+        calendar: "gregory",
+        timeZone: "UTC",
+    });
     const names: string[] = [];
     for (let month = 0; month < 12; month += 1) {
         names.push(

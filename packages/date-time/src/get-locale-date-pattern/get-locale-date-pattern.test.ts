@@ -1,36 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { formatDateRange, getLocaleDatePattern } from "../index.js";
+import { formatDate, getLocaleDatePattern } from "../index.js";
 
-describe("locale patterns and ranges", () => {
-    it("builds an English numeric pattern and formats a range", () => {
-        expect(getLocaleDatePattern({ locale: "en-US" })).toContain("MM");
-        expect(getLocaleDatePattern({ locale: "en-US" })).toContain("dd");
-        expect(getLocaleDatePattern({ locale: "en-US" })).toContain("yyyy");
-        const range = formatDateRange({
-            start: "2026-01-03T00:00:00Z",
-            end: "2026-01-05T00:00:00Z",
-            timeZone: "UTC",
-            locale: "en-US",
-        });
-        expect(range?.length).toBeGreaterThan(0);
-        expect(() =>
-            formatDateRange({
-                start: "2026-01-05T00:00:00Z",
-                end: "2026-01-03T00:00:00Z",
-                timeZone: "UTC",
-            }),
-        ).toThrow(RangeError);
-    });
-});
-
-describe("getLocaleDatePattern styles and era parts", () => {
+describe("getLocaleDatePattern", () => {
     it.each([
-        { scenario: "short", style: "short" as const },
-        { scenario: "medium", style: "medium" as const },
-    ])("returns the numeric pattern for the $scenario style", ({ style }) => {
-        expect(getLocaleDatePattern({ locale: "en-US", style })).toBe(
-            "MM/dd/yyyy",
-        );
+        { locale: "en-US", expected: "MM/dd/yyyy" },
+        { locale: "en-GB", expected: "dd/MM/yyyy" },
+        { locale: "de", expected: "dd.MM.yyyy" },
+        { locale: "ja", expected: "yyyy/MM/dd" },
+        { locale: "ko", expected: "yyyy. MM. dd." },
+    ])("returns $expected for $locale", ({ locale, expected }) => {
+        expect(getLocaleDatePattern({ locale })).toBe(expected);
     });
 
     it("skips parts that are not a day, month, year, or separator", () => {
@@ -38,12 +17,28 @@ describe("getLocaleDatePattern styles and era parts", () => {
             "yyyy/MM/dd",
         );
     });
-});
 
-describe("getLocaleDatePattern invalid style", () => {
-    it("throws a RangeError for an unknown style", () => {
-        expect(() =>
-            getLocaleDatePattern({ locale: "en-US", style: "long" as never }),
-        ).toThrow(RangeError);
+    it("uses the Gregorian calendar for the Buddhist and Persian locales", () => {
+        expect(getLocaleDatePattern({ locale: "th-TH" })).toBe("dd/MM/yyyy");
+        expect(getLocaleDatePattern({ locale: "fa-IR" })).toBe("yyyy/MM/dd");
+    });
+
+    it("keeps a literal suffix, so formatDate can write the pattern", () => {
+        const pattern = getLocaleDatePattern({ locale: "bg" });
+
+        expect(pattern).toBe("dd.MM.yyyy г.");
+        expect(
+            formatDate({
+                date: "2000-11-26T00:00:00Z",
+                pattern,
+                timeZone: "UTC",
+            }),
+        ).toBe("26.11.2000 г.");
+    });
+
+    it("throws for a bad locale", () => {
+        expect(() => getLocaleDatePattern({ locale: "not a tag" })).toThrow(
+            RangeError,
+        );
     });
 });

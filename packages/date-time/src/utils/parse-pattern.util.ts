@@ -1,6 +1,18 @@
-import type { DatePartsType, DatePartsInputType } from "../types/time.type.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { DisambiguationType } from "../types/options.type.js";
+import type { DatePartsInputType, DatePartsType } from "../types/time.type.js";
+import { readDateInput, resolveNow } from "./date-input.util.js";
+import { typeError } from "./error.util.js";
+import type { PatternPieceType } from "./format-pattern.util.js";
 import { readPattern } from "./format-pattern.util.js";
 import { isRealGregorianDay, ISOWeekdayNumber } from "./gregorian.util.js";
+import { assertLocale } from "./locale.util.js";
+import { instantFromWallTimeOrUndefined } from "./iso.util.js";
+import {
+    readDateParts,
+    resolveDisambiguation,
+    resolveTimeZone,
+} from "./time-zone.util.js";
 
 /** Fields collected while parsing a pattern. */
 type ParsedFieldsType = {
@@ -11,83 +23,173 @@ type ParsedFieldsType = {
     minute?: number;
     second?: number;
     millisecond?: number;
-    hourOn12HourClock?: boolean;
+    hourClock?: "h12" | "h11";
     afternoon?: boolean;
     weekday?: number;
     beforeCommonEra?: boolean;
 };
 
+/** A name and the fields it sets. */
+type NameLabelType = {
+    text: string;
+    fields: ParsedFieldsType;
+};
+
+/** One way a token can read the text at a position. */
+type ReadType = { fields: ParsedFieldsType; nextIndex: number };
+
+type LocaleType = string | readonly string[] | undefined;
+
+const widths: Readonly<Record<string, readonly [number, number]>> = {
+    y: [1, 6],
+    yyyy: [4, 6],
+    yy: [2, 2],
+    S: [1, 1],
+    SS: [2, 2],
+    SSS: [3, 3],
+};
+
 /**
- * Parses text written by `formatDate` for numeric patterns.
+ * Parses text with a pattern, for `parseDateWithPattern` and
+ * `matchesDatePattern`.
  *
- * Quoted literals must match. Padded numeric tokens read their width.
- * Unpadded tokens read one or more digits. Month names, weekday names,
+ * The arguments are checked before the text, so bad data never hides a
+ * bad option.
+ *
+ * @param functionName - The public function the caller used.
+ * @returns The date, or `undefined` when the text does not fit.
+ * @throws {@link TypeError} When `value` or `pattern` is not a string.
+ * @throws {@link RangeError} When the locale, zone, disambiguation, or a token is invalid.
+ */
+export function parseWithPattern({
+    functionName,
+    value,
+    pattern,
+    timeZone,
+    locale,
+    referenceDate,
+    disambiguation,
+}: {
+    functionName: string;
+    value: unknown;
+    pattern: unknown;
+    timeZone: string | undefined;
+    locale: LocaleType;
+    referenceDate: DateInputType | undefined;
+    disambiguation: DisambiguationType | undefined;
+}): Date | undefined {
+    if (typeof value !== "string") {
+        throw typeError({
+            functionName,
+            argumentName: "value",
+            requirement: "a string",
+            value,
+        });
+    }
+
+    if (typeof pattern !== "string") {
+        throw typeError({
+            functionName,
+            argumentName: "pattern",
+            requirement: "a string",
+            value: pattern,
+        });
+    }
+
+    assertLocale({ locale, functionName });
+    const zone = resolveTimeZone({ functionName, timeZone });
+    const resolvedDisambiguation = resolveDisambiguation({
+        value: disambiguation,
+        functionName,
+    });
+    const pieces = readPattern({ pattern, functionName, forParsing: true });
+    const referenceInstant =
+        referenceDate === undefined
+            ? resolveNow()
+            : readDateInput({
+                  functionName,
+                  value: referenceDate,
+                  timeZone: zone,
+              });
+    if (referenceInstant === undefined) return undefined;
+
+    const fields = parseNumericPattern({
+        value,
+        pieces,
+        reference: readDateParts({
+            epochMilliseconds: referenceInstant.getTime(),
+            timeZone: zone,
+        }),
+        dateFieldPresent: true,
+        locale,
+    });
+    if (fields === undefined) return undefined;
+
+    const instant = instantFromWallTimeOrUndefined({
+        functionName,
+        parts: fields,
+        timeZone: zone,
+        disambiguation: resolvedDisambiguation,
+    });
+    return instant === undefined ? undefined : new Date(instant);
+}
+
+/**
+ * Parses text written by `formatDate` for the tokens it can read back.
+ *
+ * Quoted literals must match. A padded numeric token reads exactly its
+ * width. An unpadded token reads one or two digits, and the parser tries
+ * shorter reads when the longer one leaves the rest of the pattern
+ * unmatched, so `Hmm` reads `930` as 9:30. Month names, weekday names,
  * eras, and day periods are matched against `Intl` for `locale`, ignoring
- * case. A field outside its range, a day that does not exist, or a weekday
- * name that disagrees with the calendar day returns `undefined`.
+ * case. A name that is the same for two values, such as the narrow month
+ * `J`, is not accepted. A field outside its range, a day that does not
+ * exist, or a weekday name that disagrees with the calendar day returns
+ * `undefined`.
  *
+ * @param pieces - The pattern, read with `readPattern` for parsing.
  * @param reference - Fields used when the pattern omits them.
  * @param dateFieldPresent - When true, omitted time fields become zero.
  * @param locale - The locale used for names. Omitted means the runtime locale.
  */
-export function parseNumericPattern({
+function parseNumericPattern({
     value,
-    pattern,
+    pieces,
     reference,
     dateFieldPresent,
     locale,
-    functionName,
 }: {
-    functionName: string;
     value: string;
-    pattern: string;
+    pieces: readonly PatternPieceType[];
     reference: DatePartsType;
     dateFieldPresent: boolean;
-    locale?: string | readonly string[] | undefined;
+    locale?: LocaleType;
 }): Required<DatePartsInputType> | undefined {
-    const pieces = readPattern({
-        pattern: pattern,
-        functionName: functionName,
+    const found = matchPieces({
+        pieces,
+        pieceIndex: 0,
+        value,
+        index: 0,
+        fields: {},
+        labelsOf: labelCache(locale),
     });
-    const found: ParsedFieldsType = {};
-    let index = 0;
-    let sawDate = false;
-    for (const piece of pieces) {
-        if (piece.kind === "literal") {
-            if (!value.startsWith(piece.text, index)) return undefined;
+    if (found === undefined) return undefined;
 
-            index += piece.text.length;
-            continue;
-        }
-
-        const read =
-            readNumericToken({ token: piece.token, value, index }) ??
-            readNameToken({ token: piece.token, value, index, locale });
-        if (read === undefined) return undefined;
-
-        Object.assign(found, read.fields);
-        if (
-            read.fields.year !== undefined ||
-            read.fields.month !== undefined ||
-            read.fields.day !== undefined
-        ) {
-            sawDate = true;
-        }
-        index = read.nextIndex;
-    }
-
-    if (index !== value.length) return undefined;
-
-    const useZeroTime = dateFieldPresent && sawDate;
+    const useZeroTime =
+        dateFieldPresent &&
+        (found.year !== undefined ||
+            found.month !== undefined ||
+            found.day !== undefined);
     const year = found.year ?? reference.year;
     const month = found.month ?? reference.month;
     const day = found.day ?? reference.day;
     let hour = found.hour ?? (useZeroTime ? 0 : reference.hour);
-    if (found.hourOn12HourClock && found.hour !== undefined) {
-        if (found.hour < 1 || found.hour > 12) return undefined;
+    if (found.hourClock !== undefined && found.hour !== undefined) {
+        const lowest = found.hourClock === "h12" ? 1 : 0;
+        if (found.hour < lowest || found.hour > lowest + 11) return undefined;
 
-        const hour12 = found.hour % 12;
-        hour = found.afternoon ? hour12 + 12 : hour12;
+        const hourOnClock = found.hour % 12;
+        hour = found.afternoon ? hourOnClock + 12 : hourOnClock;
     }
 
     const minute = found.minute ?? (useZeroTime ? 0 : reference.minute);
@@ -113,9 +215,8 @@ export function parseNumericPattern({
         return undefined;
     }
 
-    const resolvedYear = found.beforeCommonEra && year > 0 ? 1 - year : year;
     return {
-        year: resolvedYear,
+        year: found.beforeCommonEra && year > 0 ? 1 - year : year,
         month,
         day,
         hour,
@@ -125,145 +226,179 @@ export function parseNumericPattern({
     };
 }
 
-/**
- * @returns The fields and the next index, or `undefined` when the token is not numeric here.
- */
-function readNumericToken({
-    token,
+/** @returns The fields of the first way the rest of the pieces match. */
+function matchPieces({
+    pieces,
+    pieceIndex,
     value,
     index,
+    fields,
+    labelsOf,
 }: {
-    token: string;
+    pieces: readonly PatternPieceType[];
+    pieceIndex: number;
     value: string;
     index: number;
-}): { fields: ParsedFieldsType; nextIndex: number } | undefined {
-    const width = paddedWidth(token);
-    const digits =
-        width === undefined
-            ? readDigits({ value, index, minimum: 1, maximum: 4 })
-            : readDigits({ value, index, minimum: width, maximum: width });
-    if (digits === undefined) return undefined;
+    fields: ParsedFieldsType;
+    labelsOf: (token: string) => NameLabelType[];
+}): ParsedFieldsType | undefined {
+    const piece = pieces[pieceIndex];
+    if (piece === undefined) return index === value.length ? fields : undefined;
 
-    const number = Number(digits.text);
-    const fields: ParsedFieldsType = {};
-    if (
-        token === "yyyy" ||
-        token === "y" ||
-        token === "YYYY" ||
-        token === "Y"
-    ) {
-        fields.year = number;
-    } else if (token === "yy") {
-        fields.year = 2000 + number;
-    } else if (
-        token === "M" ||
-        token === "MM" ||
-        token === "L" ||
-        token === "LL"
-    ) {
-        fields.month = number;
-    } else if (token === "d" || token === "dd") {
-        fields.day = number;
-    } else if (
-        token === "h" ||
-        token === "hh" ||
-        token === "K" ||
-        token === "KK"
-    ) {
-        fields.hour = number;
-        fields.hourOn12HourClock = true;
-    } else if (
-        token === "H" ||
-        token === "HH" ||
-        token === "k" ||
-        token === "kk"
-    ) {
-        if (token.startsWith("k") && (number < 1 || number > 24)) {
-            return undefined;
-        }
+    if (piece.kind === "literal") {
+        if (!value.startsWith(piece.text, index)) return undefined;
 
-        fields.hour = token.startsWith("k") && number === 24 ? 0 : number;
-    } else if (token === "m" || token === "mm") {
-        fields.minute = number;
-    } else if (token === "s" || token === "ss") {
-        fields.second = number;
-    } else if (token === "S") {
-        fields.millisecond = number * 100;
-    } else if (token === "SS") {
-        fields.millisecond = number * 10;
-    } else if (token === "SSS") {
-        fields.millisecond = number;
-    } else {
-        return undefined;
+        return matchPieces({
+            pieces,
+            pieceIndex: pieceIndex + 1,
+            value,
+            index: index + piece.text.length,
+            fields,
+            labelsOf,
+        });
     }
 
-    return { fields, nextIndex: digits.nextIndex };
-}
-
-/**
- * @param token - A name token such as `MMMM`, `EEEE`, `G`, or `a`.
- * @returns The fields and the next index, or `undefined` when the token is not a name here.
- */
-function readNameToken({
-    token,
-    value,
-    index,
-    locale,
-}: {
-    token: string;
-    value: string;
-    index: number;
-    locale: string | readonly string[] | undefined;
-}): { fields: ParsedFieldsType; nextIndex: number } | undefined {
-    const labels = nameLabels({ token, locale });
-    const rest = value.slice(index);
-    const match = labels
-        .filter((label) =>
-            rest.toLowerCase().startsWith(label.text.toLowerCase()),
-        )
-        .sort((first, second) => second.text.length - first.text.length)[0];
-    if (match === undefined) return undefined;
-
-    return { fields: match.fields, nextIndex: index + match.text.length };
-}
-
-/**
- * @returns The fixed digit width, or `undefined` when the token is unpadded.
- */
-function paddedWidth(token: string): number | undefined {
-    if (token === "yyyy" || token === "YYYY") return 4;
-    if (token === "SSS" || token === "DDD") return 3;
-    if (token.length >= 2 && token !== "Y" && token !== "y") {
-        return token.length === 2 ? 2 : undefined;
+    for (const read of readToken({
+        token: piece.token,
+        value,
+        index,
+        labelsOf,
+    })) {
+        const matched = matchPieces({
+            pieces,
+            pieceIndex: pieceIndex + 1,
+            value,
+            index: read.nextIndex,
+            fields: { ...fields, ...read.fields },
+            labelsOf,
+        });
+        if (matched !== undefined) return matched;
     }
 
     return undefined;
 }
 
-/** @returns The digits and the next index. */
-function readDigits({
+/** @returns Every way the token can read at `index`, longest first. */
+function readToken({
+    token,
     value,
     index,
-    minimum,
-    maximum,
+    labelsOf,
 }: {
+    token: string;
     value: string;
     index: number;
-    minimum: number;
-    maximum: number;
-}): { text: string; nextIndex: number } | undefined {
-    let end = index;
+    labelsOf: (token: string) => NameLabelType[];
+}): ReadType[] {
+    const labels = labelsOf(token);
+    if (labels.length > 0) {
+        const rest = value.slice(index).toLowerCase();
+        return labels
+            .filter(
+                (label) =>
+                    rest.startsWith(label.text.toLowerCase()) &&
+                    labels.every(
+                        (other) =>
+                            other === label ||
+                            other.text.toLowerCase() !==
+                                label.text.toLowerCase(),
+                    ),
+            )
+            .sort((first, second) => second.text.length - first.text.length)
+            .map((label) => ({
+                fields: label.fields,
+                nextIndex: index + label.text.length,
+            }));
+    }
+
+    const [minimum, maximum] = widths[token] ?? [token.length, 2];
+    const signed = token === "y" || token === "yyyy";
+    const negative = signed && value[index] === "-";
+    const start = negative ? index + 1 : index;
+    let end = start;
     while (
         end < value.length &&
-        end - index < maximum &&
-        isDigit(value[end] as string)
+        end - start < maximum &&
+        isDigit(value.charAt(end))
     ) {
         end += 1;
     }
 
-    if (end - index < minimum) return undefined;
+    // Four digits first, which keeps `yyyyMMdd` apart, then more, then fewer.
+    const lengths: number[] = [];
+    for (let length = end - start; length >= minimum; length -= 1) {
+        lengths.push(length);
+    }
 
-    return { text: value.slice(index, end), nextIndex: end };
+    const rank = (length: number): number =>
+        length >= 4 ? length - 4 : 100 - length;
+    const reads: ReadType[] = [];
+    for (const length of lengths.sort(
+        (first, second) => rank(first) - rank(second),
+    )) {
+        const number = Number(value.slice(start, start + length));
+        const fields = numberFields({
+            token,
+            number: negative ? -number : number,
+        });
+        if (fields !== undefined) {
+            reads.push({ fields, nextIndex: start + length });
+        }
+    }
+
+    return reads;
+}
+
+function numberFields({
+    token,
+    number,
+}: {
+    token: string;
+    number: number;
+}): ParsedFieldsType | undefined {
+    switch (token[0]) {
+        case "y":
+            return { year: token === "yy" ? 2000 + number : number };
+        case "M":
+        case "L":
+            return { month: number };
+        case "d":
+            return { day: number };
+        case "h":
+            return { hour: number, hourClock: "h12" };
+        case "K":
+            return { hour: number, hourClock: "h11" };
+        case "H":
+            return { hour: number };
+        case "k":
+            return number < 1 || number > 24
+                ? undefined
+                : { hour: number % 24 };
+        case "m":
+            return { minute: number };
+        case "s":
+            return { second: number };
+        default:
+            return { millisecond: number * 10 ** (3 - token.length) };
+    }
+}
+
+function isDigit(character: string): boolean {
+    return character >= "0" && character <= "9";
+}
+
+/** @returns A function that builds the labels of a token once. */
+function labelCache(locale: LocaleType): (token: string) => NameLabelType[] {
+    const cache = new Map<string, NameLabelType[]>();
+    return (token) => {
+        let labels = cache.get(token);
+        if (labels === undefined) {
+            labels = nameLabels({ token, locale });
+            cache.set(token, labels);
+        }
+
+        return labels;
+    };
 }
 
 function nameLabels({
@@ -271,26 +406,21 @@ function nameLabels({
     locale,
 }: {
     token: string;
-    locale: string | readonly string[] | undefined;
+    locale: LocaleType;
 }): NameLabelType[] {
-    if (
-        token === "MMM" ||
-        token === "MMMM" ||
-        token === "MMMMM" ||
-        token === "LLL" ||
-        token === "LLLL" ||
-        token === "LLLLL"
-    ) {
-        const width =
-            token.endsWith("MMMMM") || token.endsWith("LLLLL")
-                ? "narrow"
-                : token.length >= 4
-                  ? "long"
-                  : "short";
+    if (token.startsWith("M") || token.startsWith("L")) {
+        if (token.length < 3) return [];
 
-        const formatter = new Intl.DateTimeFormat(locale, {
-            month: width,
-            timeZone: "UTC",
+        const formatter = nameFormatter({
+            locale,
+            options: {
+                month:
+                    token.length === 5
+                        ? "narrow"
+                        : token.length === 4
+                          ? "long"
+                          : "short",
+            },
         });
 
         return numberedLabels({
@@ -305,17 +435,17 @@ function nameLabels({
         });
     }
 
-    if (
-        token === "E" ||
-        token === "EEE" ||
-        token === "EEEE" ||
-        token === "EEEEE"
-    ) {
-        const width =
-            token === "EEEE" ? "long" : token === "EEEEE" ? "narrow" : "short";
-        const formatter = new Intl.DateTimeFormat(locale, {
-            weekday: width,
-            timeZone: "UTC",
+    if (token.startsWith("E")) {
+        const formatter = nameFormatter({
+            locale,
+            options: {
+                weekday:
+                    token === "EEEE"
+                        ? "long"
+                        : token === "EEEEE"
+                          ? "narrow"
+                          : "short",
+            },
         });
 
         return numberedLabels({
@@ -331,59 +461,63 @@ function nameLabels({
     }
 
     if (token === "G" || token === "GGGG") {
-        const style = token === "G" ? "short" : "long";
-        const common = formatPart({
-            epochMilliseconds: Date.UTC(2000, 0, 1),
+        const formatter = nameFormatter({
             locale,
-            options: { era: style },
-            type: "era",
-        });
-        const before = formatPart({
-            // `Date.UTC` reads years 0 through 99 as 1900 through 1999.
-            epochMilliseconds: Date.UTC(-100, 0, 1),
-            locale,
-            options: { era: style },
-            type: "era",
+            options: { era: token === "G" ? "short" : "long" },
         });
 
         return [
-            { text: common, fields: {} },
-            { text: before, fields: { beforeCommonEra: true } },
+            {
+                text: partText({
+                    formatter,
+                    epochMilliseconds: Date.UTC(2000, 0, 1),
+                    type: "era",
+                }),
+                fields: {},
+            },
+            {
+                text: partText({
+                    formatter,
+                    // `Date.UTC` reads years 0 through 99 as 1900 through 1999.
+                    epochMilliseconds: Date.UTC(-100, 0, 1),
+                    type: "era",
+                }),
+                fields: { beforeCommonEra: true },
+            },
         ];
     }
 
     if (token === "a") {
-        const morning = formatPart({
-            epochMilliseconds: Date.UTC(2000, 0, 1, 9),
+        const formatter = nameFormatter({
             locale,
             options: { hour: "numeric", hourCycle: "h12" },
-            type: "dayPeriod",
-        });
-        const evening = formatPart({
-            epochMilliseconds: Date.UTC(2000, 0, 1, 15),
-            locale,
-            options: { hour: "numeric", hourCycle: "h12" },
-            type: "dayPeriod",
         });
 
-        return [
-            { text: morning, fields: { afternoon: false } },
-            { text: evening, fields: { afternoon: true } },
-        ];
+        return [9, 15].map((hour) => ({
+            text: partText({
+                formatter,
+                epochMilliseconds: Date.UTC(2000, 0, 1, hour),
+                type: "dayPeriod",
+            }),
+            fields: { afternoon: hour > 12 },
+        }));
     }
 
     return [];
 }
 
-/** A name and the fields it sets. */
-type NameLabelType = {
-    text: string;
-    fields: ParsedFieldsType;
-};
-
-/** @returns `true` when it is `0` through `9`. */
-function isDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
+function nameFormatter({
+    locale,
+    options,
+}: {
+    locale: LocaleType;
+    options: Intl.DateTimeFormatOptions;
+}): Intl.DateTimeFormat {
+    return new Intl.DateTimeFormat(locale, {
+        ...options,
+        calendar: "gregory",
+        timeZone: "UTC",
+    });
 }
 
 /** @param count - How many labels to build, starting at 1. */
@@ -402,27 +536,6 @@ function numberedLabels({
     }
 
     return labels;
-}
-
-function formatPart({
-    epochMilliseconds,
-    locale,
-    options,
-    type,
-}: {
-    epochMilliseconds: number;
-    locale: string | readonly string[] | undefined;
-    options: Intl.DateTimeFormatOptions;
-    type: Intl.DateTimeFormatPartTypes;
-}): string {
-    return partText({
-        formatter: new Intl.DateTimeFormat(locale, {
-            ...options,
-            timeZone: "UTC",
-        }),
-        epochMilliseconds,
-        type,
-    });
 }
 
 function partText({

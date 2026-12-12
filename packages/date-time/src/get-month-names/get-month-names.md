@@ -59,7 +59,7 @@ getMonthNames({ locale: "en-US" }).length;
 
 ## Edge cases
 
-The names come from the runtime for a fixed UTC reference year, so the result does not depend on the system zone. An unknown `width` or `context` throws a `RangeError`. `standalone` is the name used alone, and `format` is the name used inside a date. The array always has 12 names when the call succeeds.
+The names come from the runtime for a fixed UTC reference year, so the result does not depend on the system zone. The names are Gregorian whatever the locale's usual calendar, so `fa-IR` and `th-TH` give January through December. An unknown `width`, `context`, or `locale` throws a `RangeError`. `standalone` is the name used alone, and `format` is the name used inside a date. The array always has 12 names when the call succeeds.
 
 ## Related
 

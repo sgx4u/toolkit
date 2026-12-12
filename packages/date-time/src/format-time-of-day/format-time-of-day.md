@@ -80,7 +80,7 @@ formatTimeOfDay({
 
 ## Edge cases
 
-An unknown `precision` or hour cycle throws `RangeError`. A time that is not an object with a finite hour throws `TypeError`. Midnight on a 12-hour clock is `12:00 AM`. Seconds are shown only when `precision` is `"second"` or `"millisecond"`.
+An unknown `precision`, hour cycle, or locale throws `RangeError`, and it is reported before `time` is read. A time that is not an object, or whose hour is outside 0 through 23, minute or second outside 0 through 59, or millisecond outside 0 through 999, or any field is not a whole number, returns `undefined`. Midnight on a 12-hour clock is `12:00 AM`. Seconds are shown only when `precision` is `"second"` or `"millisecond"`.
 
 ## Related
 

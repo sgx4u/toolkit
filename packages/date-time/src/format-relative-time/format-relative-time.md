@@ -81,7 +81,7 @@ formatRelativeTime({
 
 ## Edge cases
 
-The text comes from `Intl.RelativeTimeFormat`. A millisecond result uses `Intl.NumberFormat`. An unknown `style` or `numeric` throws `RangeError`. A date that is not usable returns `undefined`. `"auto"` chooses the unit from the elapsed time and does not choose weeks.
+The text comes from `Intl.RelativeTimeFormat`. A millisecond result uses `Intl.NumberFormat`. An unknown `style`, `numeric`, `unit`, or `locale` throws `RangeError`. A value of zero is never negative zero. A date that is not usable returns `undefined`. `"auto"` chooses the unit from the elapsed time and does not choose weeks.
 
 ## Related
 
