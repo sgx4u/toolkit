@@ -50,3 +50,18 @@ describe("isValidInterval", () => {
         expect(isValidInterval({ start: 20, end: 10 })).toBe(false);
     });
 });
+
+describe("isValidInterval date-only strings", () => {
+    it("orders a date-only side against a date-time in timeZone", () => {
+        // 2026-01-02 is 2026-01-01T15:00:00Z in Tokyo and 2026-01-02T00:00:00Z in UTC.
+        const interval = { start: "2026-01-02", end: "2026-01-01T18:00:00Z" };
+
+        expect(isValidInterval(interval, { timeZone: "Asia/Tokyo" })).toBe(
+            true,
+        );
+        expect(isValidInterval(interval, { timeZone: "UTC" })).toBe(false);
+        expect(() =>
+            isValidInterval(interval, { timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+});

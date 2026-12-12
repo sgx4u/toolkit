@@ -372,7 +372,7 @@ A `timeZone` option accepts an IANA name, `UTC`, or a fixed offset `±HH:mm`, `�
 Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*`, and `matches*` return `false` for invalid input. These functions still throw, because an unusable option or a wrong argument shape, such as a list that is not an array, is a programming mistake. An option of the wrong type, such as a `timeZone` that is not a string, throws `TypeError`. An option of the right type with an unknown value throws `RangeError`.
 
 - `addBusinessDays` — RangeError When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
-- `addBusinessHours` — RangeError When the duration contains a calendar unit, `workingDays` has no weekday, the move needs more than 3660 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
+- `addBusinessHours` — RangeError When the duration contains a calendar unit, `workingDays` has no weekday, the move needs more than 25000 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
 - `addDuration` — RangeError When `timeZone` is not a usable zone, `disambiguation` or `overflow` is not a known mode, the day does not exist and `overflow` is `"reject"`, or `"reject"` hits a gap or overlap.
 - `addToTimeOfDay` — RangeError When the duration contains months or years.
 - `changeTimeZoneKeepingWallTime` — RangeError When a zone is unknown, `disambiguation` is not a known mode, or `"reject"` hits a gap or overlap.
@@ -384,20 +384,21 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `createDate` — RangeError When `timeZone` is unusable, `disambiguation` is not a known mode, or `"reject"` hits a gap or overlap.
 - `createDateTime` — TypeError When a config field has the wrong type. RangeError When a zone, locale, weekday, or other setting is unusable.
 - `createHolidayPredicate` — TypeError When `rules` is not an array or a rule has the wrong shape. RangeError When a rule is out of range, or `timeZone` is unusable.
+- `createInterval` — RangeError When `timeZone` is not usable.
 - `createMonthCalendarGrid` — RangeError When `weekStartsOn` is invalid or `timeZone` is unusable.
 - `createNaturalLanguage` — TypeError When a config field has the wrong type. RangeError When a zone, locale, weekday, or other setting is unusable.
 - `createRecurrence` — TypeError When a config field has the wrong type. RangeError When a zone, locale, weekday, or other setting is unusable.
 - `describeCronExpression` — RangeError When `hourCycle` is unknown.
 - `differenceAsDuration` — TypeError When a unit is not a string. RangeError When a unit is unknown, or `smallestUnit` is larger than `largestUnit`.
 - `differenceInBusinessDays` — RangeError When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
-- `differenceInBusinessHours` — RangeError When `workingDays` has no weekday, the span holds more than 3660 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
+- `differenceInBusinessHours` — RangeError When `workingDays` has no weekday, the span holds more than 25000 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
 - `differenceInCalendarUnit` — TypeError When `unit` is not a string. RangeError When `unit` is not a calendar unit, `weekStartsOn` is invalid, or `timeZone` is unusable.
 - `differenceInUnit` — TypeError When `unit` is not a string. RangeError When `unit`, `rounding`, or `timeZone` is invalid.
-- `divideInterval` — RangeError When `partCount` is an integer less than 1 or more than 100000.
+- `divideInterval` — TypeError When `partCount` is not a number. RangeError When `partCount` is not an integer from 1 to 100000.
 - `doesCronMatch` — RangeError When `timeZone` is not a usable zone.
 - `durationToMilliseconds` — RangeError When months or years are present without `relativeTo`, or `timeZone` is unusable.
 - `endOfUnit` — TypeError When `unit` is not a string. RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
-- `findAvailableSlots` — RangeError When the step does not move forward or the result would exceed 100000 slots, or `timeZone` is unusable.
+- `findAvailableSlots` — TypeError When `busy` is not an array, or `dailyWindow` is not a range. RangeError When `dailyWindow` has a bound that is not a time of day, `slotDuration` or `step` does not move forward, the result would exceed 100000 slots, `within` holds more than 100000 steps to check, or `timeZone` is unusable.
 - `findClosestDate` — TypeError When `candidates` is not an array. RangeError When `timeZone` is not usable.
 - `findClosestDateIndex` — TypeError When `candidates` is not an array. RangeError When `timeZone` is not usable.
 - `findDatesInText` — TypeError When `text` is not a string. RangeError When `timeZone` is not a usable zone.
@@ -439,7 +440,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getMonthNames` — RangeError When `width`, `context`, or `locale` is not a known value.
 - `getNextAnniversary` — RangeError When `timeZone` or leap-day policy options are invalid.
 - `getNextBusinessDay` — RangeError When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
-- `getNextBusinessHoursStart` — RangeError When `workingDays` has no weekday, no opening follows within 3660 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
+- `getNextBusinessHoursStart` — RangeError When `workingDays` has no weekday, no opening follows within 25000 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
 - `getNextClosingTime` — TypeError When `schedule` is not a weekly schedule. RangeError When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
 - `getNextCronRuns` — RangeError When `count` is not an integer from 1 through 1000.
 - `getNextOpeningTime` — TypeError When `schedule` is not a weekly schedule. RangeError When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
@@ -447,8 +448,8 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getNextTimeZoneTransition` — RangeError When the zone is unknown.
 - `getNextWeekday` — RangeError When `weekday` is outside 1 through 7 or `timeZone` is invalid.
 - `getNthWeekdayOfMonth` — TypeError When a number argument is not a number. RangeError When `month`, `weekday`, or `occurrence` is out of range, or `timeZone` is not usable.
-- `getObservedDate` — RangeError When `policy` is unknown. TypeError When `date` is not a calendar date or `workingDays` is not an array.
-- `getPreviousBusinessDay` — RangeError When 3660 consecutive days have no business day.
+- `getObservedDate` — RangeError When `policy` is unknown, or `policy` is `"next-weekday"` and `workingDays` names no open weekday. TypeError When `date` is not a calendar date or `workingDays` is not an array.
+- `getPreviousBusinessDay` — RangeError When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
 - `getPreviousCronRuns` — RangeError When `count` is not an integer from 1 through 1000.
 - `getPreviousRecurrenceOccurrence` — RangeError When `now` is not a real date.
 - `getPreviousTimeZoneTransition` — RangeError When the zone is unknown.
@@ -467,11 +468,12 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getWeekOfYear` — RangeError When `minimumDaysInFirstWeek` is outside 1 through 7, or `weekStartsOn` or `timeZone` is invalid.
 - `isAfter` — RangeError When `timeZone` is not usable.
 - `isBefore` — RangeError When `timeZone` is not usable.
-- `isBusinessDay` — TypeError When `workingDays` or `businessHours` has the wrong type. RangeError When `timeZone` is not usable.
+- `isBetween` — RangeError When `timeZone` is not usable.
+- `isBusinessDay` — TypeError When `workingDays`, `businessHours`, or `holidays` has the wrong type. RangeError When a value in `workingDays`, `businessHours`, or `holidays` is out of range, or `timeZone` is not usable.
 - `isDaylightSavingTime` — RangeError When `timeZone` is unknown.
 - `isFuture` — RangeError When `timeZone` is not usable.
-- `isHoliday` — TypeError When `holidays` is not an array. RangeError When `timeZone` is not a usable zone.
-- `isOpenAt` — RangeError When `timeZone` is not usable.
+- `isHoliday` — TypeError When `holidays` is not an array, or an entry is not a date or `{ date, name? }`. RangeError When an entry's date is not a real date, or `timeZone` is not a usable zone.
+- `isOpenAt` — TypeError When `schedule` is not a weekly schedule. RangeError When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
 - `isPast` — RangeError When `timeZone` is not usable.
 - `isSameInstant` — RangeError When `timeZone` is not usable.
 - `isSameUnit` — RangeError When the unit, zone, or `weekStartsOn` is invalid.
@@ -479,17 +481,19 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `isToday` — RangeError When `timeZone` is not usable.
 - `isTomorrow` — RangeError When `timeZone` is not usable.
 - `isValidCronExpression` — TypeError When `expression` is not a string. RangeError When `seconds` is not a known mode.
+- `isValidInterval` — RangeError When `timeZone` is not usable.
 - `isValidRecurrenceRule` — TypeError When `value` is not a string.
 - `isWeekend` — TypeError When `workingDays` is not an array. RangeError When a working day is outside 1 through 7 or `timeZone` is not usable.
 - `isWithinBusinessHours` — TypeError When `workingDays`, `businessHours`, or `holidays` has the wrong type. RangeError When a value in `workingDays`, `businessHours`, or `holidays` is out of range, or `timeZone` is not usable.
+- `isWithinInterval` — RangeError When `timeZone` is not usable.
 - `isWithinLast` — RangeError When `duration` is negative.
 - `isWithinNext` — RangeError When `duration` is negative.
 - `isYesterday` — RangeError When `timeZone` is not usable.
-- `listBusinessDaysInInterval` — RangeError When the result would exceed 100000 days.
+- `listBusinessDaysInInterval` — RangeError When the result would exceed 100000 days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
 - `listDatesInInterval` — RangeError When `step` does not move time forward, the result would exceed 100000 dates, `alignToUnit` is unknown, or `weekStartsOn` or `timeZone` is invalid.
 - `listRecurrenceOccurrences` — RangeError When more than `limit` occurrences fall in the interval.
 - `matchesDatePattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains a token that cannot be read, or `locale` is invalid.
-- `mergeIntervals` — RangeError When an interval is invalid.
+- `mergeIntervals` — TypeError When `intervals` is not an array. RangeError When `timeZone` is not usable.
 - `millisecondsToDuration` — RangeError When a unit is unknown or `smallestUnit` is larger than `largestUnit`.
 - `normalizeDuration` — RangeError When `largestUnit` is unknown or `timeZone` is invalid.
 - `parseCronExpression` — TypeError When `expression` is not a string. RangeError When `seconds` is not a known mode.
@@ -511,7 +515,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `roundToUnit` — RangeError When `increment` does not divide the next larger unit, `unit` is unknown, `mode` is unknown, or `weekStartsOn` or `timeZone` is invalid.
 - `setDateParts` — TypeError When `parts` is not an object. RangeError When `overflow` or `disambiguation` is unknown, or `"reject"` hits a missing time.
 - `sortDates` — TypeError When `dates` is not an array. RangeError When `order` is not a known direction, or `timeZone` is not usable.
-- `splitInterval` — RangeError When `step` is zero or negative, or the result would exceed 100000 pieces.
+- `splitInterval` — RangeError When `step` is zero, negative, or shorter than one millisecond, `timeZone` is unusable, or the result would exceed 100000 pieces.
 - `startOfUnit` — RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
 - `subtractDuration` — RangeError When `timeZone` is not a usable zone, `disambiguation` or `overflow` is not a known mode, the day does not exist and `overflow` is `"reject"`, or `"reject"` hits a gap or overlap.
 - `subtractIntervals` — TypeError When `removed` is not an array.

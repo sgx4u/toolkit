@@ -49,3 +49,19 @@ describe("createInterval", () => {
         ).toBeUndefined();
     });
 });
+
+describe("createInterval date-only strings", () => {
+    it("reads them as midnight in timeZone", () => {
+        const interval = createInterval({
+            start: "2026-01-01",
+            end: "2026-01-02",
+            timeZone: "Asia/Tokyo",
+        });
+
+        expect(interval?.start.toISOString()).toBe("2025-12-31T15:00:00.000Z");
+        expect(interval?.end.toISOString()).toBe("2026-01-01T15:00:00.000Z");
+        expect(() =>
+            createInterval({ start: 0, end: 1, timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+});

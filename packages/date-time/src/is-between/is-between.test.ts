@@ -66,3 +66,27 @@ describe("isBetween unusable dates and exclusive end", () => {
         ).toBe(false);
     });
 });
+
+describe("isBetween date-only strings", () => {
+    it("reads them as midnight in timeZone", () => {
+        const range = { start: "2026-01-01", end: "2026-01-02" };
+
+        expect(
+            isBetween({
+                date: "2025-12-31T16:00:00Z",
+                ...range,
+                timeZone: "Asia/Tokyo",
+            }),
+        ).toBe(true);
+        expect(
+            isBetween({
+                date: "2025-12-31T16:00:00Z",
+                ...range,
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+        expect(() =>
+            isBetween({ date: 0, ...range, timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+});

@@ -32,6 +32,13 @@ function createInterval(
 - **Default:**
 - **Meaning:** The instant where the interval stops, excluded.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -44,7 +51,7 @@ interval?.start.toISOString(); // "2026-01-01T00:00:00.000Z"
 
 ## Edge cases
 
-`start` equal to `end` is empty and valid. `end` before `start` or a side that is not a real date returns `undefined`. The returned `Date` objects are new; the inputs are not mutated.
+A date-only string is midnight in `timeZone`. An unusable `timeZone` throws `RangeError`. `start` equal to `end` is empty and valid. `end` before `start` or a side that is not a real date returns `undefined`. The returned `Date` objects are new; the inputs are not mutated.
 
 ## Related
 

@@ -157,3 +157,27 @@ describe("isWithinInterval with date strings and empty intervals", () => {
         ).toBe(false);
     });
 });
+
+describe("isWithinInterval date-only strings", () => {
+    it("reads them as midnight in timeZone", () => {
+        const interval = { start: "2026-01-01", end: "2026-01-02" };
+
+        expect(
+            isWithinInterval({
+                date: "2025-12-31T16:00:00Z",
+                interval,
+                timeZone: "Asia/Tokyo",
+            }),
+        ).toBe(true);
+        expect(
+            isWithinInterval({
+                date: "2025-12-31T16:00:00Z",
+                interval,
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+        expect(() =>
+            isWithinInterval({ date: 0, interval, timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+});

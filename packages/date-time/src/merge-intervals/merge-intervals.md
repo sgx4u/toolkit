@@ -20,7 +20,7 @@ function mergeIntervals(
 
 ### `intervals`
 
-- **Type:** `readonly IntervalType[]`
+- **Type:** `readonly IntervalInputType[]`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The intervals to combine.
@@ -31,6 +31,13 @@ function mergeIntervals(
 - **Required:** no
 - **Default:** `true`
 - **Meaning:** Whether `[a, b)` and `[b, c)` become one interval.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
 
 ## Examples
 
@@ -65,7 +72,7 @@ mergeIntervals({
 
 ## Edge cases
 
-The input array is not reordered. The result is sorted by start. An empty interval covers nothing, so it is dropped, whether or not it falls inside another interval. A value of `intervals` that is not an array throws `TypeError`. An interval that is not usable returns `undefined`.
+A date-only string is midnight in `timeZone`. An unusable `timeZone` throws `RangeError`. The input array is not reordered. The result is sorted by start. An empty interval covers nothing, so it is dropped, whether or not it falls inside another interval. A value of `intervals` that is not an array throws `TypeError`. An interval that is not usable returns `undefined`.
 
 ## Related
 

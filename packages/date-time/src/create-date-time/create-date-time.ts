@@ -374,7 +374,15 @@ export function createDateTime<
             );
         },
 
-        isValidInterval: isValidIntervalFunction,
+        isValidInterval(value, isValidIntervalOptions) {
+            return isValidIntervalFunction(
+                value,
+                applyDateTimeConfig({
+                    config: frozen,
+                    callArguments: isValidIntervalOptions ?? {},
+                }) as Parameters<typeof isValidIntervalFunction>[1],
+            );
+        },
 
         isTimeOfDayInRange(isTimeOfDayInRangeArguments) {
             return isTimeOfDayInRangeFunction(

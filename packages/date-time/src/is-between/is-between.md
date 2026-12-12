@@ -51,6 +51,13 @@ function isBetween(isBetweenArguments: IsBetweenArgumentsType): boolean;
 - **Default:** `true`
 - **Meaning:** Whether the end instant itself counts.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -81,7 +88,7 @@ isBetween({
 
 ## Edge cases
 
-Both ends are included unless the matching option is `false`. When `start` is after `end`, no instant is inside the range. A value that is not a real date returns `false`.
+A date-only string is midnight in `timeZone`. An unusable `timeZone` throws `RangeError`. Both ends are included unless the matching option is `false`. When `start` is after `end`, no instant is inside the range. A value that is not a real date returns `false`.
 
 ## Related
 

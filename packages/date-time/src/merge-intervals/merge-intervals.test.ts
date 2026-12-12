@@ -108,3 +108,23 @@ describe("mergeIntervals touching intervals", () => {
         expect(merged).toHaveLength(2);
     });
 });
+
+describe("mergeIntervals date-only strings", () => {
+    it("reads them as midnight in timeZone", () => {
+        expect(
+            mergeIntervals({
+                intervals: [
+                    { start: "2026-01-01", end: "2026-01-02" },
+                    { start: "2026-01-02", end: "2026-01-03" },
+                ],
+                timeZone: "Asia/Tokyo",
+            })?.map((interval) => [
+                interval.start.toISOString(),
+                interval.end.toISOString(),
+            ]),
+        ).toEqual([["2025-12-31T15:00:00.000Z", "2026-01-02T15:00:00.000Z"]]);
+        expect(() =>
+            mergeIntervals({ intervals: [], timeZone: "Mars/Base" }),
+        ).toThrow(RangeError);
+    });
+});
