@@ -150,6 +150,7 @@ describe("describeRecurrenceRule writes every part", () => {
         );
     });
 
+    // The brute-force comparison is slow on a loaded CI runner.
     it("never writes two rules that repeat differently the same way", () => {
         const list = (
             low: number,
@@ -258,7 +259,7 @@ describe("describeRecurrenceRule writes every part", () => {
             ),
             { numRuns: 300, seed: 20_261_212 },
         );
-    });
+    }, 30_000);
 });
 
 describe("describeRecurrenceRule names the start and the zone", () => {

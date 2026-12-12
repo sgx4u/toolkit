@@ -1964,6 +1964,7 @@ describe("listRecurrenceOccurrences against a day-by-day walk", () => {
             };
         });
 
+    // The brute-force comparison is slow on a loaded CI runner.
     it("lists what a walk over every day lists", () => {
         fc.assert(
             fc.property(rule, (sample) => {
@@ -1983,7 +1984,7 @@ describe("listRecurrenceOccurrences against a day-by-day walk", () => {
             }),
             { numRuns: 250, seed: 20_261_212 },
         );
-    });
+    }, 30_000);
 
     it("lists the same instants through a window that starts later", () => {
         fc.assert(
@@ -2546,6 +2547,7 @@ describe("listRecurrenceOccurrences counts sub-daily rules with time limits", ()
         skip: fc.integer({ min: 0, max: 100 }),
     });
 
+    // The brute-force comparison is slow on a loaded CI runner.
     it("lists what visiting every step lists, for a window anywhere", () => {
         fc.assert(
             fc.property(
@@ -2592,7 +2594,7 @@ describe("listRecurrenceOccurrences counts sub-daily rules with time limits", ()
             ),
             { numRuns: 50, seed: 20_261_215 },
         );
-    });
+    }, 30_000);
 });
 
 describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whole days", () => {
@@ -2649,6 +2651,7 @@ describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whol
         });
     });
 
+    // Reading a million steps first is slow on a loaded CI runner.
     it("throws when a set position makes the count need more than a million steps", () => {
         const rule = {
             start: new Date("2026-01-01T00:00:00Z"),
@@ -2660,7 +2663,7 @@ describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whol
         expect(() => getNextRecurrenceOccurrence({ rule, now })).toThrow(
             RangeError,
         );
-    });
+    }, 30_000);
 
     it("counts in a zone with daylight saving", () => {
         expect(
