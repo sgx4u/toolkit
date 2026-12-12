@@ -25,7 +25,7 @@ export function getLocaleDatePattern({
             pattern += "MM";
         } else if (part.type === "year") {
             pattern += "yyyy";
-        } else if (part.type === "literal") {
+        } else {
             pattern += part.value;
         }
     }

@@ -468,7 +468,7 @@ export function adjacentOccurrence({
 
 /** @returns The first character run of the line, in upper case. */
 function lineName(line: string): string {
-    return /^[A-Za-z]*/.exec(line)?.[0]?.toUpperCase() ?? "";
+    return (/^[A-Za-z]*/.exec(line) as RegExpExecArray)[0].toUpperCase();
 }
 
 /**
@@ -954,8 +954,11 @@ function calendarOccurrences({
             !excluded.has(instant)
         ) {
             if (!keepLast) found.push(instant);
-            else if ((found[0] ?? Number.NEGATIVE_INFINITY) < instant) {
-                found[0] = instant;
+            else {
+                found[0] = Math.max(
+                    found[0] ?? Number.NEGATIVE_INFINITY,
+                    instant,
+                );
             }
         }
 
@@ -1358,8 +1361,8 @@ function keepInstant({
         !context.excluded.has(instant)
     ) {
         if (!keepLast) found.push(instant);
-        else if ((found[0] ?? Number.NEGATIVE_INFINITY) < instant) {
-            found[0] = instant;
+        else {
+            found[0] = Math.max(found[0] ?? Number.NEGATIVE_INFINITY, instant);
         }
     }
 }
@@ -1749,13 +1752,7 @@ function walkDays({
                         }
 
                         for (const candidate of candidates) {
-                            if (
-                                candidate < start ||
-                                (rule.until !== undefined &&
-                                    candidate > rule.until.getTime())
-                            ) {
-                                continue;
-                            }
+                            if (candidate < start) continue;
 
                             produced += 1;
                             keepInstant({

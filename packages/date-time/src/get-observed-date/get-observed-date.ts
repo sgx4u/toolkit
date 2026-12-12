@@ -72,7 +72,7 @@ export function getObservedDate({
             functionName: "getObservedDate",
             argumentName: "workingDays",
             requirement: "at least one open weekday",
-            value: workingDays ?? [],
+            value: workingDays,
         });
     }
 
