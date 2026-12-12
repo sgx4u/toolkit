@@ -5,6 +5,7 @@ import { durationToMilliseconds } from "../duration-to-milliseconds/duration-to-
 import { millisecondsToDuration } from "../milliseconds-to-duration/milliseconds-to-duration.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
 import type { RoundDurationArgumentsType } from "./round-duration.type.js";
 
@@ -43,9 +44,6 @@ export function roundDuration({
     timeZone,
     relativeTo,
 }: RoundDurationArgumentsType): DurationType | undefined {
-    const checked = readDuration(duration);
-    if (checked === undefined) return undefined;
-
     const unit = assertTimeUnit({
         functionName: "roundDuration",
         value: smallestUnitInput,
@@ -60,27 +58,8 @@ export function roundDuration({
         });
     }
 
-    const length = durationToMilliseconds({
-        duration: checked,
-        ...(timeZone !== undefined ? { timeZone } : {}),
-        ...(relativeTo !== undefined ? { relativeTo } : {}),
-    });
-    if (length === undefined) return undefined;
-
-    if (relativeTo !== undefined && !(unit in clockUnitMilliseconds)) {
-        return roundOnCalendar({
-            length,
-            unit,
-            mode,
-            durationArguments: {
-                relativeTo,
-                ...(timeZone !== undefined ? { timeZone } : {}),
-            },
-        });
-    }
-
-    const size = unitMilliseconds[unit];
-    if (size === undefined) {
+    const zone = resolveTimeZone({ functionName: "roundDuration", timeZone });
+    if (unitMilliseconds[unit] === undefined && relativeTo === undefined) {
         throw rangeError({
             functionName: "roundDuration",
             argumentName: "smallestUnit",
@@ -90,6 +69,26 @@ export function roundDuration({
         });
     }
 
+    const checked = readDuration(duration);
+    if (checked === undefined) return undefined;
+
+    const length = durationToMilliseconds({
+        duration: checked,
+        timeZone: zone,
+        ...(relativeTo !== undefined ? { relativeTo } : {}),
+    });
+    if (length === undefined) return undefined;
+
+    if (relativeTo !== undefined && !(unit in clockUnitMilliseconds)) {
+        return roundOnCalendar({
+            length,
+            unit,
+            mode,
+            durationArguments: { relativeTo, timeZone: zone },
+        });
+    }
+
+    const size = unitMilliseconds[unit] as number;
     const rounded = roundToSize({ value: length, size, mode });
     const count = rounded / size;
     if (count === 0) return {};

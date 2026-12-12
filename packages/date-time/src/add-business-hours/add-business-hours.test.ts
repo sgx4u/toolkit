@@ -453,3 +453,16 @@ describe("business calendar validation through isWithinBusinessHours", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("addBusinessHours with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            addBusinessHours({
+                ...{ date: "nope", duration: { hours: 1 } },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'addBusinessHours: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});

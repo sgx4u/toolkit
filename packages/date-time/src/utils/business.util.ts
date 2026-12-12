@@ -45,14 +45,23 @@ export function resolveBusinessCalendar({
     holidays,
     timeZone,
     functionName,
+    requireWorkingDay = false,
 }: BusinessCalendarType & {
     functionName: string;
+    /** Whether `workingDays` must name at least one weekday. */
+    requireWorkingDay?: boolean;
 }): ResolvedBusinessCalendarType {
     const open =
         workingDays === undefined
             ? defaultWorkingDays
             : assertWorkingDays({ workingDays, functionName });
     const weekendDays = weekendDaysOf(open);
+    if (requireWorkingDay && weekendDays.length === 7) {
+        throw new RangeError(
+            `${functionName}: expected "workingDays" to contain a working day, but received none.`,
+        );
+    }
+
     const ranges = readBusinessHours({
         functionName,
         businessHours: businessHours ?? defaultWorkingHours,
@@ -93,16 +102,13 @@ export function addBusinessInstant({
     epochMilliseconds,
     amount,
     calendar,
-    functionName,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     amount: number;
     calendar: ResolvedBusinessCalendarType;
 }): number | undefined {
     if (amount === 0) return epochMilliseconds;
 
-    throwIfCalendarNeverOpens({ calendar, functionName });
     const day = calendar.clock.dayOf({ epochMilliseconds });
     const target = businessDayAway({
         calendar,
@@ -134,14 +140,11 @@ export function adjacentBusinessDayStart({
     epochMilliseconds,
     direction,
     calendar,
-    functionName,
 }: {
-    functionName: string;
     epochMilliseconds: number;
     direction: 1 | -1;
     calendar: ResolvedBusinessCalendarType;
 }): number | undefined {
-    throwIfCalendarNeverOpens({ calendar, functionName });
     const target = businessDayAway({
         calendar,
         day: calendar.clock.dayOf({ epochMilliseconds }),
@@ -164,14 +167,11 @@ export function businessDaysBetween({
     laterEpoch,
     earlierEpoch,
     calendar,
-    functionName,
 }: {
-    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     calendar: ResolvedBusinessCalendarType;
 }): number {
-    throwIfCalendarNeverOpens({ calendar, functionName });
     const laterDay = calendar.clock.dayOf({ epochMilliseconds: laterEpoch });
     const earlierDay = calendar.clock.dayOf({
         epochMilliseconds: earlierEpoch,
@@ -221,7 +221,7 @@ export function businessDayStarts({
  *
  * @param milliseconds - Signed working time. Calendar units are rejected by the caller.
  * @returns The instant, or `undefined` when it is outside the range of `Date`.
- * @throws {@link RangeError} When the calendar has no working weekday, or the move needs more than 3660 working days.
+ * @throws {@link RangeError} When the calendar has no working weekday, or the move needs more than 25000 working days.
  */
 export function addBusinessMilliseconds({
     epochMilliseconds,
@@ -236,7 +236,6 @@ export function addBusinessMilliseconds({
 }): number | undefined {
     if (milliseconds === 0) return epochMilliseconds;
 
-    throwIfCalendarNeverOpens({ calendar, functionName });
     if (
         Math.abs(milliseconds) / longestWorkingDay(calendar) >
         maximumWorkingDays
@@ -270,7 +269,7 @@ export function addBusinessMilliseconds({
  * Working hours between two instants.
  *
  * @returns Signed hours. A fraction is a partial hour.
- * @throws {@link RangeError} When the calendar has no working weekday, or the span holds more than 3660 working days.
+ * @throws {@link RangeError} When the calendar has no working weekday, or the span holds more than 25000 working days.
  */
 export function businessHoursBetween({
     laterEpoch,
@@ -288,7 +287,6 @@ export function businessHoursBetween({
     const end = Math.max(laterEpoch, earlierEpoch);
     if (start === end) return 0;
 
-    throwIfCalendarNeverOpens({ calendar, functionName });
     const first = calendar.clock.dayOf({ epochMilliseconds: start });
     const last = calendar.clock.dayOf({ epochMilliseconds: end });
     if (
@@ -317,7 +315,7 @@ export function businessHoursBetween({
  * The instant itself when it is open, otherwise the next opening.
  *
  * @returns The instant, or `undefined` when it is outside the range of `Date`.
- * @throws {@link RangeError} When the calendar has no working weekday, or no opening follows within 3660 working days.
+ * @throws {@link RangeError} When the calendar has no working weekday, or no opening follows within 25000 working days.
  */
 export function nextBusinessOpening({
     epochMilliseconds,
@@ -328,7 +326,6 @@ export function nextBusinessOpening({
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): number | undefined {
-    throwIfCalendarNeverOpens({ calendar, functionName });
     const span = businessTimeline({ calendar }).spanFrom({
         epochMilliseconds,
     });
@@ -538,20 +535,6 @@ function firstIndexAtOrAfter(sorted: readonly number[], value: number): number {
     }
 
     return low;
-}
-
-function throwIfCalendarNeverOpens({
-    calendar,
-    functionName,
-}: {
-    calendar: ResolvedBusinessCalendarType;
-    functionName: string;
-}): void {
-    if (calendar.weekendDays.length === 7) {
-        throw new RangeError(
-            `${functionName}: expected "workingDays" to contain a working day, but received none.`,
-        );
-    }
 }
 
 function workingDayLimitError(functionName: string): RangeError {

@@ -24,6 +24,7 @@ export function getNextBusinessDay({
 }: GetNextBusinessDayArgumentsType): Date | undefined {
     const resolved = resolveBusinessCalendar({
         functionName: "getNextBusinessDay",
+        requireWorkingDay: true,
         workingDays,
         businessHours,
         holidays,
@@ -37,7 +38,6 @@ export function getNextBusinessDay({
     if (instant === undefined) return undefined;
 
     const start = adjacentBusinessDayStart({
-        functionName: "getNextBusinessDay",
         epochMilliseconds: instant.getTime(),
         direction: 1,
         calendar: resolved,

@@ -1,5 +1,5 @@
 import type { IntervalType } from "../types/interval.type.js";
-import { rangeError } from "../utils/error.util.js";
+import { assertIntegerInRange } from "../utils/assert.util.js";
 import { readIntervalOrUndefined } from "../utils/interval.util.js";
 import type { DivideIntervalArgumentsType } from "./divide-interval.type.js";
 
@@ -11,8 +11,9 @@ const maximumPartCount = 100_000;
  * Part lengths differ by at most one millisecond. The parts are in order
  * and cover the whole interval.
  *
- * @returns The parts, or `undefined` when the interval is not usable or `partCount` is not an integer.
- * @throws {@link RangeError} When `partCount` is an integer less than 1 or more than 100000.
+ * @returns The parts, or `undefined` when the interval is not usable.
+ * @throws {@link TypeError} When `partCount` is not a number.
+ * @throws {@link RangeError} When `partCount` is not an integer from 1 to 100000.
  * @example
  * divideInterval({
  *   interval: { start: new Date(0), end: new Date(10) },
@@ -23,18 +24,13 @@ export function divideInterval({
     interval,
     partCount,
 }: DivideIntervalArgumentsType): IntervalType[] | undefined {
-    if (typeof partCount !== "number" || !Number.isInteger(partCount)) {
-        return undefined;
-    }
-
-    if (partCount < 1 || partCount > maximumPartCount) {
-        throw rangeError({
-            functionName: "divideInterval",
-            argumentName: "partCount",
-            requirement: `an integer from 1 to ${String(maximumPartCount)}`,
-            value: partCount,
-        });
-    }
+    assertIntegerInRange({
+        functionName: "divideInterval",
+        value: partCount,
+        argumentName: "partCount",
+        minimum: 1,
+        maximum: maximumPartCount,
+    });
 
     const checked = readIntervalOrUndefined({
         functionName: "divideInterval",

@@ -1,6 +1,6 @@
 import type { SunTimesType } from "../types/astronomy.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { readDateInput } from "../utils/date-input.util.js";
+import { dateFromInstant, readDateInput } from "../utils/date-input.util.js";
 import { rangeError, typeError } from "../utils/error.util.js";
 import {
     instantFromWallTime,
@@ -18,9 +18,10 @@ const civilZenith = 96;
 /**
  * Returns sunrise, sunset, solar noon, and civil twilight for one day.
  *
- * The day is the civil day of `date` in `timeZone`. The events are the ones
- * nearest to local noon of that day, so a zone far from the longitude of
- * the place, such as Pacific/Apia, still gets the events of its own day.
+ * The day is the civil day of `date` in `timeZone`. The events are those of
+ * the solar day whose noon is nearest to local noon of that civil day, so a
+ * zone far from the longitude of the place, such as Pacific/Apia, still gets
+ * the events of its own day.
  *
  * The calculation is the NOAA solar-position approximation, iterated at the
  * candidate instant. `sunrise` and `sunset` are absent during polar day or
@@ -29,7 +30,7 @@ const civilZenith = 96;
  * March equinox that instant is near 06:04 UTC, because of the equation of
  * time and the 0.833° sunrise zenith, not 06:00.
  *
- * @returns The sun events for that day, or `undefined` when `date` is not usable.
+ * @returns The sun events for that day, or `undefined` when `date` is not usable or solar noon is outside the range of `Date`. An event outside that range is left out.
  * @throws {@link TypeError} When the location is not an object of numbers.
  * @throws {@link RangeError} When a coordinate is outside its range or `timeZone` is invalid.
  * @example
@@ -114,9 +115,10 @@ export function getSunTimes({
         ) *
             MILLISECONDS_PER_DAY +
         12 * 3_600_000;
-    const result: SunTimesType = {
-        solarNoon: refinedEvent({ noonUTC, location, side: 0 }) as Date,
-    };
+    const solarNoon = refinedEvent({ noonUTC, location, side: 0 });
+    if (solarNoon === undefined) return undefined;
+
+    const result: SunTimesType = { solarNoon };
     const sunrise = refinedEvent({
         noonUTC,
         location,
@@ -306,9 +308,9 @@ function dateFromMinutes({
 }: {
     noonUTC: number;
     minutesFromUTCMidnight: number;
-}): Date {
+}): Date | undefined {
     const UTCMidnight = noonUTC - 12 * 3_600_000;
-    return new Date(UTCMidnight + minutesFromUTCMidnight * 60_000);
+    return dateFromInstant(UTCMidnight + minutesFromUTCMidnight * 60_000);
 }
 
 /** @param degreesValue - An angle in degrees. */

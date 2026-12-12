@@ -159,3 +159,23 @@ describe("formatDuration digital style", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatDuration options and fractions", () => {
+    it("checks the locale before the duration", () => {
+        expect(() =>
+            formatDuration({
+                duration: null as never,
+                locale: "not a locale!!",
+            }),
+        ).toThrow(/^formatDuration: expected "locale"/);
+    });
+
+    it("shows a fraction of a second in the digital style", () => {
+        expect(
+            formatDuration({ duration: { seconds: 1.5 }, style: "digital" }),
+        ).toBe("00:00:01.500");
+        expect(
+            formatDuration({ duration: { seconds: 2 }, style: "digital" }),
+        ).toBe("00:00:02");
+    });
+});

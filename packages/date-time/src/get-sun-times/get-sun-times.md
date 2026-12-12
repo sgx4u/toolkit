@@ -37,7 +37,7 @@ function getSunTimes(
 - **Type:** `string`
 - **Required:** no
 - **Default:** The system time zone, read on each call.
-- **Meaning:** The time zone of the civil day. The events returned are the ones nearest to local noon of that day, so a zone far from the longitude, such as `Pacific/Apia`, still gets the events of its own day.
+- **Meaning:** The time zone of the civil day. The events returned are those of the solar day whose noon is nearest to local noon of that civil day, so a zone far from the longitude, such as `Pacific/Apia`, still gets the events of its own day.
 
 ## Examples
 

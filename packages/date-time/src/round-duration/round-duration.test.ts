@@ -198,3 +198,21 @@ describe("roundDuration with relativeTo across a clock change", () => {
         ).toEqual({ days: -1 });
     });
 });
+
+describe("roundDuration option checks", () => {
+    it("checks timeZone without relativeTo, under its own name", () => {
+        expect(() =>
+            roundDuration({
+                duration: { hours: 1 },
+                smallestUnit: "hour",
+                timeZone: "Mars/Base",
+            }),
+        ).toThrow(/^roundDuration: expected "timeZone"/);
+    });
+
+    it("rejects a calendar unit without relativeTo before reading the duration", () => {
+        expect(() =>
+            roundDuration({ duration: null as never, smallestUnit: "month" }),
+        ).toThrow(RangeError);
+    });
+});

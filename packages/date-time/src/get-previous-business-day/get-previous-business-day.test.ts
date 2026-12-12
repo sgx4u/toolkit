@@ -104,3 +104,16 @@ describe("getPreviousBusinessDay", () => {
         ).toBe("2024-03-08T00:00:00.000Z");
     });
 });
+
+describe("getPreviousBusinessDay with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            getPreviousBusinessDay({
+                ...{ date: "nope" },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'getPreviousBusinessDay: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});

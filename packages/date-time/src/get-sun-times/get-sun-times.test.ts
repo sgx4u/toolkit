@@ -152,3 +152,30 @@ describe("getSunTimes in zones far from their longitude", () => {
         expect(hour).toBe(12);
     });
 });
+
+describe("getSunTimes at the limits of Date", () => {
+    const location = { latitude: 10, longitude: 10 };
+
+    it("returns undefined when solar noon is outside the range of Date", () => {
+        expect(
+            getSunTimes({
+                date: new Date(-8.64e15),
+                location,
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("never returns an Invalid Date", () => {
+        for (const date of [
+            8.64e15,
+            8.64e15 - 86_400_000,
+            -8.64e15 + 86_400_000,
+        ]) {
+            const times = getSunTimes({ date, location, timeZone: "UTC" });
+            for (const value of Object.values(times ?? {})) {
+                expect(Number.isNaN(value.getTime())).toBe(false);
+            }
+        }
+    });
+});

@@ -101,3 +101,26 @@ describe("normalizeDuration weeks", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("normalizeDuration without relativeTo and with options", () => {
+    it("keeps days as days when the largest unit is a month or a year", () => {
+        expect(
+            normalizeDuration({ duration: { days: 40 }, largestUnit: "month" }),
+        ).toEqual({ days: 40 });
+        expect(
+            normalizeDuration({
+                duration: { hours: 200 },
+                largestUnit: "year",
+            }),
+        ).toEqual({ days: 8, hours: 8 });
+    });
+
+    it("checks timeZone even without relativeTo, under its own name", () => {
+        expect(() =>
+            normalizeDuration({
+                duration: null as never,
+                timeZone: "Mars/Base",
+            }),
+        ).toThrow(/^normalizeDuration: expected "timeZone"/);
+    });
+});

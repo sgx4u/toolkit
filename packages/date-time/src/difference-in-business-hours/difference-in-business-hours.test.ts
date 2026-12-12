@@ -193,3 +193,16 @@ describe("differenceInBusinessHours long spans", () => {
         ).toBe(0);
     });
 });
+
+describe("differenceInBusinessHours with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            differenceInBusinessHours({
+                ...{ later: "nope", earlier: "nope" },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'differenceInBusinessHours: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});

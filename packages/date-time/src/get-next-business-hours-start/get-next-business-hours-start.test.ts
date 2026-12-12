@@ -219,3 +219,16 @@ describe("getNextBusinessHoursStart with several ranges", () => {
         },
     );
 });
+
+describe("getNextBusinessHoursStart with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            getNextBusinessHoursStart({
+                ...{ date: "nope" },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'getNextBusinessHoursStart: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});

@@ -30,6 +30,7 @@ export function differenceInBusinessDays({
 }: DifferenceInBusinessDaysArgumentsType): number | undefined {
     const resolved = resolveBusinessCalendar({
         functionName: "differenceInBusinessDays",
+        requireWorkingDay: true,
         workingDays,
         businessHours,
         holidays,
@@ -51,7 +52,6 @@ export function differenceInBusinessDays({
     }
 
     return businessDaysBetween({
-        functionName: "differenceInBusinessDays",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
         calendar: resolved,

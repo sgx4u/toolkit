@@ -18,10 +18,10 @@ import type { AddBusinessHoursArgumentsType } from "./add-business-hours.type.js
  * the next opening when the duration is positive, or at the end of the
  * previous opening when it is negative.
  *
- * The move stops after 3660 working days, and a longer move throws.
+ * The move stops after 25000 working days, and a longer move throws.
  *
  * @returns A new `Date`, or `undefined` when `date` or `duration` is not usable or the result is outside the range of `Date`.
- * @throws {@link RangeError} When the duration contains a calendar unit, `workingDays` has no weekday, the move needs more than 3660 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
+ * @throws {@link RangeError} When the duration contains a calendar unit, `workingDays` has no weekday, the move needs more than 25000 working days, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
  * @example
  * addBusinessHours({
  *   date: "2026-11-26T16:00:00Z",
@@ -39,6 +39,7 @@ export function addBusinessHours({
 }: AddBusinessHoursArgumentsType): Date | undefined {
     const resolved = resolveBusinessCalendar({
         functionName: "addBusinessHours",
+        requireWorkingDay: true,
         workingDays,
         businessHours,
         holidays,

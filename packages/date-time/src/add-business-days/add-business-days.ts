@@ -35,6 +35,7 @@ export function addBusinessDays({
 }: AddBusinessDaysArgumentsType): Date | undefined {
     const resolved = resolveBusinessCalendar({
         functionName: "addBusinessDays",
+        requireWorkingDay: true,
         workingDays,
         businessHours,
         holidays,
@@ -53,7 +54,6 @@ export function addBusinessDays({
     if (start === undefined) return undefined;
 
     const result = addBusinessInstant({
-        functionName: "addBusinessDays",
         epochMilliseconds: start.getTime(),
         amount,
         calendar: resolved,

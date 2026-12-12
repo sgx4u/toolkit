@@ -3,6 +3,8 @@ import {
     readDuration,
     type DurationFieldNameType,
 } from "../utils/duration.util.js";
+import { durationToMilliseconds } from "../duration-to-milliseconds/duration-to-milliseconds.js";
+import { assertLocale } from "../utils/locale.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { formatClockText } from "../utils/duration-text.util.js";
 import type { FormatDurationArgumentsType } from "./format-duration.type.js";
@@ -52,6 +54,7 @@ export function formatDuration({
         });
     }
 
+    assertLocale({ functionName: "formatDuration", locale });
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
     if (style === "digital") {
@@ -62,7 +65,10 @@ export function formatDuration({
         return formatClockText({
             duration: checked,
             alwaysShowHours: true,
-            showMilliseconds: (checked.milliseconds ?? 0) !== 0,
+            showMilliseconds:
+                (durationToMilliseconds({ duration: checked }) as number) %
+                    1_000 !==
+                0,
         });
     }
 

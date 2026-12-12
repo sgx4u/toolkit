@@ -68,14 +68,14 @@ export function normalizeDuration({
         });
     }
 
-    const zone =
-        relativeTo === undefined
-            ? undefined
-            : resolveTimeZone({ functionName: "normalizeDuration", timeZone });
+    const zone = resolveTimeZone({
+        functionName: "normalizeDuration",
+        timeZone,
+    });
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
 
-    if (relativeTo !== undefined && zone !== undefined) {
+    if (relativeTo !== undefined) {
         const start = readDateInput({
             functionName: "normalizeDuration",
             value: relativeTo,
@@ -118,7 +118,10 @@ export function normalizeDuration({
     ] as const;
     for (const fieldName of steps) {
         const carry = carryInto[fieldName];
-        if (carry.targetRank < largestRank) {
+        if (
+            carry.targetRank < largestRank ||
+            (fieldName === "days" && largestUnitInput !== "week")
+        ) {
             continue;
         }
 

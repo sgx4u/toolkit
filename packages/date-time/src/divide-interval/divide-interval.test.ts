@@ -59,25 +59,25 @@ describe("divideInterval", () => {
         ).toBe(true);
     });
 
-    it("rejects a part count that is not a positive integer and returns undefined for an inverted interval", () => {
+    it("throws for a part count that is not a positive integer and returns undefined for an inverted interval", () => {
         expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(10) },
                 partCount: 0,
             }),
         ).toThrow(RangeError);
-        expect(
+        expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(10) },
                 partCount: 1.5,
             }),
-        ).toBeUndefined();
-        expect(
+        ).toThrow(RangeError);
+        expect(() =>
             divideInterval({
                 interval: { start: new Date(0), end: new Date(10) },
-                partCount: "2" as unknown as number,
+                partCount: "x" as unknown as number,
             }),
-        ).toBeUndefined();
+        ).toThrow(TypeError);
         expect(
             divideInterval({
                 interval: { start: new Date(10), end: new Date(0) },

@@ -275,20 +275,28 @@ export function formatISODurationText(
     const text = (value: number | undefined, suffix: string): string => {
         const magnitude = Math.abs(value ?? 0);
 
-        return magnitude === 0 ? "" : `${String(magnitude)}${suffix}`;
+        return magnitude === 0 ? "" : `${plainNumber(magnitude)}${suffix}`;
     };
     const seconds = absolute(duration.seconds);
     const milliseconds = absolute(duration.milliseconds);
     const secondsText =
         milliseconds === 0
             ? text(seconds, "S")
-            : `${String(Number(((Math.round(seconds * 1_000) + milliseconds) / 1_000).toFixed(3)))}S`;
+            : `${plainNumber(Number((seconds + milliseconds / 1_000).toPrecision(15)))}S`;
     const date = `${text(duration.years, "Y")}${text(duration.months, "M")}${text(duration.weeks, "W")}${text(duration.days, "D")}`;
     const time = `${text(duration.hours, "H")}${text(duration.minutes, "M")}${secondsText}`;
     if (`${date}${time}`.includes("e")) return undefined;
     if (date.length === 0 && time.length === 0) return "PT0S";
 
     return `${sign}P${date}${time.length === 0 ? "" : `T${time}`}`;
+}
+
+/** A positive number in plain decimal digits, never with an exponent. */
+function plainNumber(value: number): string {
+    const text = String(value);
+    if (!text.includes("e")) return text;
+
+    return value.toFixed(20).replace(/0+$/, "").replace(/\.$/, "");
 }
 
 /**

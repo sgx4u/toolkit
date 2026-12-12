@@ -290,3 +290,16 @@ describe("addBusinessDays against a day-by-day reference", () => {
         );
     });
 });
+
+describe("addBusinessDays with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            addBusinessDays({
+                ...{ date: "nope", amount: 1 },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'addBusinessDays: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});

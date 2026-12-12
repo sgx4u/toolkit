@@ -85,3 +85,18 @@ describe("formatISODuration numbers", () => {
         );
     });
 });
+
+describe("formatISODuration sub-millisecond fractions", () => {
+    it.each([
+        { duration: { milliseconds: 0.5 }, text: "PT0.0005S" },
+        { duration: { seconds: 0.0000005 }, text: "PT0.0000005S" },
+        { duration: { hours: 0.0000001 }, text: "PT0.0000001H" },
+    ])("writes $text in plain digits", ({ duration, text }) => {
+        expect(formatISODuration(duration)).toBe(text);
+        expect(
+            durationToMilliseconds({
+                duration: parseISODuration(text) ?? {},
+            }),
+        ).toBeCloseTo(durationToMilliseconds({ duration }) as number, 9);
+    });
+});

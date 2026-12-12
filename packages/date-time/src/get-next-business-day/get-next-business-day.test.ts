@@ -102,3 +102,16 @@ describe("getNextBusinessDay", () => {
         ).toBeUndefined();
     });
 });
+
+describe("getNextBusinessDay with no working weekday", () => {
+    it("throws before the dates are read", () => {
+        expect(() =>
+            getNextBusinessDay({
+                ...{ date: "nope" },
+                workingDays: [],
+            } as never),
+        ).toThrow(
+            'getNextBusinessDay: expected "workingDays" to contain a working day, but received none.',
+        );
+    });
+});
