@@ -12,7 +12,7 @@ graph: []
 branch: null
 pr: null
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -66,7 +66,7 @@ Tick each box only when a test or check proves it.
 - [ ] The names and types check of [verification/T-002](../verification/T-002-static-rules-check.md) passes with an empty baseline for this package (V-5).
 - [ ] Every export has a guide, a JSDoc block and a `FUNCTIONS.md` row that say the same thing, and the README matches the code (V-3, V-4).
 - [ ] Every function that takes an options object rejects arrays, `null` and other non-objects with the shared error (V-6).
-- [ ] The property tests pass at about 100 times the usual runs with the committed seed and with a fresh seed (V-8).
+- [ ] The property tests pass at about 100 times the usual runs with the committed seed and with a fresh seed (V-8). Two fail today, see Progress.
 - [ ] The browser smoke loads every entry of the built package in headless Chrome and gets the right answers (V-11).
 - [ ] The `./words/en` and `./words/en-IN` subpaths are loaded by the browser smoke.
 - [ ] The review stopped by the stop rule: the last pass found nothing wrong, unsafe or against a written rule (V-14).
@@ -88,6 +88,9 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-10 — Written from the checklist; not started.
+- 2026-12-12 — The large run of [verification/T-003](../verification/T-003-behaviour-checks.md) found two properties that fail at 100 times the usual runs with their committed seeds. The Owner asked to fix them in this task and not before:
+    - `interpolate-linear.test.ts`, "returns end exactly at amount 1 and start at amount 0 for any pair": `interpolateLinear({ start: 0, end: -0, amount: 1 })` returns `0` and not `-0`. Decide whether the sign of zero is part of the promise, then fix the function or the test.
+    - `number.property.test.ts`, "recovers a fraction close to the original finite number": `-0.000005` becomes the fraction 0, the nearest one with a denominator up to 1000. The test allows less than 0.000005, which is tighter than that denominator can give.
 
 <br />
 
