@@ -18,7 +18,7 @@ import {
 } from "./civil-day.util.js";
 import { readConfiguredHolidays } from "./holiday.util.js";
 import { createOpenTimeline } from "./open-timeline.util.js";
-import { readDateParts, resolveTimeZone } from "./time-zone.util.js";
+import { resolveTimeZone } from "./time-zone.util.js";
 
 const defaultWorkingDays: readonly WeekdayType[] = [1, 2, 3, 4, 5];
 const defaultWorkingHours = [{ start: "09:00", end: "17:00" }] as const;
@@ -111,7 +111,9 @@ export function addBusinessInstant({
     // More days than the whole range of `Date` holds.
     if (Math.abs(amount) > 2 * maximumDayNumber) return undefined;
 
-    const day = calendar.clock.dayOf({ epochMilliseconds });
+    const { day, millisecondOfDay } = calendar.clock.localOf({
+        epochMilliseconds,
+    });
     const target = businessDayAway({
         calendar,
         day,
@@ -120,12 +122,10 @@ export function addBusinessInstant({
     });
 
     return withinDateRange(
-        calendar.clock.wallTime({
+        calendar.clock.wall({
             day: target,
-            time: readDateParts({
-                epochMilliseconds,
-                timeZone: calendar.timeZone,
-            }),
+            millisecondOfDay,
+            shiftSkipped: true,
         }),
     );
 }
