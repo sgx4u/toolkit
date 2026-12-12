@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/date-time",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Dates, durations, intervals, business time, holidays, time zones, recurrence, cron, and English date phrases.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

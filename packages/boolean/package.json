@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/boolean",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Parses, formats, and combines boolean values.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

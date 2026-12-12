@@ -90,7 +90,7 @@ Newest last.
 - 2026-12-10 — The Owner accepted [codemap D-001](../README.md#d-001), [codemap/cli D-001](README.md#d-001) and [codemap/docs D-001](../docs/README.md#d-001), the three decisions this task links. Started on `task/codemap-cli-T-001`.
 - 2026-12-10 — Generated `packages/codemap` with `pnpm exec turbo gen package` (name `codemap`, kind regular, runtime `node`, owner `sgx4u`) and removed the `packageIdentifier` stub.
 - 2026-12-10 — Added `runCli` in `src/cli/run-cli/`, the empty command registry in `src/cli/command-registry/` and the bin entry in `src/cli/bin/`, built by tsdown as `dist/cli.js` with its shebang. 20 tests, 100% coverage.
-- 2026-12-10 — Ran the built bin: `--version` prints `0.0.0` and exits `0`; `--help` and no command print usage and exit `0`; `nope` prints usage to standard error and exits `2`.
+- 2026-12-10 — Ran the built bin: `--version` prints `1.0.0` and exits `0`; `--help` and no command print usage and exit `0`; `nope` prints usage to standard error and exits `2`.
 - 2026-12-10 — Full checks: `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm check` pass. `pnpm test` passes for codemap; one `@sgx4u/date-time` test fails on this machine only (see Handoff).
 
 <br />

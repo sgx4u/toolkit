@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/string",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Grapheme-safe string helpers: case, width, validation, encoding, and formatting, with no runtime dependencies.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

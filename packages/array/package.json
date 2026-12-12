@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/array",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Immutable array helpers for guards, grouping, sets, sorting, diff, and async iteration.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

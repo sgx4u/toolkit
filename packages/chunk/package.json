@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/chunk",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Splits text and Markdown into token-bounded chunks and trims Markdown to a token budget.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

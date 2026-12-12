@@ -65,7 +65,7 @@ const code = await runCli({
     stderr: { write: () => undefined },
     cwd: "/repo",
 });
-// code is 0, text is "0.0.0\n"
+// code is 0, text is "1.0.0\n"
 ```
 
 ## Edge cases

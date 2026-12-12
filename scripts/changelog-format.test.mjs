@@ -283,7 +283,7 @@ test("changeset version output is rewritten into category sections", () => {
         `${JSON.stringify(
             {
                 name: "@sgx4u/example",
-                version: "0.0.0",
+                version: "1.0.0",
                 private: false,
             },
             null,
@@ -342,13 +342,13 @@ test("changeset version output is rewritten into category sections", () => {
     const rewritten = rewriteChangelog(intermediate);
     assert.match(
         rewritten,
-        /^# @sgx4u\/example\n\n## 0\.1\.0 — \d{4}-\d{2}-\d{2}\n\nFirst release of the example package\.\n\n### Added\n\n- `formatLabel` returns the label callers display\. \(\[#12\]\(https:\/\/github\.com\/sgx4u\/toolkit\/pull\/12\)\)\n$/,
+        /^# @sgx4u\/example\n\n## 1\.1\.0 — \d{4}-\d{2}-\d{2}\n\nFirst release of the example package\.\n\n### Added\n\n- `formatLabel` returns the label callers display\. \(\[#12\]\(https:\/\/github\.com\/sgx4u\/toolkit\/pull\/12\)\)\n$/,
     );
     assert.equal(
         JSON.parse(
             readFileSync(path.join(rootDirectory, "package.json"), "utf8"),
         ).version,
-        "0.1.0",
+        "1.1.0",
     );
 });
 

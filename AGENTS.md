@@ -161,7 +161,7 @@ All markdown follows [`docs/GUIDE.md`](./docs/GUIDE.md): the centred header with
 - TypeScript strict, ESM source with relative `.js` specifiers, `import type` for types, `Type[]` for arrays, and top-down function declarations (the exported function first, then its callees in call order).
 - One folder per function inside its area folder: `<name>.ts`, `<name>.type.ts` for public types, `<name>.test.ts`, and `<name>.md` for functions exported from `src/index.ts`. No `internal/` folder; shared code goes in `utils`, `constants` or `data` only when two functions use it ([codemap Q-001](docs/brain/modules/codemap/README.md#open-questions)).
 - A runtime dependency on another toolkit package is `workspace:^`, a dev tool is `workspace:*`, a third-party version is `catalog:`. `turbo boundaries` must pass.
-- **Do not publish, tag, add a changeset or edit `release.yml`.** Changesets start with the first public release, and the Owner publishes `0.1.0` from a laptop.
+- **Do not publish, tag, add a changeset or edit `release.yml`.** Changesets start with the first public release, and the Owner publishes `1.0.0` from a laptop.
 - Do not touch other packages. A change outside `packages/codemap`, `docs/` and the files a task lists belongs in its own task.
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md` for every pull request, and write the commit bodies and the description in prose, as the repository's merged pull requests do.
 

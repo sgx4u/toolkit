@@ -85,7 +85,7 @@ The generator asks for the name, the kind, the runtime, and the owner. A config 
 
 `@sgx4u/internal` lives at `packages/internal`. It is private, is not published, and is not a config preset. Libraries import it as a `devDependency` with `workspace:*`. tsdown inlines it into `dist`, so a published install has no runtime dependency on it. The `@sgx4u/source` export condition is resolved only in this workspace; a published install uses `dist`.
 
-The generator writes the package files and puts the owner in the package README. Changesets start with the first public release, so a regular package does not get an initial changeset yet. A config package is `"private": true`, keeps version `0.0.0`, and does not get a changeset. It also omits the publish fields a library declares, including `sideEffects`, `files`, `engines`, and the registry metadata. The private flag is what keeps it off npm. `CODEOWNERS` already assigns every path to `@sgx4u`.
+The generator writes the package files and puts the owner in the package README. Changesets start with the first public release, so a regular package does not get an initial changeset yet. A config package is `"private": true`, keeps version `1.0.0`, and does not get a changeset. It also omits the publish fields a library declares, including `sideEffects`, `files`, `engines`, and the registry metadata. The private flag is what keeps it off npm. `CODEOWNERS` already assigns every path to `@sgx4u`.
 
 A runtime dependency on another toolkit package uses `workspace:^`. Presets and other dev tooling use `workspace:*`. Third-party versions use `catalog:`. Add a catalog entry when a package in this repository needs that dependency.
 

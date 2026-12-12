@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/internal",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "private": true,
     "description": "Private workspace helpers inlined into published @sgx4u packages. Not published.",
     "license": "MIT",

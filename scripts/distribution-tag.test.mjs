@@ -57,7 +57,7 @@ test("no library directory means nothing to publish", () => {
                 "preset",
                 "package.json",
             ),
-            JSON.stringify({ name: "@sgx4u/preset", version: "0.0.0" }),
+            JSON.stringify({ name: "@sgx4u/preset", version: "1.0.0" }),
         );
         assert.deepEqual(listRealPackages(rootDirectory), []);
     } finally {
@@ -73,12 +73,12 @@ test("a library directory is the publish list", () => {
         });
         writeFileSync(
             path.join(rootDirectory, "packages", "date-time", "package.json"),
-            JSON.stringify({ name: "@sgx4u/date-time", version: "0.0.0" }),
+            JSON.stringify({ name: "@sgx4u/date-time", version: "1.0.0" }),
         );
         assert.deepEqual(listRealPackages(rootDirectory), [
             {
                 name: "@sgx4u/date-time",
-                version: "0.0.0",
+                version: "1.0.0",
                 relativeDirectory: "packages/date-time",
             },
         ]);
@@ -102,15 +102,15 @@ test("publish passes the branch dist-tag to one library", () => {
 
 test("a git tag names the library and the version", () => {
     assert.equal(
-        gitTagForPackage("@sgx4u/date-time", "0.1.0"),
-        "@sgx4u/date-time@0.1.0",
+        gitTagForPackage("@sgx4u/date-time", "1.0.0"),
+        "@sgx4u/date-time@1.0.0",
     );
 });
 
 test("an npm view match means that version is already published", () => {
     assert.equal(
-        registryHasVersion({ status: 0, stdout: "0.1.0\n" }, "0.1.0"),
+        registryHasVersion({ status: 0, stdout: "1.0.0\n" }, "1.0.0"),
         true,
     );
-    assert.equal(registryHasVersion({ status: 1, stdout: "" }, "0.1.0"), false);
+    assert.equal(registryHasVersion({ status: 1, stdout: "" }, "1.0.0"), false);
 });

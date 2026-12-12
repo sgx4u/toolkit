@@ -50,7 +50,7 @@ export function isRealPackage(relativeDirectory) {
  * @param {string} version Version that was published.
  * @returns {string}
  * @example
- * gitTagForPackage("@sgx4u/example", "0.1.0")
+ * gitTagForPackage("@sgx4u/example", "1.0.0")
  */
 export function gitTagForPackage(packageName, version) {
     return `${packageName}@${version}`;
@@ -148,7 +148,7 @@ export function listRealPackages(rootDirectory) {
  * @param {string} version Version that was published.
  * @returns {void}
  * @example
- * recordPublishedPackage("@sgx4u/example", "0.1.0")
+ * recordPublishedPackage("@sgx4u/example", "1.0.0")
  */
 export function recordPublishedPackage(packageName, version) {
     const outputPath = process.env.CHANGESETS_OUTPUT;
@@ -177,7 +177,7 @@ export function recordPublishedPackage(packageName, version) {
  * @param {string} version Version that was queried.
  * @returns {boolean}
  * @example
- * registryHasVersion({ status: 0, stdout: "0.1.0\n" }, "0.1.0")
+ * registryHasVersion({ status: 0, stdout: "1.0.0\n" }, "1.0.0")
  */
 export function registryHasVersion(result, version) {
     return result.status === 0 && result.stdout.trim() === version;
