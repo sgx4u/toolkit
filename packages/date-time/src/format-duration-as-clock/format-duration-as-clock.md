@@ -61,7 +61,7 @@ formatDurationAsClock({ duration: -3_661_000 });
 
 ## Edge cases
 
-Hours are padded to two digits. Hours beyond 99 print in full, so 100 hours is `"100:01:02"`. A negative duration has a leading `-`. One day is `"24:00:00"`. A string throws `TypeError`. `NaN` and `Infinity` throw `RangeError`.
+Hours are padded to two digits. Hours beyond 99 print in full, so 100 hours is `"100:01:02"`. A negative duration has a leading `-`. One day is `"24:00:00"`. Years and months have no fixed length, so a duration with them returns `undefined` instead of dropping them. A value that is not a duration, a string, `NaN`, or `Infinity` returns `undefined`.
 
 ## Related
 

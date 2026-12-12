@@ -1,19 +1,22 @@
 import type { DurationType } from "../types/duration.type.js";
+import { millisecondsToDuration } from "../milliseconds-to-duration/milliseconds-to-duration.js";
 import {
+    clockMilliseconds,
     durationFieldNames,
     isDurationValue,
     readDuration,
 } from "../utils/duration.util.js";
-import { rangeError } from "../utils/error.util.js";
 import type { AddDurationsArgumentsType } from "./add-durations.type.js";
 
 /**
  * Adds two durations field by field.
  *
- * The result must still share one sign. A sum that mixes signs throws.
+ * The result must share one sign, so a sum that mixes signs has no
+ * duration. When a fraction would sit on a field that is not the smallest,
+ * such as 1.5 hours plus 30 minutes, the clock fields are written again in
+ * hours, minutes, seconds, and milliseconds: `{ hours: 2 }`.
  *
- * @returns A new duration with zero fields omitted, or `undefined` when either duration is not usable.
- * @throws {@link RangeError} When the sum mixes signs.
+ * @returns A new duration with zero fields omitted, or `undefined` when either duration is not usable or the sum has no duration.
  * @example
  * addDurations({ first: { hours: 1 }, second: { minutes: 30 } }); // { hours: 1, minutes: 30 }
  */
@@ -33,14 +36,23 @@ export function addDurations({
         }
     }
 
-    if (!isDurationValue(sum)) {
-        throw rangeError({
-            functionName: "addDurations",
-            argumentName: "first",
-            requirement: 'a duration that can be added to "second"',
-            value: first,
-        });
+    if (isDurationValue(sum)) return sum;
+
+    const signs = durationFieldNames.map((fieldName) =>
+        Math.sign(sum[fieldName] ?? 0),
+    );
+    if (signs.includes(1) && signs.includes(-1)) return undefined;
+
+    const calendar: DurationType = {};
+    for (const fieldName of ["years", "months", "weeks", "days"] as const) {
+        if (sum[fieldName] !== undefined) calendar[fieldName] = sum[fieldName];
     }
 
-    return sum;
+    const clock = millisecondsToDuration({
+        milliseconds: clockMilliseconds(sum),
+        largestUnit: "hour",
+    });
+    const combined = { ...calendar, ...clock };
+
+    return isDurationValue(combined) ? combined : undefined;
 }

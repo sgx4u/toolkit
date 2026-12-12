@@ -75,3 +75,29 @@ describe("normalizeDuration unusable input and largest unit limits", () => {
         });
     });
 });
+
+describe("normalizeDuration weeks", () => {
+    it("carries days into weeks only when weeks are the largest unit", () => {
+        expect(
+            normalizeDuration({ duration: { days: 10 }, largestUnit: "week" }),
+        ).toEqual({ weeks: 1, days: 3 });
+        expect(
+            normalizeDuration({
+                duration: { hours: 200 },
+                largestUnit: "week",
+            }),
+        ).toEqual({ weeks: 1, days: 1, hours: 8 });
+        expect(normalizeDuration({ duration: { days: 10 } })).toEqual({
+            days: 10,
+        });
+    });
+
+    it("checks the unit before the duration", () => {
+        expect(() =>
+            normalizeDuration({
+                duration: null as never,
+                largestUnit: "decade" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+});

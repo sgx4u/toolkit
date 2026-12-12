@@ -168,3 +168,26 @@ export function isDurationValue(value: unknown): value is DurationType {
 function isDurationFieldName(key: string): key is DurationFieldNameType {
     return (durationFieldNames as readonly string[]).includes(key);
 }
+
+/**
+ * Why a duration cannot be a repeating step, in the words of an error.
+ *
+ * A step must move time forward: a calendar step needs a positive unit and
+ * a clock step needs at least one millisecond.
+ *
+ * @param duration - A valid duration.
+ * @returns What the step must be, or `undefined` when it is usable.
+ */
+export function stepRequirement(duration: DurationType): string | undefined {
+    const positive = hasCalendarUnits(duration)
+        ? (duration.years ?? 0) > 0 ||
+          (duration.months ?? 0) > 0 ||
+          (duration.weeks ?? 0) > 0 ||
+          (duration.days ?? 0) > 0
+        : clockMilliseconds(duration) >= 1;
+    if (positive) return undefined;
+
+    return clockMilliseconds(duration) > 0 && !hasCalendarUnits(duration)
+        ? "at least one millisecond"
+        : "a positive duration";
+}

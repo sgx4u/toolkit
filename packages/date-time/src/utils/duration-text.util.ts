@@ -2,6 +2,7 @@ import type { DurationType } from "../types/duration.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import {
     durationFieldNames,
+    isDurationValue,
     type DurationFieldNameType,
 } from "./duration.util.js";
 
@@ -55,6 +56,12 @@ const compactSymbols: Readonly<Record<DurationFieldNameType, string>> = {
     milliseconds: "ms",
 };
 
+const timeFieldNames: readonly DurationFieldNameType[] = [
+    "hours",
+    "minutes",
+    "seconds",
+];
+
 const clockExpression =
     /^(?<negative>-)?(?:(?<hours>\d+):)?(?<minutes>\d{1,2}):(?<seconds>\d{1,2}(?:\.\d+)?)$/;
 
@@ -75,10 +82,10 @@ export function parseDurationWords(value: string): DurationType | undefined {
         const sign = clock.groups.negative === undefined ? 1 : -1;
         const duration: DurationType = {};
         if (clock.groups.hours !== undefined) {
-            duration.hours = sign * Number(clock.groups.hours);
+            duration.hours = sign * Number(clock.groups.hours) + 0;
         }
-        duration.minutes = sign * Number(clock.groups.minutes);
-        duration.seconds = sign * Number(clock.groups.seconds);
+        duration.minutes = sign * Number(clock.groups.minutes) + 0;
+        duration.seconds = sign * Number(clock.groups.seconds) + 0;
 
         return duration;
     }
@@ -125,7 +132,7 @@ function durationFromWords({
         const field = unitAliases[body.slice(index, unitEnd).toLowerCase()];
         if (field === undefined) return undefined;
 
-        duration[field] = (duration[field] ?? 0) + sign * number.value;
+        duration[field] = (duration[field] ?? 0) + sign * number.value + 0;
         index = unitEnd;
         foundPiece = true;
     }
@@ -215,16 +222,13 @@ function isDurationSpace(character: string): boolean {
 /**
  * Parses an ISO 8601 duration.
  *
- * A fractional value is accepted only on the last component. `P` and `PT`
- * alone do not match.
+ * A fraction is accepted only on the last component, and only on hours,
+ * minutes, or seconds. `P`, `PT`, and a `T` with nothing after it do not
+ * match.
  *
  * @returns The duration, or `undefined` when the text does not match.
  */
 export function parseISODurationText(value: string): DurationType | undefined {
-    if (value === "P" || value === "PT" || value === "-P" || value === "-PT") {
-        return undefined;
-    }
-
     const groups = ISOExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
@@ -239,45 +243,49 @@ export function parseISODurationText(value: string): DurationType | undefined {
         ["seconds", groups.seconds],
     ];
     const present = fields.filter((entry) => entry[1] !== undefined);
-
-    const fractionalIndex = present.findIndex((entry) =>
-        entry[1]?.includes("."),
-    );
-    if (fractionalIndex !== -1 && fractionalIndex !== present.length - 1) {
+    const hasTime = present.some(([name]) => timeFieldNames.includes(name));
+    if (present.length === 0 || value.includes("T") !== hasTime) {
         return undefined;
     }
 
     const duration: DurationType = {};
     for (const [fieldName, text] of present) {
-        duration[fieldName] = sign * Number(text);
+        duration[fieldName] = sign * Number(text) + 0;
     }
 
-    return duration;
+    return isDurationValue(duration) ? duration : undefined;
 }
 
 /**
  * Writes a duration as an ISO 8601 duration.
  *
- * A zero duration is `PT0S`.
+ * A zero duration is `PT0S`. Milliseconds are written as a fraction of the
+ * seconds.
+ *
+ * @returns The text, or `undefined` when ISO 8601 has no text for it, such as a field too large to write without an exponent.
  */
-export function formatISODurationText(duration: DurationType): string {
+export function formatISODurationText(
+    duration: DurationType,
+): string | undefined {
     const sign = durationFieldNames.some(
         (fieldName) => (duration[fieldName] ?? 0) < 0,
     )
         ? "-"
         : "";
-    const years = absolute(duration.years);
-    const months = absolute(duration.months);
-    const weeks = absolute(duration.weeks);
-    const days = absolute(duration.days);
-    const hours = absolute(duration.hours);
-    const minutes = absolute(duration.minutes);
+    const text = (value: number | undefined, suffix: string): string => {
+        const magnitude = Math.abs(value ?? 0);
+
+        return magnitude === 0 ? "" : `${String(magnitude)}${suffix}`;
+    };
     const seconds = absolute(duration.seconds);
     const milliseconds = absolute(duration.milliseconds);
-    const date = `${numberPart({ value: years, suffix: "Y" })}${numberPart({ value: months, suffix: "M" })}${numberPart({ value: weeks, suffix: "W" })}${numberPart({ value: days, suffix: "D" })}`;
-    const secondsWithMilliseconds =
-        milliseconds === 0 ? seconds : seconds + milliseconds / 1_000;
-    const time = `${numberPart({ value: hours, suffix: "H" })}${numberPart({ value: minutes, suffix: "M" })}${numberPart({ value: secondsWithMilliseconds, suffix: "S" })}`;
+    const secondsText =
+        milliseconds === 0
+            ? text(seconds, "S")
+            : `${String(Number(((Math.round(seconds * 1_000) + milliseconds) / 1_000).toFixed(3)))}S`;
+    const date = `${text(duration.years, "Y")}${text(duration.months, "M")}${text(duration.weeks, "W")}${text(duration.days, "D")}`;
+    const time = `${text(duration.hours, "H")}${text(duration.minutes, "M")}${secondsText}`;
+    if (`${date}${time}`.includes("e")) return undefined;
     if (date.length === 0 && time.length === 0) return "PT0S";
 
     return `${sign}P${date}${time.length === 0 ? "" : `T${time}`}`;
@@ -354,22 +362,6 @@ export function formatCompactText({
 
 function absolute(value: number | undefined): number {
     return Math.abs(value ?? 0);
-}
-
-/**
- * @param suffix - The ISO designator.
- * @returns The designator, or an empty string when the value is zero.
- */
-function numberPart({
-    value,
-    suffix,
-}: {
-    value: number;
-    suffix: string;
-}): string {
-    if (value === 0) return "";
-
-    return `${String(value)}${suffix}`;
 }
 
 /**

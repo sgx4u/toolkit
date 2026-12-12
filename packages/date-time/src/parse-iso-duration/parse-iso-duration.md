@@ -41,7 +41,7 @@ parseISODuration("P");
 
 ## Edge cases
 
-Text that does not match returns `undefined`. `P`, `PT`, `-P`, and `-PT` are empty and return `undefined`. A fraction is allowed only on the last component, so `P1.5YT1H` returns `undefined`. A leading `-` negates every field. A value that is not a string throws `TypeError`.
+Text that does not match returns `undefined`. `P`, `PT`, `-P`, `-PT`, and a `T` with nothing after it, such as `P1DT`, return `undefined`. A fraction is allowed only on the last component, and only on hours, minutes, or seconds, so `P1.5Y`, `P1.5D`, and `PT1.5H30M` return `undefined`. A leading `-` negates every field, and a zero field stays `0`, never `-0`. A value that is not a string throws `TypeError`.
 
 ## Related
 

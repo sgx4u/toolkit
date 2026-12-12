@@ -17,7 +17,7 @@ import type { NormalizeDurationArgumentsType } from "./normalize-duration.type.j
 
 const carryInto: Readonly<
     Record<
-        "milliseconds" | "seconds" | "minutes" | "hours",
+        "milliseconds" | "seconds" | "minutes" | "hours" | "days",
         { unit: DurationFieldNameType; size: number; targetRank: number }
     >
 > = {
@@ -25,6 +25,7 @@ const carryInto: Readonly<
     seconds: { unit: "minutes", size: 60, targetRank: 6 },
     minutes: { unit: "hours", size: 60, targetRank: 5 },
     hours: { unit: "days", size: 24, targetRank: 4 },
+    days: { unit: "weeks", size: 7, targetRank: 3 },
 };
 
 const rank: Readonly<Record<TimeUnitType, number>> = {
@@ -58,8 +59,6 @@ export function normalizeDuration({
     relativeTo,
     timeZone,
 }: NormalizeDurationArgumentsType): DurationType | undefined {
-    const checked = readDuration(duration);
-    if (checked === undefined) return undefined;
     if (!isTimeUnit(largestUnitInput)) {
         throw rangeError({
             functionName: "normalizeDuration",
@@ -69,11 +68,14 @@ export function normalizeDuration({
         });
     }
 
-    if (relativeTo !== undefined) {
-        const zone = resolveTimeZone({
-            functionName: "normalizeDuration",
-            timeZone,
-        });
+    const zone =
+        relativeTo === undefined
+            ? undefined
+            : resolveTimeZone({ functionName: "normalizeDuration", timeZone });
+    const checked = readDuration(duration);
+    if (checked === undefined) return undefined;
+
+    if (relativeTo !== undefined && zone !== undefined) {
         const start = readDateInput({
             functionName: "normalizeDuration",
             value: relativeTo,
@@ -107,7 +109,13 @@ export function normalizeDuration({
     ) as Record<DurationFieldNameType, number>;
 
     const largestRank = rank[largestUnitInput];
-    const steps = ["milliseconds", "seconds", "minutes", "hours"] as const;
+    const steps = [
+        "milliseconds",
+        "seconds",
+        "minutes",
+        "hours",
+        "days",
+    ] as const;
     for (const fieldName of steps) {
         const carry = carryInto[fieldName];
         if (carry.targetRank < largestRank) {

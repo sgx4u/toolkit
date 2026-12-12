@@ -148,3 +148,53 @@ describe("roundDuration relativeTo without a time zone", () => {
         ).toEqual({ years: 1 });
     });
 });
+
+describe("roundDuration with relativeTo across a clock change", () => {
+    const newYork = { relativeTo: "2026-03-08", timeZone: "America/New_York" };
+
+    it("uses the real length of the day", () => {
+        // 2026-03-08 has 23 hours in New York.
+        expect(
+            roundDuration({
+                duration: { hours: 11.6 },
+                smallestUnit: "day",
+                ...newYork,
+            }),
+        ).toEqual({ days: 1 });
+        expect(
+            roundDuration({
+                duration: { hours: 23 },
+                smallestUnit: "day",
+                mode: "down",
+                ...newYork,
+            }),
+        ).toEqual({ days: 1 });
+        expect(
+            roundDuration({
+                duration: { hours: 11 },
+                smallestUnit: "day",
+                ...newYork,
+            }),
+        ).toEqual({});
+    });
+
+    it("keeps 24 hours as a day when no clock change is near", () => {
+        expect(
+            roundDuration({
+                duration: { hours: 36 },
+                smallestUnit: "day",
+                relativeTo: "2026-01-10",
+                timeZone: "America/New_York",
+            }),
+        ).toEqual({ days: 2 });
+        expect(
+            roundDuration({
+                duration: { hours: -36 },
+                smallestUnit: "day",
+                mode: "down",
+                relativeTo: "2026-01-10",
+                timeZone: "America/New_York",
+            }),
+        ).toEqual({ days: -1 });
+    });
+});

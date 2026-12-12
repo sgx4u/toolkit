@@ -61,7 +61,7 @@ formatDuration({ duration: {}, locale: "en" });
 
 ## Edge cases
 
-An unknown `style` throws `RangeError`. A value that is not a duration throws `TypeError`. Mixed signs throw `RangeError`. `"digital"` uses `Intl.DurationFormat` when the runtime has it, and otherwise writes a clock such as `01:02:03`.
+An unknown `style` throws `RangeError`, even when `duration` is not usable. A value that is not a duration, or has mixed signs, returns `undefined`. `"digital"` is the clock text of `formatDurationAsClock` in every runtime and locale, such as `01:02:03`, with ASCII digits and `:`; `locale` does not change it. Years and months have no clock text, so `"digital"` returns `undefined` for them.
 
 ## Related
 

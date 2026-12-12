@@ -23,10 +23,12 @@ const singularUnit: Readonly<Record<DurationFieldNameType, string>> = {
  *
  * Uses `Intl.DurationFormat` when the runtime has it. Otherwise each unit
  * is formatted with `Intl.NumberFormat` and joined with `Intl.ListFormat`.
- * `"digital"` falls back to `formatDurationAsClock` when `DurationFormat`
- * is missing.
+ * `"digital"` is the clock text of `formatDurationAsClock` in every runtime
+ * and locale: ASCII digits and `:`, hours padded to two digits, and
+ * milliseconds only when there are some. A duration with years or months
+ * has no clock text.
  *
- * @returns The localized text, or `undefined` when `duration` is not usable.
+ * @returns The localized text, or `undefined` when `duration` is not usable, or is `"digital"` with years or months.
  * @throws {@link RangeError} When `style` is invalid.
  * @example
  * formatDuration({ duration: { hours: 1, minutes: 30 }, locale: "en" }); // "1 hour, 30 minutes"
@@ -36,8 +38,6 @@ export function formatDuration({
     style = "long",
     locale,
 }: FormatDurationArgumentsType): string | undefined {
-    const checked = readDuration(duration);
-    if (checked === undefined) return undefined;
     if (
         style !== "long" &&
         style !== "short" &&
@@ -49,6 +49,20 @@ export function formatDuration({
             argumentName: "style",
             requirement: `"long", "short", "narrow", or "digital"`,
             value: style,
+        });
+    }
+
+    const checked = readDuration(duration);
+    if (checked === undefined) return undefined;
+    if (style === "digital") {
+        if ((checked.years ?? 0) !== 0 || (checked.months ?? 0) !== 0) {
+            return undefined;
+        }
+
+        return formatClockText({
+            duration: checked,
+            alwaysShowHours: true,
+            showMilliseconds: (checked.milliseconds ?? 0) !== 0,
         });
     }
 
@@ -64,22 +78,8 @@ export function formatDuration({
         try {
             return new DurationFormat(locale, { style }).format(checked);
         } catch {
-            if (style === "digital") {
-                return formatClockText({
-                    duration: checked,
-                    alwaysShowHours: true,
-                    showMilliseconds: false,
-                });
-            }
+            // The runtime cannot format this locale; the units below can.
         }
-    }
-
-    if (style === "digital") {
-        return formatClockText({
-            duration: checked,
-            alwaysShowHours: true,
-            showMilliseconds: false,
-        });
     }
 
     const parts: string[] = [];

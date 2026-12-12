@@ -37,9 +37,9 @@ describe("seasons, offsets, and duration sums", () => {
             hours: 1,
             minutes: 30,
         });
-        expect(() =>
+        expect(
             addDurations({ first: { hours: 1 }, second: { days: -1 } }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
     });
 });
 

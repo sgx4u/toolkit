@@ -30,14 +30,14 @@ function normalizeDuration(
 - **Type:** `TimeUnitType`
 - **Required:** no
 - **Default:** `"day"`
-- **Meaning:** The largest unit the clock fields may carry into. Months and years are
+- **Meaning:** The largest unit the clock fields may carry into. Months and years are not created unless `relativeTo` is set. With `"week"`, days carry into weeks, so 10 days becomes 1 week and 3 days.
 
 ### `relativeTo`
 
 - **Type:** `DateInputType`
 - **Required:** no
 - **Default:**
-- **Meaning:** The instant used when balancing on the calendar. Without it, a day is
+- **Meaning:** The instant used when balancing on the calendar. Without it, a day is 24 hours and months and years are left unchanged. With it, the duration is added to that instant and read back, so months and years balance on the calendar in `timeZone`.
 
 ### `timeZone`
 

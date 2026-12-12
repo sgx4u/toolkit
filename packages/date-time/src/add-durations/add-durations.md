@@ -44,7 +44,7 @@ addDurations({ first: { months: 11 }, second: { months: 1 } });
 
 ## Edge cases
 
-The sum must share one sign. `{ hours: 1 }` plus `{ days: -1 }` throws `RangeError`. A duration that is not usable returns `undefined`. Months are not carried into years: 11 months plus 1 month is 12 months.
+The sum must share one sign. `{ hours: 1 }` plus `{ days: -1 }` has no duration and returns `undefined`, like a duration that is not usable. A fraction can sit only on the smallest field, so when the sum would put one elsewhere, the clock fields are written again in hours, minutes, seconds, and milliseconds: 1.5 hours plus 30 minutes is `{ hours: 2 }`. Months are not carried into years: 11 months plus 1 month is 12 months.
 
 ## Related
 

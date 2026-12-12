@@ -52,3 +52,17 @@ describe("formatDurationAsClock", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatDurationAsClock years and months", () => {
+    it("returns undefined instead of dropping them", () => {
+        expect(
+            formatDurationAsClock({ duration: { years: 1, hours: 2 } }),
+        ).toBeUndefined();
+        expect(
+            formatDurationAsClock({ duration: { months: 1 } }),
+        ).toBeUndefined();
+        expect(formatDurationAsClock({ duration: { days: 1, hours: 2 } })).toBe(
+            "26:00:00",
+        );
+    });
+});
