@@ -70,12 +70,31 @@ describe("formatRFC2822Date", () => {
 });
 
 describe("formatRFC2822Date offsets", () => {
-    it("rounds an offset with seconds to a whole minute", () => {
+    it("writes the instant in +0000 when the zone offset has seconds", () => {
         expect(
             formatRFC2822Date({
                 date: "1900-01-01T00:00:00Z",
                 timeZone: "Asia/Kolkata",
             }),
-        ).toBe("Mon, 01 Jan 1900 05:21:10 +0521");
+        ).toBe("Mon, 01 Jan 1900 00:00:00 +0000");
+        expect(
+            formatRFC2822Date({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "Asia/Kolkata",
+            }),
+        ).toBe(
+            formatRFC2822Date({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        );
+    });
+
+    it("returns undefined at the limits of the Date range", () => {
+        for (const date of [8.64e15, -8.64e15]) {
+            expect(
+                formatRFC2822Date({ date, timeZone: "Asia/Kolkata" }),
+            ).toBeUndefined();
+        }
     });
 });

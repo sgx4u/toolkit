@@ -7,6 +7,10 @@ import type { FormatRFC2822DateArgumentsType } from "./format-rfc2822-date.type.
 /**
  * Formats a date as an RFC 2822 date with a numeric offset.
  *
+ * When the zone's offset at that instant has seconds, as many zones did
+ * before 1950, the instant is written in `+0000`, so the text names the
+ * same instant.
+ *
  * @returns `Thu, 26 Nov 2026 03:30:00 +0530`, or `undefined` when `date` is not usable or its year is outside 0 through 9999.
  * @throws {@link RangeError} When the zone is unusable.
  * @example
@@ -30,10 +34,17 @@ export function formatRFC2822Date({
     });
     if (resolved === undefined) return undefined;
 
-    const parts = readDateParts({
+    const zoned = readDateParts({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,
     });
+    // RFC 2822 offsets have no seconds, so the instant is written in UTC.
+    const parts = Number.isInteger(zoned.offsetMinutes)
+        ? zoned
+        : readDateParts({
+              epochMilliseconds: resolved.getTime(),
+              timeZone: "UTC",
+          });
     const weekday = shortWeekdayNames[parts.weekday - 1] as string;
     return formatRFC2822Text({
         weekday,

@@ -15,6 +15,8 @@ import {
     parseUTCOffset,
 } from "../index.js";
 
+fc.configureGlobal({ seed: 20_261_212 });
+
 const zones = [
     "UTC",
     "Asia/Kolkata",
@@ -28,10 +30,10 @@ const zones = [
     "-08:00",
 ];
 const zone = fc.constantFrom(...zones);
-const modernInstant = fc.integer({
-    min: Date.UTC(1980, 0, 1),
-    max: Date.UTC(2100, 0, 1),
-});
+// Two days inside years 0 and 9999, so the year written in any zone is one the format has.
+const firstInstant = new Date(Date.UTC(2000, 0, 3)).setUTCFullYear(0);
+const lastInstant = new Date(Date.UTC(2000, 11, 29)).setUTCFullYear(9999);
+const rfcInstant = fc.integer({ min: firstInstant, max: lastInstant });
 const anyInstant = fc.integer({
     min: Date.UTC(-2000, 0, 1),
     max: Date.UTC(5000, 0, 1),
@@ -117,9 +119,9 @@ describe("format then parse round trips", () => {
         );
     });
 
-    it("RFC 2822 dates round trip to the second in every zone", () => {
+    it("RFC 2822 dates round trip to the second in every zone and year", () => {
         fc.assert(
-            fc.property(modernInstant, zone, (instant, timeZone) => {
+            fc.property(rfcInstant, zone, (instant, timeZone) => {
                 const text = formatRFC2822Date({ date: instant, timeZone });
 
                 expect(parseRFC2822Date(text as string)?.getTime()).toBe(

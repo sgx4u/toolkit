@@ -28,7 +28,7 @@ export function formatHTTPDateText(
     epochMilliseconds: number,
 ): string | undefined {
     const parts = readUTCParts(epochMilliseconds);
-    if (parts.year < 0 || parts.year > 9999) return undefined;
+    if (!(parts.year >= 0 && parts.year <= 9999)) return undefined;
 
     const weekday = shortWeekdayNames[ISOWeekdayNumber(parts) - 1] as string;
     const month = shortMonthNames[parts.month - 1] as string;

@@ -98,7 +98,7 @@ export function parseRFC2822Text(value: string): number | undefined {
 /**
  * Formats an instant as an RFC 2822 date with a numeric offset.
  *
- * @param offsetMinutes - The zone offset in minutes, rounded to a whole minute.
+ * @param offsetMinutes - The zone offset in whole minutes.
  * @param month - The month from 1 through 12.
  * @returns The text, or `undefined` when the year is not four digits.
  */
@@ -121,10 +121,10 @@ export function formatRFC2822Text({
     second: number;
     offsetMinutes: number;
 }): string | undefined {
-    if (year < 0 || year > 9999) return undefined;
+    if (!(year >= 0 && year <= 9999)) return undefined;
 
     const offset = formatOffsetText({
-        offsetMinutes: Math.round(offsetMinutes),
+        offsetMinutes,
         style: "basic",
         useZuluForZero: false,
     });
