@@ -20,7 +20,7 @@ import {
 } from "./publish-beta-snapshot.mjs";
 
 const snapshotDate = new Date("2026-12-12T00:00:00.000Z");
-const snapshotVersion = "1.0.0-beta-121226";
+const snapshotVersion = "1.0.0-beta-1797033600000";
 
 test("snapshot publish only includes packages whose version changed", () => {
     const versionsBefore = new Map([
@@ -87,11 +87,11 @@ test("snapshots run on the beta branch only", () => {
     );
 });
 
-test("beta snapshots keep the package version and a UTC ddmmyy date", () => {
+test("beta snapshots keep the package version and get a new timestamp each time", () => {
     assert.equal(betaSnapshotVersion("1.0.0", snapshotDate), snapshotVersion);
     assert.equal(
-        betaSnapshotVersion("1.0.0", new Date("2026-01-05T23:30:00.000Z")),
-        "1.0.0-beta-050126",
+        betaSnapshotVersion("1.0.0", new Date("2026-12-12T00:00:00.001Z")),
+        "1.0.0-beta-1797033600001",
     );
     const config = JSON.parse(
         readFileSync(

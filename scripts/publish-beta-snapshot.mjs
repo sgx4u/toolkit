@@ -127,22 +127,19 @@ export function packagesWithChangedVersions(versionsBefore, versionsAfter) {
 /**
  * The beta snapshot version for the package version already committed.
  *
- * The published version is the committed version, `beta`, and the UTC date
- * as `ddmmyy`. A package at `1.0.0` on 12 December 2026 is
- * `1.0.0-beta-121226`. The date is zero-padded and uses UTC so a runner in
- * another time zone publishes the same version.
+ * The published version is the committed version, `beta`, and the publish
+ * time in milliseconds since 1970. A package at `1.0.0` published on
+ * 12 December 2026 at midnight UTC is `1.0.0-beta-1797033600000`. Every
+ * publish gets its own version, and a later one sorts higher.
  *
  * @param {string} packageVersion Committed `version`, such as `1.0.0`.
  * @param {Date} date Moment the snapshot is published.
- * @returns {string} `<version>-beta-<ddmmyy>`.
+ * @returns {string} `<version>-beta-<timestamp>`.
  * @example
  * betaSnapshotVersion("1.0.0", new Date("2026-12-12T00:00:00.000Z"))
  */
 export function betaSnapshotVersion(packageVersion, date) {
-    const day = String(date.getUTCDate()).padStart(2, "0");
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const year = String(date.getUTCFullYear() % 100).padStart(2, "0");
-    return `${packageVersion}-beta-${day}${month}${year}`;
+    return `${packageVersion}-beta-${date.getTime()}`;
 }
 
 /**
@@ -157,7 +154,7 @@ export function betaSnapshotVersion(packageVersion, date) {
  * @param {{ packageName: string, version: string }[]} changed Packages from {@link packagesWithChangedVersions}.
  * @returns {{ args: string[], publish?: { packageName: string, version: string } }[]} The pnpm argument lists to run from the repository root, in order. A publish command also names the package and version it publishes.
  * @example
- * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "1.0.0-beta-121226" }])
+ * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "1.0.0-beta-1797033600000" }])
  */
 export function snapshotPublishCommands(changed) {
     return [
@@ -310,7 +307,7 @@ function runPnpmOrThrow(pnpmArguments) {
  *
  * Changesets decides which packages have a pending changeset. Their versions
  * are then replaced with {@link betaSnapshotVersion} before the build, so the
- * published tarball and any inlined version use `<version>-beta-<ddmmyy>`.
+ * published tarball and any inlined version use `<version>-beta-<timestamp>`.
  *
  * @param {{
  *     branchName: string | undefined,
