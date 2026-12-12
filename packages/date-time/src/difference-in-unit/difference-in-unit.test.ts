@@ -171,3 +171,18 @@ describe("differenceInUnit rounding at a half", () => {
         ).toBe(expected);
     });
 });
+
+describe("differenceInUnit of one instant", () => {
+    it("is zero for a calendar unit", () => {
+        const date = "2026-01-31T10:00:00Z";
+
+        expect(
+            differenceInUnit({
+                earlier: date,
+                later: date,
+                unit: "month",
+                timeZone: "UTC",
+            }),
+        ).toBe(0);
+    });
+});

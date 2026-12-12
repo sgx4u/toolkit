@@ -110,3 +110,19 @@ describe("createDate", () => {
         );
     });
 });
+
+describe("createDate with a repeated wall time", () => {
+    it("names the time as repeated when it rejects it", () => {
+        expect(() =>
+            createDate({
+                year: 2026,
+                month: 11,
+                day: 1,
+                hour: 1,
+                minute: 30,
+                timeZone: "America/New_York",
+                disambiguation: "reject",
+            }),
+        ).toThrow("repeated");
+    });
+});

@@ -407,3 +407,14 @@ describe("parseRecurrenceRule folded lines and weekday numbers", () => {
         ).toBeDefined();
     });
 });
+
+describe("parseRecurrenceRule with a date line it cannot read", () => {
+    it.each(["DTSTART", "DTSTART;TZID:20260101T000000Z", "DTSTART:"])(
+        "returns undefined for %j",
+        (line) => {
+            expect(
+                parseRecurrenceRule(`${line}\nRRULE:FREQ=DAILY`),
+            ).toBeUndefined();
+        },
+    );
+});

@@ -322,3 +322,20 @@ describe("getPreviousRecurrenceOccurrence and getNextRecurrenceOccurrence agree 
         ).toBeUndefined();
     });
 });
+
+describe("getPreviousRecurrenceOccurrence with hours out of order", () => {
+    it("returns the latest hour", () => {
+        expect(
+            getPreviousRecurrenceOccurrence({
+                rule: {
+                    start: new Date("2026-01-01T09:00:00Z"),
+                    frequency: "daily",
+                    byHour: [17, 9],
+                    bySetPosition: [2, 1],
+                    timeZone: "UTC",
+                },
+                now: "2026-01-05T20:00:00Z",
+            })?.toISOString(),
+        ).toBe("2026-01-05T17:00:00.000Z");
+    });
+});

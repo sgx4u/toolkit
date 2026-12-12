@@ -306,3 +306,15 @@ describe("describeRecurrenceRule names the start and the zone", () => {
         ).toBe("Every day, once, starting 2026-01-05 14:00 in UTC");
     });
 });
+
+describe("describeRecurrenceRule before year 0", () => {
+    it("writes the year with its sign", () => {
+        expect(
+            describeRecurrenceRule({
+                frequency: "yearly",
+                start: new Date("-000044-03-15T00:00:00Z"),
+                timeZone: "UTC",
+            }),
+        ).toBe("Every year, starting -0044-03-15 00:00 in UTC");
+    });
+});

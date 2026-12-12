@@ -3003,3 +3003,106 @@ describe("listRecurrenceOccurrences reads only the days it needs", () => {
         },
     );
 });
+
+describe("set positions at every frequency", () => {
+    const start = new Date("2026-01-01T09:00:00Z");
+    const list = (
+        rule: Omit<RecurrenceRuleType, "start">,
+        end: string,
+    ): string[] | undefined =>
+        listRecurrenceOccurrences({
+            rule: { start, timeZone: "UTC", ...rule },
+            start,
+            end,
+        })?.map((date) => date.toISOString().slice(5, 19));
+
+    it.each<[Omit<RecurrenceRuleType, "start">, string, string[]]>([
+        [
+            {
+                frequency: "weekly",
+                byWeekday: [{ weekday: 1 }, { weekday: 3 }, { weekday: 5 }],
+                bySetPosition: [-1],
+            },
+            "2026-01-11T00:00:00Z",
+            ["01-02T09:00:00", "01-09T09:00:00"],
+        ],
+        [
+            { frequency: "weekly", byHour: [9, 17], bySetPosition: [2] },
+            "2026-01-11T00:00:00Z",
+            ["01-01T17:00:00", "01-08T17:00:00"],
+        ],
+        [
+            {
+                frequency: "hourly",
+                byMinute: [0, 20, 40],
+                bySetPosition: [-1],
+            },
+            "2026-01-01T11:00:00Z",
+            ["01-01T09:40:00", "01-01T10:40:00"],
+        ],
+        [
+            { frequency: "hourly", bySecond: [0, 30], bySetPosition: [2] },
+            "2026-01-01T11:00:00Z",
+            ["01-01T09:00:30", "01-01T10:00:30"],
+        ],
+        [
+            {
+                frequency: "minutely",
+                bySecond: [0, 15, 30],
+                bySetPosition: [2],
+            },
+            "2026-01-01T09:02:00Z",
+            ["01-01T09:00:15", "01-01T09:01:15"],
+        ],
+        [
+            { frequency: "minutely", byHour: [9], bySetPosition: [1] },
+            "2026-01-01T09:02:00Z",
+            ["01-01T09:00:00", "01-01T09:01:00"],
+        ],
+        [
+            { frequency: "secondly", byHour: [9], bySetPosition: [1] },
+            "2026-01-01T09:00:02Z",
+            ["01-01T09:00:00", "01-01T09:00:01"],
+        ],
+        [
+            { frequency: "secondly", byHour: [9], bySetPosition: [2] },
+            "2026-01-01T09:00:02Z",
+            [],
+        ],
+    ])("picks from %j", (rule, end, expected) => {
+        expect(list(rule, end)).toEqual(expected);
+    });
+
+    it("throws when one period holds too many times to pick from", () => {
+        const through = (last: number, first = 0): number[] =>
+            Array.from(
+                { length: last - first + 1 },
+                (_, index) => first + index,
+            );
+
+        expect(() =>
+            list(
+                {
+                    frequency: "yearly",
+                    byYearDay: through(366, 1),
+                    byHour: through(23),
+                    byMinute: through(59),
+                    bySecond: through(59),
+                    bySetPosition: [1],
+                },
+                "2027-01-01T00:00:00Z",
+            ),
+        ).toThrow("small enough to pick set positions from");
+    });
+
+    it("keeps an hourly rule on its day of the year", () => {
+        const days = list(
+            { frequency: "hourly", byYearDay: [3] },
+            "2026-12-31T00:00:00Z",
+        );
+
+        expect(days).toHaveLength(24);
+        expect(days?.[0]).toBe("01-03T00:00:00");
+        expect(days?.[23]).toBe("01-03T23:00:00");
+    });
+});

@@ -450,3 +450,36 @@ describe("getNextCronRuns around repeated and skipped wall times", () => {
         ).toEqual(["2010-03-25T23:30:00.000Z", "2010-03-26T22:30:00.000Z"]);
     });
 });
+
+describe("getNextCronRuns with a schedule object", () => {
+    const schedule = parseCronExpression({ expression: "0 0 * * *" });
+    const runs = (parts: object): string[] | undefined =>
+        schedule &&
+        getNextCronRuns({
+            schedule: { ...schedule, ...parts },
+            now: "2026-01-01T09:00:00Z",
+            count: 3,
+            timeZone: "UTC",
+        })?.map((run) => run.toISOString().slice(0, 10));
+
+    it("sorts two occurrences of one weekday", () => {
+        expect(
+            runs({
+                nthWeekdayOfMonth: [
+                    { dayOfWeek: 1, occurrence: 3 },
+                    { dayOfWeek: 1, occurrence: 1 },
+                ],
+            }),
+        ).toEqual(["2026-01-05", "2026-01-19", "2026-02-02"]);
+    });
+
+    it("reads the weekday nearest to a day and rejects a day past 31", () => {
+        // 15 February and 15 March 2026 are Sundays.
+        expect(runs({ nearestWeekdayToDay: 15 })).toEqual([
+            "2026-01-15",
+            "2026-02-16",
+            "2026-03-16",
+        ]);
+        expect(runs({ nearestWeekdayToDay: 40 })).toBeUndefined();
+    });
+});

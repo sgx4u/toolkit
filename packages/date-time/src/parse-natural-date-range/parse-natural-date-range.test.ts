@@ -262,3 +262,46 @@ describe("parseNaturalDateRange ends on days that daylight saving moved", () => 
         );
     });
 });
+
+describe("parseNaturalDateRange month days", () => {
+    const read = (text: string): string[] | undefined => {
+        const range = parseNaturalDateRange({
+            text,
+            now: "2026-06-15T12:00:00Z",
+            timeZone: "UTC",
+        });
+
+        return (
+            range &&
+            [range.start, range.end].map((date) =>
+                date.toISOString().slice(0, 10),
+            )
+        );
+    };
+
+    it("moves an end that comes before the start to the next year", () => {
+        const range = read("from december 24 to january 2");
+
+        expect(range?.[0]?.slice(4)).toBe("-12-24");
+        expect(range?.[1]?.slice(4)).toBe("-01-03");
+        expect(Number(range?.[1]?.slice(0, 4))).toBe(
+            Number(range?.[0]?.slice(0, 4)) + 1,
+        );
+    });
+
+    it("moves an end more than a week before the start to the next year", () => {
+        const range = parseNaturalDateRange({
+            text: "from today to january 2",
+            now: "2026-06-15T12:00:00Z",
+            timeZone: "UTC",
+            preferFuture: false,
+        });
+
+        expect(range?.start.toISOString()).toBe("2026-06-15T00:00:00.000Z");
+        expect(range?.end.toISOString()).toBe("2027-01-03T00:00:00.000Z");
+    });
+
+    it.each(["foo 1-2", "dec 40-45"])("does not read %j", (text) => {
+        expect(read(text)).toBeUndefined();
+    });
+});

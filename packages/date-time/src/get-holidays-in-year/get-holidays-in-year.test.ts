@@ -223,3 +223,68 @@ describe("getHolidaysInYear rule kinds and ordering", () => {
         ).toEqual(expected);
     });
 });
+
+describe("holiday rules that are not valid", () => {
+    const read = (rule: object): unknown =>
+        getHolidaysInYear({
+            year: 2026,
+            rules: [
+                {
+                    name: "Test",
+                    date: { kind: "fixed", month: 1, day: 1 },
+                    ...rule,
+                },
+            ],
+        } as never);
+
+    it.each([
+        [{ name: 1 }, TypeError, "rules[0].name"],
+        [{ type: "party" }, RangeError, "rules[0].type"],
+        [{ observed: "never" }, RangeError, "rules[0].observed"],
+        [
+            {
+                date: {
+                    kind: "nth-weekday",
+                    month: 1,
+                    weekday: 1,
+                    occurrence: 0,
+                },
+            },
+            RangeError,
+            "occurrence",
+        ],
+        [
+            { date: { kind: "easter-offset", days: 1, tradition: "other" } },
+            RangeError,
+            "tradition",
+        ],
+        [{ date: { kind: "year-table", dates: null } }, TypeError, "dates"],
+        [
+            {
+                date: {
+                    kind: "intl-calendar",
+                    month: 1,
+                    day: 1,
+                    calendar: 1,
+                },
+            },
+            RangeError,
+            "calendar",
+        ],
+        [
+            {
+                date: {
+                    kind: "intl-calendar",
+                    month: 1,
+                    day: 1,
+                    calendar: "not a calendar",
+                },
+            },
+            RangeError,
+            "calendar",
+        ],
+    ] as const)("rejects %j", (rule, errorType, argumentName) => {
+        expect(() => read(rule)).toThrow(errorType);
+        expect(() => read(rule)).toThrow(argumentName);
+    });
+});

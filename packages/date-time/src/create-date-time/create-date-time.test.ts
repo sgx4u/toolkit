@@ -504,3 +504,16 @@ describe("createDateTime config shape", () => {
         );
     });
 });
+
+describe("createDateTime isValidInterval", () => {
+    it("reads a date-only side in the configured zone unless the call names one", () => {
+        const dateTime = createDateTime({ timeZone: "Asia/Kolkata" });
+        // Midnight on 2 January is 18:30 on 1 January in UTC for Kolkata.
+        const interval = { start: "2026-01-01T20:00:00Z", end: "2026-01-02" };
+
+        expect(dateTime.isValidInterval(interval)).toBe(false);
+        expect(dateTime.isValidInterval(interval, { timeZone: "UTC" })).toBe(
+            true,
+        );
+    });
+});
