@@ -99,22 +99,26 @@ describe("createDateTime", () => {
         ).toBe(true);
     });
 
-    it("calls every bound function and accepts a full config", () => {
-        const dateTime = createDateTime({
-            timeZone: "UTC",
-            locale: ["en-US", "en"],
-            weekStartsOn: 1,
+    it("gives every function the result of a plain call with the config written out", () => {
+        const now = new Date("2026-06-15T22:00:00Z");
+        const config = {
+            timeZone: "Asia/Kolkata",
+            locale: "fr",
+            weekStartsOn: 7,
             minimumDaysInFirstWeek: 4,
-            workingDays: [1, 2, 3, 4, 5],
-            businessHours: [{ start: "09:00", end: "17:00" }],
-            disambiguation: "compatible",
-            now: () => new Date("2026-06-15T12:00:00Z"),
-            holidays: [{ date: "2026-12-25", name: "Christmas" }],
+            workingDays: [1, 2, 3, 4],
+            businessHours: [{ start: "08:00", end: "12:00" }],
+            disambiguation: "later",
+            holidays: [{ date: "2026-06-16", name: "Fête" }],
             numeric: "always",
-            overflow: "constrain",
-            formatPattern: "yyyy-MM-dd",
-            fiscalYearStartMonth: 4,
-            fiscalYearLabel: "end-year",
+            overflow: "reject",
+            fiscalYearStartMonth: 7,
+            fiscalYearLabel: "start-year",
+        } as const;
+        const dateTime = createDateTime({
+            ...config,
+            now: () => now,
+            formatPattern: "yyyy/MM/dd HH",
             relativeTimeStyle: "short",
         });
         const sample = {
@@ -130,8 +134,7 @@ describe("createDateTime", () => {
             unit: "day" as const,
             first: "2026-06-15T00:00:00Z",
             second: "2026-06-16T00:00:00Z",
-            pattern: "yyyy-MM-dd",
-            value: "2026-06-15",
+            value: "2026-06-15T00:30",
             text: "tomorrow",
             expression: "0 9 * * *",
             schedule: "0 9 * * *",
@@ -141,7 +144,6 @@ describe("createDateTime", () => {
             },
             dates: ["2026-06-15T00:00:00Z"],
             intervals: [],
-            fiscalYearStartMonth: 4,
             fiscalYear: 2026,
             milliseconds: 1000,
             birthDate: "2000-01-01T00:00:00Z",
@@ -164,6 +166,7 @@ describe("createDateTime", () => {
             firstTimeZone: "UTC",
             secondTimeZone: "Europe/London",
             busy: [],
+            candidates: ["2026-06-14T00:00:00Z", "2026-06-17T00:00:00Z"],
             within: {
                 start: new Date("2026-06-15T09:00:00Z"),
                 end: new Date("2026-06-15T17:00:00Z"),
@@ -176,28 +179,102 @@ describe("createDateTime", () => {
                 start: new Date("2026-06-15T00:00:00Z"),
                 end: new Date("2026-06-16T00:00:00Z"),
             },
-            timeZone: "UTC",
         };
-        for (const key of Object.keys(dateTime)) {
-            const method = dateTime[key as keyof typeof dateTime] as (
-                value?: never,
-            ) => unknown;
-            if (typeof method !== "function") {
-                continue;
-            }
+        // A config field whose option has another name in one function.
+        const renamed: Record<string, object> = {
+            formatDate: { pattern: "yyyy/MM/dd HH" },
+            formatRelativeTime: { style: "short" },
+            parseIsoDateTime: { defaultTimeZone: config.timeZone },
+        };
+        const outcome = (call: () => unknown): unknown => {
             try {
-                if (method.length === 0) {
-                    method();
-                } else {
-                    method(sample as never);
-                }
-            } catch {
-                // Invalid combinations still execute the bound function.
+                const result = call();
+
+                // createHolidayPredicate returns a function to ask.
+                return typeof result === "function"
+                    ? result("2026-06-16")
+                    : result;
+            } catch (error) {
+                return String(error);
             }
-        }
-        expect(dateTime.formatDate({ date: "2026-06-15T00:00:00Z" })).toBe(
-            "2026-06-15",
+        };
+        // These take a value, not one argument object.
+        const positional = new Set([
+            "getLocaleHourCycle",
+            "getLocaleWeekInfo",
+            "isValidInterval",
+        ]);
+        const names = Object.keys(dateTime).filter(
+            (name) => !positional.has(name),
         );
+        const results = (
+            functions: object,
+            argumentsOf: (name: string) => object,
+        ): Record<string, unknown> =>
+            Object.fromEntries(
+                names.map((name) => [
+                    name,
+                    outcome(() =>
+                        (
+                            functions as Record<
+                                string,
+                                (value: object) => unknown
+                            >
+                        )[name]?.(argumentsOf(name)),
+                    ),
+                ]),
+            );
+
+        expect(results(dateTime, () => sample)).toEqual(
+            results(dateTimeFunctions, (name) => ({
+                ...config,
+                now,
+                ...renamed[name],
+                ...sample,
+            })),
+        );
+    });
+
+    it("runs the configured clock only for a function that reads now", () => {
+        let reads = 0;
+        const dateTime = createDateTime({
+            timeZone: "UTC",
+            now: () => {
+                reads += 1;
+
+                return new Date("2026-06-15T12:00:00Z");
+            },
+        });
+        dateTime.toDate({ date: "2026-01-01" });
+        dateTime.getDaysInMonth({ year: 2026, month: 2 });
+        dateTime.isHoliday("2026-01-01");
+        expect(reads).toBe(0);
+        expect(dateTime.isToday({ date: "2026-06-15" })).toBe(true);
+        expect(reads).toBe(1);
+    });
+
+    it("keeps a holiday where it was when the caller changes its Date", () => {
+        const date = new Date("2026-03-04T00:00:00Z");
+        const { isHoliday: isConfiguredHoliday } = createDateTime({
+            timeZone: "UTC",
+            holidays: [{ date }],
+        });
+        date.setUTCFullYear(2030);
+
+        expect(isConfiguredHoliday("2026-03-04")).toBe(true);
+        expect(isConfiguredHoliday("2030-03-04")).toBe(false);
+    });
+
+    it("reads an ISO date-time without an offset in the configured zone", () => {
+        const dateTime = createDateTime({ timeZone: "Asia/Kolkata" });
+        const value = "2026-03-08T02:30";
+
+        expect(dateTime.parseIsoDateTime({ value })).toEqual(
+            new Date("2026-03-07T21:00:00Z"),
+        );
+        expect(
+            dateTime.parseIsoDateTime({ value, defaultTimeZone: "UTC" }),
+        ).toEqual(new Date("2026-03-08T02:30:00Z"));
     });
 
     it("rejects the remaining invalid config fields", () => {

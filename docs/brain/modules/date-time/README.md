@@ -161,7 +161,7 @@ The repo-wide decisions in [verification](../verification/README.md#decisions) a
 
 **Context.** A Monday shift from 22:00 to 06:00 ran on into a closed Tuesday for business hours, while opening hours stopped.
 
-**Decision.** Both stop at midnight when the next day is closed.
+**Decision.** Both stop at midnight when the next day is closed: a holiday or a day outside `workingDays` for business hours, and a date in `closures` for opening hours. A weekday that has no opening hours of its own is not a closure, so the hours of the evening before run to their end.
 
 **Options.**
 

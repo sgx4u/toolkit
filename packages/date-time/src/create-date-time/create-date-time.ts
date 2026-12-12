@@ -164,7 +164,6 @@ import type {
     ConfiguredFunctionsType,
     DateTimeInstanceType,
     PlainFunctionsType,
-    StyledFunctionsType,
 } from "./create-date-time.type.js";
 
 const configuredFunctions: ConfiguredFunctionsType = {
@@ -201,6 +200,8 @@ const configuredFunctions: ConfiguredFunctionsType = {
     formatDurationCompact,
     formatIsoDate,
     formatIsoDateTime,
+    formatRelativeCalendarDay,
+    formatRelativeTime,
     formatRfc2822Date,
     formatTimeOfDay,
     formatTimeZoneName,
@@ -241,6 +242,7 @@ const configuredFunctions: ConfiguredFunctionsType = {
     getPreviousTimeZoneTransition,
     getPreviousWeekday,
     getQuarter,
+    getRelativeTimeParts,
     getSeason,
     getTimeOfDay,
     getTimeZoneDifference,
@@ -290,12 +292,6 @@ const configuredFunctions: ConfiguredFunctionsType = {
     subtractIntervals,
     toDate,
     toExcelSerialDate,
-};
-
-const styledFunctions: StyledFunctionsType = {
-    formatRelativeCalendarDay,
-    formatRelativeTime,
-    getRelativeTimeParts,
 };
 
 const plainFunctions: PlainFunctionsType = {
@@ -361,13 +357,18 @@ export function createDateTime<
         }),
         ...bindDateTimeConfig({
             config: frozen,
-            functions: styledFunctions,
+            functions: { formatRelativeTime },
             extras: { style: frozen.relativeTimeStyle },
         }),
         ...bindDateTimeConfig({
             config: frozen,
             functions: { formatDate },
             extras: { pattern: frozen.formatPattern },
+        }),
+        ...bindDateTimeConfig({
+            config: frozen,
+            functions: { parseIsoDateTime },
+            extras: { defaultTimeZone: frozen.timeZone },
         }),
 
         getLocaleHourCycle: (locale: string | undefined = firstLocale) =>

@@ -7,7 +7,19 @@ const rule = {
 };
 
 describe("createRecurrence", () => {
-    const recurrence = createRecurrence({ timeZone: "UTC" });
+    const recurrence = createRecurrence({
+        now: () => new Date("2026-06-18T12:00:00Z"),
+        timeZone: "Asia/Kolkata",
+    });
+
+    it("gives the clock to the next and previous searches", () => {
+        expect(recurrence.getNextRecurrenceOccurrence({ rule })).toEqual(
+            new Date("2026-06-19T09:00:00Z"),
+        );
+        expect(recurrence.getPreviousRecurrenceOccurrence({ rule })).toEqual(
+            new Date("2026-06-18T09:00:00Z"),
+        );
+    });
 
     it.each([
         {
@@ -40,9 +52,12 @@ describe("createRecurrence", () => {
                 )?.frequency,
             expected: "daily",
         },
-    ])("binds the time zone for $scenario", ({ read, expected }) => {
-        expect(read()).toBe(expected);
-    });
+    ])(
+        "reads a rule without a zone in UTC for $scenario",
+        ({ read, expected }) => {
+            expect(read()).toBe(expected);
+        },
+    );
 
     it("describes a rule with a non-empty sentence", () => {
         expect(recurrence.describeRecurrenceRule(rule)?.length).toBeGreaterThan(

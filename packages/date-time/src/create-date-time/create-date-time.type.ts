@@ -198,6 +198,8 @@ export type ConfiguredFunctionsType = {
     formatDurationCompact: typeof formatDurationCompact;
     formatIsoDate: typeof formatIsoDate;
     formatIsoDateTime: typeof formatIsoDateTime;
+    formatRelativeCalendarDay: typeof formatRelativeCalendarDay;
+    formatRelativeTime: typeof formatRelativeTime;
     formatRfc2822Date: typeof formatRfc2822Date;
     formatTimeOfDay: typeof formatTimeOfDay;
     formatTimeZoneName: typeof formatTimeZoneName;
@@ -238,6 +240,7 @@ export type ConfiguredFunctionsType = {
     getPreviousTimeZoneTransition: typeof getPreviousTimeZoneTransition;
     getPreviousWeekday: typeof getPreviousWeekday;
     getQuarter: typeof getQuarter;
+    getRelativeTimeParts: typeof getRelativeTimeParts;
     getSeason: typeof getSeason;
     getTimeOfDay: typeof getTimeOfDay;
     getTimeZoneDifference: typeof getTimeZoneDifference;
@@ -289,13 +292,6 @@ export type ConfiguredFunctionsType = {
     toExcelSerialDate: typeof toExcelSerialDate;
 };
 
-/** Functions whose `style` also comes from `relativeTimeStyle`. */
-export type StyledFunctionsType = {
-    formatRelativeCalendarDay: typeof formatRelativeCalendarDay;
-    formatRelativeTime: typeof formatRelativeTime;
-    getRelativeTimeParts: typeof getRelativeTimeParts;
-};
-
 /** Functions that read nothing from the config. */
 export type PlainFunctionsType = {
     formatHttpDate: typeof formatHttpDate;
@@ -338,10 +334,7 @@ export type FormatDateCallType<Config extends DateTimeConfigType> =
 /** The root functions with one config's defaults already applied. */
 export type DateTimeInstanceType<Config extends DateTimeConfigType> =
     PlainFunctionsType &
-        BoundFunctionsType<
-            ConfiguredFunctionsType & StyledFunctionsType,
-            Config
-        > & {
+        BoundFunctionsType<ConfiguredFunctionsType, Config> & {
             formatDate(
                 formatDateArguments: FormatDateCallType<Config>,
             ): ReturnType<typeof formatDate>;

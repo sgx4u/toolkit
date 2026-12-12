@@ -16,6 +16,7 @@ import {
     assertWorkingDays,
 } from "./business-config.util.js";
 import { readConfiguredHolidays } from "./holiday.util.js";
+import { isDateValue } from "./date-value.util.js";
 import { rangeError, typeError } from "./error.util.js";
 import { assertLocale } from "./locale.util.js";
 import {
@@ -240,7 +241,7 @@ export function freezeDateTimeConfig({
  * Fills omitted call fields from a frozen config.
  *
  * A call field set to `undefined` does not erase the config value.
- * `now` from the config is read during this call.
+ * The configured clock runs only when the function reads `now`.
  *
  * @param extras - More defaults, for a field whose config name differs.
  */
@@ -260,7 +261,9 @@ export function applyDateTimeConfig<CallArguments extends object>({
         if (value !== undefined) merged[key] = value;
     }
 
-    if (now !== undefined && merged.now === undefined) merged.now = now();
+    if (now !== undefined && merged.now === undefined) {
+        Object.defineProperty(merged, "now", { get: now, enumerable: true });
+    }
 
     return merged as CallArguments;
 }
@@ -318,9 +321,12 @@ function assertHolidays({
         timeZone: timeZone ?? readSystemTimeZone(),
         functionName,
         parameterPath,
-    }).map(({ date, name }) =>
-        name === undefined ? { date } : { date, name },
-    );
+    }).map(({ date, name }) => {
+        // A later change to the caller's `Date` must not move the holiday.
+        const copy = isDateValue(date) ? new Date(date.getTime()) : date;
+
+        return name === undefined ? { date: copy } : { date: copy, name };
+    });
 }
 
 /**
