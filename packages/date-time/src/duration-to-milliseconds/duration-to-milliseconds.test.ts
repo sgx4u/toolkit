@@ -79,4 +79,11 @@ describe("durationToMilliseconds past the largest number", () => {
             durationToMilliseconds({ ...options, timeZone: "UTC" }),
         ).toBeUndefined();
     });
+
+    it("rejects an unusable time zone even without relativeTo", () => {
+        const timeZone = "Nope/Zone";
+        expect(() =>
+            durationToMilliseconds({ duration: { days: 1 }, timeZone }),
+        ).toThrow(RangeError);
+    });
 });

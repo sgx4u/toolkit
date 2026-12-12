@@ -128,4 +128,15 @@ describe("compareDurations past the largest number", () => {
             }),
         ).toBeUndefined();
     });
+
+    it("rejects an unusable time zone even without relativeTo", () => {
+        const timeZone = "Nope/Zone";
+        expect(() =>
+            compareDurations({
+                first: { days: 1 },
+                second: { days: 1 },
+                timeZone,
+            }),
+        ).toThrow(RangeError);
+    });
 });

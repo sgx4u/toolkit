@@ -315,6 +315,7 @@ export function businessHoursBetween({
         cursor = span.end;
     }
 
+    // Adding 0 turns the -0 of an empty reversed span into 0.
     return (sign * total) / 3_600_000 + 0;
 }
 

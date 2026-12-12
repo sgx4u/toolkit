@@ -75,6 +75,7 @@ export function splitInterval({
         const stepped = stepTo(count);
         // A day that the zone skips whole, such as 30 December 2011 in Samoa,
         // starts where the next day does, so it has no piece of its own.
+        // The step moves forward, so a later count gets past the cursor.
         if (stepped <= cursor) continue;
 
         const next = Number.isFinite(stepped)
