@@ -1,5 +1,5 @@
-import { resolveDateInput } from "../utils/date-input.util.js";
-import { nextOpening } from "../utils/opening-hours.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { createOpeningHours } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetNextOpeningTimeArgumentsType } from "./get-next-opening-time.type.js";
 
@@ -9,8 +9,9 @@ import type { GetNextOpeningTimeArgumentsType } from "./get-next-opening-time.ty
  * An instant that is already inside open hours is not returned. The search
  * stops after 400 days.
  *
- * @returns A new `Date`, or `undefined` when the schedule does not open.
- * @throws {@link RangeError} When `date` is not a real date.
+ * @returns A new `Date`, or `undefined` when `date` is not a real date or the schedule does not open.
+ * @throws {@link TypeError} When `schedule` is not a weekly schedule.
+ * @throws {@link RangeError} When a range or closure in `schedule` is not valid, or `timeZone` is not usable.
  * @example
  * getNextOpeningTime({
  *   date: "2026-11-26T08:00:00Z",
@@ -27,16 +28,20 @@ export function getNextOpeningTime({
         functionName: "getNextOpeningTime",
         timeZone,
     });
-    const opening = nextOpening({
+    const hours = createOpeningHours({
         functionName: "getNextOpeningTime",
-        epochMilliseconds: resolveDateInput({
-            functionName: "getNextOpeningTime",
-            value: date,
-            argumentName: "date",
-            timeZone: zone,
-        }).getTime(),
         schedule,
         timeZone: zone,
+    });
+    const instant = readDateInput({
+        functionName: "getNextOpeningTime",
+        value: date,
+        timeZone: zone,
+    });
+    if (instant === undefined) return undefined;
+
+    const opening = hours.nextOpening({
+        epochMilliseconds: instant.getTime(),
     });
 
     return opening === undefined ? undefined : new Date(opening);

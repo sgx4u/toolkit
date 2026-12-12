@@ -1,3 +1,4 @@
+import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
 import type {
     TimeOfDayType,
@@ -5,6 +6,7 @@ import type {
     WeekdayType,
 } from "../types/time.type.js";
 import { assertIntegerInRange } from "./assert.util.js";
+import type { ParsedRangeType } from "./civil-day.util.js";
 import { rangeError, typeError } from "./error.util.js";
 
 /**
@@ -50,7 +52,7 @@ export function assertWorkingDays({
  *
  * @param businessHours - Daily windows. An empty list means the whole day.
  * @returns The same windows.
- * @throws {@link TypeError} When `businessHours` is not an array.
+ * @throws {@link TypeError} When `businessHours` is not an array or a window is not an object.
  * @throws {@link RangeError} When a bound is not a time of day.
  */
 export function assertBusinessHours({
@@ -62,6 +64,27 @@ export function assertBusinessHours({
     functionName: string;
     parameterPath?: string | undefined;
 }): readonly TimeRangeType[] {
+    readBusinessHours({ businessHours, functionName, parameterPath });
+
+    return businessHours;
+}
+
+/**
+ * Reads working windows.
+ *
+ * @returns The windows with their bounds parsed, in the same order.
+ * @throws {@link TypeError} When `businessHours` is not an array or a window is not an object.
+ * @throws {@link RangeError} When a bound is not a time of day.
+ */
+export function readBusinessHours({
+    businessHours,
+    functionName,
+    parameterPath = "businessHours",
+}: {
+    businessHours: readonly TimeRangeType[];
+    functionName: string;
+    parameterPath?: string | undefined;
+}): ParsedRangeType[] {
     if (!Array.isArray(businessHours)) {
         throw typeError({
             functionName,
@@ -71,21 +94,57 @@ export function assertBusinessHours({
         });
     }
 
-    for (const range of businessHours) {
-        if (
-            readBound(range?.start) === undefined ||
-            readBound(range?.end) === undefined
-        ) {
-            throw rangeError({
-                functionName,
-                argumentName: parameterPath,
-                requirement: "ranges of HH:mm",
-                value: range,
-            });
-        }
+    return Array.from(businessHours, (range, index) =>
+        readTimeRange({
+            range,
+            functionName,
+            argumentName: `${parameterPath}[${String(index)}]`,
+        }),
+    );
+}
+
+/**
+ * Reads one daily window.
+ *
+ * @param argumentName - The path used in an error.
+ * @returns The bounds and whether the window continues past midnight.
+ * @throws {@link TypeError} When `range` is not an object.
+ * @throws {@link RangeError} When a bound is missing or not a time of day.
+ */
+export function readTimeRange({
+    range,
+    functionName,
+    argumentName,
+}: {
+    range: TimeRangeType;
+    functionName: string;
+    argumentName: string;
+}): ParsedRangeType {
+    if (range === null || typeof range !== "object") {
+        throw typeError({
+            functionName,
+            argumentName,
+            requirement: "a range of HH:mm",
+            value: range,
+        });
     }
 
-    return businessHours;
+    const start = readBound(range.start);
+    const end = readBound(range.end);
+    if (start === undefined || end === undefined) {
+        throw rangeError({
+            functionName,
+            argumentName,
+            requirement: "a range of HH:mm",
+            value: range,
+        });
+    }
+
+    return {
+        start,
+        end,
+        overnight: compareTimesOfDay({ first: end, second: start })! <= 0,
+    };
 }
 
 /**
@@ -95,7 +154,7 @@ function readBound(
     bound: string | TimeOfDayType | undefined,
 ): TimeOfDayType | undefined {
     if (typeof bound === "string") return parseTimeOfDay(bound);
-    if (bound === undefined) return undefined;
+    if (bound === null || typeof bound !== "object") return undefined;
 
     return parseTimeOfDay(formatBound(bound));
 }

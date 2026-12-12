@@ -13,7 +13,7 @@ import { listBusinessDaysInInterval } from "@sgx4u/date-time";
 ```ts
 function listBusinessDaysInInterval(
     listBusinessDaysInIntervalArguments: ListBusinessDaysInIntervalArgumentsType,
-): Date[];
+): Date[] | undefined;
 ```
 
 ## Parameters
@@ -66,37 +66,31 @@ function listBusinessDaysInInterval(
 import { listBusinessDaysInInterval } from "@sgx4u/date-time";
 
 listBusinessDaysInInterval({
-    interval: {
-        start: new Date("2026-11-27T00:00:00Z"),
-        end: new Date("2026-11-30T00:00:00Z"),
-    },
+    start: new Date("2026-11-27T00:00:00Z"),
+    end: new Date("2026-11-30T00:00:00Z"),
     timeZone: "UTC",
-}).map((date) => date.toISOString());
+})?.map((date) => date.toISOString());
 // ["2026-11-27T00:00:00.000Z"]
 
 listBusinessDaysInInterval({
-    interval: {
-        start: new Date("2026-11-27T00:00:00Z"),
-        end: new Date("2026-12-01T00:00:00Z"),
-    },
+    start: new Date("2026-11-27T00:00:00Z"),
+    end: new Date("2026-12-01T00:00:00Z"),
     timeZone: "UTC",
-}).map((date) => date.toISOString());
+})?.map((date) => date.toISOString());
 // ["2026-11-27T00:00:00.000Z", "2026-11-30T00:00:00.000Z"]
 
 listBusinessDaysInInterval({
-    interval: {
-        start: new Date("2026-11-27T00:00:00Z"),
-        end: new Date("2026-12-01T00:00:00Z"),
-    },
+    start: new Date("2026-11-27T00:00:00Z"),
+    end: new Date("2026-12-01T00:00:00Z"),
     timeZone: "UTC",
     holidays: ["2026-11-27"],
-}).length;
+})?.length;
 // 1
 ```
 
 ## Edge cases
 
-The interval is half-open, so a business day that starts at `end` is not included. Weekend days are omitted. The result is oldest first. More than 100000 days throws a `RangeError`.
+The interval is half-open, so a business day that starts at `end` is not included, and an empty interval overlaps no day. Weekend days and holidays are omitted. A date-only `start` or `end` is midnight in `timeZone`. The result is oldest first. An interval that is not usable returns `undefined`. More than 100000 days throws a `RangeError`, before any day is listed. A `holidays` entry that is not a date or `{ date, name? }`, or that is not a real date, throws.
 
 ## Related
 

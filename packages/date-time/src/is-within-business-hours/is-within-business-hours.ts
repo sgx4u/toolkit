@@ -11,8 +11,8 @@ import type { IsWithinBusinessHoursArgumentsType } from "./is-within-business-ho
  * The default window is 09:00–17:00. The end is excluded. A value that
  * is not a real date returns `false`.
  *
- * @throws {@link TypeError} When `workingDays` or `businessHours` has the wrong type.
- * @throws {@link RangeError} When `timeZone` is not usable.
+ * @throws {@link TypeError} When `workingDays`, `businessHours`, or `holidays` has the wrong type.
+ * @throws {@link RangeError} When a value in `workingDays`, `businessHours`, or `holidays` is out of range, or `timeZone` is not usable.
  * @example
  * isWithinBusinessHours({ date: "2026-11-26T12:00:00Z", timeZone: "UTC" }); // true
  */
@@ -38,7 +38,6 @@ export function isWithinBusinessHours({
     if (instant === undefined) return false;
 
     return isInsideWorkingHours({
-        functionName: "isWithinBusinessHours",
         epochMilliseconds: instant.getTime(),
         calendar: resolved,
     });

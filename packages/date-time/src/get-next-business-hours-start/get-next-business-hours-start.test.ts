@@ -104,7 +104,9 @@ describe("getNextBusinessHoursStart", () => {
                     workingDays: [],
                 },
             }),
-        ).toThrow("3660 consecutive non-business days");
+        ).toThrow(
+            'getNextBusinessHoursStart: expected "workingDays" to contain a working day, but received none.',
+        );
     });
 });
 

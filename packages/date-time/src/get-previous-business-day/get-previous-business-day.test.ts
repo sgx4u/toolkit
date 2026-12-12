@@ -52,7 +52,9 @@ describe("getPreviousBusinessDay", () => {
                     workingDays: [],
                 },
             }),
-        ).toThrow('"calendar"');
+        ).toThrow(
+            'getPreviousBusinessDay: expected "workingDays" to contain a working day, but received none.',
+        );
     });
 
     it("rejects a date that is not real", () => {

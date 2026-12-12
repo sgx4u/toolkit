@@ -20,14 +20,14 @@ function findAvailableSlots(
 
 ### `busy`
 
-- **Type:** `readonly IntervalType[]`
+- **Type:** `readonly IntervalInputType[]`
 - **Required:** yes
 - **Default:**
 - **Meaning:** Intervals that are already taken.
 
 ### `within`
 
-- **Type:** `IntervalType`
+- **Type:** `IntervalInputType`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The window that may contain slots.
@@ -88,7 +88,7 @@ The last slot in that daily window ends at `2026-11-26T17:00:00.000Z`.
 
 ## Edge cases
 
-Busy intervals are merged. A slot must fit entirely in free time and inside `within`. A daily window drops a slot that starts before the window or ends after it. A step or slot duration that does not move time forward throws `RangeError`. More than 100000 slots throws `RangeError`. `busy` must be an array.
+Busy intervals are merged. An empty busy interval covers nothing and blocks nothing. A slot must fit entirely in free time and inside `within`. A daily window keeps a slot only when the whole slot lies inside one occurrence of the window, so a window that continues past midnight never lets a slot cover the closed hours around it. A date-only value is midnight in `timeZone`. `busy` that is not an array, a `dailyWindow` that is not a range of times of day, a step or slot duration that does not move time forward, an unusable `timeZone`, more than 100000 slots, or more than 100000 steps to check throws. A `within`, busy interval, or duration that is not usable returns `undefined`.
 
 ## Related
 

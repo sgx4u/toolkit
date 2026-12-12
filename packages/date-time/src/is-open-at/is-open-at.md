@@ -66,7 +66,7 @@ isOpenAt({
 
 ## Edge cases
 
-The end of a range is excluded. A range whose end is not after its start continues past midnight. A closure removes that calendar day and the overnight range that starts on it. WeekdayType `4` is Thursday. A value that is not a real date returns `false`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
+The end of a range is excluded. A range whose end is not after its start continues past midnight. A closure removes that calendar day and the overnight range that starts on it, so the range stops at midnight when the next day is a closure. WeekdayType `4` is Thursday. A value that is not a real date returns `false`. A `schedule` that is not a weekly schedule, with a range that is not a range of times of day, a weekday outside 1 to 7, or a closure that is not a real calendar date, throws `TypeError` or `RangeError` with its path, such as `schedule.hours[4][0]`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 

@@ -144,15 +144,31 @@ describe("differenceInBusinessHours calendar rules", () => {
 });
 
 describe("differenceInBusinessHours long spans", () => {
-    it("throws when the span holds more than 3660 working segments", () => {
-        expect(() =>
+    it("counts twenty years of working days without a false limit error", () => {
+        // 5217 weekdays from 2026-01-01 up to 2046-01-01, eight hours each.
+        expect(
             differenceInBusinessHours({
                 later: "2046-01-01T00:00:00Z",
                 earlier: "2026-01-01T00:00:00Z",
                 timeZone: "UTC",
             }),
-        ).toThrow(RangeError);
-    }, 60_000);
+        ).toBe(41_736);
+    });
+
+    it("throws at once when the span holds more than 25000 working days", () => {
+        const started = performance.now();
+
+        expect(() =>
+            differenceInBusinessHours({
+                later: 8.64e15,
+                earlier: -8.64e15,
+                timeZone: "America/New_York",
+            }),
+        ).toThrow(
+            "differenceInBusinessHours: expected the move to end within 25000 working days of the start, but it does not.",
+        );
+        expect(performance.now() - started).toBeLessThan(100);
+    });
 
     it("counts whole-day business days as twenty-four hours each", () => {
         expect(

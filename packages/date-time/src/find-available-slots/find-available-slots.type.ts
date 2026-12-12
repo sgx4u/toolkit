@@ -1,13 +1,13 @@
 import type { DurationType } from "../types/duration.type.js";
-import type { IntervalType } from "../types/interval.type.js";
+import type { IntervalInputType } from "../types/interval.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { TimeRangeType } from "../types/time.type.js";
 
 export type FindAvailableSlotsArgumentsType = TimeZoneOptionsType & {
     /** Intervals that are already taken. */
-    busy: readonly IntervalType[];
+    busy: readonly IntervalInputType[];
     /** The window that may contain slots. */
-    within: IntervalType;
+    within: IntervalInputType;
     /** The exact length of every returned slot. */
     slotDuration: DurationType;
     /**

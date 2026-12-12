@@ -90,7 +90,7 @@ describe("listBusinessDaysInInterval", () => {
         ).toEqual(["9999-12-31T00:00:00.000Z"]);
     });
 
-    it("returns nothing for an empty midnight interval and keeps a noon point", () => {
+    it("returns nothing for an empty interval, at midnight or at noon", () => {
         const utc = { timeZone: "UTC" };
         const noon = new Date("2026-11-26T12:00:00Z");
 
@@ -102,8 +102,8 @@ describe("listBusinessDaysInInterval", () => {
             }),
         ).toEqual([]);
         expect(
-            iso(listBusinessDaysInInterval({ start: noon, end: noon, ...utc })),
-        ).toEqual(["2026-11-26T00:00:00.000Z"]);
+            listBusinessDaysInInterval({ start: noon, end: noon, ...utc }),
+        ).toEqual([]);
         expect(
             listBusinessDaysInInterval({
                 start: new Date("2026-11-28T12:00:00Z"),
@@ -130,14 +130,14 @@ describe("listBusinessDaysInInterval", () => {
                 start: new Date("2026-11-26T00:00:00Z"),
                 end: new Date("2026-11-28T00:00:00Z"),
                 ...{ timeZone: "UTC", holidays: ["2026-11-26"] },
-            }).map((date) => date.toISOString()),
+            })?.map((date) => date.toISOString()),
         ).toEqual(["2026-11-27T00:00:00.000Z"]);
         expect(
             listBusinessDaysInInterval({
                 start: new Date("2026-11-27T00:00:00Z"),
                 end: new Date("2026-11-30T00:00:00Z"),
                 ...{ timeZone: "UTC", workingDays: [2, 3, 4, 5, 6] },
-            }).map((date) => date.toISOString()),
+            })?.map((date) => date.toISOString()),
         ).toEqual(["2026-11-27T00:00:00.000Z", "2026-11-28T00:00:00.000Z"]);
     });
 
@@ -147,30 +147,30 @@ describe("listBusinessDaysInInterval", () => {
                 start: new Date("2024-03-08T05:00:00Z"),
                 end: new Date("2024-03-12T04:00:00Z"),
                 ...{ timeZone: "America/New_York" },
-            }).map((date) => date.toISOString()),
+            })?.map((date) => date.toISOString()),
         ).toEqual(["2024-03-08T05:00:00.000Z", "2024-03-11T04:00:00.000Z"]);
         expect(
             listBusinessDaysInInterval({
                 start: new Date("2024-09-06T04:00:00Z"),
                 end: new Date("2024-09-10T03:00:00Z"),
                 ...{ timeZone: "America/Santiago" },
-            }).map((date) => date.toISOString()),
+            })?.map((date) => date.toISOString()),
         ).toEqual(["2024-09-06T04:00:00.000Z", "2024-09-09T03:00:00.000Z"]);
     });
 
-    it("throws when the interval or the time zone is invalid", () => {
-        expect(() =>
+    it("returns undefined for an interval that is not usable and throws for a bad time zone", () => {
+        expect(
             listBusinessDaysInInterval({
                 start: new Date("2026-11-28T00:00:00Z"),
                 end: new Date("2026-11-27T00:00:00Z"),
                 ...{ timeZone: "UTC" },
             }),
-        ).toThrow(RangeError);
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             listBusinessDaysInInterval({
                 ...(null as unknown as { start: Date; end: Date }),
             }),
-        ).toThrow(TypeError);
+        ).toBeUndefined();
         expect(() =>
             listBusinessDaysInInterval({
                 start: new Date("2026-11-26T00:00:00Z"),
@@ -205,4 +205,42 @@ describe("listBusinessDaysInInterval size limit", () => {
             }),
         ).toThrow(RangeError);
     }, 30_000);
+});
+
+describe("listBusinessDaysInInterval zones, junk, and huge ranges", () => {
+    it("reads date-only strings in the given zone", () => {
+        expect(
+            listBusinessDaysInInterval({
+                start: "2026-11-26",
+                end: "2026-11-28",
+                timeZone: "Asia/Tokyo",
+            })?.map((date) => date.toISOString()),
+        ).toEqual(["2026-11-25T15:00:00.000Z", "2026-11-26T15:00:00.000Z"]);
+    });
+
+    it("throws a package error for a junk holiday", () => {
+        expect(() =>
+            listBusinessDaysInInterval({
+                start: 0,
+                end: 1e9,
+                holidays: [null as never],
+                timeZone: "UTC",
+            }),
+        ).toThrow(
+            'listBusinessDaysInInterval: expected "holidays[0]" to be a date or { date, name? }, but received null.',
+        );
+    });
+
+    it("rejects a huge range at once", () => {
+        const started = performance.now();
+
+        expect(() =>
+            listBusinessDaysInInterval({
+                start: -8.64e15,
+                end: 8.64e15,
+                timeZone: "America/New_York",
+            }),
+        ).toThrow(RangeError);
+        expect(performance.now() - started).toBeLessThan(100);
+    });
 });

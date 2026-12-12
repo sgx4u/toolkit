@@ -12,8 +12,8 @@ import type { IsBusinessDayArgumentsType } from "./is-business-day.type.js";
  * `holidays` does not match. The default working week is Monday through Friday.
  * A value that is not a real date returns `false`.
  *
- * @throws {@link TypeError} When `workingDays` or `businessHours` has the wrong type.
- * @throws {@link RangeError} When `timeZone` is not usable.
+ * @throws {@link TypeError} When `workingDays`, `businessHours`, or `holidays` has the wrong type.
+ * @throws {@link RangeError} When a value in `workingDays`, `businessHours`, or `holidays` is out of range, or `timeZone` is not usable.
  * @example
  * isBusinessDay({ date: "2026-11-28T00:00:00Z", timeZone: "UTC" }); // false
  */
@@ -39,7 +39,6 @@ export function isBusinessDay({
     if (instant === undefined) return false;
 
     return isBusinessInstant({
-        functionName: "isBusinessDay",
         epochMilliseconds: instant.getTime(),
         calendar: resolved,
     });

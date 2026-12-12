@@ -80,7 +80,7 @@ addBusinessDays({
 
 ## Edge cases
 
-Zero returns the same instant. A negative amount moves backward. A start on a weekend or holiday does not count; the first step lands on the next business day in that direction. A bad `date` or non-integer `amount` returns `undefined`. Invalid `workingDays`, `businessHours`, or `timeZone` throws. When no business day exists within the safety cap, the call throws `RangeError`.
+Zero returns the same instant. A negative amount moves backward. A start on a weekend or holiday does not count; the first step lands on the next business day in that direction. Only the calendar day moves: the time of day of the start is applied once, on the final day, so a clock gap on a day in between does not shift it. 02:30 stays 02:30 after a New York spring-forward weekend. The count does not walk day by day, so a huge amount and any run of closed days cost the same. A bad `date`, a non-integer `amount`, or a result outside the range of `Date` returns `undefined`. Invalid `workingDays`, `businessHours`, `holidays`, or `timeZone` throws, and the calendar is checked before the dates. A `holidays` entry that is not a date or `{ date, name? }` throws `TypeError`, and one that is not a real date throws `RangeError`, with its position in the message, such as `holidays[0]`. An empty `workingDays` throws `RangeError`.
 
 ## Related
 

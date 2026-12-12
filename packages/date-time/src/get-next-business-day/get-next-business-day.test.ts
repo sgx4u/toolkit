@@ -94,7 +94,9 @@ describe("getNextBusinessDay", () => {
                     workingDays: [],
                 },
             }),
-        ).toThrow("3660 consecutive non-business days");
+        ).toThrow(
+            'getNextBusinessDay: expected "workingDays" to contain a working day, but received none.',
+        );
         expect(
             getNextBusinessDay({ date: "nope", timeZone: "UTC" }),
         ).toBeUndefined();

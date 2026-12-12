@@ -12,7 +12,7 @@ import type { DifferenceInBusinessDaysArgumentsType } from "./difference-in-busi
  * `later` is before `earlier`.
  *
  * @returns The signed count, or `undefined` when either date is not usable.
- * @throws {@link RangeError} When 3660 consecutive days have no business day, or business calendar fields are invalid.
+ * @throws {@link RangeError} When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
  * @example
  * differenceInBusinessDays({
  *   later: "2026-11-30T00:00:00Z",

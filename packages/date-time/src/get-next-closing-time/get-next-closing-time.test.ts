@@ -81,39 +81,21 @@ describe("getNextClosingTime", () => {
         ).toBe("2026-11-26T11:30:00.000Z");
     });
 
-    it("throws for a bad date or a range that is not a time of day", () => {
-        expect(() =>
+    it("returns undefined for a bad date and throws for a range that is not a time of day", () => {
+        expect(
             getNextClosingTime({
                 date: "nope",
                 schedule: thursday,
                 timeZone: "UTC",
             }),
-        ).toThrow(RangeError);
-        expect(() =>
-            getNextClosingTime({
-                date: "nope",
-                schedule: thursday,
-                timeZone: "UTC",
-            }),
-        ).toThrow(
-            'getNextClosingTime: expected "date" to be a valid date, but received "nope".',
-        );
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             getNextClosingTime({
                 date: new Date(Number.NaN),
                 schedule: thursday,
                 timeZone: "UTC",
             }),
-        ).toThrow(
-            'getNextClosingTime: expected "date" to be a valid date, but received Invalid Date.',
-        );
-        expect(() =>
-            getNextClosingTime({
-                date: "2026-11-26T12:00:00Z",
-                schedule: { hours: { 4: [{ start: "25:00", end: "17:00" }] } },
-                timeZone: "UTC",
-            }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
         expect(() =>
             getNextClosingTime({
                 date: "2026-11-26T12:00:00Z",
@@ -121,7 +103,7 @@ describe("getNextClosingTime", () => {
                 timeZone: "UTC",
             }),
         ).toThrow(
-            'getNextClosingTime: expected "schedule.hours" to be time ranges',
+            'getNextClosingTime: expected "schedule.hours[4][0]" to be a range of HH:mm, but received an object.',
         );
     });
 });

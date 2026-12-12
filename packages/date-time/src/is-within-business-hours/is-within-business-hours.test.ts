@@ -125,10 +125,16 @@ describe("isWithinBusinessHours", () => {
         ).toBe(true);
         expect(
             isWithinBusinessHours({
-                date: "2026-11-28T02:00:00Z",
+                date: "2026-11-27T23:59:59.999Z",
                 ...overnight,
             }),
         ).toBe(true);
+        expect(
+            isWithinBusinessHours({
+                date: "2026-11-28T02:00:00Z",
+                ...overnight,
+            }),
+        ).toBe(false);
         expect(
             isWithinBusinessHours({
                 date: "2026-11-28T06:00:00Z",
@@ -295,5 +301,43 @@ describe("isWithinBusinessHours calendar rules", () => {
         expect(isWithinBusinessHours({ date: "nope", timeZone: "UTC" })).toBe(
             false,
         );
+    });
+});
+
+const sparse: unknown[] = [];
+sparse[1] = "2026-12-25";
+
+describe("isWithinBusinessHours junk configuration", () => {
+    it.each([
+        {
+            scenario: "a null range",
+            businessHours: [null],
+            message:
+                'expected "businessHours[0]" to be a range of HH:mm, but received null.',
+        },
+        {
+            scenario: "a range without an end",
+            businessHours: [{ start: "09:00" }],
+            message:
+                'expected "businessHours[0]" to be a range of HH:mm, but received an object.',
+        },
+    ])("throws a package error for $scenario", ({ businessHours, message }) => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: "2026-11-26T10:00:00Z",
+                businessHours: businessHours as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(`isWithinBusinessHours: ${message}`);
+    });
+
+    it("checks every holiday entry, hole included", () => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: "2026-11-26T10:00:00Z",
+                holidays: sparse as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(TypeError);
     });
 });

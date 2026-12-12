@@ -74,7 +74,7 @@ isBusinessDay({
 
 ## Edge cases
 
-A business day is a day whose ISO weekday is in `workingDays` and that `holidays` does not match. The default working week is Monday through Friday. `businessHours` does not affect this check. A value that is not a real date returns `false`.
+A business day is a day whose ISO weekday is in `workingDays` and that `holidays` does not match. The default working week is Monday through Friday. `businessHours` does not affect this check. A value that is not a real date returns `false`. Invalid `workingDays`, `businessHours`, `holidays`, or `timeZone` throws, and the calendar is checked before the dates. A `holidays` entry that is not a date or `{ date, name? }` throws `TypeError`, and one that is not a real date throws `RangeError`, with its position in the message, such as `holidays[0]`. An empty `workingDays` throws `RangeError`.
 
 ## Related
 

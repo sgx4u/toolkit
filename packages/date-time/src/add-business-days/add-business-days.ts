@@ -12,8 +12,12 @@ import type { AddBusinessDaysArgumentsType } from "./add-business-days.type.js";
  * on a weekend or holiday does not count; the first step lands on the next
  * business day in that direction.
  *
- * @returns A new `Date`, or `undefined` when `date` or `amount` is not usable.
- * @throws {@link RangeError} When the calendar has no business day within the safety cap, or `workingDays`, `businessHours`, or `timeZone` is invalid.
+ * Only the calendar day moves. The wall-clock time of the start is applied
+ * on the final day, so a day with a clock change does not shift the time
+ * for good. A date-only `holidays` entry is that day in `timeZone`.
+ *
+ * @returns A new `Date`, or `undefined` when `date` or `amount` is not usable or the result is outside the range of `Date`.
+ * @throws {@link RangeError} When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
  * @example
  * addBusinessDays({
  *   date: "2026-11-27T15:00:00Z",
@@ -29,10 +33,6 @@ export function addBusinessDays({
     holidays,
     timeZone,
 }: AddBusinessDaysArgumentsType): Date | undefined {
-    if (typeof amount !== "number" || !Number.isInteger(amount)) {
-        return undefined;
-    }
-
     const resolved = resolveBusinessCalendar({
         functionName: "addBusinessDays",
         workingDays,
@@ -41,6 +41,10 @@ export function addBusinessDays({
         timeZone,
     });
 
+    if (typeof amount !== "number" || !Number.isInteger(amount)) {
+        return undefined;
+    }
+
     const start = readDateInput({
         functionName: "addBusinessDays",
         value: date,
@@ -48,12 +52,12 @@ export function addBusinessDays({
     });
     if (start === undefined) return undefined;
 
-    return new Date(
-        addBusinessInstant({
-            functionName: "addBusinessDays",
-            epochMilliseconds: start.getTime(),
-            amount,
-            calendar: resolved,
-        }),
-    );
+    const result = addBusinessInstant({
+        functionName: "addBusinessDays",
+        epochMilliseconds: start.getTime(),
+        amount,
+        calendar: resolved,
+    });
+
+    return result === undefined ? undefined : new Date(result);
 }

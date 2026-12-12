@@ -80,7 +80,7 @@ getNextBusinessDay({
 
 ## Edge cases
 
-The current day is never returned, even when it is a business day. The default weekend is Saturday and Sunday, so Friday moves to Monday. A holiday on the next weekday is skipped. The search throws a `RangeError` when 3660 consecutive days have no business day.
+The current day is never returned, even when it is a business day. The default weekend is Saturday and Sunday, so Friday moves to Monday. A holiday on the next weekday is skipped, however long the run of holidays is. A date that is not usable, or a day outside the range of `Date`, returns `undefined`. Invalid `workingDays`, `businessHours`, `holidays`, or `timeZone` throws, and the calendar is checked before the dates. A `holidays` entry that is not a date or `{ date, name? }` throws `TypeError`, and one that is not a real date throws `RangeError`, with its position in the message, such as `holidays[0]`. An empty `workingDays` throws `RangeError`.
 
 ## Related
 

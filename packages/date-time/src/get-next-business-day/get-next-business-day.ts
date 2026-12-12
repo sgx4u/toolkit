@@ -10,8 +10,8 @@ import type { GetNextBusinessDayArgumentsType } from "./get-next-business-day.ty
  *
  * The current day is never returned, even when it is a business day.
  *
- * @returns A new `Date` at the start of that day, or `undefined` when `date` is not usable.
- * @throws {@link RangeError} When 3660 consecutive days have no business day.
+ * @returns A new `Date` at the start of that day, or `undefined` when `date` is not usable or the day is outside the range of `Date`.
+ * @throws {@link RangeError} When `workingDays` has no weekday, or `workingDays`, `businessHours`, `holidays`, or `timeZone` is invalid.
  * @example
  * getNextBusinessDay({ date: "2026-11-27T15:00:00Z", timeZone: "UTC" })?.toISOString(); // "2026-11-30T00:00:00.000Z"
  */
@@ -36,12 +36,12 @@ export function getNextBusinessDay({
     });
     if (instant === undefined) return undefined;
 
-    return new Date(
-        adjacentBusinessDayStart({
-            functionName: "getNextBusinessDay",
-            epochMilliseconds: instant.getTime(),
-            direction: 1,
-            calendar: resolved,
-        }),
-    );
+    const start = adjacentBusinessDayStart({
+        functionName: "getNextBusinessDay",
+        epochMilliseconds: instant.getTime(),
+        direction: 1,
+        calendar: resolved,
+    });
+
+    return start === undefined ? undefined : new Date(start);
 }

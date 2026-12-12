@@ -1,339 +1,295 @@
 import type { WeeklyScheduleType } from "../types/schedule.type.js";
-import type {
-    CalendarDateType,
-    TimeOfDayType,
-    TimeRangeType,
-} from "../types/time.type.js";
-import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
-import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
-import { adjacentDayStart, startOfInstant } from "./arithmetic.util.js";
-import { rangeError } from "./error.util.js";
-import { readDateParts } from "./time-zone.util.js";
-import { instantOfWallTimeOnDay } from "./wall-time.util.js";
+import type { WeekdayType } from "../types/time.type.js";
+import { readTimeRange } from "./business-config.util.js";
+import {
+    civilDayNumber,
+    createDayClock,
+    rangeSpanOnDay,
+    weekdayOfDay,
+    type ParsedRangeType,
+    type SpanType,
+} from "./civil-day.util.js";
+import { rangeError, typeError } from "./error.util.js";
+import { isRealGregorianDay } from "./gregorian.util.js";
+import {
+    createOpenTimeline,
+    type OpenTimelineType,
+} from "./open-timeline.util.js";
 
 const searchDays = 400;
 
-/** One open interval produced by a weekly schedule. */
-type OpenSegmentType = {
-    start: number;
-    end: number;
+/** A schedule that has been checked, with its closures as civil days. */
+type ReadScheduleType = {
+    rangesByWeekday: ReadonlyMap<number, readonly ParsedRangeType[]>;
+    closedDays: ReadonlySet<number>;
+};
+
+/** A checked weekly schedule that answers questions about instants. */
+export type OpeningHoursType = {
+    /**
+     * Whether the schedule is open at an instant.
+     *
+     * A closure removes that calendar day and any overnight range that starts
+     * on it. An overnight range from the previous day still covers this
+     * morning when today itself is not closed.
+     */
+    isOpen: (argumentsObject: { epochMilliseconds: number }) => boolean;
+    /**
+     * The next time the schedule opens.
+     *
+     * An instant inside an open stretch is not an opening unless the stretch
+     * starts exactly there. Open ranges that touch, such as two ranges that
+     * meet or a range that runs to midnight and one that starts at midnight,
+     * are one stretch.
+     *
+     * @returns The next opening, or `undefined` when none exists within 400 days.
+     */
+    nextOpening: (argumentsObject: {
+        epochMilliseconds: number;
+    }) => number | undefined;
+    /**
+     * The next time the schedule closes.
+     *
+     * When the instant is open, this is the end of the current open stretch.
+     * Otherwise it is the end of the next one. A schedule that is open all
+     * week has no closing.
+     *
+     * @returns The next closing, or `undefined` when none exists within 400 days.
+     */
+    nextClosing: (argumentsObject: {
+        epochMilliseconds: number;
+    }) => number | undefined;
 };
 
 /**
- * Whether a schedule is open at an instant.
+ * Checks a weekly schedule and reads it in a zone.
  *
- * A closure removes that calendar day and any overnight range that starts
- * on it. An overnight range from the previous day still covers this morning
- * when today itself is not closed.
+ * @param timeZone - A checked zone.
+ * @throws {@link TypeError} When `schedule` is not a weekly schedule or a part has the wrong shape.
+ * @throws {@link RangeError} When a weekday, range, or closure in `schedule` is not valid.
  */
-export function scheduleIsOpen({
-    epochMilliseconds,
+export function createOpeningHours({
     schedule,
     timeZone,
     functionName,
 }: {
-    epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
     functionName: string;
-}): boolean {
-    return (
-        segmentContaining({
-            epochMilliseconds,
-            schedule,
-            timeZone,
-            functionName,
-        }) !== undefined
-    );
+}): OpeningHoursType {
+    const timeline = scheduleTimeline({ schedule, timeZone, functionName });
+
+    return {
+        isOpen: ({ epochMilliseconds }) =>
+            timeline.isOpen({ epochMilliseconds }),
+        nextOpening: ({ epochMilliseconds }) => {
+            const span = timeline.spanFrom({ epochMilliseconds });
+            if (span === undefined) return undefined;
+            if (span.start > epochMilliseconds) return span.start;
+            if (
+                !timeline.isOpen({ epochMilliseconds: epochMilliseconds - 1 })
+            ) {
+                return epochMilliseconds;
+            }
+
+            const closing = stretchEnd({ timeline, from: span.end });
+            if (closing === undefined) return undefined;
+
+            return timeline.spanFrom({ epochMilliseconds: closing })?.start;
+        },
+        nextClosing: ({ epochMilliseconds }) => {
+            const span = timeline.spanFrom({ epochMilliseconds });
+
+            return span === undefined
+                ? undefined
+                : stretchEnd({ timeline, from: span.end });
+        },
+    };
 }
 
 /**
- * The next time the schedule opens.
+ * Follows open time that continues from one day into the next.
  *
- * @returns The next opening, or `undefined` when none exists within 400 days.
+ * @param from - An instant where open time ended for the day.
+ * @returns The first instant that is closed, or `undefined` when open time continues for the whole search.
  */
-export function nextOpening({
-    epochMilliseconds,
-    schedule,
-    timeZone,
-    functionName,
+function stretchEnd({
+    timeline,
+    from,
 }: {
-    epochMilliseconds: number;
-    schedule: WeeklyScheduleType;
-    timeZone: string;
-    functionName: string;
+    timeline: OpenTimelineType;
+    from: number;
 }): number | undefined {
-    return nextSegment({ epochMilliseconds, schedule, timeZone, functionName })
-        ?.start;
-}
+    let end = from;
+    for (let step = 0; step < searchDays; step += 1) {
+        const next = timeline.spanFrom({ epochMilliseconds: end });
+        if (next?.start !== end) return end;
 
-/**
- * The next time the schedule closes.
- *
- * When the instant is open, this is the end of the current open interval.
- * Otherwise it is the end of the next one.
- *
- * @returns The next closing, or `undefined` when none exists within 400 days.
- */
-export function nextClosing({
-    epochMilliseconds,
-    schedule,
-    timeZone,
-    functionName,
-}: {
-    epochMilliseconds: number;
-    schedule: WeeklyScheduleType;
-    timeZone: string;
-    functionName: string;
-}): number | undefined {
-    const current = segmentContaining({
-        epochMilliseconds,
-        schedule,
-        timeZone,
-        functionName,
-    });
-    if (current !== undefined) return current.end;
-
-    return nextSegment({ epochMilliseconds, schedule, timeZone, functionName })
-        ?.end;
-}
-
-function segmentContaining({
-    epochMilliseconds,
-    schedule,
-    timeZone,
-    functionName,
-}: {
-    epochMilliseconds: number;
-    schedule: WeeklyScheduleType;
-    timeZone: string;
-    functionName: string;
-}): OpenSegmentType | undefined {
-    const day = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit: "day",
-        timeZone,
-        weekStartsOn: 1,
-    });
-    const previous = adjacentDayStart({
-        functionName: functionName,
-        dayStart: day,
-        direction: -1,
-        timeZone,
-    });
-    for (const segment of segmentsStartingOn({
-        functionName,
-        dayStart: day,
-        schedule,
-        timeZone,
-    }).concat(
-        segmentsStartingOn({
-            functionName,
-            dayStart: previous,
-            schedule,
-            timeZone,
-        }),
-    )) {
-        if (
-            epochMilliseconds >= segment.start &&
-            epochMilliseconds < segment.end
-        ) {
-            return segment;
-        }
+        end = next.end;
     }
 
     return undefined;
 }
 
-/** @returns The next segment whose start is not before the instant. */
-function nextSegment({
-    epochMilliseconds,
+function scheduleTimeline({
     schedule,
     timeZone,
     functionName,
 }: {
-    epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
     functionName: string;
-}): OpenSegmentType | undefined {
-    let day = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit: "day",
-        timeZone,
-        weekStartsOn: 1,
+}): OpenTimelineType {
+    const { rangesByWeekday, closedDays } = readSchedule({
+        schedule,
+        functionName,
     });
-    let earliest: OpenSegmentType | undefined;
-    for (let step = 0; step <= searchDays; step += 1) {
-        for (const segment of segmentsStartingOn({
-            functionName,
-            dayStart: day,
-            schedule,
-            timeZone,
-        })) {
-            if (segment.start < epochMilliseconds) {
-                continue;
-            }
+    const clock = createDayClock({ timeZone });
 
-            if (earliest === undefined || segment.start < earliest.start) {
-                earliest = segment;
-            }
-        }
+    return createOpenTimeline({
+        clock,
+        maximumDays: 2 * searchDays + 2,
+        spansStartingOn: ({ day }): SpanType[] => {
+            if (closedDays.has(day)) return [];
 
-        if (
-            earliest !== undefined &&
-            earliest.start < day + MILLISECONDS_PER_DAY * 2
-        )
-            return earliest;
-        day = adjacentDayStart({
-            functionName: functionName,
-            dayStart: day,
-            direction: 1,
-            timeZone,
-        });
-    }
-
-    return earliest;
+            const nextDayOpen = !closedDays.has(day + 1);
+            return (rangesByWeekday.get(weekdayOfDay(day)) ?? []).flatMap(
+                (range) => {
+                    const span = rangeSpanOnDay({
+                        clock,
+                        day,
+                        range,
+                        nextDayOpen,
+                    });
+                    return span === undefined ? [] : [span];
+                },
+            );
+        },
+        adjacentActiveDay: ({ day, direction }) => day + direction,
+    });
 }
 
 /**
- * Open segments that start on a calendar day.
+ * Checks a schedule and reads its ranges and closures.
  *
- * An overnight range is one segment from its start through the next morning.
- * A closure on this day removes them.
+ * @throws {@link TypeError} When a part of the schedule has the wrong shape.
+ * @throws {@link RangeError} When a weekday, range, or closure is not valid.
  */
-function segmentsStartingOn({
-    dayStart,
+function readSchedule({
     schedule,
-    timeZone,
     functionName,
 }: {
-    dayStart: number;
     schedule: WeeklyScheduleType;
-    timeZone: string;
     functionName: string;
-}): OpenSegmentType[] {
-    const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
-    if (isClosure({ date: parts, closures: schedule.closures })) return [];
-
-    const ranges = schedule.hours[parts.weekday] ?? [];
-    const nextDay = adjacentDayStart({
-        functionName: functionName,
-        dayStart: dayStart,
-        direction: 1,
-        timeZone,
-    });
-    const segments: OpenSegmentType[] = [];
-    for (const range of ranges) {
-        const bounds = readRange({ range, functionName });
-        const start = instantOfWallTimeOnDay({
-            functionName: functionName,
-            dayStart,
-            time: bounds.start,
-            timeZone,
+}): ReadScheduleType {
+    if (schedule === null || typeof schedule !== "object") {
+        throw typeError({
+            functionName,
+            argumentName: "schedule",
+            requirement: "a weekly schedule",
+            value: schedule,
         });
-        const compared = compareTimesOfDay({
-            first: bounds.end,
-            second: bounds.start,
-        });
-        if (compared !== undefined && compared > 0) {
-            const end = instantOfWallTimeOnDay({
-                functionName: functionName,
-                dayStart,
-                time: bounds.end,
-                timeZone,
-            });
-            if (end > start) segments.push({ start, end });
-        } else {
-            const nextParts = readDateParts({
-                epochMilliseconds: nextDay,
-                timeZone,
-            });
-            if (isClosure({ date: nextParts, closures: schedule.closures })) {
-                segments.push({ start, end: nextDay });
-            } else {
-                segments.push({
-                    start,
-                    end: instantOfWallTimeOnDay({
-                        functionName: functionName,
-                        dayStart: nextDay,
-                        time: bounds.end,
-                        timeZone,
-                    }),
-                });
-            }
-        }
     }
 
-    return mergeSegments(segments);
-}
-
-/** @param closures - Whole days that are closed. */
-function isClosure({
-    date,
-    closures,
-}: {
-    date: CalendarDateType;
-    closures: readonly CalendarDateType[] | undefined;
-}): boolean {
-    return (closures ?? []).some(
-        (closure) =>
-            closure.year === date.year &&
-            closure.month === date.month &&
-            closure.day === date.day,
-    );
-}
-
-function readRange({
-    range,
-    functionName,
-}: {
-    range: TimeRangeType;
-    functionName: string;
-}): {
-    start: TimeOfDayType;
-    end: TimeOfDayType;
-} {
-    const start = parseTimeOfDay(boundText(range.start));
-    const end = parseTimeOfDay(boundText(range.end));
-    if (start === undefined || end === undefined) {
-        throw rangeError({
+    const hours: unknown = schedule.hours;
+    if (hours === null || typeof hours !== "object" || Array.isArray(hours)) {
+        throw typeError({
             functionName,
             argumentName: "schedule.hours",
-            requirement: "time ranges",
-            value: range,
+            requirement: "an object of time ranges by ISO weekday",
+            value: hours,
         });
     }
 
-    return { start, end };
-}
-
-function boundText(bound: TimeRangeType["start"]): string {
-    if (typeof bound === "string") return bound;
-
-    return `${String(bound.hour).padStart(2, "0")}:${String(bound.minute).padStart(2, "0")}:${String(bound.second).padStart(2, "0")}.${String(bound.millisecond).padStart(3, "0")}`;
-}
-
-/** @param segments - Segments that may touch. */
-function mergeSegments(
-    segments: readonly OpenSegmentType[],
-): OpenSegmentType[] {
-    const sorted = [...segments].sort(
-        (first, second) => first.start - second.start,
-    );
-    const merged: OpenSegmentType[] = [];
-    for (const segment of sorted) {
-        const last = merged[merged.length - 1];
-        if (last !== undefined && segment.start <= last.end) {
-            last.end = Math.max(last.end, segment.end);
-            continue;
+    const rangesByWeekday = new Map<number, readonly ParsedRangeType[]>();
+    for (const [key, ranges] of Object.entries(hours)) {
+        const path = `schedule.hours[${key}]`;
+        if (!/^[1-7]$/.test(key)) {
+            throw rangeError({
+                functionName,
+                argumentName: path,
+                requirement: "an ISO weekday from 1 to 7",
+                value: key,
+            });
         }
 
-        merged.push({ ...segment });
+        if (!Array.isArray(ranges)) {
+            throw typeError({
+                functionName,
+                argumentName: path,
+                requirement: "an array of time ranges",
+                value: ranges,
+            });
+        }
+
+        rangesByWeekday.set(
+            Number(key) as WeekdayType,
+            Array.from(ranges, (range, index) =>
+                readTimeRange({
+                    range,
+                    functionName,
+                    argumentName: `${path}[${String(index)}]`,
+                }),
+            ),
+        );
     }
 
-    return merged;
+    return {
+        rangesByWeekday,
+        closedDays: readClosures({ closures: schedule.closures, functionName }),
+    };
+}
+
+/** @returns The civil day number of each closure. */
+function readClosures({
+    closures,
+    functionName,
+}: {
+    closures: unknown;
+    functionName: string;
+}): Set<number> {
+    if (closures === undefined) return new Set();
+    if (!Array.isArray(closures)) {
+        throw typeError({
+            functionName,
+            argumentName: "schedule.closures",
+            requirement: "an array of calendar dates",
+            value: closures,
+        });
+    }
+
+    return new Set(
+        Array.from(closures, (closure: unknown, index) => {
+            const path = `schedule.closures[${String(index)}]`;
+            if (closure === null || typeof closure !== "object") {
+                throw typeError({
+                    functionName,
+                    argumentName: path,
+                    requirement: "a calendar date",
+                    value: closure,
+                });
+            }
+
+            const date = closure as {
+                year: number;
+                month: number;
+                day: number;
+            };
+            if (
+                !Number.isInteger(date.year) ||
+                !Number.isInteger(date.month) ||
+                !Number.isInteger(date.day) ||
+                !isRealGregorianDay(date)
+            ) {
+                throw rangeError({
+                    functionName,
+                    argumentName: path,
+                    requirement: "a real calendar date",
+                    value: closure,
+                });
+            }
+
+            return civilDayNumber(date);
+        }),
+    );
 }

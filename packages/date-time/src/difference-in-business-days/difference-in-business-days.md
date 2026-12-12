@@ -89,7 +89,7 @@ Friday 27 November 2026 is inside the first range and Monday 30 November is excl
 
 ## Edge cases
 
-The calendar day of `later` is excluded. The result is negative when `later` is before `earlier`. A holiday in the range is skipped. 3660 consecutive days with no business day throws `RangeError`. A date that is not usable returns `undefined`.
+The calendar day of `later` is excluded. The result is negative when `later` is before `earlier`. A holiday in the range is skipped. Days are counted with whole weeks, so any range costs the same. A date that is not usable returns `undefined`. Invalid `workingDays`, `businessHours`, `holidays`, or `timeZone` throws, and the calendar is checked before the dates. A `holidays` entry that is not a date or `{ date, name? }` throws `TypeError`, and one that is not a real date throws `RangeError`, with its position in the message, such as `holidays[0]`. An empty `workingDays` throws `RangeError`.
 
 ## Related
 
