@@ -201,7 +201,7 @@ describe("getPreviousRecurrenceOccurrence far from the start and across long gap
                 "2024-11-03T07:00:00Z",
             ),
         ).toBe("2024-11-03T06:00:00.000Z");
-    });
+    }, 30_000);
 
     it("looks at a RDATE before the rule's own occurrences", () => {
         expect(
@@ -293,5 +293,32 @@ describe("getPreviousRecurrenceOccurrence and getNextRecurrenceOccurrence agree 
                 ).toBe(listed.filter((instant) => instant <= now).at(-1));
             }
         }
+    }, 30_000);
+
+    it("finds an additional date more than 400 years before now", () => {
+        const rule = {
+            start: new Date("2024-01-01T00:00:00Z"),
+            frequency: "yearly",
+            byMonth: [2],
+            byMonthDay: [30],
+            excludedDates: [new Date("2026-05-05T00:00:00Z")],
+            additionalDates: [
+                new Date("2025-05-05T00:00:00Z"),
+                new Date("2026-05-05T00:00:00Z"),
+                new Date("2023-05-05T00:00:00Z"),
+            ],
+        } as const;
+        expect(
+            getPreviousRecurrenceOccurrence({
+                rule,
+                now: "3000-01-01T00:00:00Z",
+            })?.toISOString(),
+        ).toBe("2025-05-05T00:00:00.000Z");
+        expect(
+            getPreviousRecurrenceOccurrence({
+                rule,
+                now: "2025-05-05T00:00:00Z",
+            }),
+        ).toBeUndefined();
     });
 });

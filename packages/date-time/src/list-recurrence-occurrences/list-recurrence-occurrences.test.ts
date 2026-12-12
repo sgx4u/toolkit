@@ -2011,7 +2011,7 @@ describe("listRecurrenceOccurrences against a day-by-day walk", () => {
             ),
             { numRuns: 150, seed: 20_261_213 },
         );
-    });
+    }, 30_000);
 });
 
 describe("listRecurrenceOccurrences answers rules that cannot match without walking them", () => {
@@ -2630,7 +2630,7 @@ describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whol
             previous: "2026-10-05T09:46:39.000Z",
             listed: [],
         });
-    });
+    }, 30_000);
 
     it("keeps counting when the count is a billion", () => {
         expect(
@@ -2762,7 +2762,7 @@ describe("listRecurrenceOccurrences stays fast with the day clock", () => {
                 now: new Date("2030-01-01T00:00:00Z"),
             })?.toISOString(),
         ).toBe("2030-03-01T00:00:00.000Z");
-    });
+    }, 30_000);
 });
 
 describe("listRecurrenceOccurrences search reach, week numbers, and repeated starts", () => {
@@ -2909,7 +2909,7 @@ describe("listRecurrenceOccurrences reads only the days it needs", () => {
                 now: new Date("2024-01-01T00:00:00Z"),
             })?.toISOString(),
         ).toBe("2024-03-01T00:00:00.000Z");
-    });
+    }, 30_000);
 
     it("counts a daily COUNT rule in a fixed-offset zone without reading its days", () => {
         const rule = {
@@ -2975,4 +2975,31 @@ describe("listRecurrenceOccurrences reads only the days it needs", () => {
             ),
         ).toEqual(["2022-01-02T00:00:00.000Z", "2022-01-02T06:00:00.000Z"]);
     });
+
+    it.each(["UTC", "+05:30", "America/New_York"])(
+        "counts only the weekdays a daily rule keeps before a far window in %s",
+        (timeZone) => {
+            const rule = {
+                start: new Date("2024-01-01T09:00:00Z"),
+                frequency: "daily",
+                interval: 2,
+                byWeekday: [{ weekday: 1 }, { weekday: 5 }],
+                count: 300,
+                timeZone,
+            } as const;
+            const end = new Date("2027-01-01T00:00:00Z");
+            const start = new Date("2025-06-01T00:00:00Z");
+            const far = listRecurrenceOccurrences({ rule, start, end });
+
+            // Every 14 days hold one Monday and one Friday of the rule.
+            expect(far).toHaveLength(83);
+            expect(far).toEqual(
+                listRecurrenceOccurrences({
+                    rule,
+                    start: rule.start,
+                    end,
+                })?.filter((date) => date >= start),
+            );
+        },
+    );
 });

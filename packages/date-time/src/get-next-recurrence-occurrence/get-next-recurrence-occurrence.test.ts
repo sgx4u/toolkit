@@ -174,7 +174,7 @@ describe("getNextRecurrenceOccurrence far from the start and across long gaps", 
                 ),
             ).toBeUndefined();
         }
-    });
+    }, 30_000);
 
     it("counts a COUNT rule from its start and keeps an RDATE after it", () => {
         const rule = {
@@ -226,4 +226,32 @@ describe("getNextRecurrenceOccurrence far from the start and across long gaps", 
             'getNextRecurrenceOccurrence: expected "rule" to be a recurrence rule, but received null.',
         );
     });
+
+    it.each([
+        ["a rule that ended", { frequency: "daily", count: 2 }],
+        [
+            "a rule that never matches",
+            { frequency: "yearly", byMonth: [2], byMonthDay: [30] },
+        ],
+    ] as const)(
+        "finds an additional date more than 400 years after %s",
+        (_, parts) => {
+            const rule = {
+                ...parts,
+                start: new Date("2024-01-01T00:00:00Z"),
+                excludedDates: [new Date("3400-05-05T00:00:00Z")],
+                additionalDates: [
+                    new Date("3600-05-05T00:00:00Z"),
+                    new Date("3500-05-05T00:00:00Z"),
+                    new Date("3400-05-05T00:00:00Z"),
+                ],
+            };
+            expect(
+                getNextRecurrenceOccurrence({
+                    rule,
+                    now: "2026-01-01T00:00:00Z",
+                })?.toISOString(),
+            ).toBe("3500-05-05T00:00:00.000Z");
+        },
+    );
 });

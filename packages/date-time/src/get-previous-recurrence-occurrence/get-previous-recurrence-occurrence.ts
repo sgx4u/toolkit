@@ -9,10 +9,12 @@ import type { GetNextRecurrenceOccurrenceArgumentsType } from "../get-next-recur
 /**
  * Returns the previous occurrence of a rule.
  *
- * The search goes back from `now`, or from the end of the rule when that is earlier, and
- * covers 400 years times the interval of the rule, up to the range of `Date`.
- * A rule with `COUNT` is counted from its start. `additionalDates` count as occurrences, and a date before the start
- * of the rule is ignored.
+ * The search goes back from `now`, or from the end of the rule when that is
+ * earlier.
+ * It covers 400 years, times the interval for a daily or longer rule, up to the
+ * range of `Date`. A rule with `COUNT` is counted from its start.
+ * `additionalDates` count as occurrences at any distance, and a date before the
+ * start of the rule is ignored.
  *
  * @returns The occurrence, or `undefined` when the rule has none behind, does not follow RFC 5545, or `now` is not a real date.
  * @throws {@link TypeError} When `rule` is not an object or `includeNow` is not a boolean.

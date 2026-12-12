@@ -384,8 +384,9 @@ export function occurrencesBetween({
  * The next or previous occurrence.
  *
  * The search starts at `now`, or at the start of the rule when that is later,
- * and covers 400 years times the interval of the rule, up to the range of
- * `Date`. A rule with `COUNT` is counted from its start.
+ * and covers 400 years, times the interval for a daily or longer rule, up to
+ * the range of `Date`. An additional date is found at any distance. A rule
+ * with `COUNT` is counted from its start.
  *
  * @param direction - `1` looks forward and `-1` looks backward.
  * @returns The occurrence, or `undefined` when the rule has none in that direction.
@@ -407,12 +408,22 @@ export function adjacentOccurrence({
     // An interval stretches what a search has to cover, up to the Date range.
     const horizon =
         searchHorizon * (context.step === undefined ? context.interval : 1);
+    const extras = (rule.additionalDates ?? [])
+        .map((date) => date.getTime())
+        .filter(
+            (instant) =>
+                instant >= context.start && !context.excluded.has(instant),
+        )
+        .sort(ascending);
     if (direction > 0) {
         const from = Math.max(now + (includeNow ? 0 : 1), context.start);
-        const [first] = occurrencesInWindow({
+        // An extra date is an occurrence however far away it is, so the search
+        // ends there and falls back to it.
+        const extra = extras.find((instant) => instant >= from);
+        const [first = extra] = occurrencesInWindow({
             context,
             from,
-            to: from + horizon,
+            to: Math.min(from + horizon, extra ?? Number.POSITIVE_INFINITY),
             maximum: 1,
         });
 
@@ -420,27 +431,16 @@ export function adjacentOccurrence({
     }
 
     const wanted = now + (includeNow ? 1 : 0);
-    // The rule itself ends at UNTIL, but extra dates can come later.
     const upper = Math.min(
         wanted,
         rule.until === undefined ? wanted : rule.until.getTime() + 1,
     );
-    const lastExtra = (rule.additionalDates ?? [])
-        .map((date) => date.getTime())
-        .filter(
-            (instant) =>
-                instant >= Math.max(upper, context.start) &&
-                instant < wanted &&
-                !context.excluded.has(instant),
-        )
-        .sort(ascending)
-        .pop();
-    if (lastExtra !== undefined) return new Date(lastExtra);
-
-    const floor =
-        rule.count === undefined
-            ? Math.max(upper - horizon, context.start)
-            : context.start;
+    const extra = extras.filter((instant) => instant < wanted).pop();
+    const floor = Math.max(
+        rule.count === undefined ? upper - horizon : context.start,
+        extra ?? context.start,
+        context.start,
+    );
     // A calendar rule with COUNT is counted from its start in one pass.
     const wholeSpan = rule.count !== undefined && context.step === undefined;
     let size = wholeSpan
@@ -463,7 +463,7 @@ export function adjacentOccurrence({
         size *= 2;
     }
 
-    return undefined;
+    return extra === undefined ? undefined : new Date(extra);
 }
 
 /** @returns The first character run of the line, in upper case. */
@@ -963,12 +963,13 @@ function calendarOccurrences({
     };
     let index =
         rule.count === undefined ? firstPeriodIndex({ context, from }) : 0;
-    // Where every period holds the same number of days, as for a daily rule or a
-    // weekly one with weekdays, and no clock change can cut a day, the periods
+    // Where every period holds the same number of days, as for a daily rule on
+    // every weekday or a weekly one, and no clock change can cut a day, the periods
     // between the first and the window are counted without being read.
     const daysPerPeriod =
         rule.frequency === "daily"
-            ? 1
+            ? // Weekdays drop some days of a daily rule.
+              Number(rule.byWeekday === undefined)
             : rule.frequency === "weekly"
               ? new Set(
                     (rule.byWeekday ?? [{ weekday: anchor.weekday }]).map(
