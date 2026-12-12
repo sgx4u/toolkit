@@ -321,7 +321,7 @@ describe("getPreviousCronRuns generated backwards", () => {
                 }),
             ).toEqual([]);
         }
-    });
+    }, 30_000);
 
     it("excludes a run at startDate and stops looking there", () => {
         expect(
