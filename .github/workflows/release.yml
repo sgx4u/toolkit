@@ -1,6 +1,6 @@
 # production publishes stable versions (dist-tag latest) after a Version Packages pull request.
 # beta publishes Changesets snapshots to dist-tag beta and does not commit those versions.
-#   Versions look like 1.0.0-beta-<ddmmyy>. Snapshot mode forces commit off, the job
+#   Versions look like 1.0.0-beta-<timestamp>. Snapshot mode forces commit off, the job
 #   has contents: read, and scripts/publish-beta-snapshot.mjs restores the checkout.
 #   That script also builds, after it writes the snapshot versions and before it publishes.
 #   Pre mode is the wrong tool: changeset pre enter commits .changeset/pre.json and
@@ -264,7 +264,7 @@ jobs:
                   cache: "false"
 
             # contents: read on this job, plus the script restoring the worktree,
-            # keeps 1.0.0-beta-<ddmmyy> versions from being committed.
+            # keeps 1.0.0-beta-<timestamp> versions from being committed.
             # The script builds after it writes the snapshot versions. A build here,
             # before the script, would inline the pre-snapshot version into dist.
             - name: Build and publish beta snapshots
