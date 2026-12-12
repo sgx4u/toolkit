@@ -1,4 +1,5 @@
 import type { ConfiguredHolidayType } from "../types/configured-holiday.type.js";
+import type { DateInputType } from "../types/date-input.type.js";
 import type {
     HolidayType,
     HolidayRuleType,
@@ -7,12 +8,20 @@ import type {
 import type { CalendarDateType, WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { getEasterSunday } from "../get-easter-sunday/get-easter-sunday.js";
+import { assertIntegerInRange } from "./assert.util.js";
+import { civilDayNumber } from "./civil-day.util.js";
+import { readDateInput } from "./date-input.util.js";
+import { isDateValue } from "./date-value.util.js";
+import { rangeError, typeError } from "./error.util.js";
 import {
     addGregorianDays,
+    daysInGregorianMonth,
+    isRealGregorianDay,
     ISOWeekdayNumber,
     UTCEpochMilliseconds,
 } from "./gregorian.util.js";
 import { formatCalendarText } from "./iso.util.js";
+import { readDateParts } from "./time-zone.util.js";
 
 const defaultWeekend: readonly WeekdayType[] = [6, 7];
 
@@ -45,10 +54,13 @@ export function configuredHolidaysInYear({
 /**
  * Holidays produced by a list of rules in one year, sorted by observed date.
  *
- * A year missing from a `"year-table"` rule produces nothing for that rule.
- * When an observed day lands on another holiday, it moves forward to the
- * next free day. Policies other than `"none"` also skip weekend days while
- * moving.
+ * A holiday is listed in the year of its own date, even when the observed
+ * day falls in the neighbouring year. A year missing from a `"year-table"`
+ * rule produces nothing for that rule. A holiday that stays on its own date
+ * is placed before the substitutes, so a substitute never takes a day that
+ * another holiday owns. When a substitute day lands on a taken day, it moves
+ * forward to the next free day. Policies other than `"none"` also skip
+ * weekend days while moving.
  *
  * @param weekendDays - Days treated as the weekend while observing.
  */
@@ -61,49 +73,56 @@ export function holidaysInYear({
     rules: readonly HolidayRuleType[];
     weekendDays?: readonly WeekdayType[] | undefined;
 }): HolidayType[] {
-    const placed: HolidayType[] = [];
-    const taken = new Set<string>();
+    const staying: PlacedHolidayType[] = [];
+    const moving: PlacedHolidayType[] = [];
     for (const rule of rules) {
         if (!ruleIsActive({ rule, year })) {
             continue;
         }
 
+        const policy = rule.observed ?? "none";
         for (const date of datesForRule({ rule, year })) {
-            const policy = rule.observed ?? "none";
-            let observed = observeDate({ date, policy, weekendDays });
-            if (policy !== "none") {
-                while (
-                    taken.has(dateKey(observed)) ||
-                    isWeekend({ date: observed, weekendDays })
-                ) {
-                    observed = addGregorianDays({
-                        year: observed.year,
-                        month: observed.month,
-                        day: observed.day,
-                        dayCount: 1,
-                    });
-                }
-            }
-
-            taken.add(dateKey(observed));
-            placed.push({
-                name: rule.name,
-                type: rule.type ?? "public",
-                date,
-                observedDate: observed,
+            const observedDate = observeDate({ date, policy, weekendDays });
+            (dateKey(observedDate) === dateKey(date) ? staying : moving).push({
+                policy,
+                holiday: {
+                    name: rule.name,
+                    type: rule.type ?? "public",
+                    date,
+                    observedDate,
+                },
             });
         }
     }
 
-    placed.sort((first, second) => {
+    const taken = new Set<string>();
+    const placed: HolidayType[] = [];
+    for (const { policy, holiday } of [...staying, ...moving]) {
+        let observed = holiday.observedDate;
+        if (policy !== "none") {
+            while (
+                taken.has(dateKey(observed)) ||
+                isWeekend({ date: observed, weekendDays })
+            ) {
+                observed = addGregorianDays({ ...observed, dayCount: 1 });
+            }
+        }
+
+        taken.add(dateKey(observed));
+        placed.push({ ...holiday, observedDate: observed });
+    }
+
+    return placed.sort((first, second) => {
         const byDate = dateKey(first.observedDate).localeCompare(
             dateKey(second.observedDate),
         );
 
         return byDate === 0 ? first.name.localeCompare(second.name) : byDate;
     });
-    return placed;
 }
+
+/** A holiday with the policy that placed it. */
+type PlacedHolidayType = { policy: ObservancePolicyType; holiday: HolidayType };
 
 function ruleIsActive({
     rule,
@@ -133,7 +152,9 @@ function datesForRule({
 }): CalendarDateType[] {
     const ruleDate = rule.date;
     if (ruleDate.kind === "fixed") {
-        return [{ year, month: ruleDate.month, day: ruleDate.day }];
+        const date = { year, month: ruleDate.month, day: ruleDate.day };
+
+        return isRealGregorianDay(date) ? [date] : [];
     }
 
     if (ruleDate.kind === "nth-weekday") {
@@ -380,4 +401,366 @@ function intlCalendarDates({
     }
 
     return matches;
+}
+
+/** A configured holiday as a civil day in one zone. */
+export type ConfiguredHolidayDayType = {
+    /** The civil day number, from `civilDayNumber`. */
+    day: number;
+    /** The holiday's label, when it has one. */
+    name?: string;
+};
+
+/**
+ * Reads a list of configured holidays as civil days in a zone.
+ *
+ * A date-only string is that calendar date. A date-time is the calendar
+ * day it falls on in `timeZone`. The first entry for a day comes first.
+ *
+ * @param holidays - The caller's list. Omit it for none.
+ * @param timeZone - A checked zone.
+ * @param parameterPath - The list's name in an error.
+ * @throws {@link TypeError} When the list is not an array, or an entry is not a date or `{ date, name? }`.
+ * @throws {@link RangeError} When an entry's date is not a real date.
+ */
+export function readConfiguredHolidays({
+    holidays,
+    timeZone,
+    functionName,
+    parameterPath = "holidays",
+}: {
+    holidays: readonly (ConfiguredHolidayType | DateInputType)[] | undefined;
+    timeZone: string;
+    functionName: string;
+    parameterPath?: string;
+}): ConfiguredHolidayDayType[] {
+    if (holidays === undefined) return [];
+    if (!Array.isArray(holidays)) {
+        throw typeError({
+            functionName,
+            argumentName: parameterPath,
+            requirement: "an array of { date, name? }",
+            value: holidays,
+        });
+    }
+
+    return Array.from(holidays, (holiday: unknown, index) => {
+        const path = `${parameterPath}[${String(index)}]`;
+        const isDateLike =
+            typeof holiday === "string" ||
+            typeof holiday === "number" ||
+            isDateValue(holiday);
+        if (
+            !isDateLike &&
+            (holiday === null ||
+                typeof holiday !== "object" ||
+                !("date" in holiday))
+        ) {
+            throw typeError({
+                functionName,
+                argumentName: path,
+                requirement: "a date or { date, name? }",
+                value: holiday,
+            });
+        }
+
+        const entry = isDateLike
+            ? { date: holiday as DateInputType }
+            : (holiday as ConfiguredHolidayType);
+        if (entry.name !== undefined && typeof entry.name !== "string") {
+            throw typeError({
+                functionName,
+                argumentName: `${path}.name`,
+                requirement: "a string",
+                value: entry.name,
+            });
+        }
+
+        const date = readDateInput({
+            functionName,
+            value: entry.date,
+            timeZone,
+        });
+        if (date === undefined) {
+            throw rangeError({
+                functionName,
+                argumentName: isDateLike ? path : `${path}.date`,
+                requirement: "a real date",
+                value: entry.date,
+            });
+        }
+
+        const day = civilDayNumber(
+            readDateParts({ epochMilliseconds: date.getTime(), timeZone }),
+        );
+        return entry.name === undefined ? { day } : { day, name: entry.name };
+    });
+}
+
+/**
+ * Finds the holiday that falls on a calendar date.
+ *
+ * A holiday is listed with its own year, but its observed day can fall in
+ * the year before or after, so the neighbouring years are read as well when
+ * observed days match. The year of the date comes first.
+ *
+ * @param holidaysOfYear - The holidays of one year, as `holidaysInYear` lists them.
+ * @param matchObservedDate - Whether the observed day matches as well as the date itself.
+ */
+export function holidayOnDate({
+    date,
+    matchObservedDate,
+    holidaysOfYear,
+}: {
+    date: CalendarDateType;
+    matchObservedDate: boolean;
+    holidaysOfYear: (year: number) => readonly HolidayType[];
+}): HolidayType | undefined {
+    const key = dateKey(date);
+    const years = matchObservedDate
+        ? [date.year, date.year - 1, date.year + 1]
+        : [date.year];
+    for (const year of years) {
+        const match = holidaysOfYear(year).find(
+            (holiday) =>
+                dateKey(holiday.date) === key ||
+                (matchObservedDate && dateKey(holiday.observedDate) === key),
+        );
+        if (match !== undefined) return match;
+    }
+
+    return undefined;
+}
+
+const holidayCategories = ["public", "bank", "optional", "observance"];
+const observancePolicies = [
+    "none",
+    "nearest-weekday",
+    "next-weekday",
+    "next-monday",
+];
+
+/**
+ * Checks a list of holiday rules.
+ *
+ * @param parameterPath - The list's name in an error.
+ * @returns The same list.
+ * @throws {@link TypeError} When the list or a rule or its date rule has the wrong shape.
+ * @throws {@link RangeError} When a value is outside what the rule allows, such as 30 February.
+ */
+export function readHolidayRules({
+    rules,
+    functionName,
+    parameterPath = "rules",
+}: {
+    rules: readonly HolidayRuleType[];
+    functionName: string;
+    parameterPath?: string;
+}): readonly HolidayRuleType[] {
+    if (!Array.isArray(rules)) {
+        throw typeError({
+            functionName,
+            argumentName: parameterPath,
+            requirement: "an array of holiday rules",
+            value: rules,
+        });
+    }
+
+    for (let index = 0; index < rules.length; index += 1) {
+        checkRule({
+            rule: rules[index] as HolidayRuleType,
+            functionName,
+            path: `${parameterPath}[${String(index)}]`,
+        });
+    }
+
+    return rules;
+}
+
+function checkRule({
+    rule,
+    functionName,
+    path,
+}: {
+    rule: HolidayRuleType;
+    functionName: string;
+    path: string;
+}): void {
+    const field = (name: string): string => `${path}.${name}`;
+    if (rule === null || typeof rule !== "object") {
+        throw typeError({
+            functionName,
+            argumentName: path,
+            requirement: "a holiday rule",
+            value: rule,
+        });
+    }
+
+    if (typeof rule.name !== "string") {
+        throw typeError({
+            functionName,
+            argumentName: field("name"),
+            requirement: "a string",
+            value: rule.name,
+        });
+    }
+
+    for (const [name, allowed] of [
+        ["type", holidayCategories],
+        ["observed", observancePolicies],
+    ] as const) {
+        const value: unknown = rule[name];
+        if (value !== undefined && !allowed.includes(value as string)) {
+            throw rangeError({
+                functionName,
+                argumentName: field(name),
+                requirement: `one of ${allowed.map((item) => `"${item}"`).join(", ")}`,
+                value,
+            });
+        }
+    }
+
+    for (const name of ["activeFromYear", "activeUntilYear"] as const) {
+        if (rule[name] !== undefined) {
+            assertIntegerInRange({
+                functionName,
+                value: rule[name],
+                argumentName: field(name),
+                minimum: -271_820,
+                maximum: 275_759,
+            });
+        }
+    }
+
+    checkDateRule({
+        dateRule: rule.date,
+        functionName,
+        path: field("date"),
+    });
+}
+
+function checkDateRule({
+    dateRule,
+    functionName,
+    path,
+}: {
+    dateRule: HolidayRuleType["date"];
+    functionName: string;
+    path: string;
+}): void {
+    if (dateRule === null || typeof dateRule !== "object") {
+        throw typeError({
+            functionName,
+            argumentName: path,
+            requirement: "a holiday date rule",
+            value: dateRule,
+        });
+    }
+
+    const integer = (name: string, minimum: number, maximum: number): number =>
+        assertIntegerInRange({
+            functionName,
+            value: (dateRule as Record<string, unknown>)[name],
+            argumentName: `${path}.${name}`,
+            minimum,
+            maximum,
+        });
+    switch (dateRule.kind) {
+        case "fixed": {
+            const month = integer("month", 1, 12);
+            integer("day", 1, daysInGregorianMonth({ year: 2024, month }));
+            return;
+        }
+        case "nth-weekday":
+            integer("month", 1, 12);
+            integer("weekday", 1, 7);
+            if (integer("occurrence", -5, 5) === 0) {
+                throw rangeError({
+                    functionName,
+                    argumentName: `${path}.occurrence`,
+                    requirement: "an integer from -5 to 5 that is not 0",
+                    value: 0,
+                });
+            }
+            return;
+        case "easter-offset":
+            integer("days", -366, 366);
+            if (
+                dateRule.tradition !== undefined &&
+                dateRule.tradition !== "western" &&
+                dateRule.tradition !== "orthodox"
+            ) {
+                throw rangeError({
+                    functionName,
+                    argumentName: `${path}.tradition`,
+                    requirement: 'one of "western", "orthodox"',
+                    value: dateRule.tradition,
+                });
+            }
+            return;
+        case "intl-calendar": {
+            integer("month", 1, 13);
+            integer("day", 1, 31);
+            const calendar: unknown = dateRule.calendar;
+            if (!isKnownCalendar(calendar)) {
+                throw rangeError({
+                    functionName,
+                    argumentName: `${path}.calendar`,
+                    requirement: "a calendar the runtime supports",
+                    value: calendar,
+                });
+            }
+            return;
+        }
+        case "year-table":
+            if (dateRule.dates === null || typeof dateRule.dates !== "object") {
+                throw typeError({
+                    functionName,
+                    argumentName: `${path}.dates`,
+                    requirement: "a table of calendar dates by year",
+                    value: dateRule.dates,
+                });
+            }
+            for (const [year, date] of Object.entries(dateRule.dates)) {
+                if (
+                    date === null ||
+                    typeof date !== "object" ||
+                    ![date.year, date.month, date.day].every(
+                        Number.isInteger,
+                    ) ||
+                    !isRealGregorianDay(date)
+                ) {
+                    throw rangeError({
+                        functionName,
+                        argumentName: `${path}.dates[${year}]`,
+                        requirement: "a real calendar date",
+                        value: date,
+                    });
+                }
+            }
+            return;
+        default:
+            throw rangeError({
+                functionName,
+                argumentName: `${path}.kind`,
+                requirement:
+                    'one of "fixed", "nth-weekday", "easter-offset", "intl-calendar", "year-table"',
+                value: (dateRule as { kind?: unknown }).kind,
+            });
+    }
+}
+
+/** A calendar the runtime formats with, not one it quietly replaces by Gregorian. */
+function isKnownCalendar(calendar: unknown): boolean {
+    if (typeof calendar !== "string") return false;
+
+    try {
+        const resolved = new Intl.DateTimeFormat(
+            `en-US-u-ca-${calendar}`,
+        ).resolvedOptions().calendar;
+
+        return resolved === calendar || resolved !== "gregory";
+    } catch {
+        return false;
+    }
 }

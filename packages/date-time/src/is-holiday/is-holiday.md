@@ -70,7 +70,7 @@ isHoliday({
 
 ## Edge cases
 
-A date that is not real returns `false`, or `{ isHoliday: false }` when `includeName` is true. The first matching entry wins. An entry with no name omits `name`. An unusable `timeZone` throws `RangeError`. `holidays` must be an array.
+A date that is not real returns `false`, or `{ isHoliday: false }` when `includeName` is true. The first matching entry wins. An entry with no name omits `name`. Every entry is checked, matching or not: an entry that is not a date or `{ date, name? }` throws `TypeError`, and one that is not a real date throws `RangeError`, with its position, such as `holidays[0]`. An unusable `timeZone` throws `RangeError`. `holidays` must be an array.
 
 ## Related
 

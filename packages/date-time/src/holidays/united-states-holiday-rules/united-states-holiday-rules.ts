@@ -5,7 +5,9 @@ import type { HolidayRuleType } from "../../types/holiday.type.js";
  *
  * The eleven holidays are the ones in 5 U.S.C. § 6103. A holiday that
  * falls on Saturday is observed on Friday, and one that falls on Sunday
- * is observed on Monday (`nearest-weekday`).
+ * is observed on Monday (`nearest-weekday`). Martin Luther King Jr. Day
+ * starts in 1986 and Juneteenth in 2021. The rules use today's dates for
+ * the other holidays in every year.
  */
 export const unitedStatesHolidayRules: readonly HolidayRuleType[] = [
     {
@@ -16,6 +18,7 @@ export const unitedStatesHolidayRules: readonly HolidayRuleType[] = [
     {
         name: "Birthday of Martin Luther King, Jr.",
         date: { kind: "nth-weekday", month: 1, weekday: 1, occurrence: 3 },
+        activeFromYear: 1986,
     },
     {
         name: "Washington's Birthday",
@@ -29,6 +32,7 @@ export const unitedStatesHolidayRules: readonly HolidayRuleType[] = [
         name: "Juneteenth National Independence Day",
         date: { kind: "fixed", month: 6, day: 19 },
         observed: "nearest-weekday",
+        activeFromYear: 2021,
     },
     {
         name: "Independence Day",

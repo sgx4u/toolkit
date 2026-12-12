@@ -8,6 +8,8 @@ import { unitedKingdomHolidayRules } from "../united-kingdom-holiday-rules/unite
  * `date` is the observed weekday. A weekend holiday moves to the next
  * weekday, and moves again when that day is already a holiday.
  *
+ * A holiday is listed with the year of its own date, so an observed day can fall in the neighbouring year.
+ *
  * @returns The holidays, or `undefined` when `year` is not an integer.
  * @example
  * unitedKingdomHolidays(2026)?.find((holiday) => holiday.name === "Christmas Day");

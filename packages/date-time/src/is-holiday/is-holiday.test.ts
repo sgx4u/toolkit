@@ -96,13 +96,15 @@ describe("isHoliday omitted holidays and unusable entries", () => {
         ).toBe(false);
     });
 
-    it("skips holiday entries that are not dates", () => {
-        expect(
+    it("throws for an entry that is not a date, whether or not another entry matches", () => {
+        expect(() =>
             isHoliday({
                 date: "2026-12-25T00:00:00Z",
                 holidays: ["nope", { date: "2026-12-25", name: "Christmas" }],
                 timeZone: "UTC",
             }),
-        ).toBe(true);
+        ).toThrow(
+            'isHoliday: expected "holidays[0]" to be a real date, but received "nope".',
+        );
     });
 });

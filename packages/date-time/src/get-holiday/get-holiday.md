@@ -88,7 +88,7 @@ getHoliday({
 
 ## Edge cases
 
-Not a holiday returns `undefined`. A non-array `rules` throws. A bad `date` or invalid `timeZone` throws.
+Not a holiday returns `undefined`, and so does a `date` that is not real. An observed day can fall in the year before or after the holiday's own year, and it matches: 2021-12-31 is New Year's Day 2022 observed when 1 January falls on a Saturday. A non-array `rules` throws `TypeError`. A rule or a date rule with the wrong shape, or out of range, such as 30 February, throws with its path, such as `rules[0].date.day`. An invalid `timeZone` throws `RangeError`.
 
 ## Related
 

@@ -1,18 +1,25 @@
 import type { HolidayType } from "../types/holiday.type.js";
-import type { CalendarDateType } from "../types/time.type.js";
-import { holidaysInYear } from "../utils/holiday.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import {
+    holidayOnDate,
+    holidaysInYear,
+    readHolidayRules,
+} from "../utils/holiday.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import { typeError } from "../utils/error.util.js";
 import type { CreateHolidayPredicateArgumentsType } from "./create-holiday-predicate.type.js";
 
 /**
  * Builds a holiday predicate that caches each year the first time it is asked.
  *
- * The predicate is suitable for `BusinessCalendarType.holidays`. It reads the
- * calendar day in `timeZone`.
+ * The predicate reads the calendar day in `timeZone`, for your own checks.
+ * A business calendar takes a list of holidays, not a predicate: build the
+ * list with `getHolidaysInYear` or a country's holidays for the years you
+ * need. The observed day of a holiday can fall in the neighbouring year,
+ * so 2021-12-31 matches New Year's Day 2022 when that falls on a Saturday.
  *
- * @throws {@link TypeError} When `rules` is not an array.
- * @throws {@link RangeError} When `timeZone` is unusable.
+ * @returns A function that returns `false` for a value that is not a real date.
+ * @throws {@link TypeError} When `rules` is not an array or a rule has the wrong shape.
+ * @throws {@link RangeError} When a rule is out of range, or `timeZone` is unusable.
  * @example
  * const isIndianHoliday = createHolidayPredicate({
  *   rules: [{ name: "Republic Day", date: { kind: "fixed", month: 1, day: 26 } }],
@@ -25,61 +32,39 @@ export function createHolidayPredicate({
     timeZone,
     matchObservedDate,
 }: CreateHolidayPredicateArgumentsType): (date: Date) => boolean {
-    if (!Array.isArray(rules)) {
-        throw typeError({
-            functionName: "createHolidayPredicate",
-            argumentName: "rules",
-            requirement: "an array of holiday rules",
-            value: rules,
-        });
-    }
-
+    readHolidayRules({ rules, functionName: "createHolidayPredicate" });
     const zone = resolveTimeZone({
         functionName: "createHolidayPredicate",
         timeZone,
     });
-    const matchObserved = matchObservedDate ?? true;
     const cache = new Map<number, HolidayType[]>();
 
     return (date) => {
-        const parts = readDateParts({
-            epochMilliseconds: date.getTime(),
+        const instant = readDateInput({
+            functionName: "createHolidayPredicate",
+            value: date,
             timeZone: zone,
         });
-        let yearHolidays = cache.get(parts.year);
+        if (instant === undefined) return false;
 
-        if (yearHolidays === undefined) {
-            yearHolidays = holidaysInYear({ year: parts.year, rules });
-            cache.set(parts.year, yearHolidays);
-        }
+        const { year, month, day } = readDateParts({
+            epochMilliseconds: instant.getTime(),
+            timeZone: zone,
+        });
+        return (
+            holidayOnDate({
+                date: { year, month, day },
+                matchObservedDate: matchObservedDate ?? true,
+                holidaysOfYear: (holidayYear) => {
+                    let holidays = cache.get(holidayYear);
+                    if (holidays === undefined) {
+                        holidays = holidaysInYear({ year: holidayYear, rules });
+                        cache.set(holidayYear, holidays);
+                    }
 
-        const calendarDate = {
-            year: parts.year,
-            month: parts.month,
-            day: parts.day,
-        };
-        return yearHolidays.some(
-            (holiday) =>
-                sameDate({ first: holiday.date, second: calendarDate }) ||
-                (matchObserved &&
-                    sameDate({
-                        first: holiday.observedDate,
-                        second: calendarDate,
-                    })),
+                    return holidays;
+                },
+            }) !== undefined
         );
     };
-}
-
-function sameDate({
-    first,
-    second,
-}: {
-    first: CalendarDateType;
-    second: CalendarDateType;
-}): boolean {
-    return (
-        first.year === second.year &&
-        first.month === second.month &&
-        first.day === second.day
-    );
 }
