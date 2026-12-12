@@ -14,7 +14,7 @@
         "build": "turbo run build",
         "dev": "turbo run dev",
         "lint": "turbo run lint && pnpm lint:repo",
-        "lint:repo": "eslint . --max-warnings 0 && prettier --check . && turbo boundaries && sherif && node scripts/check-links.mjs",
+        "lint:repo": "eslint . --max-warnings 0 && prettier --check . && turbo boundaries && sherif && node scripts/check-links.mjs && node scripts/check-package-rules.mjs",
         "typecheck": "turbo run typecheck && tsc --noEmit",
         "test": "turbo run test && node --test \"scripts/*.test.mjs\"",
         "format": "prettier --write .",

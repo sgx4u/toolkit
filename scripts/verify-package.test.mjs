@@ -118,6 +118,35 @@ test("a failed item names only the checks that failed", () => {
     assert.match(report, /^ {2}V-9 {2}FAIL {2}build$/m);
 });
 
+test("the written rules show how many findings the baseline allows", () => {
+    const report = formatPackageReport(
+        {
+            ...passingReport,
+            results: [
+                {
+                    task: "layout",
+                    items: ["V-1"],
+                    passed: true,
+                    knownCount: 0,
+                },
+                {
+                    task: "names and types",
+                    items: ["V-5"],
+                    passed: true,
+                    knownCount: 3,
+                },
+                ...passingReport.results,
+            ],
+        },
+        "v26.0.0",
+    );
+    assert.match(report, /^ {2}V-1 {2}pass {2}layout$/m);
+    assert.match(
+        report,
+        /^ {2}V-5 {2}pass {2}names and types \(3 known in the baseline\)$/m,
+    );
+});
+
 test("a package without a budget or a threshold says so", () => {
     const report = formatPackageReport(
         { ...passingReport, thresholds: undefined, sizes: [] },

@@ -46,13 +46,15 @@ A security fix follows [SECURITY.md](./SECURITY.md).
 
 Pull requests into `develop`, `beta`, `production`, and `release/**` run [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
-| Check                           | What it runs                                                                                                                                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci / lint-and-typecheck`       | Affected package lint, then `pnpm lint:repo` (root ESLint, Prettier, `turbo boundaries`, sherif, `scripts/check-links.mjs`), then affected package typecheck, then `tsc --noEmit` for the generator. |
-| `ci / test`                     | `pnpm test`.                                                                                                                                                                                         |
-| `ci / build-and-check-packages` | Affected `check:package` (the task depends on `build`; publint and attw) and `scripts/check-pack.mjs`. The pull request changeset check is paused until the first public release.                    |
+| Check                           | What it runs                                                                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci / lint-and-typecheck`       | Affected package lint, then `pnpm lint:repo` (root ESLint, Prettier, `turbo boundaries`, sherif, `scripts/check-links.mjs`, `scripts/check-package-rules.mjs`), then affected package typecheck, then `tsc --noEmit` for the generator. |
+| `ci / test`                     | `pnpm test`.                                                                                                                                                                                                                            |
+| `ci / build-and-check-packages` | Affected `check:package` (the task depends on `build`; publint and attw) and `scripts/check-pack.mjs`. The pull request changeset check is paused until the first public release.                                                       |
 
 `scripts/check-links.mjs` requires every `link:` and `file:` dependency to resolve inside this repository. See [Local linking](#local-linking). Keep package names and imports on the public `@sgx4u` scope.
+
+`scripts/check-package-rules.mjs` checks the folder layout, names, types, guides, `FUNCTIONS.md` rows and size budget file of every package. `scripts/verify-baseline.json` lists the known findings: fix a new finding in the code instead of adding it there, and remove an entry when you fix it.
 
 ### Protected core files
 

@@ -1,9 +1,9 @@
 /**
  * Runs every automatic check of the verification checklist on one package.
  *
- * `pnpm verify:package <name>` runs the package's lint, type check, tests with
- * coverage, build, package check and time-zone tests, and prints one line per
- * checklist item. The items are in
+ * `pnpm verify:package <name>` checks the written rules, runs the package's
+ * lint, type check, tests with coverage, build, package check and time-zone
+ * tests, and prints one line per checklist item. The items are in
  * `docs/brain/modules/verification/README.md`. Every check runs even after an
  * earlier one fails, so one run shows everything that is wrong. With no name
  * it checks every package.
@@ -15,6 +15,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+    compareWithBaseline,
+    describeProblems,
+    findRuleViolations,
+    readBaseline,
+    ruleItems,
+} from "./check-package-rules.mjs";
 import { runPnpmSync } from "./pnpm-process.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -34,9 +41,10 @@ const minimumHeadroomPercent = 2;
 
 /**
  * @typedef {object} CheckResult
- * @property {string} task Package script that ran, such as `lint`.
- * @property {string[]} items Checklist items the script proves.
+ * @property {string} task Package script that ran, such as `lint`, or a group of written rules.
+ * @property {string[]} items Checklist items the check proves.
  * @property {boolean} passed
+ * @property {number} [knownCount] Findings that the baseline allows.
  */
 
 /**
@@ -62,6 +70,15 @@ const checks = [
     { task: "check:package", items: ["V-9"] },
     { task: "test:zones", items: ["V-10"] },
 ];
+
+// What the report calls the written rules of each checklist item.
+const ruleGroups = {
+    "V-1": "layout",
+    "V-3": "JSDoc blocks",
+    "V-4": "guides and FUNCTIONS.md rows",
+    "V-5": "names and types",
+    "V-9": "size budget file",
+};
 
 /**
  * Lists the packages under `packages/`, sorted by name.
@@ -165,19 +182,25 @@ export function formatPackageReport(
     nodeVersion,
 ) {
     const lines = [name];
-    const items = [...new Set(checks.flatMap((check) => check.items))].sort(
+    const items = [...new Set(results.flatMap((result) => result.items))].sort(
         (first, second) => Number(first.slice(2)) - Number(second.slice(2)),
     );
     for (const item of items) {
         const itemResults = results.filter((result) =>
             result.items.includes(item),
         );
-        if (itemResults.length === 0) continue;
-
         const failed = itemResults.filter((result) => !result.passed);
         const shown = failed.length > 0 ? failed : itemResults;
-        const note =
-            item === "V-10" ? ` (Node ${nodeVersion} here, 22.12.0 in CI)` : "";
+        const knownCount = itemResults.reduce(
+            (sum, result) => sum + (result.knownCount ?? 0),
+            0,
+        );
+        let note = "";
+        if (item === "V-10") {
+            note = ` (Node ${nodeVersion} here, 22.12.0 in CI)`;
+        } else if (knownCount > 0) {
+            note = ` (${knownCount} known in the baseline)`;
+        }
         lines.push(
             `  ${item.padEnd(5)}${failed.length > 0 ? "FAIL" : "pass"}  ${shown.map((result) => result.task).join(", ")}${note}`,
         );
@@ -249,6 +272,35 @@ function runCheck(workspacePackage, task) {
 }
 
 /**
+ * Checks the written rules, one result per checklist item.
+ *
+ * @param {WorkspacePackage} workspacePackage
+ * @returns {CheckResult[]} New findings and fixed baseline entries are printed.
+ */
+function checkRules({ directory }) {
+    const folderName = path.basename(directory);
+    const comparison = compareWithBaseline(
+        findRuleViolations(directory),
+        readBaseline()[folderName],
+    );
+    for (const problem of describeProblems(folderName, comparison)) {
+        console.error(problem);
+    }
+
+    const { added, known, stale } = comparison;
+    return Object.entries(ruleGroups).map(([item, task]) => {
+        /** @param {{ rule: string }} finding */
+        const isInGroup = ({ rule }) => ruleItems[rule] === item;
+        return {
+            task,
+            items: [item],
+            passed: ![...added, ...stale].some(isInGroup),
+            knownCount: known.filter(isInGroup).length,
+        };
+    });
+}
+
+/**
  * Reads the coverage thresholds from the package's own Vitest config.
  *
  * @param {WorkspacePackage} workspacePackage A package whose dependencies are built.
@@ -268,15 +320,14 @@ async function readThresholds({ directory }) {
 }
 
 /**
- * Runs every check a package has a script for.
+ * Checks the written rules and runs every check a package has a script for.
  *
  * @param {WorkspacePackage} workspacePackage
  * @returns {Promise<PackageReport>}
  */
 async function verifyPackage(workspacePackage) {
     const { name, directory, scripts } = workspacePackage;
-    /** @type {CheckResult[]} */
-    const results = [];
+    const results = checkRules(workspacePackage);
     for (const { task, items } of checks) {
         if (!scripts.includes(task)) continue;
 
