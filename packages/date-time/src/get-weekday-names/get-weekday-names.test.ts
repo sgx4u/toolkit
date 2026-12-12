@@ -8,7 +8,7 @@ describe("getWeekdayNames", () => {
     });
 
     it("rotates to Sunday and shortens the names", () => {
-        expect(getWeekdayNames({ locale: "en-US", startsOn: 7 })).toEqual([
+        expect(getWeekdayNames({ locale: "en-US", weekStartsOn: 7 })).toEqual([
             "Sunday",
             "Monday",
             "Tuesday",
@@ -29,7 +29,7 @@ describe("getWeekdayNames", () => {
         expect(getWeekdayNames({ locale: "en-US", width: "narrow" })[0]).toBe(
             "M",
         );
-        expect(getWeekdayNames({ locale: "en-US", startsOn: 4 })[0]).toBe(
+        expect(getWeekdayNames({ locale: "en-US", weekStartsOn: 4 })[0]).toBe(
             "Thursday",
         );
     });
@@ -41,26 +41,30 @@ describe("getWeekdayNames", () => {
         expect(() => getWeekdayNames({ width: "wide" as never })).toThrow(
             '"width"',
         );
-        expect(() => getWeekdayNames({ startsOn: 0 as never })).toThrow(
+        expect(() => getWeekdayNames({ weekStartsOn: 0 as never })).toThrow(
             RangeError,
         );
-        expect(() => getWeekdayNames({ startsOn: 0 as never })).toThrow(
+        expect(() => getWeekdayNames({ weekStartsOn: 0 as never })).toThrow(
             '"weekStartsOn"',
         );
-        expect(() => getWeekdayNames({ startsOn: "Monday" as never })).toThrow(
-            TypeError,
-        );
-        expect(() => getWeekdayNames({ startsOn: "Monday" as never })).toThrow(
-            '"weekStartsOn"',
-        );
+        expect(() =>
+            getWeekdayNames({ weekStartsOn: "Monday" as never }),
+        ).toThrow(TypeError);
+        expect(() =>
+            getWeekdayNames({ weekStartsOn: "Monday" as never }),
+        ).toThrow('"weekStartsOn"');
     });
 
     it("defaults to long names starting on Monday", () => {
         expect(getWeekdayNames()).toEqual(
-            getWeekdayNames({ width: "long", startsOn: 1 }),
+            getWeekdayNames({ width: "long", weekStartsOn: 1 }),
         );
         expect(getWeekdayNames({ locale: "en-US" })).toEqual(
-            getWeekdayNames({ locale: "en-US", width: "long", startsOn: 1 }),
+            getWeekdayNames({
+                locale: "en-US",
+                width: "long",
+                weekStartsOn: 1,
+            }),
         );
     });
 });

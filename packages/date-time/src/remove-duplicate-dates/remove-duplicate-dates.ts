@@ -55,7 +55,6 @@ export function removeDuplicateDates({
         if (date === undefined) return undefined;
 
         const key = startOfInstant({
-            functionName: "removeDuplicateDates",
             epochMilliseconds: date.getTime(),
             unit,
             timeZone: zone,

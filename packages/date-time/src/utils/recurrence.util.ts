@@ -19,7 +19,7 @@ import {
     daysInGregorianMonth,
     gregorianDayNumber,
     isGregorianLeapYear,
-    readUTCParts,
+    readUtcParts,
 } from "./gregorian.util.js";
 import {
     instantFromWallTime,
@@ -1211,7 +1211,7 @@ function dayOfNumber(dayNumber: number): {
     month: number;
     day: number;
 } {
-    const { year, month, day } = readUTCParts(dayNumber * MILLISECONDS_PER_DAY);
+    const { year, month, day } = readUtcParts(dayNumber * MILLISECONDS_PER_DAY);
 
     return { year, month, day };
 }

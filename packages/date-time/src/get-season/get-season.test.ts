@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
     addDurations,
-    formatUTCOffset,
+    formatUtcOffset,
     getSeason,
     listTimeZones,
     negateDuration,
-    parseUTCOffset,
+    parseUtcOffset,
 } from "../index.js";
 
 describe("seasons, offsets, and duration sums", () => {
@@ -20,15 +20,15 @@ describe("seasons, offsets, and duration sums", () => {
                 hemisphere: "southern",
             }),
         ).toBe("winter");
-        expect(formatUTCOffset({ offsetMinutes: 330 })).toBe("+05:30");
-        expect(formatUTCOffset({ offsetMinutes: 330, style: "basic" })).toBe(
+        expect(formatUtcOffset({ offsetMinutes: 330 })).toBe("+05:30");
+        expect(formatUtcOffset({ offsetMinutes: 330, style: "basic" })).toBe(
             "+0530",
         );
-        expect(formatUTCOffset({ offsetMinutes: 0, useZForZero: true })).toBe(
+        expect(formatUtcOffset({ offsetMinutes: 0, useZForZero: true })).toBe(
             "Z",
         );
-        expect(parseUTCOffset("+05:30")).toBe(330);
-        expect(parseUTCOffset("Z")).toBe(0);
+        expect(parseUtcOffset("+05:30")).toBe(330);
+        expect(parseUtcOffset("Z")).toBe(0);
         expect(listTimeZones().includes("Africa/Abidjan")).toBe(true);
         expect(negateDuration({ hours: 2 })).toEqual({ hours: -2 });
         expect(

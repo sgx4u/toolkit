@@ -1,18 +1,18 @@
-# `formatISODate`
+# `formatIsoDate`
 
 Formats the calendar date in a time zone as `YYYY-MM-DD`.
 
 ## Import
 
 ```ts
-import { formatISODate } from "@sgx4u/date-time";
+import { formatIsoDate } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function formatISODate(
-    formatIsoDateArguments: FormatISODateArgumentsType,
+function formatIsoDate(
+    formatIsoDateArguments: FormatIsoDateArgumentsType,
 ): string | undefined;
 ```
 
@@ -35,13 +35,13 @@ function formatISODate(
 ## Examples
 
 ```ts
-formatISODate({
+formatIsoDate({
     date: "2026-11-25T22:00:00Z",
     timeZone: "Asia/Kolkata",
 });
 // "2026-11-26"
 
-formatISODate({
+formatIsoDate({
     date: "2024-02-29T00:00:00Z",
     timeZone: "UTC",
 });
@@ -54,5 +54,5 @@ The date is the wall-clock date in the zone. `2026-11-25T22:00:00Z` is still 25 
 
 ## Related
 
-- [`formatISODateTime`](../format-iso-date-time/format-iso-date-time.md) writes the date, time, and offset.
-- [`parseISODate`](../parse-iso-date/parse-iso-date.md) reads a `YYYY-MM-DD` string.
+- [`formatIsoDateTime`](../format-iso-date-time/format-iso-date-time.md) writes the date, time, and offset.
+- [`parseIsoDate`](../parse-iso-date/parse-iso-date.md) reads a `YYYY-MM-DD` string.

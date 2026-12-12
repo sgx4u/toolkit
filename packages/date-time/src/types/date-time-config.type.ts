@@ -135,3 +135,26 @@ export type WithConfigType<
             RequiredConfigKeysType<Config> & keyof ArgumentRecord
         >
     >;
+
+/** A function that takes one argument object. */
+export type ArgumentObjectFunctionType = (callArguments: never) => unknown;
+
+/** Functions whose config-supplied fields are optional on every call. */
+export type BoundFunctionsType<
+    Functions extends Record<string, ArgumentObjectFunctionType>,
+    Config extends DateTimeConfigType,
+> = {
+    [Name in keyof Functions]: [] extends Parameters<Functions[Name]>
+        ? (
+              callArguments?: WithConfigType<
+                  NonNullable<Parameters<Functions[Name]>[0]>,
+                  Config
+              >,
+          ) => ReturnType<Functions[Name]>
+        : (
+              callArguments: WithConfigType<
+                  Parameters<Functions[Name]>[0],
+                  Config
+              >,
+          ) => ReturnType<Functions[Name]>;
+};

@@ -72,4 +72,4 @@ A non-integer `year` or `month` outside 1 through 12 returns `undefined`. An inv
 ## Related
 
 - [`getDateParts`](../get-date-parts/get-date-parts.md) reads fields from a grid day.
-- [`getISOWeek`](../get-iso-week/get-iso-week.md) reads the ISO week of a day.
+- [`getIsoWeek`](../get-iso-week/get-iso-week.md) reads the ISO week of a day.

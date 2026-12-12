@@ -1,17 +1,17 @@
-# `parseISODuration`
+# `parseIsoDuration`
 
 Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
 
 ## Import
 
 ```ts
-import { parseISODuration } from "@sgx4u/date-time";
+import { parseIsoDuration } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function parseISODuration(value: string): DurationType | undefined;
+function parseIsoDuration(value: string): DurationType | undefined;
 ```
 
 ## Parameters
@@ -26,16 +26,16 @@ function parseISODuration(value: string): DurationType | undefined;
 ## Examples
 
 ```ts
-parseISODuration("PT1H30M");
+parseIsoDuration("PT1H30M");
 // { hours: 1, minutes: 30 }
 
-parseISODuration("P1Y2M3DT4H5M6.5S");
+parseIsoDuration("P1Y2M3DT4H5M6.5S");
 // { years: 1, months: 2, days: 3, hours: 4, minutes: 5, seconds: 6.5 }
 
-parseISODuration("-P1D");
+parseIsoDuration("-P1D");
 // { days: -1 }
 
-parseISODuration("P");
+parseIsoDuration("P");
 // undefined
 ```
 
@@ -45,6 +45,6 @@ Text that does not match returns `undefined`. `P`, `PT`, `-P`, `-PT`, and a `T` 
 
 ## Related
 
-- [`formatISODuration`](../format-iso-duration/format-iso-duration.md) writes a duration as ISO 8601 text.
+- [`formatIsoDuration`](../format-iso-duration/format-iso-duration.md) writes a duration as ISO 8601 text.
 - [`parseDurationText`](../parse-duration-text/parse-duration-text.md) reads English duration text.
 - [`addDuration`](../add-duration/add-duration.md) adds the parsed duration to a date.

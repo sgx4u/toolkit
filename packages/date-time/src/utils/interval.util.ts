@@ -2,13 +2,12 @@ import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import type { IntervalType } from "../types/interval.type.js";
 import type { DurationType } from "../types/duration.type.js";
 import type { DayClockType } from "./civil-day.util.js";
-import { readDateInput, resolveDateInput } from "./date-input.util.js";
+import { readDateInput } from "./date-input.util.js";
 import { clockMilliseconds, hasCalendarUnits } from "./duration.util.js";
-import { rangeError, typeError } from "./error.util.js";
 import {
     addGregorianMonths,
     gregorianDayNumber,
-    readUTCParts,
+    readUtcParts,
 } from "./gregorian.util.js";
 
 /**
@@ -212,62 +211,6 @@ export function readIntervalOrUndefined({
 }
 
 /**
- * Checks an interval and returns new dates for both ends.
- *
- * @param argumentName - The parameter name used in an error.
- * @param timeZone - Zone for a date-only string. Omit it to use the system zone.
- * @returns A new interval with the same instants.
- * @throws {@link TypeError} When `value` is not an object with start and end.
- * @throws {@link RangeError} When an end is before its start or a side is not a real date.
- */
-export function readInterval({
-    functionName,
-    value,
-    argumentName = "interval",
-    timeZone,
-}: {
-    value: unknown;
-    argumentName?: string | undefined;
-    timeZone?: string | undefined;
-    functionName: string;
-}): IntervalType {
-    if (value === null || typeof value !== "object") {
-        throw typeError({
-            functionName,
-
-            argumentName,
-            requirement: "an interval",
-            value,
-        });
-    }
-
-    const record = value as { start?: unknown; end?: unknown };
-    const start = resolveDateInput({
-        functionName,
-        value: record.start,
-        argumentName: `${argumentName}.start`,
-        timeZone,
-    });
-    const end = resolveDateInput({
-        functionName,
-        value: record.end,
-        argumentName: `${argumentName}.end`,
-        timeZone,
-    });
-    if (end.getTime() < start.getTime()) {
-        throw rangeError({
-            functionName,
-
-            argumentName,
-            requirement: "an interval whose end is not before its start",
-            value,
-        });
-    }
-
-    return { start, end };
-}
-
-/**
  * Builds a function for the instant `count` steps after `start`.
  *
  * Counting from `start` means a month that is too short for the day does
@@ -297,7 +240,7 @@ export function createStepper({
     }
 
     const local = clock.localOf({ epochMilliseconds: start });
-    const date = readUTCParts(local.day * MILLISECONDS_PER_DAY);
+    const date = readUtcParts(local.day * MILLISECONDS_PER_DAY);
     const months = (step.years ?? 0) * 12 + (step.months ?? 0);
     const days = (step.weeks ?? 0) * 7 + (step.days ?? 0);
     return (count) =>

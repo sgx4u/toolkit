@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-    formatHTTPDate,
-    formatRFC2822Date,
+    formatHttpDate,
+    formatRfc2822Date,
     fromExcelSerialDate,
-    formatISODate,
-    formatISODateTime,
+    formatIsoDate,
+    formatIsoDateTime,
     fromJulianDate,
     fromUnixSeconds,
-    parseISODate,
-    parseHTTPDate,
-    parseRFC2822Date,
-    parseISODateTime,
-    reviveISODateTimes,
+    parseIsoDate,
+    parseHttpDate,
+    parseRfc2822Date,
+    parseIsoDateTime,
+    reviveIsoDateTimes,
     toExcelSerialDate,
     toJulianDate,
     toUnixSeconds,
@@ -20,20 +20,20 @@ import {
 describe("ISO interchange", () => {
     it("formats the zone's calendar date and offset", () => {
         expect(
-            formatISODate({
+            formatIsoDate({
                 date: "2026-11-25T22:00:00Z",
                 timeZone: "Asia/Kolkata",
             }),
         ).toBe("2026-11-26");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2026-11-25T22:00:00.000Z",
                 timeZone: "Asia/Kolkata",
                 precision: "minute",
             }),
         ).toBe("2026-11-26T03:30+05:30");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2026-11-25T22:00:00.000Z",
                 timeZone: "UTC",
                 includeTimeZoneName: true,
@@ -43,36 +43,36 @@ describe("ISO interchange", () => {
 
     it("parses calendar dates, offsets, and a disagreeing zone", () => {
         expect(
-            parseISODate({
+            parseIsoDate({
                 value: "2026-11-26",
                 timeZone: "Asia/Kolkata",
             })?.toISOString(),
         ).toBe("2026-11-25T18:30:00.000Z");
-        expect(parseISODate({ value: "2026-02-30" })).toBeUndefined();
+        expect(parseIsoDate({ value: "2026-02-30" })).toBeUndefined();
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+0530",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({ value: "2026-11-26T03:30:00.1239Z" })?.getTime(),
+            parseIsoDateTime({ value: "2026-11-26T03:30:00.1239Z" })?.getTime(),
         ).toBe(Date.parse("2026-11-26T03:30:00.123Z"));
         expect(
-            parseISODateTime({ value: "2026-11-26T03:30:00" }),
+            parseIsoDateTime({ value: "2026-11-26T03:30:00" }),
         ).toBeUndefined();
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00",
                 defaultTimeZone: "Asia/Kolkata",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+05:30[Asia/Kolkata]",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+00:00[Asia/Kolkata]",
             }),
         ).toBeUndefined();
@@ -91,20 +91,20 @@ describe("ISO interchange", () => {
                 at: "2026-11-26T03:30:00+05:30",
                 day: "2026-11-26",
             }),
-            reviveISODateTimes,
+            reviveIsoDateTimes,
         ) as { at: Date; day: string };
         expect(revived.at.toISOString()).toBe("2026-11-25T22:00:00.000Z");
         expect(revived.day).toBe("2026-11-26");
     });
 
     it("formats HTTP dates and spreadsheet serials", () => {
-        expect(formatHTTPDate("2026-11-26T22:00:00.000Z")).toBe(
+        expect(formatHttpDate("2026-11-26T22:00:00.000Z")).toBe(
             "Thu, 26 Nov 2026 22:00:00 GMT",
         );
         expect(
-            parseHTTPDate("Thu, 26 Nov 2026 22:00:00 GMT")?.toISOString(),
+            parseHttpDate("Thu, 26 Nov 2026 22:00:00 GMT")?.toISOString(),
         ).toBe("2026-11-26T22:00:00.000Z");
-        expect(parseHTTPDate("not a date")).toBeUndefined();
+        expect(parseHttpDate("not a date")).toBeUndefined();
         expect(
             toExcelSerialDate({
                 date: "1900-03-01T00:00:00Z",
@@ -134,29 +134,29 @@ describe("ISO interchange", () => {
             fromExcelSerialDate({ serial: 0, timeZone: "UTC" }),
         ).toBeUndefined();
         expect(
-            formatRFC2822Date({
+            formatRfc2822Date({
                 date: "2026-11-25T22:00:00.000Z",
                 timeZone: "Asia/Kolkata",
             }),
         ).toBe("Thu, 26 Nov 2026 03:30:00 +0530");
         expect(
-            parseRFC2822Date("Thu, 26 Nov 2026 03:30:00 +0530")?.toISOString(),
+            parseRfc2822Date("Thu, 26 Nov 2026 03:30:00 +0530")?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
-        expect(parseRFC2822Date("26 Nov 2026 03:30 EST")?.toISOString()).toBe(
+        expect(parseRfc2822Date("26 Nov 2026 03:30 EST")?.toISOString()).toBe(
             "2026-11-26T08:30:00.000Z",
         );
     });
 });
 
-describe("formatISODate invalid date", () => {
+describe("formatIsoDate invalid date", () => {
     it("returns undefined when the date is not usable", () => {
         expect(
-            formatISODate({ date: "nope", timeZone: "UTC" }),
+            formatIsoDate({ date: "nope", timeZone: "UTC" }),
         ).toBeUndefined();
     });
 });
 
-describe("formatISODate date whose clock cannot be read", () => {
+describe("formatIsoDate date whose clock cannot be read", () => {
     it("returns undefined instead of throwing", () => {
         const brokenClockDate = {
             [Symbol.toStringTag]: "Date",
@@ -165,27 +165,27 @@ describe("formatISODate date whose clock cannot be read", () => {
             },
         };
         expect(
-            formatISODate({ date: brokenClockDate as never, timeZone: "UTC" }),
+            formatIsoDate({ date: brokenClockDate as never, timeZone: "UTC" }),
         ).toBeUndefined();
     });
 });
 
-describe("formatISODate years before year zero", () => {
+describe("formatIsoDate years before year zero", () => {
     it("writes a year outside 0 through 9999 as an expanded year", () => {
         expect(
-            formatISODate({
+            formatIsoDate({
                 date: new Date(Date.UTC(-5, 0, 1)),
                 timeZone: "UTC",
             }),
         ).toBe("-000005-01-01");
         expect(
-            formatISODate({
+            formatIsoDate({
                 date: new Date(Date.UTC(12345, 0, 1)),
                 timeZone: "UTC",
             }),
         ).toBe("+012345-01-01");
         expect(
-            formatISODate({
+            formatIsoDate({
                 date: new Date(Date.UTC(0, 0, 1)).setUTCFullYear(0),
                 timeZone: "UTC",
             }),

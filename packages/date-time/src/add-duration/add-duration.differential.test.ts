@@ -71,7 +71,6 @@ describe("arithmetic against Temporal", () => {
                 expect(added).toBe(temporalAdded);
 
                 const started = startOfInstant({
-                    functionName: "addDuration",
                     epochMilliseconds: instant,
                     unit: "day",
                     timeZone,
@@ -80,7 +79,6 @@ describe("arithmetic against Temporal", () => {
                 expect(started).toBe(zoned.startOfDay().epochMilliseconds);
 
                 const monthStart = startOfInstant({
-                    functionName: "addDuration",
                     epochMilliseconds: instant,
                     unit: "month",
                     timeZone,

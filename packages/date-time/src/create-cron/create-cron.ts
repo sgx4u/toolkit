@@ -1,18 +1,12 @@
 import { describeCronExpression } from "../describe-cron-expression/describe-cron-expression.js";
-import type { DescribeCronExpressionArgumentsType } from "../describe-cron-expression/describe-cron-expression.type.js";
 import { doesCronMatch } from "../does-cron-match/does-cron-match.js";
-import type { DoesCronMatchArgumentsType } from "../does-cron-match/does-cron-match.type.js";
 import { getNextCronRuns } from "../get-next-cron-runs/get-next-cron-runs.js";
-import type { GetNextCronRunsArgumentsType } from "../get-next-cron-runs/get-next-cron-runs.type.js";
 import { getPreviousCronRuns } from "../get-previous-cron-runs/get-previous-cron-runs.js";
-import type { GetPreviousCronRunsArgumentsType } from "../get-previous-cron-runs/get-previous-cron-runs.type.js";
 import { isValidCronExpression } from "../is-valid-cron-expression/is-valid-cron-expression.js";
-import type { IsValidCronExpressionArgumentsType } from "../is-valid-cron-expression/is-valid-cron-expression.type.js";
 import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-import type { ParseCronExpressionArgumentsType } from "../parse-cron-expression/parse-cron-expression.type.js";
 import type { DateTimeConfigType } from "../types/date-time-config.type.js";
 import {
-    applyDateTimeConfig,
+    bindDateTimeConfig,
     freezeDateTimeConfig,
 } from "../utils/config.util.js";
 import type { CronInstanceType } from "./create-cron.type.js";
@@ -31,54 +25,15 @@ export function createCron<
     const Config extends DateTimeConfigType = DateTimeConfigType,
 >(config?: Config): CronInstanceType<Config> {
     const frozen = freezeDateTimeConfig({ config, functionName: "createCron" });
-    return {
-        describeCronExpression(describeCronExpressionArguments) {
-            return describeCronExpression(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: describeCronExpressionArguments,
-                }) as DescribeCronExpressionArgumentsType,
-            );
+    return bindDateTimeConfig({
+        config: frozen,
+        functions: {
+            describeCronExpression,
+            doesCronMatch,
+            getNextCronRuns,
+            getPreviousCronRuns,
+            isValidCronExpression,
+            parseCronExpression,
         },
-        doesCronMatch(doesCronMatchArguments) {
-            return doesCronMatch(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: doesCronMatchArguments,
-                }) as DoesCronMatchArgumentsType,
-            );
-        },
-        getNextCronRuns(getNextCronRunsArguments) {
-            return getNextCronRuns(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: getNextCronRunsArguments,
-                }) as GetNextCronRunsArgumentsType,
-            );
-        },
-        getPreviousCronRuns(getPreviousCronRunsArguments) {
-            return getPreviousCronRuns(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: getPreviousCronRunsArguments,
-                }) as GetPreviousCronRunsArgumentsType,
-            );
-        },
-        isValidCronExpression(isValidCronExpressionArguments) {
-            return isValidCronExpression(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: isValidCronExpressionArguments,
-                }) as IsValidCronExpressionArgumentsType,
-            );
-        },
-        parseCronExpression(parseCronExpressionArguments) {
-            return parseCronExpression(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: parseCronExpressionArguments,
-                }) as ParseCronExpressionArgumentsType,
-            );
-        },
-    };
+    }) as CronInstanceType<Config>;
 }

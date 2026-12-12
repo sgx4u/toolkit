@@ -1,6 +1,6 @@
 import { isRealDate } from "../utils/date-input.util.js";
 import { parseStrictDateString } from "../utils/date-string.util.js";
-import { UTCEpochMilliseconds } from "../utils/gregorian.util.js";
+import { utcEpochMilliseconds } from "../utils/gregorian.util.js";
 
 /**
  * A `JSON.parse` reviver that turns strict ISO date-times into dates.
@@ -10,15 +10,15 @@ import { UTCEpochMilliseconds } from "../utils/gregorian.util.js";
  *
  * @param _key - The object key `JSON.parse` is visiting. It is not used.
  * @example
- * JSON.parse("\\"2026-11-26T03:30:00+05:30\\"", reviveISODateTimes); // a Date at 2026-11-25T22:00:00.000Z
+ * JSON.parse("\"2026-11-26T03:30:00+05:30\"", reviveIsoDateTimes); // a Date at 2026-11-25T22:00:00.000Z
  */
-export function reviveISODateTimes(_key: string, value: unknown): unknown {
+export function reviveIsoDateTimes(_key: string, value: unknown): unknown {
     if (typeof value !== "string") return value;
 
     const parsed = parseStrictDateString(value);
     if (parsed?.offsetMinutes === undefined || !isRealDate(value)) return value;
 
-    const utc = UTCEpochMilliseconds({
+    const utc = utcEpochMilliseconds({
         year: parsed.year,
         monthIndex: parsed.month - 1,
         day: parsed.day,

@@ -1,18 +1,18 @@
-# `parseISODate`
+# `parseIsoDate`
 
 Parses `YYYY-MM-DD` as midnight in a time zone.
 
 ## Import
 
 ```ts
-import { parseISODate } from "@sgx4u/date-time";
+import { parseIsoDate } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function parseISODate(
-    parseIsoDateArguments: ParseISODateArgumentsType,
+function parseIsoDate(
+    parseIsoDateArguments: ParseIsoDateArgumentsType,
 ): Date | undefined;
 ```
 
@@ -35,19 +35,19 @@ function parseISODate(
 ## Examples
 
 ```ts
-parseISODate({ value: "2026-11-26", timeZone: "UTC" })?.toISOString();
+parseIsoDate({ value: "2026-11-26", timeZone: "UTC" })?.toISOString();
 // "2026-11-26T00:00:00.000Z"
 
-parseISODate({ value: "2026-11-26", timeZone: "Asia/Kolkata" })?.toISOString();
+parseIsoDate({ value: "2026-11-26", timeZone: "Asia/Kolkata" })?.toISOString();
 // "2026-11-25T18:30:00.000Z"
 
-parseISODate({
+parseIsoDate({
     value: "2024-07-15",
     timeZone: "America/New_York",
 })?.toISOString();
 // "2024-07-15T04:00:00.000Z"
 
-parseISODate({ value: "2024-02-30", timeZone: "UTC" });
+parseIsoDate({ value: "2024-02-30", timeZone: "UTC" });
 // undefined
 ```
 
@@ -59,6 +59,6 @@ Midnight uses compatible disambiguation. A daylight-saving gap that skips midnig
 
 ## Related
 
-- [`formatISODate`](../format-iso-date/format-iso-date.md) writes `YYYY-MM-DD` in a zone.
-- [`parseISODateTime`](../parse-iso-date-time/parse-iso-date-time.md) reads a date-time with an offset.
+- [`formatIsoDate`](../format-iso-date/format-iso-date.md) writes `YYYY-MM-DD` in a zone.
+- [`parseIsoDateTime`](../parse-iso-date-time/parse-iso-date-time.md) reads a date-time with an offset.
 - [`toDate`](../to-date/to-date.md) accepts a date-only string or an instant.

@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { parseUTCOffset } from "../index.js";
+import { parseUtcOffset } from "../index.js";
 
-describe("parseUTCOffset", () => {
+describe("parseUtcOffset", () => {
     it("parses Z and numeric offsets into minutes east of UTC", () => {
-        expect(parseUTCOffset("Z")).toBe(0);
-        expect(parseUTCOffset("z")).toBe(0);
-        expect(parseUTCOffset("+05:30")).toBe(330);
-        expect(parseUTCOffset("+0530")).toBe(330);
-        expect(parseUTCOffset("+05")).toBe(300);
-        expect(parseUTCOffset("-08:00")).toBe(-480);
-        expect(parseUTCOffset("-0800")).toBe(-480);
-        expect(parseUTCOffset("+00")).toBe(0);
-        expect(parseUTCOffset("-00:00")).toBe(-0);
-        expect(parseUTCOffset("+23:59")).toBe(23 * 60 + 59);
+        expect(parseUtcOffset("Z")).toBe(0);
+        expect(parseUtcOffset("z")).toBe(0);
+        expect(parseUtcOffset("+05:30")).toBe(330);
+        expect(parseUtcOffset("+0530")).toBe(330);
+        expect(parseUtcOffset("+05")).toBe(300);
+        expect(parseUtcOffset("-08:00")).toBe(-480);
+        expect(parseUtcOffset("-0800")).toBe(-480);
+        expect(parseUtcOffset("+00")).toBe(0);
+        expect(parseUtcOffset("-00:00")).toBe(-0);
+        expect(parseUtcOffset("+23:59")).toBe(23 * 60 + 59);
     });
 
     it("returns undefined for text that is not an offset", () => {
@@ -33,25 +33,25 @@ describe("parseUTCOffset", () => {
         ];
 
         for (const value of rejected) {
-            expect(parseUTCOffset(value)).toBeUndefined();
+            expect(parseUtcOffset(value)).toBeUndefined();
         }
     });
 
     it("throws TypeError when the text is not a string", () => {
-        expect(() => parseUTCOffset(330 as unknown as string)).toThrow(
+        expect(() => parseUtcOffset(330 as unknown as string)).toThrow(
             TypeError,
         );
-        expect(() => parseUTCOffset(null as unknown as string)).toThrow(
-            'parseUTCOffset: expected "value" to be a string, but received null.',
+        expect(() => parseUtcOffset(null as unknown as string)).toThrow(
+            'parseUtcOffset: expected "value" to be a string, but received null.',
         );
     });
 });
 
-describe("parseUTCOffset seconds", () => {
+describe("parseUtcOffset seconds", () => {
     it("reads an offset with seconds as a fraction of a minute", () => {
-        expect(parseUTCOffset("+05:21:10")).toBeCloseTo(321 + 10 / 60, 10);
-        expect(parseUTCOffset("-052110")).toBeCloseTo(-(321 + 10 / 60), 10);
-        expect(parseUTCOffset("+05:21:60")).toBeUndefined();
-        expect(parseUTCOffset("+05:2110")).toBeUndefined();
+        expect(parseUtcOffset("+05:21:10")).toBeCloseTo(321 + 10 / 60, 10);
+        expect(parseUtcOffset("-052110")).toBeCloseTo(-(321 + 10 / 60), 10);
+        expect(parseUtcOffset("+05:21:60")).toBeUndefined();
+        expect(parseUtcOffset("+05:2110")).toBeUndefined();
     });
 });

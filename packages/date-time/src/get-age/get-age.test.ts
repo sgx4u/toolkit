@@ -11,9 +11,9 @@ import {
     getFiscalQuarter,
     getFiscalYear,
     getFiscalYearInterval,
-    getISOWeek,
-    getISOWeekYear,
-    getISOWeeksInYear,
+    getIsoWeek,
+    getIsoWeekYear,
+    getIsoWeeksInYear,
     getLocaleWeekInfo,
     getMillisecondsUntilNextUnit,
     getNextAnniversary,
@@ -161,16 +161,16 @@ describe("ages, now, and calendars", () => {
             getDayOfYear({ date: "2024-03-01T00:00:00Z", timeZone: "UTC" }),
         ).toBe(61);
         expect(
-            getISOWeek({ date: "2026-01-01T00:00:00Z", timeZone: "UTC" }),
+            getIsoWeek({ date: "2026-01-01T00:00:00Z", timeZone: "UTC" }),
         ).toBe(1);
         expect(
-            getISOWeekYear({
+            getIsoWeekYear({
                 date: "2026-01-01T00:00:00Z",
                 timeZone: "UTC",
             }),
         ).toBe(2026);
-        expect(getISOWeeksInYear(2020)).toBe(53);
-        expect(getISOWeeksInYear(2021)).toBe(52);
+        expect(getIsoWeeksInYear(2020)).toBe(53);
+        expect(getIsoWeeksInYear(2021)).toBe(52);
         expect(
             getWeekOfYear({
                 date: "2026-01-01T00:00:00Z",

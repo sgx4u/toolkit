@@ -1,5 +1,5 @@
 /** How a UTC offset is written. */
-export type FormatUTCOffsetOptionsType = {
+export type FormatUtcOffsetOptionsType = {
     /**
      * `extended` is `+05:30`, `basic` is `+0530`, and `short` drops a leading zero.
      *
@@ -14,7 +14,7 @@ export type FormatUTCOffsetOptionsType = {
     useZForZero?: boolean;
 };
 
-export type FormatUTCOffsetArgumentsType = FormatUTCOffsetOptionsType & {
+export type FormatUtcOffsetArgumentsType = FormatUtcOffsetOptionsType & {
     /**
      * Minutes east of UTC. A fraction is rounded to the nearest minute.
      */

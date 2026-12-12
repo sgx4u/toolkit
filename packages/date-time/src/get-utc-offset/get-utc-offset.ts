@@ -1,6 +1,6 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { assertTimeZoneName, readDateParts } from "../utils/time-zone.util.js";
-import type { GetUTCOffsetArgumentsType } from "./get-utc-offset.type.js";
+import type { GetUtcOffsetArgumentsType } from "./get-utc-offset.type.js";
 
 /**
  * Returns the offset from UTC, in minutes, for an instant in a zone.
@@ -11,19 +11,19 @@ import type { GetUTCOffsetArgumentsType } from "./get-utc-offset.type.js";
  * @returns Minutes east of UTC, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
- * getUTCOffset({ date: "2024-06-15T12:00:00Z", timeZone: "Asia/Kolkata" }); // 330
+ * getUtcOffset({ date: "2024-06-15T12:00:00Z", timeZone: "Asia/Kolkata" }); // 330
  */
-export function getUTCOffset({
+export function getUtcOffset({
     date,
     timeZone,
-}: GetUTCOffsetArgumentsType): number | undefined {
+}: GetUtcOffsetArgumentsType): number | undefined {
     const zone = assertTimeZoneName({
-        functionName: "getUTCOffset",
+        functionName: "getUtcOffset",
         timeZone,
         argumentName: "timeZone",
     });
     const instant = readDateInput({
-        functionName: "getUTCOffset",
+        functionName: "getUtcOffset",
         value: date,
         timeZone: zone,
     });

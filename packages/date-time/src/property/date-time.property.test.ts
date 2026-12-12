@@ -6,9 +6,9 @@ import {
     compareDates,
     durationToMilliseconds,
     formatDate,
-    formatHTTPDate,
-    formatISODuration,
-    formatRFC2822Date,
+    formatHttpDate,
+    formatIsoDuration,
+    formatRfc2822Date,
     fromExcelSerialDate,
     fromJulianDate,
     fromUnixSeconds,
@@ -23,9 +23,9 @@ import {
     mergeIntervals,
     millisecondsToDuration,
     parseDateWithPattern,
-    parseHTTPDate,
-    parseISODuration,
-    parseRFC2822Date,
+    parseHttpDate,
+    parseIsoDuration,
+    parseRfc2822Date,
     sortDates,
     subtractDuration,
     toExcelSerialDate,
@@ -153,7 +153,7 @@ describe("property tests", () => {
                     seconds: Math.abs(duration.seconds),
                     milliseconds: Math.abs(duration.milliseconds),
                 };
-                expect(parseISODuration(formatISODuration(positive)!)).toEqual(
+                expect(parseIsoDuration(formatIsoDuration(positive)!)).toEqual(
                     omitZero(positive),
                 );
             }),
@@ -292,16 +292,16 @@ describe("property tests", () => {
 
         fc.assert(
             fc.property(wholeSecond, (date) => {
-                const httpText = formatHTTPDate(date);
-                expect(parseHTTPDate(httpText!)?.getTime()).toBe(
+                const httpText = formatHttpDate(date);
+                expect(parseHttpDate(httpText!)?.getTime()).toBe(
                     date.getTime(),
                 );
 
-                const rfcText = formatRFC2822Date({
+                const rfcText = formatRfc2822Date({
                     date,
                     timeZone: "UTC",
                 });
-                expect(parseRFC2822Date(rfcText!)?.getTime()).toBe(
+                expect(parseRfc2822Date(rfcText!)?.getTime()).toBe(
                     date.getTime(),
                 );
             }),

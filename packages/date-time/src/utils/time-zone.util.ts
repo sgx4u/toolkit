@@ -6,9 +6,9 @@ import type {
 import type { DatePartsType, WeekdayType } from "../types/time.type.js";
 import { rangeError, typeError } from "./error.util.js";
 import {
-    ISOWeekdayNumber,
-    readUTCParts,
-    UTCEpochMilliseconds,
+    isoWeekdayNumber,
+    readUtcParts,
+    utcEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 
@@ -105,10 +105,10 @@ export function readDateParts({
     timeZone: string;
 }): DatePartsType {
     const offset = offsetMillisecondsAt({ epochMilliseconds, timeZone });
-    const wallClock = readUTCParts(epochMilliseconds + offset);
+    const wallClock = readUtcParts(epochMilliseconds + offset);
     return {
         ...wallClock,
-        weekday: ISOWeekdayNumber(wallClock),
+        weekday: isoWeekdayNumber(wallClock),
         offsetMinutes: offset / millisecondsPerMinute,
     };
 }
@@ -168,20 +168,20 @@ export function findWallTimeInstants({
     parts: GregorianPartsType;
     timeZone: string;
 }): { matches: number[]; candidates: number[] } {
-    const wallAsUTC = UTCEpochMilliseconds({
+    const wallAsUtc = utcEpochMilliseconds({
         ...parts,
         monthIndex: parts.month - 1,
     });
     const offsets = new Set(
         probeDistances.map((distance) =>
             offsetMillisecondsAt({
-                epochMilliseconds: wallAsUTC + distance,
+                epochMilliseconds: wallAsUtc + distance,
                 timeZone,
             }),
         ),
     );
     const candidates = [...offsets]
-        .map((offset) => wallAsUTC - offset)
+        .map((offset) => wallAsUtc - offset)
         .sort((first, second) => first - second);
     const matches = candidates.filter(
         (instant) =>
@@ -190,7 +190,7 @@ export function findWallTimeInstants({
                     epochMilliseconds: instant,
                     timeZone,
                 }) ===
-            wallAsUTC,
+            wallAsUtc,
     );
 
     return { matches, candidates };
@@ -385,7 +385,7 @@ export function offsetMillisecondsAt({
     });
 
     return (
-        UTCEpochMilliseconds({
+        utcEpochMilliseconds({
             ...wallClock,
             monthIndex: wallClock.month - 1,
         }) - instant

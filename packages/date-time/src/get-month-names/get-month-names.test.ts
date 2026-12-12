@@ -18,7 +18,7 @@ describe("locale display", () => {
         expect(getMonthNames({ locale: "en-US" })[0]).toBe("January");
         expect(getMonthNames({ locale: "en-US" }))?.toHaveLength(12);
         expect(getWeekdayNames({ locale: "en-US" })[0]).toBe("Monday");
-        expect(getWeekdayNames({ locale: "en-US", startsOn: 7 })[0]).toBe(
+        expect(getWeekdayNames({ locale: "en-US", weekStartsOn: 7 })[0]).toBe(
             "Sunday",
         );
         expect(getLocaleHourCycle("en-US")).toBe("h12");

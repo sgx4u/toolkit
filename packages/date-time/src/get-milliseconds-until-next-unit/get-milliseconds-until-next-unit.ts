@@ -54,7 +54,6 @@ export function getMillisecondsUntilNextUnit({
     const current = reference.getTime();
     const nextBoundary =
         endOfInstant({
-            functionName: "getMillisecondsUntilNextUnit",
             epochMilliseconds: current,
             unit: checkedUnit,
             timeZone: zone,

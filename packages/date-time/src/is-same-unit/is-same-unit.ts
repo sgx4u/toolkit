@@ -52,14 +52,12 @@ export function isSameUnit({
     if (firstInstant === undefined || secondInstant === undefined) return false;
 
     const firstStart = startOfInstant({
-        functionName: "isSameUnit",
         epochMilliseconds: firstInstant.getTime(),
         unit: checkedUnit,
         timeZone: zone,
         weekStartsOn: checkedWeekStartsOn,
     });
     const secondStart = startOfInstant({
-        functionName: "isSameUnit",
         epochMilliseconds: secondInstant.getTime(),
         unit: checkedUnit,
         timeZone: zone,

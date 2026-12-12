@@ -60,5 +60,5 @@ Invalid `date` returns `undefined`. An invalid `timeZone` throws.
 ## Related
 
 - [`getTimeOfDay`](../get-time-of-day/get-time-of-day.md)
-- [`getUTCOffset`](../get-utc-offset/get-utc-offset.md)
+- [`getUtcOffset`](../get-utc-offset/get-utc-offset.md)
 - [`getWallTimeStatus`](../get-wall-time-status/get-wall-time-status.md)

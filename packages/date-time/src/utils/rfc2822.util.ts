@@ -4,9 +4,9 @@ import {
     shortWeekdayNames,
 } from "./english-names.util.js";
 import {
-    ISOWeekdayNumber,
-    readUTCParts,
-    UTCEpochMilliseconds,
+    isoWeekdayNumber,
+    readUtcParts,
+    utcEpochMilliseconds,
 } from "./gregorian.util.js";
 import { formatOffsetText, parseOffsetText } from "./offset-text.util.js";
 
@@ -45,7 +45,7 @@ const rfc2822Expression = new RegExp(
  *
  * @returns The instant, or `undefined` when the text does not match.
  */
-export function parseRFC2822Text(value: string): number | undefined {
+export function parseRfc2822Text(value: string): number | undefined {
     const groups = rfc2822Expression.exec(value.trim())?.groups;
     if (groups === undefined) return undefined;
 
@@ -68,7 +68,7 @@ export function parseRFC2822Text(value: string): number | undefined {
             : parseOffsetText(groups.offset);
     if (offsetMinutes === undefined) return undefined;
 
-    const utc = UTCEpochMilliseconds({
+    const utc = utcEpochMilliseconds({
         year,
         monthIndex: month - 1,
         day,
@@ -77,7 +77,7 @@ export function parseRFC2822Text(value: string): number | undefined {
         second,
         millisecond: 0,
     });
-    const check = readUTCParts(utc);
+    const check = readUtcParts(utc);
     if (check.year !== year || check.month !== month || check.day !== day) {
         return undefined;
     }
@@ -86,7 +86,7 @@ export function parseRFC2822Text(value: string): number | undefined {
         groups.weekday !== undefined &&
         groups.weekday.toLowerCase() !==
             shortWeekdayNames[
-                ISOWeekdayNumber({ year, month, day }) - 1
+                isoWeekdayNumber({ year, month, day }) - 1
             ]?.toLowerCase()
     ) {
         return undefined;
@@ -102,7 +102,7 @@ export function parseRFC2822Text(value: string): number | undefined {
  * @param month - The month from 1 through 12.
  * @returns The text, or `undefined` when the year is not four digits.
  */
-export function formatRFC2822Text({
+export function formatRfc2822Text({
     weekday,
     day,
     month,

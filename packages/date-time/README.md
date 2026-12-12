@@ -50,7 +50,7 @@ isValidDate("2024-02-30"); // false
 
 A function that needs one value takes that value directly: `isValidDate(value)`, `isLeapYear(year)`. A function that needs several values takes one flat object, and options are fields of that same object: `addDuration({ date, duration, timeZone })`.
 
-Standard abbreviations are written in all capitals inside identifiers: `formatISODate`, `parseISODuration`, `toUTC`, `formatRFC2822Date`, `formatHTTPDate`. File names stay kebab-case.
+An abbreviation is written as an ordinary word inside a name: `formatIsoDate`, `parseIsoDuration`, `getUtcOffset`, `formatRfc2822Date`, `formatHttpDate`. File names stay kebab-case.
 
 Invalid data returns `undefined`. An `is*` function returns `false` for invalid input. A parser returns `undefined` when the text does not match. A function throws when `undefined` would hide a programming mistake: an unknown unit, an unusable time zone or locale, an invalid `weekStartsOn`, an invalid enum, or an invalid `createDateTime` config. The functions that throw are listed under Errors. Each guide names the case in `@throws`.
 
@@ -173,16 +173,16 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 - [`formatDuration`](./src/format-duration/format-duration.md) Formats a duration as text such as `1 hour, 30 minutes`.
 - [`formatDurationAsClock`](./src/format-duration-as-clock/format-duration-as-clock.md) Formats a duration as `H:mm:ss` for a timer.
 - [`formatDurationCompact`](./src/format-duration-compact/format-duration-compact.md) Formats a duration with compact unit symbols such as `1h 30m`.
-- [`formatHTTPDate`](./src/format-http-date/format-http-date.md) Formats a date as an HTTP IMF-fixdate in GMT.
-- [`formatISODate`](./src/format-iso-date/format-iso-date.md) Formats the calendar date in a time zone as `YYYY-MM-DD`.
-- [`formatISODateTime`](./src/format-iso-date-time/format-iso-date-time.md) Formats an instant as an ISO date-time with a numeric offset.
-- [`formatISODuration`](./src/format-iso-duration/format-iso-duration.md) Formats a duration as an ISO 8601 duration.
+- [`formatHttpDate`](./src/format-http-date/format-http-date.md) Formats a date as an HTTP IMF-fixdate in GMT.
+- [`formatIsoDate`](./src/format-iso-date/format-iso-date.md) Formats the calendar date in a time zone as `YYYY-MM-DD`.
+- [`formatIsoDateTime`](./src/format-iso-date-time/format-iso-date-time.md) Formats an instant as an ISO date-time with a numeric offset.
+- [`formatIsoDuration`](./src/format-iso-duration/format-iso-duration.md) Formats a duration as an ISO 8601 duration.
 - [`formatRelativeCalendarDay`](./src/format-relative-calendar-day/format-relative-calendar-day.md) Formats a date as a nearby day plus a time, then as a full date.
 - [`formatRelativeTime`](./src/format-relative-time/format-relative-time.md) Formats a date as relative time, such as `3 days ago` or `in 2 hours`.
-- [`formatRFC2822Date`](./src/format-rfc2822-date/format-rfc2822-date.md) Formats a date as an RFC 2822 date with a numeric offset.
+- [`formatRfc2822Date`](./src/format-rfc2822-date/format-rfc2822-date.md) Formats a date as an RFC 2822 date with a numeric offset.
 - [`formatTimeOfDay`](./src/format-time-of-day/format-time-of-day.md) Formats a time of day in a locale.
 - [`formatTimeZoneName`](./src/format-time-zone-name/format-time-zone-name.md) Returns the localized name of a time zone at an instant.
-- [`formatUTCOffset`](./src/format-utc-offset/format-utc-offset.md) Formats a UTC offset in minutes.
+- [`formatUtcOffset`](./src/format-utc-offset/format-utc-offset.md) Formats a UTC offset in minutes.
 - [`fromExcelSerialDate`](./src/from-excel-serial-date/from-excel-serial-date.md) Returns the date named by a spreadsheet serial number.
 - [`fromJulianDate`](./src/from-julian-date/from-julian-date.md) Returns a date from an astronomical Julian Date.
 - [`fromTemporal`](./src/from-temporal/from-temporal.md) Returns a `Date` from a Temporal instant or zoned date-time.
@@ -204,9 +204,9 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 - [`getIntervalDuration`](./src/get-interval-duration/get-interval-duration.md) Returns the length of an interval as a duration.
 - [`getIntervalGaps`](./src/get-interval-gaps/get-interval-gaps.md) Returns the uncovered time between intervals.
 - [`getIntervalIntersection`](./src/get-interval-intersection/get-interval-intersection.md) Returns the shared part of two intervals.
-- [`getISOWeek`](./src/get-iso-week/get-iso-week.md) Returns the ISO 8601 week number, from 1 through 53.
-- [`getISOWeeksInYear`](./src/get-iso-weeks-in-year/get-iso-weeks-in-year.md) Returns the number of ISO weeks in a year.
-- [`getISOWeekYear`](./src/get-iso-week-year/get-iso-week-year.md) Returns the year the ISO week belongs to.
+- [`getIsoWeek`](./src/get-iso-week/get-iso-week.md) Returns the ISO 8601 week number, from 1 through 53.
+- [`getIsoWeeksInYear`](./src/get-iso-weeks-in-year/get-iso-weeks-in-year.md) Returns the number of ISO weeks in a year.
+- [`getIsoWeekYear`](./src/get-iso-week-year/get-iso-week-year.md) Returns the year the ISO week belongs to.
 - [`getLatestDate`](./src/get-latest-date/get-latest-date.md) Returns the latest date in a list.
 - [`getLocaleDatePattern`](./src/get-locale-date-pattern/get-locale-date-pattern.md) Returns the locale's numeric date pattern, such as `dd/MM/yyyy`.
 - [`getLocaleHourCycle`](./src/get-locale-hour-cycle/get-locale-hour-cycle.md) Reports whether a locale uses a 12-hour or 24-hour clock.
@@ -232,9 +232,9 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 - [`getTimeOfDay`](./src/get-time-of-day/get-time-of-day.md) Returns the wall-clock time of a date in a zone.
 - [`getTimeZoneDifference`](./src/get-time-zone-difference/get-time-zone-difference.md) Returns how many minutes the first zone is ahead of the second.
 - [`getTimeZoneTransitions`](./src/get-time-zone-transitions/get-time-zone-transitions.md) Returns every offset change inside an interval.
-- [`getUTCOffset`](./src/get-utc-offset/get-utc-offset.md) Returns the offset from UTC, in minutes, for an instant in a zone.
+- [`getUtcOffset`](./src/get-utc-offset/get-utc-offset.md) Returns the offset from UTC, in minutes, for an instant in a zone.
 - [`getWallTimeStatus`](./src/get-wall-time-status/get-wall-time-status.md) Reports whether a wall time exists once, never, or twice.
-- [`getWeekdayNames`](./src/get-weekday-names/get-weekday-names.md) Returns the 7 weekday names, starting on `startsOn`.
+- [`getWeekdayNames`](./src/get-weekday-names/get-weekday-names.md) Returns the 7 weekday names, starting on `weekStartsOn`.
 - [`getWeekOfMonth`](./src/get-week-of-month/get-week-of-month.md) Returns the week of the month, from 1 through 6.
 - [`getWeekOfYear`](./src/get-week-of-year/get-week-of-year.md) Returns a locale-style week number.
 - [`isAfter`](./src/is-after/is-after.md) Reports whether `date` is strictly later than `reference`.
@@ -273,16 +273,16 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 - [`normalizeDuration`](./src/normalize-duration/normalize-duration.md) Balances a duration so smaller units do not overflow.
 - [`parseDateWithPattern`](./src/parse-date-with-pattern/parse-date-with-pattern.md) Parses text written with the same tokens as `formatDate`.
 - [`parseDurationText`](./src/parse-duration-text/parse-duration-text.md) Parses English duration text.
-- [`parseHTTPDate`](./src/parse-http-date/parse-http-date.md) Parses an HTTP date in IMF-fixdate, RFC 850, or asctime form.
-- [`parseISODate`](./src/parse-iso-date/parse-iso-date.md) Parses `YYYY-MM-DD` as midnight in a time zone.
-- [`parseISODateTime`](./src/parse-iso-date-time/parse-iso-date-time.md) Parses an ISO 8601, RFC 3339, or RFC 9557 date-time.
-- [`parseISODuration`](./src/parse-iso-duration/parse-iso-duration.md) Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
+- [`parseHttpDate`](./src/parse-http-date/parse-http-date.md) Parses an HTTP date in IMF-fixdate, RFC 850, or asctime form.
+- [`parseIsoDate`](./src/parse-iso-date/parse-iso-date.md) Parses `YYYY-MM-DD` as midnight in a time zone.
+- [`parseIsoDateTime`](./src/parse-iso-date-time/parse-iso-date-time.md) Parses an ISO 8601, RFC 3339, or RFC 9557 date-time.
+- [`parseIsoDuration`](./src/parse-iso-duration/parse-iso-duration.md) Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
 - [`parseLocaleDate`](./src/parse-locale-date/parse-locale-date.md) Parses a numeric date written the way the locale writes it.
-- [`parseRFC2822Date`](./src/parse-rfc2822-date/parse-rfc2822-date.md) Parses an email date header.
+- [`parseRfc2822Date`](./src/parse-rfc2822-date/parse-rfc2822-date.md) Parses an email date header.
 - [`parseTimeOfDay`](./src/parse-time-of-day/parse-time-of-day.md) Parses a time of day.
-- [`parseUTCOffset`](./src/parse-utc-offset/parse-utc-offset.md) Parses a UTC offset into minutes.
+- [`parseUtcOffset`](./src/parse-utc-offset/parse-utc-offset.md) Parses a UTC offset into minutes.
 - [`removeDuplicateDates`](./src/remove-duplicate-dates/remove-duplicate-dates.md) Returns the first date of each unit, in input order.
-- [`reviveISODateTimes`](./src/revive-iso-date-times/revive-iso-date-times.md) A `JSON.parse` reviver that turns strict ISO date-times into dates.
+- [`reviveIsoDateTimes`](./src/revive-iso-date-times/revive-iso-date-times.md) A `JSON.parse` reviver that turns strict ISO date-times into dates.
 - [`roundDuration`](./src/round-duration/round-duration.md) Rounds a duration to a unit.
 - [`roundToUnit`](./src/round-to-unit/round-to-unit.md) Rounds a date to a unit increment.
 - [`setDateParts`](./src/set-date-parts/set-date-parts.md) Returns a date with some wall-clock fields replaced.
@@ -408,15 +408,15 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `formatDateWithStyle` — TypeError When an option has the wrong type. RangeError When the zone, the locale, a style, the calendar, the numbering system, or the hour cycle is unusable.
 - `formatDuration` — RangeError When `style` is invalid.
 - `formatDurationCompact` — RangeError When `maximumUnitCount` is not a positive integer.
-- `formatISODate` — RangeError When `timeZone` is not a usable zone. TypeError When `timeZone` is not a string.
-- `formatISODateTime` — RangeError When the zone or `precision` is invalid.
+- `formatIsoDate` — RangeError When `timeZone` is not a usable zone. TypeError When `timeZone` is not a string.
+- `formatIsoDateTime` — RangeError When the zone or `precision` is invalid.
 - `formatRecurrenceRule` — TypeError When `rule` is not an object. RangeError When the rule's `timeZone` is not usable.
 - `formatRelativeCalendarDay` — RangeError When `timeStyle`, `timeZone`, or `locale` is invalid.
 - `formatRelativeTime` — RangeError When `unit`, `style`, `numeric`, or `locale` is invalid.
-- `formatRFC2822Date` — RangeError When the zone is unusable.
+- `formatRfc2822Date` — RangeError When the zone is unusable.
 - `formatTimeOfDay` — RangeError When the precision, hour cycle, or locale is unknown.
 - `formatTimeZoneName` — RangeError When the zone, the locale, or the style is invalid.
-- `formatUTCOffset` — RangeError When `style` is not one of the three styles.
+- `formatUtcOffset` — RangeError When `style` is not one of the three styles.
 - `fromExcelSerialDate` — RangeError When `dateSystem` is not `1900` or `1904`, or `timeZone` is not usable.
 - `getAge` — RangeError When `leapDayBirthdayInCommonYears` is unknown, or `timeZone` is not usable.
 - `getAgeAsDuration` — RangeError When `leapDayBirthdayInCommonYears` is unknown, or `timeZone` is not usable.
@@ -432,8 +432,8 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getHolidaysInYear` — TypeError When `rules` is not an array or a rule has the wrong shape. RangeError When a rule is out of range.
 - `getIntervalDuration` — RangeError When `largestUnit` is unknown or `timeZone` is not usable.
 - `getIntervalGaps` — TypeError When `intervals` is not an array.
-- `getISOWeek` — RangeError When `timeZone` is not usable.
-- `getISOWeekYear` — RangeError When `timeZone` is not usable.
+- `getIsoWeek` — RangeError When `timeZone` is not usable.
+- `getIsoWeekYear` — RangeError When `timeZone` is not usable.
 - `getLatestDate` — TypeError When `dates` is not an array. RangeError When `timeZone` is not usable.
 - `getLocaleDatePattern` — RangeError When `locale` is not a BCP 47 tag. TypeError When `locale` is not a string.
 - `getLocaleHourCycle` — RangeError When `locale` is not a BCP 47 language tag. TypeError When `locale` is not a string.
@@ -463,9 +463,9 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getTimeOfDay` — RangeError When `timeZone` is not usable.
 - `getTimeZoneDifference` — RangeError When a zone is unknown.
 - `getTimeZoneTransitions` — RangeError When the interval is longer than 50 years or the zone is unknown.
-- `getUTCOffset` — RangeError When `timeZone` is not usable.
+- `getUtcOffset` — RangeError When `timeZone` is not usable.
 - `getWallTimeStatus` — TypeError When `parts` is not an object. RangeError When the zone is unknown.
-- `getWeekdayNames` — RangeError When `width`, `startsOn`, or `locale` is invalid.
+- `getWeekdayNames` — RangeError When `width`, `weekStartsOn`, or `locale` is invalid.
 - `getWeekOfMonth` — RangeError When `timeZone` or `weekStartsOn` is invalid.
 - `getWeekOfYear` — RangeError When `minimumDaysInFirstWeek` is outside 1 through 7, or `weekStartsOn` or `timeZone` is invalid.
 - `isAfter` — RangeError When `timeZone` is not usable.
@@ -501,17 +501,17 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `parseCronExpression` — TypeError When `expression` is not a string. RangeError When `seconds` is not a known mode.
 - `parseDateWithPattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains a token that cannot be read, `timeZone` is invalid, `locale` is invalid, or `disambiguation` is not one of the four modes.
 - `parseDurationText` — TypeError When `value` is not a string.
-- `parseHTTPDate` — TypeError When `value` is not a string.
-- `parseISODate` — TypeError When `value` is not a string. RangeError When `timeZone` is not usable.
-- `parseISODateTime` — TypeError When `value` is not a string. RangeError When `disambiguation` is not one of the four modes, or `defaultTimeZone` is not a usable zone.
-- `parseISODuration` — TypeError When `value` is not a string.
+- `parseHttpDate` — TypeError When `value` is not a string.
+- `parseIsoDate` — TypeError When `value` is not a string. RangeError When `timeZone` is not usable.
+- `parseIsoDateTime` — TypeError When `value` is not a string. RangeError When `disambiguation` is not one of the four modes, or `defaultTimeZone` is not a usable zone.
+- `parseIsoDuration` — TypeError When `value` is not a string.
 - `parseLocaleDate` — TypeError When `value` is not a string. RangeError When `locale` or `timeZone` is invalid.
 - `parseNaturalDate` — TypeError When `text` is not a string. RangeError When `timeZone` is invalid.
 - `parseNaturalDateRange` — TypeError When `text` is not a string. RangeError When `timeZone` is invalid.
 - `parseRecurrenceRule` — TypeError When `value` is not a string.
-- `parseRFC2822Date` — TypeError When `value` is not a string.
+- `parseRfc2822Date` — TypeError When `value` is not a string.
 - `parseTimeOfDay` — TypeError When `value` is not a string.
-- `parseUTCOffset` — TypeError When `value` is not a string.
+- `parseUtcOffset` — TypeError When `value` is not a string.
 - `removeDuplicateDates` — TypeError When `dates` is not an array. RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
 - `roundDuration` — RangeError When a calendar unit has no `relativeTo`, `mode` is unknown, or `smallestUnit` is unknown.
 - `roundToUnit` — RangeError When `increment` does not divide the next larger unit, `unit` is unknown, `mode` is unknown, or `weekStartsOn` or `timeZone` is invalid.

@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { formatCalendarText } from "../utils/iso.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FormatISODateArgumentsType } from "./format-iso-date.type.js";
+import type { FormatIsoDateArgumentsType } from "./format-iso-date.type.js";
 
 /**
  * Formats the calendar date in a time zone as `YYYY-MM-DD`.
@@ -12,15 +12,15 @@ import type { FormatISODateArgumentsType } from "./format-iso-date.type.js";
  * @throws {@link RangeError} When `timeZone` is not a usable zone.
  * @throws {@link TypeError} When `timeZone` is not a string.
  * @example
- * formatISODate({ date: "2026-11-25T22:00:00Z", timeZone: "Asia/Kolkata" }); // "2026-11-26"
+ * formatIsoDate({ date: "2026-11-25T22:00:00Z", timeZone: "Asia/Kolkata" }); // "2026-11-26"
  */
-export function formatISODate({
+export function formatIsoDate({
     date,
     timeZone,
-}: FormatISODateArgumentsType): string | undefined {
-    const zone = resolveTimeZone({ functionName: "formatISODate", timeZone });
+}: FormatIsoDateArgumentsType): string | undefined {
+    const zone = resolveTimeZone({ functionName: "formatIsoDate", timeZone });
     const resolved = readDateInput({
-        functionName: "formatISODate",
+        functionName: "formatIsoDate",
         value: date,
         timeZone: zone,
     });

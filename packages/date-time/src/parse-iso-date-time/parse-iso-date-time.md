@@ -1,18 +1,18 @@
-# `parseISODateTime`
+# `parseIsoDateTime`
 
 Parses an ISO 8601, RFC 3339, or RFC 9557 date-time.
 
 ## Import
 
 ```ts
-import { parseISODateTime } from "@sgx4u/date-time";
+import { parseIsoDateTime } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function parseISODateTime(
-    parseIsoDateTimeArguments: ParseISODateTimeArgumentsType,
+function parseIsoDateTime(
+    parseIsoDateTimeArguments: ParseIsoDateTimeArgumentsType,
 ): Date | undefined;
 ```
 
@@ -42,16 +42,16 @@ function parseISODateTime(
 ## Examples
 
 ```ts
-parseISODateTime({ value: "2026-11-26T03:30:00+05:30" })?.toISOString();
+parseIsoDateTime({ value: "2026-11-26T03:30:00+05:30" })?.toISOString();
 // "2026-11-25T22:00:00.000Z"
 
-parseISODateTime({ value: "2026-11-26T00:00:00.123456Z" })?.toISOString();
+parseIsoDateTime({ value: "2026-11-26T00:00:00.123456Z" })?.toISOString();
 // "2026-11-26T00:00:00.123Z"
 
-parseISODateTime({ value: "2026-11-26T03:30:00" });
+parseIsoDateTime({ value: "2026-11-26T03:30:00" });
 // undefined
 
-parseISODateTime({
+parseIsoDateTime({
     value: "2024-03-10T02:30:00",
     defaultTimeZone: "America/New_York",
 })?.toISOString();
@@ -66,6 +66,6 @@ Text that does not match returns `undefined`. That includes an impossible day, a
 
 ## Related
 
-- [`parseISODate`](../parse-iso-date/parse-iso-date.md) reads a calendar date as midnight.
-- [`formatISODateTime`](../format-iso-date-time/format-iso-date-time.md) writes an ISO date-time with a numeric offset.
-- [`reviveISODateTimes`](../revive-iso-date-times/revive-iso-date-times.md) converts the same offset form inside `JSON.parse`.
+- [`parseIsoDate`](../parse-iso-date/parse-iso-date.md) reads a calendar date as midnight.
+- [`formatIsoDateTime`](../format-iso-date-time/format-iso-date-time.md) writes an ISO date-time with a numeric offset.
+- [`reviveIsoDateTimes`](../revive-iso-date-times/revive-iso-date-times.md) converts the same offset form inside `JSON.parse`.

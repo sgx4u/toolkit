@@ -1,45 +1,9 @@
-import type { CalendarDateType, TimeOfDayType } from "../types/time.type.js";
+import type { CalendarDateType } from "../types/time.type.js";
 import {
-    UTCEpochMilliseconds,
+    utcEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 import { findWallTimeInstants, readDateParts } from "./time-zone.util.js";
-
-/**
- * The instant at which a wall time on the civil day of `dayStart` is
- * reached.
- *
- * A window that starts or ends inside a daylight-saving gap starts or ends
- * where the gap ends, so a window that sits entirely inside it is empty.
- */
-export function instantOfWallTimeOnDay({
-    dayStart,
-    time,
-    timeZone,
-}: {
-    functionName: string;
-    dayStart: number;
-    time: TimeOfDayType;
-    timeZone: string;
-}): number {
-    const { year, month, day } = readDateParts({
-        epochMilliseconds: dayStart,
-        timeZone,
-    });
-
-    return firstInstantAtWallTime({
-        parts: {
-            year,
-            month,
-            day,
-            hour: time.hour,
-            minute: time.minute,
-            second: time.second,
-            millisecond: time.millisecond,
-        },
-        timeZone,
-    });
-}
 
 /**
  * The first instant of a civil day.
@@ -103,5 +67,5 @@ export function firstInstantAtWallTime({
 }
 
 function wallClockMilliseconds(parts: GregorianPartsType): number {
-    return UTCEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
+    return utcEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
 }

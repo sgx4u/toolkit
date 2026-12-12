@@ -61,7 +61,6 @@ export function formatRelativeCalendarDay({
     if (reference === undefined) return undefined;
 
     const dayDifference = calendarBoundariesBetween({
-        functionName: "formatRelativeCalendarDay",
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),
         unit: "day",

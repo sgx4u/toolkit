@@ -178,9 +178,8 @@ function firstUnitStartAtOrAfter(unitArguments: {
     timeZone: string;
     weekStartsOn: WeekdayType;
 }): number {
-    const functionName = "listDatesInInterval";
-    const unitStart = startOfInstant({ functionName, ...unitArguments });
+    const unitStart = startOfInstant(unitArguments);
     if (unitStart === unitArguments.epochMilliseconds) return unitStart;
 
-    return endOfInstant({ functionName, ...unitArguments }) + 1;
+    return endOfInstant(unitArguments) + 1;
 }

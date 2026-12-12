@@ -1,9 +1,8 @@
 import { getMoonPhase } from "../get-moon-phase/get-moon-phase.js";
 import { getSunTimes } from "../get-sun-times/get-sun-times.js";
-import type { GetSunTimesArgumentsType } from "../get-sun-times/get-sun-times.type.js";
 import type { DateTimeConfigType } from "../types/date-time-config.type.js";
 import {
-    applyDateTimeConfig,
+    bindDateTimeConfig,
     freezeDateTimeConfig,
 } from "../utils/config.util.js";
 import type { AstronomyInstanceType } from "./create-astronomy.type.js";
@@ -30,13 +29,6 @@ export function createAstronomy<
     });
     return {
         getMoonPhase,
-        getSunTimes(getSunTimesArguments) {
-            return getSunTimes(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: getSunTimesArguments,
-                }) as GetSunTimesArgumentsType,
-            );
-        },
-    };
+        ...bindDateTimeConfig({ config: frozen, functions: { getSunTimes } }),
+    } as AstronomyInstanceType<Config>;
 }

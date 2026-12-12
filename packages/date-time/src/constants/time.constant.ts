@@ -13,17 +13,6 @@ export const TIME_UNITS: readonly TimeUnitType[] = [
     "millisecond",
 ];
 
-/** English weekday names, Monday first (ISO weekday 1 is index 0). */
-export const WEEKDAY_NAMES: readonly string[] = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-];
-
 /** Units that move the wall-clock date rather than the elapsed instant. */
 export const CALENDAR_UNITS: readonly TimeUnitType[] = [
     "year",

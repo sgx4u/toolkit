@@ -46,7 +46,6 @@ export function endOfUnit({
 
     return dateFromInstant(
         endOfInstant({
-            functionName: "endOfUnit",
             epochMilliseconds: resolved.getTime(),
             unit: boundaryUnit,
             timeZone: zone,

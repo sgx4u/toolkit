@@ -2,17 +2,17 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
     formatDate,
-    formatHTTPDate,
-    formatISODate,
-    formatISODateTime,
-    formatRFC2822Date,
-    formatUTCOffset,
+    formatHttpDate,
+    formatIsoDate,
+    formatIsoDateTime,
+    formatRfc2822Date,
+    formatUtcOffset,
     parseDateWithPattern,
-    parseHTTPDate,
-    parseISODate,
-    parseISODateTime,
-    parseRFC2822Date,
-    parseUTCOffset,
+    parseHttpDate,
+    parseIsoDate,
+    parseIsoDateTime,
+    parseRfc2822Date,
+    parseUtcOffset,
 } from "../index.js";
 
 fc.configureGlobal({ seed: 20_261_212 });
@@ -43,17 +43,17 @@ describe("format then parse round trips", () => {
     it("ISO date-times name the same instant in every zone and year", () => {
         fc.assert(
             fc.property(anyInstant, zone, (instant, timeZone) => {
-                const text = formatISODateTime({
+                const text = formatIsoDateTime({
                     date: instant,
                     timeZone,
                 }) as string;
 
-                expect(parseISODateTime({ value: text })?.getTime()).toBe(
+                expect(parseIsoDateTime({ value: text })?.getTime()).toBe(
                     instant,
                 );
                 expect(
-                    parseISODateTime({
-                        value: formatISODateTime({
+                    parseIsoDateTime({
+                        value: formatIsoDateTime({
                             date: instant,
                             timeZone,
                             includeTimeZoneName: true,
@@ -67,13 +67,13 @@ describe("format then parse round trips", () => {
     it("ISO dates name the first instant of the day written", () => {
         fc.assert(
             fc.property(anyInstant, zone, (instant, timeZone) => {
-                const text = formatISODate({ date: instant, timeZone });
-                const midnight = parseISODate({
+                const text = formatIsoDate({ date: instant, timeZone });
+                const midnight = parseIsoDate({
                     value: text as string,
                     timeZone,
                 })?.getTime() as number;
 
-                expect(formatISODate({ date: midnight, timeZone })).toBe(text);
+                expect(formatIsoDate({ date: midnight, timeZone })).toBe(text);
                 expect(midnight).toBeLessThanOrEqual(instant);
                 expect(instant - midnight).toBeLessThan(2 * 86_400_000);
             }),
@@ -89,8 +89,8 @@ describe("format then parse round trips", () => {
                 }),
                 (instant) => {
                     expect(
-                        parseISODateTime({
-                            value: formatISODateTime({
+                        parseIsoDateTime({
+                            value: formatIsoDateTime({
                                 date: instant,
                                 timeZone: "UTC",
                             }) as string,
@@ -109,9 +109,9 @@ describe("format then parse round trips", () => {
                     max: new Date(Date.UTC(2000, 0, 1)).setUTCFullYear(9999),
                 }),
                 (instant) => {
-                    const text = formatHTTPDate(instant) as string;
+                    const text = formatHttpDate(instant) as string;
 
-                    expect(parseHTTPDate(text)?.getTime()).toBe(
+                    expect(parseHttpDate(text)?.getTime()).toBe(
                         Math.floor(instant / 1000) * 1000,
                     );
                 },
@@ -122,9 +122,9 @@ describe("format then parse round trips", () => {
     it("RFC 2822 dates round trip to the second in every zone and year", () => {
         fc.assert(
             fc.property(rfcInstant, zone, (instant, timeZone) => {
-                const text = formatRFC2822Date({ date: instant, timeZone });
+                const text = formatRfc2822Date({ date: instant, timeZone });
 
-                expect(parseRFC2822Date(text as string)?.getTime()).toBe(
+                expect(parseRfc2822Date(text as string)?.getTime()).toBe(
                     Math.floor(instant / 1000) * 1000,
                 );
             }),
@@ -183,9 +183,9 @@ describe("format then parse round trips", () => {
                 fc.integer({ min: -1439, max: 1439 }),
                 fc.constantFrom("extended", "basic"),
                 (offsetMinutes, style) => {
-                    const text = formatUTCOffset({ offsetMinutes, style });
+                    const text = formatUtcOffset({ offsetMinutes, style });
 
-                    expect(parseUTCOffset(text as string)).toBe(
+                    expect(parseUtcOffset(text as string)).toBe(
                         offsetMinutes + 0,
                     );
                 },

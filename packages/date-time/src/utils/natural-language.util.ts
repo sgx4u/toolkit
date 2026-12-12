@@ -6,7 +6,7 @@ import {
     addGregorianMonths,
     gregorianDayNumber,
     isRealGregorianDay,
-    ISOWeekdayNumber,
+    isoWeekdayNumber,
 } from "./gregorian.util.js";
 import { parseCalendarText } from "./iso.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
@@ -236,7 +236,7 @@ function dayOfWeek({
 
     return addGregorianDays({
         ...current,
-        dayCount: weekday - ISOWeekdayNumber(current) + 7 * weekOffset,
+        dayCount: weekday - isoWeekdayNumber(current) + 7 * weekOffset,
     });
 }
 

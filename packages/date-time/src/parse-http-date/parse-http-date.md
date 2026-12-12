@@ -1,17 +1,17 @@
-# `parseHTTPDate`
+# `parseHttpDate`
 
 Parses an HTTP date in IMF-fixdate, RFC 850, or asctime form.
 
 ## Import
 
 ```ts
-import { parseHTTPDate } from "@sgx4u/date-time";
+import { parseHttpDate } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function parseHTTPDate(value: string): Date | undefined;
+function parseHttpDate(value: string): Date | undefined;
 ```
 
 ## Parameters
@@ -26,16 +26,16 @@ function parseHTTPDate(value: string): Date | undefined;
 ## Examples
 
 ```ts
-parseHTTPDate("Thu, 26 Nov 2026 22:00:00 GMT")?.toISOString();
+parseHttpDate("Thu, 26 Nov 2026 22:00:00 GMT")?.toISOString();
 // "2026-11-26T22:00:00.000Z"
 
-parseHTTPDate("Saturday, 01-Jan-77 00:00:00 GMT")?.toISOString();
+parseHttpDate("Saturday, 01-Jan-77 00:00:00 GMT")?.toISOString();
 // "1977-01-01T00:00:00.000Z" when the clock reads 2026
 
-parseHTTPDate("Thu Nov  5 00:00:00 2026")?.toISOString();
+parseHttpDate("Thu Nov  5 00:00:00 2026")?.toISOString();
 // "2026-11-05T00:00:00.000Z"
 
-parseHTTPDate("not a date");
+parseHttpDate("not a date");
 // undefined
 ```
 
@@ -45,5 +45,5 @@ Text that does not match returns `undefined`. The weekday must agree with the ca
 
 ## Related
 
-- [`formatHTTPDate`](../format-http-date/format-http-date.md) writes an IMF-fixdate in GMT.
-- [`parseRFC2822Date`](../parse-rfc2822-date/parse-rfc2822-date.md) reads an email date header.
+- [`formatHttpDate`](../format-http-date/format-http-date.md) writes an IMF-fixdate in GMT.
+- [`parseRfc2822Date`](../parse-rfc2822-date/parse-rfc2822-date.md) reads an email date header.

@@ -48,7 +48,7 @@ export function isRealGregorianDay({
  * @param month - Month number from 1 through 12.
  * @returns `1` for Monday through `7` for Sunday.
  */
-export function ISOWeekdayNumber({
+export function isoWeekdayNumber({
     year,
     month,
     day,
@@ -159,7 +159,7 @@ export function daysInGregorianMonth({
  * @param second - Second from 0 through 59.
  * @param millisecond - Millisecond from 0 through 999.
  */
-export function UTCEpochMilliseconds({
+export function utcEpochMilliseconds({
     year,
     monthIndex,
     day,
@@ -190,7 +190,7 @@ export function UTCEpochMilliseconds({
  * @param epochMilliseconds - A whole millisecond, also outside the range a `Date` can store.
  * @returns The proleptic Gregorian fields in UTC.
  */
-export function readUTCParts(epochMilliseconds: number): GregorianPartsType {
+export function readUtcParts(epochMilliseconds: number): GregorianPartsType {
     const dayNumber = Math.floor(epochMilliseconds / MILLISECONDS_PER_DAY);
     const timeOfDay = epochMilliseconds - dayNumber * MILLISECONDS_PER_DAY;
 

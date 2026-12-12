@@ -1,18 +1,18 @@
-# `formatUTCOffset`
+# `formatUtcOffset`
 
 Formats a UTC offset in minutes.
 
 ## Import
 
 ```ts
-import { formatUTCOffset } from "@sgx4u/date-time";
+import { formatUtcOffset } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function formatUTCOffset(
-    formatUtcOffsetArguments: FormatUTCOffsetArgumentsType,
+function formatUtcOffset(
+    formatUtcOffsetArguments: FormatUtcOffsetArgumentsType,
 ): string | undefined;
 ```
 
@@ -42,16 +42,16 @@ function formatUTCOffset(
 ## Examples
 
 ```ts
-formatUTCOffset({ offsetMinutes: 330 });
+formatUtcOffset({ offsetMinutes: 330 });
 // "+05:30"
 
-formatUTCOffset({ offsetMinutes: 0 });
+formatUtcOffset({ offsetMinutes: 0 });
 // "+00:00"
 
-formatUTCOffset({ offsetMinutes: 0, useZForZero: true });
+formatUtcOffset({ offsetMinutes: 0, useZForZero: true });
 // "Z"
 
-formatUTCOffset({ offsetMinutes: -90, style: "short" });
+formatUtcOffset({ offsetMinutes: -90, style: "short" });
 // "-1:30"
 ```
 
@@ -61,6 +61,6 @@ A fraction is rounded to the nearest whole minute: `-332.4` is `"-05:32"` and `1
 
 ## Related
 
-- [`parseUTCOffset`](../parse-utc-offset/parse-utc-offset.md) reads offset text into minutes.
-- [`getUTCOffset`](../get-utc-offset/get-utc-offset.md) returns the offset of a zone at an instant.
+- [`parseUtcOffset`](../parse-utc-offset/parse-utc-offset.md) reads offset text into minutes.
+- [`getUtcOffset`](../get-utc-offset/get-utc-offset.md) returns the offset of a zone at an instant.
 - [`formatTimeZoneName`](../format-time-zone-name/format-time-zone-name.md) returns the localized zone name.

@@ -1,7 +1,7 @@
 import { typeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { dateFromWallTime, parseCalendarText } from "../utils/iso.util.js";
-import type { ParseISODateArgumentsType } from "./parse-iso-date.type.js";
+import type { ParseIsoDateArgumentsType } from "./parse-iso-date.type.js";
 
 /**
  * Parses `YYYY-MM-DD` as midnight in a time zone.
@@ -15,15 +15,15 @@ import type { ParseISODateArgumentsType } from "./parse-iso-date.type.js";
  * @throws {@link TypeError} When `value` is not a string.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
- * parseISODate({ value: "2026-11-26", timeZone: "Asia/Kolkata" })?.toISOString(); // "2026-11-25T18:30:00.000Z"
+ * parseIsoDate({ value: "2026-11-26", timeZone: "Asia/Kolkata" })?.toISOString(); // "2026-11-25T18:30:00.000Z"
  */
-export function parseISODate({
+export function parseIsoDate({
     value,
     timeZone,
-}: ParseISODateArgumentsType): Date | undefined {
+}: ParseIsoDateArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
-            functionName: "parseISODate",
+            functionName: "parseIsoDate",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -31,14 +31,14 @@ export function parseISODate({
     }
 
     const zone = resolveTimeZone({
-        functionName: "parseISODate",
+        functionName: "parseIsoDate",
         timeZone,
     });
     const calendar = parseCalendarText(value);
     if (calendar === undefined) return undefined;
 
     return dateFromWallTime({
-        functionName: "parseISODate",
+        functionName: "parseIsoDate",
         parts: {
             ...calendar,
             hour: 0,

@@ -1,17 +1,17 @@
-# `reviveISODateTimes`
+# `reviveIsoDateTimes`
 
 A `JSON.parse` reviver that turns strict ISO date-times into dates.
 
 ## Import
 
 ```ts
-import { reviveISODateTimes } from "@sgx4u/date-time";
+import { reviveIsoDateTimes } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function reviveISODateTimes(_key: string, value: unknown): unknown;
+function reviveIsoDateTimes(_key: string, value: unknown): unknown;
 ```
 
 ## Parameters
@@ -33,16 +33,16 @@ function reviveISODateTimes(_key: string, value: unknown): unknown;
 ## Examples
 
 ```ts
-JSON.parse('"2026-11-26T03:30:00+05:30"', reviveISODateTimes);
+JSON.parse('"2026-11-26T03:30:00+05:30"', reviveIsoDateTimes);
 // a Date at 2026-11-25T22:00:00.000Z
 
-JSON.parse('"2026-11-26T00:00:00.123Z"', reviveISODateTimes);
+JSON.parse('"2026-11-26T00:00:00.123Z"', reviveIsoDateTimes);
 // a Date at 2026-11-26T00:00:00.123Z
 
-JSON.parse('"2026-11-26"', reviveISODateTimes);
+JSON.parse('"2026-11-26"', reviveIsoDateTimes);
 // "2026-11-26"
 
-JSON.parse('{"at":"2024-02-29T00:00:00Z","name":"leap"}', reviveISODateTimes);
+JSON.parse('{"at":"2024-02-29T00:00:00Z","name":"leap"}', reviveIsoDateTimes);
 // { at: a Date at 2024-02-29T00:00:00.000Z, name: "leap" }
 ```
 
@@ -52,5 +52,5 @@ A string becomes a `Date` when it is a date-time with an offset, including `Z`. 
 
 ## Related
 
-- [`parseISODateTime`](../parse-iso-date-time/parse-iso-date-time.md) parses one ISO date-time and returns `undefined` when the text does not match.
-- [`parseISODate`](../parse-iso-date/parse-iso-date.md) parses a calendar date as midnight in a zone.
+- [`parseIsoDateTime`](../parse-iso-date-time/parse-iso-date-time.md) parses one ISO date-time and returns `undefined` when the text does not match.
+- [`parseIsoDate`](../parse-iso-date/parse-iso-date.md) parses a calendar date as midnight in a zone.

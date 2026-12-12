@@ -49,7 +49,7 @@ const zonedCalls: Record<
         dateTime.getNextWeekday({ ...options, weekday: 1 }),
     getPreviousWeekday: (options) =>
         dateTime.getPreviousWeekday({ ...options, weekday: 1 }),
-    getUTCOffset: (options) => dateTime.getUTCOffset(options),
+    getUtcOffset: (options) => dateTime.getUtcOffset(options),
     toExcelSerialDate: (options) => dateTime.toExcelSerialDate(options),
     getNextTimeZoneTransition: (options) =>
         dateTime.getNextTimeZoneTransition(options),

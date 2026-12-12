@@ -1,4 +1,4 @@
-import { parseDurationText, parseISODateTime } from "@sgx4u/date-time";
+import { parseDurationText, parseIsoDateTime } from "@sgx4u/date-time";
 import {
     githubUnspecifiedLimitDelayMilliseconds,
     millisecondsPerSecond,
@@ -117,7 +117,7 @@ function delayFromGoDuration(value: string): number | undefined {
 }
 
 function delayFromTimestamp(value: string, now: number): number | undefined {
-    const date = parseISODateTime({ value: value.trim() });
+    const date = parseIsoDateTime({ value: value.trim() });
     if (date === undefined) return undefined;
 
     return Math.max(0, date.getTime() - now);

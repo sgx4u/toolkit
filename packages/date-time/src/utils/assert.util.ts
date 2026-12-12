@@ -75,7 +75,7 @@ export function assertInteger({
  * @throws {@link TypeError} When `value` is not a number.
  * @throws {@link RangeError} When `value` is `NaN` or an infinity.
  */
-export function assertFiniteNumber({
+function assertFiniteNumber({
     functionName,
     value,
     argumentName,

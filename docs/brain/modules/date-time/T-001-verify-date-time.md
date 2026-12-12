@@ -45,7 +45,6 @@ Decide whether `@sgx4u/date-time` is good to go: run every check in the [verific
     - Add this package's list to the options contract test (V-6) and run the large fuzz run with two seeds (V-8).
     - Known gaps found on 2026-12-10 by the static scan:
         - coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
-        - 17 exported names with a capital-letter run (for example `getUTCOffset`, `getISOWeek`, `getISOWeekYear`); see [D-001](../verification/README.md#d-001)
 - **Out:** new features, new exports beyond renames, other packages (an issue found there becomes its own task), publishing, a changeset, and edits to `.github/`. A fix that changes behaviour a caller can see goes in the pull request description under its own heading, and the Owner decides.
 
 <br />
@@ -68,7 +67,7 @@ Tick each box only when a test or check proves it.
 - [ ] Every function that takes an options object rejects arrays, `null` and other non-objects with the shared error (V-6).
 - [ ] The property tests pass at about 100 times the usual runs with the committed seed and with a fresh seed (V-8).
 - [ ] The browser smoke loads every entry of the built package in headless Chrome and gets the right answers (V-11).
-- [ ] Correct the README sentence that says standard abbreviations stay in capitals; it contradicts [D-001](../verification/README.md#d-001).
+- [x] Correct the README sentence that says standard abbreviations stay in capitals; it contradicts [D-001](../verification/README.md#d-001).
 - [ ] `pnpm --filter @sgx4u/date-time test:zones` passes in all seven time zones (the CI job `test-time-zones`).
 - [ ] Every subpath (`recurrence`, `cron`, `natural-language`, `astronomy`, the three holiday lists) is loaded by the browser smoke.
 - [ ] The review stopped by the stop rule: the last pass found nothing wrong, unsafe or against a written rule (V-14).

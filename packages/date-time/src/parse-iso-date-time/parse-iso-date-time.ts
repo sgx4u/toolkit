@@ -1,13 +1,13 @@
 import { typeError } from "../utils/error.util.js";
 import {
-    dateFromLenientISO,
-    parseLenientISODateTime,
+    dateFromLenientIso,
+    parseLenientIsoDateTime,
 } from "../utils/iso.util.js";
 import {
     resolveDisambiguation,
     assertTimeZoneName,
 } from "../utils/time-zone.util.js";
-import type { ParseISODateTimeArgumentsType } from "./parse-iso-date-time.type.js";
+import type { ParseIsoDateTimeArgumentsType } from "./parse-iso-date-time.type.js";
 
 /**
  * Parses an ISO 8601, RFC 3339, or RFC 9557 date-time.
@@ -23,16 +23,16 @@ import type { ParseISODateTimeArgumentsType } from "./parse-iso-date-time.type.j
  * @throws {@link TypeError} When `value` is not a string.
  * @throws {@link RangeError} When `disambiguation` is not one of the four modes, or `defaultTimeZone` is not a usable zone.
  * @example
- * parseISODateTime({ value: "2026-11-26T03:30:00+05:30" })?.toISOString(); // "2026-11-25T22:00:00.000Z"
+ * parseIsoDateTime({ value: "2026-11-26T03:30:00+05:30" })?.toISOString(); // "2026-11-25T22:00:00.000Z"
  */
-export function parseISODateTime({
+export function parseIsoDateTime({
     value,
     defaultTimeZone,
     disambiguation,
-}: ParseISODateTimeArgumentsType): Date | undefined {
+}: ParseIsoDateTimeArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
-            functionName: "parseISODateTime",
+            functionName: "parseIsoDateTime",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -41,21 +41,21 @@ export function parseISODateTime({
 
     const resolvedDisambiguation = resolveDisambiguation({
         value: disambiguation,
-        functionName: "parseISODateTime",
+        functionName: "parseIsoDateTime",
     });
     const zone =
         defaultTimeZone === undefined
             ? undefined
             : assertTimeZoneName({
-                  functionName: "parseISODateTime",
+                  functionName: "parseIsoDateTime",
                   timeZone: defaultTimeZone,
                   argumentName: "defaultTimeZone",
               });
-    const parsed = parseLenientISODateTime(value);
+    const parsed = parseLenientIsoDateTime(value);
     if (parsed === undefined) return undefined;
 
-    return dateFromLenientISO({
-        functionName: "parseISODateTime",
+    return dateFromLenientIso({
+        functionName: "parseIsoDateTime",
         parsed,
         defaultTimeZone: zone,
         disambiguation: resolvedDisambiguation,

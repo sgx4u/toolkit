@@ -1,55 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { parseISODateTime } from "../index.js";
+import { parseIsoDateTime } from "../index.js";
 
-describe("parseISODateTime", () => {
+describe("parseIsoDateTime", () => {
     it("places an offset, including a basic offset and truncated fractions", () => {
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+05:30",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+0530",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({ value: "2024-02-29T00:00:00Z" })?.toISOString(),
+            parseIsoDateTime({ value: "2024-02-29T00:00:00Z" })?.toISOString(),
         ).toBe("2024-02-29T00:00:00.000Z");
         expect(
-            parseISODateTime({ value: "2024-02-29t00:00:00z" })?.toISOString(),
+            parseIsoDateTime({ value: "2024-02-29t00:00:00z" })?.toISOString(),
         ).toBe("2024-02-29T00:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T00:00:00.123456Z",
             })?.toISOString(),
         ).toBe("2026-11-26T00:00:00.123Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T00:00:00.1Z",
             })?.toISOString(),
         ).toBe("2026-11-26T00:00:00.100Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "0000-01-01T00:00:00.000Z",
             })?.toISOString(),
         ).toBe("0000-01-01T00:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "9999-12-31T23:59:59.999Z",
             })?.toISOString(),
         ).toBe("9999-12-31T23:59:59.999Z");
         expect(
-            parseISODateTime({ value: "2026-01-31T23:59:59Z" })?.toISOString(),
+            parseIsoDateTime({ value: "2026-01-31T23:59:59Z" })?.toISOString(),
         ).toBe("2026-01-31T23:59:59.000Z");
     });
 
     it("requires an offset unless a default zone or a bracketed zone is set", () => {
         expect(
-            parseISODateTime({ value: "2026-11-26T03:30:00" }),
+            parseIsoDateTime({ value: "2026-11-26T03:30:00" }),
         ).toBeUndefined();
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00",
                 ...{
                     defaultTimeZone: "Asia/Kolkata",
@@ -57,22 +57,22 @@ describe("parseISODateTime", () => {
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+05:30[Asia/Kolkata]",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00[Asia/Kolkata]",
             })?.toISOString(),
         ).toBe("2026-11-25T22:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00+00:00[Asia/Kolkata]",
             }),
         ).toBeUndefined();
         expect(() =>
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T03:30:00",
                 defaultTimeZone: "Mars/Base",
             }),
@@ -83,7 +83,7 @@ describe("parseISODateTime", () => {
         const zone = { defaultTimeZone: "America/New_York" };
 
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-03-10T02:30:00",
                 ...{
                     ...zone,
@@ -92,7 +92,7 @@ describe("parseISODateTime", () => {
             })?.toISOString(),
         ).toBe("2024-03-10T07:30:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-03-10T02:30:00",
                 ...{
                     ...zone,
@@ -101,7 +101,7 @@ describe("parseISODateTime", () => {
             })?.toISOString(),
         ).toBe("2024-03-10T06:30:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-03-10T02:30:00",
                 ...{
                     ...zone,
@@ -110,13 +110,13 @@ describe("parseISODateTime", () => {
             }),
         ).toBeUndefined();
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-11-03T01:30:00",
                 ...zone,
             })?.toISOString(),
         ).toBe("2024-11-03T05:30:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-11-03T01:30:00",
                 ...{
                     ...zone,
@@ -125,7 +125,7 @@ describe("parseISODateTime", () => {
             })?.toISOString(),
         ).toBe("2024-11-03T06:30:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-09-08T00:00:00",
                 ...{
                     defaultTimeZone: "America/Santiago",
@@ -148,16 +148,16 @@ describe("parseISODateTime", () => {
         ];
 
         for (const value of rejected) {
-            expect(parseISODateTime({ value: value })).toBeUndefined();
+            expect(parseIsoDateTime({ value: value })).toBeUndefined();
         }
     });
 
     it("throws when the text is not a string or disambiguation is unknown", () => {
         expect(() =>
-            parseISODateTime({ value: 1 as unknown as string }),
+            parseIsoDateTime({ value: 1 as unknown as string }),
         ).toThrow(TypeError);
         expect(() =>
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2026-11-26T00:00:00Z",
                 ...{
                     disambiguation: "soon" as "reject",
@@ -167,10 +167,10 @@ describe("parseISODateTime", () => {
     });
 });
 
-describe("parseISODateTime rejected wall times", () => {
+describe("parseIsoDateTime rejected wall times", () => {
     it("returns undefined for a skipped wall time when disambiguation rejects it", () => {
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "2024-03-10T02:30:00",
                 defaultTimeZone: "America/New_York",
                 disambiguation: "reject",
@@ -179,7 +179,7 @@ describe("parseISODateTime rejected wall times", () => {
     });
 });
 
-describe("parseISODateTime offsets, optional seconds, and zone names", () => {
+describe("parseIsoDateTime offsets, optional seconds, and zone names", () => {
     it.each([
         {
             scenario: "a negative offset",
@@ -192,7 +192,7 @@ describe("parseISODateTime offsets, optional seconds, and zone names", () => {
             expected: "2026-01-01T05:00:00.000Z",
         },
     ])("reads $scenario", ({ value, expected }) => {
-        expect(parseISODateTime({ value })?.toISOString()).toBe(expected);
+        expect(parseIsoDateTime({ value })?.toISOString()).toBe(expected);
     });
 
     it.each([
@@ -205,19 +205,19 @@ describe("parseISODateTime offsets, optional seconds, and zone names", () => {
             value: "2026-01-01T10:30:00[Not/AZone]",
         },
     ])("returns undefined for $scenario", ({ value }) => {
-        expect(parseISODateTime({ value })).toBeUndefined();
+        expect(parseIsoDateTime({ value })).toBeUndefined();
     });
 });
 
-describe("parseISODateTime options, offsets with seconds, and expanded years", () => {
+describe("parseIsoDateTime options, offsets with seconds, and expanded years", () => {
     it("reports a bad default zone even when the text does not match", () => {
         expect(() =>
-            parseISODateTime({ value: "nope", defaultTimeZone: "Mars/Base" }),
+            parseIsoDateTime({ value: "nope", defaultTimeZone: "Mars/Base" }),
         ).toThrow(
-            'parseISODateTime: expected "defaultTimeZone" to be an IANA time zone or ±HH:mm offset, but received "Mars/Base".',
+            'parseIsoDateTime: expected "defaultTimeZone" to be an IANA time zone or ±HH:mm offset, but received "Mars/Base".',
         );
         expect(() =>
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "nope",
                 disambiguation: "x" as never,
             }),
@@ -226,48 +226,48 @@ describe("parseISODateTime options, offsets with seconds, and expanded years", (
 
     it("reads an offset with seconds", () => {
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "1900-01-01T05:21:10.000+05:21:10",
             })?.toISOString(),
         ).toBe("1900-01-01T00:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "1900-01-01T05:21:10-052110",
             })?.toISOString(),
         ).toBe("1900-01-01T10:42:20.000Z");
         expect(
-            parseISODateTime({ value: "1900-01-01T05:21:10+05:21:60" }),
+            parseIsoDateTime({ value: "1900-01-01T05:21:10+05:21:60" }),
         ).toBeUndefined();
     });
 
     it("reads an expanded year and rejects minus zero", () => {
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "+012345-01-01T00:00:00Z",
             })?.toISOString(),
         ).toBe("+012345-01-01T00:00:00.000Z");
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "-000001-01-01T00:00:00Z",
             })?.toISOString(),
         ).toBe("-000001-01-01T00:00:00.000Z");
         expect(
-            parseISODateTime({ value: "-000000-01-01T00:00:00Z" }),
+            parseIsoDateTime({ value: "-000000-01-01T00:00:00Z" }),
         ).toBeUndefined();
         expect(
-            parseISODateTime({ value: "12345-01-01T00:00:00Z" }),
+            parseIsoDateTime({ value: "12345-01-01T00:00:00Z" }),
         ).toBeUndefined();
     });
 
     it("returns undefined for an instant outside the Date range", () => {
         expect(
-            parseISODateTime({ value: "+275760-09-13T00:00:00.001Z" }),
+            parseIsoDateTime({ value: "+275760-09-13T00:00:00.001Z" }),
         ).toBeUndefined();
         expect(
-            parseISODateTime({ value: "+275760-09-13T00:00:00Z" })?.getTime(),
+            parseIsoDateTime({ value: "+275760-09-13T00:00:00Z" })?.getTime(),
         ).toBe(8.64e15);
         expect(
-            parseISODateTime({
+            parseIsoDateTime({
                 value: "+275760-09-13T12:00:00",
                 defaultTimeZone: "America/New_York",
             }),

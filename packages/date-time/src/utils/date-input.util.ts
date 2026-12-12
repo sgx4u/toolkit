@@ -1,61 +1,11 @@
 import { isDateValue } from "./date-value.util.js";
 import { parseStrictDateString } from "./date-string.util.js";
-import { rangeError, typeError } from "./error.util.js";
-import { UTCEpochMilliseconds } from "./gregorian.util.js";
+import { utcEpochMilliseconds } from "./gregorian.util.js";
 import {
     instantFromWallTime,
     maximumEpochMilliseconds,
     resolveTimeZone,
 } from "./time-zone.util.js";
-
-/**
- * A new `Date` for a `DateInputType`.
- *
- * A date-only string is midnight in `timeZone`. A date-time string keeps
- * the offset written in the text. The input date is not mutated, and the
- * result is always a different object.
- *
- * @param argumentName - The parameter name used in an error.
- * @param timeZone - Zone for a date-only string. Omit it to use the system zone.
- * @throws {@link TypeError} When `value` is not a `Date`, number, or string.
- * @throws {@link RangeError} When `value` is not a real date, or the zone is not usable.
- */
-export function resolveDateInput({
-    functionName,
-    value,
-    argumentName,
-    timeZone,
-}: {
-    value: unknown;
-    argumentName: string;
-    timeZone?: string | undefined;
-    functionName: string;
-}): Date {
-    if (
-        !isDateValue(value) &&
-        typeof value !== "number" &&
-        typeof value !== "string"
-    ) {
-        throw typeError({
-            functionName,
-            argumentName,
-            requirement: "a Date, a millisecond timestamp, or a date string",
-            value,
-        });
-    }
-
-    const date = readDateInput({ functionName, value, timeZone });
-    if (date === undefined) {
-        throw rangeError({
-            functionName,
-            argumentName,
-            requirement: "a valid date",
-            value,
-        });
-    }
-
-    return date;
-}
 
 /** @returns The current instant, read from `Date.now()` on each call. */
 export function resolveNow(): Date {
@@ -129,7 +79,7 @@ export function readDateInput({
     const { offsetMinutes, ...parts } = parsed;
     if (offsetMinutes !== undefined) {
         return dateFromInstant(
-            UTCEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 }) -
+            utcEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 }) -
                 offsetMinutes * 60_000,
         );
     }

@@ -3,14 +3,14 @@ import { dateFromInstant } from "./date-input.util.js";
 import { padTwoDigits as pad } from "./english-names.util.js";
 import {
     isRealGregorianDay,
-    UTCEpochMilliseconds,
+    utcEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 import { parseOffsetText } from "./offset-text.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
 /** A lenient ISO date-time, including an optional RFC 9557 zone suffix. */
-export type LenientISODateTimeType = {
+export type LenientIsoDateTimeType = {
     year: number;
     month: number;
     day: number;
@@ -73,9 +73,9 @@ export function parseCalendarText(
  *
  * @returns The fields, or `undefined` when the text does not match.
  */
-export function parseLenientISODateTime(
+export function parseLenientIsoDateTime(
     value: string,
-): LenientISODateTimeType | undefined {
+): LenientIsoDateTimeType | undefined {
     const groups = lenientDateTimeExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
@@ -95,7 +95,7 @@ export function parseLenientISODateTime(
         return undefined;
     }
 
-    const parsed: LenientISODateTimeType = {
+    const parsed: LenientIsoDateTimeType = {
         year,
         month,
         day,
@@ -175,19 +175,19 @@ export function dateFromWallTime({
  * is `undefined`. A missing offset uses `defaultTimeZone`, which the caller
  * has already checked.
  *
- * @param parsed - Fields from `parseLenientISODateTime`.
+ * @param parsed - Fields from `parseLenientIsoDateTime`.
  * @param defaultTimeZone - Zone used when the text has no offset.
  * @param disambiguation - How a zone-only time resolves a gap or overlap.
  * @returns The date, or `undefined` when the text cannot be placed.
  */
-export function dateFromLenientISO({
+export function dateFromLenientIso({
     parsed,
     defaultTimeZone,
     disambiguation,
     functionName,
 }: {
     functionName: string;
-    parsed: LenientISODateTimeType;
+    parsed: LenientIsoDateTimeType;
     defaultTimeZone: string | undefined;
     disambiguation: DisambiguationType;
 }): Date | undefined {
@@ -202,7 +202,7 @@ export function dateFromLenientISO({
     };
     if (parsed.offsetMinutes !== undefined) {
         const instant =
-            UTCEpochMilliseconds({
+            utcEpochMilliseconds({
                 year: parsed.year,
                 monthIndex: parsed.month - 1,
                 day: parsed.day,
