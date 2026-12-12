@@ -34,3 +34,18 @@ describe("removeDuplicateDates unusable input", () => {
         ).toBeUndefined();
     });
 });
+
+describe("removeDuplicateDates week start", () => {
+    it("splits weeks on the given weekday", () => {
+        const dates = ["2026-12-05T00:00:00Z", "2026-12-06T00:00:00Z"];
+        const count = (weekStartsOn: 1 | 7) =>
+            removeDuplicateDates({
+                dates,
+                unit: "week",
+                weekStartsOn,
+                timeZone: "UTC",
+            })?.length;
+        expect(count(1)).toBe(1);
+        expect(count(7)).toBe(2);
+    });
+});

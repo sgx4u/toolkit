@@ -19,12 +19,20 @@ import {
     addGregorianDays,
     addGregorianMonths,
     daysInGregorianMonth,
+    gregorianDayNumber,
     isRealGregorianDay,
+    timeOfDayFromMilliseconds,
     UTCEpochMilliseconds,
+    type GregorianPartsType,
 } from "./gregorian.util.js";
 import { clockMilliseconds, hasCalendarUnits } from "./duration.util.js";
-import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
+import {
+    findWallTimeInstants,
+    instantFromWallTime,
+    readDateParts,
+} from "./time-zone.util.js";
 import { isCalendarUnit } from "./unit.util.js";
+import { firstInstantAtWallTime, startOfCivilDay } from "./wall-time.util.js";
 
 /** How far to round a value that is not on a boundary. */
 export type RoundModeType = "nearest" | "down" | "up";
@@ -87,8 +95,9 @@ export function setPartsOnInstant({
 /**
  * Last millisecond of the unit that contains an instant.
  *
- * The unit ends one millisecond before the next unit starts, so a day that
- * begins late because midnight was skipped still ends at the next midnight.
+ * This is the last instant whose wall time is still in the unit. A clock
+ * change can skip or repeat part of a unit, so an hour can last 30 or 90
+ * minutes, and a day can be left for a minute and then come back.
  *
  * @param weekStartsOn - ISO weekday that starts a week.
  */
@@ -97,7 +106,6 @@ export function endOfInstant({
     unit,
     timeZone,
     weekStartsOn,
-    functionName,
 }: {
     functionName: string;
     epochMilliseconds: number;
@@ -107,60 +115,128 @@ export function endOfInstant({
 }): number {
     if (unit === "millisecond") return epochMilliseconds;
 
-    if (isClockUnit(unit)) {
-        return (
-            startOfInstant({
-                functionName: functionName,
-                epochMilliseconds,
-                unit,
-                timeZone,
-                weekStartsOn,
-            }) +
-            MILLISECONDS_PER_CLOCK_UNIT[unit] -
-            1
-        );
-    }
-
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
-    return (
-        startOfCivilDay({
-            functionName: functionName,
-            date: addCivilUnits({ date: aligned, unit, amount: 1 }),
+    if (isClockUnit(unit)) {
+        return endOfClockUnit({ epochMilliseconds, aligned, unit, timeZone });
+    }
+
+    const next = {
+        ...aligned,
+        ...addCivilUnits({ date: aligned, unit, amount: 1 }),
+    };
+    const { matches } = findWallTimeInstants({ parts: next, timeZone });
+    const lastMatch = matches[matches.length - 1];
+    if (matches.length > 1 && lastMatch !== undefined) {
+        const before = readDateParts({
+            epochMilliseconds: lastMatch - 1,
             timeZone,
-        }) - 1
-    );
+        });
+        if (gregorianDayNumber(before) < gregorianDayNumber(next)) {
+            return lastMatch - 1;
+        }
+    }
+
+    return startOfCivilDay({ date: next, timeZone }) - 1;
+}
+
+/**
+ * Last millisecond of the hour, minute, or second that contains an instant.
+ *
+ * The end is found by walking the wall clock to the next multiple of the
+ * unit. When the clock goes back inside the unit, the walk continues. When
+ * it jumps out of the unit, or back to the start of the unit, the jump is
+ * the end.
+ *
+ * @param aligned - Wall time at which the unit starts.
+ */
+function endOfClockUnit({
+    epochMilliseconds,
+    aligned,
+    unit,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    aligned: GregorianPartsType;
+    unit: "hour" | "minute" | "second";
+    timeZone: string;
+}): number {
+    const unitMilliseconds = MILLISECONDS_PER_CLOCK_UNIT[unit];
+    const unitStart = wallEpochMilliseconds(aligned);
+    const positionInUnit = (instant: number) =>
+        wallEpochMilliseconds(
+            readDateParts({ epochMilliseconds: instant, timeZone }),
+        ) - unitStart;
+    const isInside = (instant: number) => {
+        const position = positionInUnit(instant);
+        return position >= 0 && position < unitMilliseconds;
+    };
+
+    let low = epochMilliseconds;
+    let high = low + unitMilliseconds - positionInUnit(low);
+    while (isInside(high) && positionInUnit(high) > 0) {
+        low = high;
+        high = low + unitMilliseconds - positionInUnit(low);
+    }
+
+    if (isInside(high - 1)) return high - 1;
+
+    while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (isInside(middle)) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+
+    return low;
 }
 
 /**
  * Rounds an instant to a unit increment.
  *
- * Clock increments must divide the next larger unit. `"nearest"` at the
- * exact halfway point moves away from the earlier boundary.
+ * `"nearest"` at the exact halfway point moves away from the earlier
+ * boundary.
  *
- * @param epochMilliseconds - The instant to round.
- * @param unit - The unit to round to.
  * @param weekStartsOn - ISO weekday that starts a week.
- * @param increment - A positive integer. `1` rounds to the unit itself.
- * @throws {@link RangeError} When `increment` is not a positive integer or does not divide the next clock unit.
+ * @param increment - Units in one step, checked by `assertIncrement`.
  */
 export function roundInstant({
-    epochMilliseconds,
     unit,
-    timeZone,
     weekStartsOn,
-    increment,
-    mode,
-    functionName,
+    ...roundArguments
 }: {
     functionName: string;
     epochMilliseconds: number;
-    unit: TimeUnitType;
+    unit: TimeUnitType | "decade";
     timeZone: string;
     weekStartsOn: WeekdayType;
     increment: number;
     mode: RoundModeType;
 }): number {
+    if (unit !== "decade" && !isCalendarUnit(unit)) {
+        return roundClockInstant({ ...roundArguments, unit });
+    }
+
+    return roundCalendarInstant({ ...roundArguments, unit, weekStartsOn });
+}
+
+/**
+ * Checks how many units form one rounding step.
+ *
+ * @param unit - A clock unit needs an increment that divides the next larger unit.
+ * @throws {@link RangeError} When `increment` is not a positive integer or does not divide the next clock unit.
+ */
+export function assertIncrement({
+    increment,
+    unit,
+    functionName,
+}: {
+    functionName: string;
+    increment: number;
+    unit: TimeUnitType | "decade";
+}): void {
     if (!Number.isInteger(increment) || increment < 1) {
         throw rangeError({
             functionName,
@@ -170,45 +246,28 @@ export function roundInstant({
         });
     }
 
-    if (!isCalendarUnit(unit)) {
-        const divisor = CLOCK_UNIT_DIVISOR[unit];
-        if (divisor % increment !== 0) {
-            throw rangeError({
-                functionName,
-                argumentName: "increment",
-                requirement: `a divisor of ${String(divisor)} for "${unit}"`,
-                value: increment,
-            });
-        }
+    if (unit === "decade" || isCalendarUnit(unit)) return;
 
-        return roundClockInstant({
-            functionName: functionName,
-            epochMilliseconds,
-            unit,
-            timeZone,
-            increment,
-            mode,
+    const divisor = CLOCK_UNIT_DIVISOR[unit];
+    if (divisor % increment !== 0) {
+        throw rangeError({
+            functionName,
+            argumentName: "increment",
+            requirement: `a divisor of ${String(divisor)} for "${unit}"`,
+            value: increment,
         });
     }
-
-    return roundCalendarInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit,
-        timeZone,
-        weekStartsOn,
-        increment,
-        mode,
-    });
 }
 
 /**
  * A duration that adds back from `earlier` to `later`.
  *
- * Units run from `largestUnit` down to `smallestUnit`. The smallest unit
- * is fractional when it is a clock unit, so the elapsed time is exact.
+ * Units run from `largestUnit` down to `smallestUnit`. Weeks are used only
+ * when one of the two is `"week"`. The smallest unit is fractional when it
+ * is a clock unit, so the elapsed time is exact.
  *
  * @param timeZone - Zone the calendar units are measured in.
+ * @returns Every field is counted from `earlier`, so `addDurationToInstant` returns `later`. All fields share one sign.
  * @throws {@link RangeError} When `smallestUnit` is larger than `largestUnit`.
  */
 export function durationBetweenInstants({
@@ -226,44 +285,39 @@ export function durationBetweenInstants({
     largestUnit: TimeUnitType;
     smallestUnit: TimeUnitType;
 }): DurationType {
-    const fields = durationFieldsBetween({
-        functionName,
-        largestUnit,
-        smallestUnit,
-    });
-    let cursor = earlierEpoch;
+    const units = unitsBetween({ functionName, largestUnit, smallestUnit });
     const duration: DurationType = {};
-    for (const [index, fieldName] of fields.entries()) {
-        const unit = unitForDurationField(fieldName);
-        const isLast = index === fields.length - 1;
-        if (!isLast || isCalendarUnit(unit)) {
-            const whole = differenceInInstantUnit({
-                functionName: functionName,
-                laterEpoch,
-                earlierEpoch: cursor,
-                unit,
-                timeZone,
-                rounding: "truncate",
-            });
-            if (whole !== 0) {
-                duration[fieldName] = whole;
-                cursor = addDurationToInstant({
-                    functionName: functionName,
-                    epochMilliseconds: cursor,
-                    duration: { [fieldName]: whole },
-                    timeZone,
-                    disambiguation: "compatible",
-                    overflow: "constrain",
-                });
-            }
-            continue;
-        }
+    for (const unit of units) {
+        if (!isCalendarUnit(unit)) break;
 
-        const unitMilliseconds = MILLISECONDS_PER_CLOCK_UNIT[unit];
-        const amount = (laterEpoch - cursor) / unitMilliseconds;
-        if (amount !== 0) {
-            duration[fieldName] = amount;
-        }
+        const { amount } = countCalendarUnits({
+            functionName,
+            laterEpoch,
+            earlierEpoch,
+            base: duration,
+            unit,
+            timeZone,
+        });
+        if (amount !== 0) duration[durationFieldByUnit[unit]] = amount;
+    }
+
+    let remainder =
+        laterEpoch -
+        addDurationToInstant({
+            functionName,
+            epochMilliseconds: earlierEpoch,
+            duration,
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+    for (const unit of units) {
+        if (isCalendarUnit(unit)) continue;
+
+        const quotient = remainder / MILLISECONDS_PER_CLOCK_UNIT[unit];
+        const amount = unit === smallestUnit ? quotient : Math.trunc(quotient);
+        if (amount !== 0) duration[durationFieldByUnit[unit]] = amount;
+        remainder -= amount * MILLISECONDS_PER_CLOCK_UNIT[unit];
     }
 
     return duration;
@@ -326,41 +380,17 @@ export function calendarBoundariesBetween({
             weekStartsOn,
         });
 
-        const laterDay = civilDayNumber(
+        const laterDay = gregorianDayNumber(
             readDateParts({ epochMilliseconds: laterStart, timeZone }),
         );
-        const earlierDay = civilDayNumber(
+        const earlierDay = gregorianDayNumber(
             readDateParts({ epochMilliseconds: earlierStart, timeZone }),
         );
 
         return (laterDay - earlierDay) / 7;
     }
 
-    return civilDayNumber(later) - civilDayNumber(earlier);
-}
-
-/**
- * Gregorian day index of a civil date.
- *
- * The index ignores the zone's elapsed time, so a skipped local day
- * still counts as a calendar day.
- */
-function civilDayNumber(parts: {
-    year: number;
-    month: number;
-    day: number;
-}): number {
-    return (
-        UTCEpochMilliseconds({
-            year: parts.year,
-            monthIndex: parts.month - 1,
-            day: parts.day,
-            hour: 0,
-            minute: 0,
-            second: 0,
-            millisecond: 0,
-        }) / MILLISECONDS_PER_DAY
-    );
+    return gregorianDayNumber(later) - gregorianDayNumber(earlier);
 }
 
 /**
@@ -377,7 +407,6 @@ export function adjacentDayStart({
     dayStart,
     direction,
     timeZone,
-    functionName,
 }: {
     functionName: string;
     dayStart: number;
@@ -390,7 +419,6 @@ export function adjacentDayStart({
     });
 
     return startOfCivilDay({
-        functionName: functionName,
         date: addGregorianDays({ year, month, day, dayCount: direction }),
         timeZone,
     });
@@ -424,7 +452,6 @@ export function startOfInstant({
     unit,
     timeZone,
     weekStartsOn,
-    functionName,
 }: {
     functionName: string;
     epochMilliseconds: number;
@@ -436,20 +463,14 @@ export function startOfInstant({
 
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
-    if (isClockUnit(unit)) {
-        return wallInstantContaining({
-            functionName: functionName,
-            parts: aligned,
-            timeZone,
-            epochMilliseconds,
-        });
-    }
+    if (!isClockUnit(unit)) return startOfCivilDay({ date: aligned, timeZone });
 
-    return startOfCivilDay({
-        functionName: functionName,
-        date: aligned,
-        timeZone,
-    });
+    const { matches } = findWallTimeInstants({ parts: aligned, timeZone });
+
+    return (
+        matches.filter((instant) => instant <= epochMilliseconds).pop() ??
+        firstInstantAtWallTime({ parts: aligned, timeZone })
+    );
 }
 
 /** Whether `unit` is an hour, minute, or second, which sit inside one day. */
@@ -513,10 +534,7 @@ function roundClockInstant({
         functionName: functionName,
         parts: {
             ...date,
-            hour: Math.floor(targetInDay / 3_600_000),
-            minute: Math.floor(targetInDay / 60_000) % 60,
-            second: Math.floor(targetInDay / 1_000) % 60,
-            millisecond: targetInDay % 1_000,
+            ...timeOfDayFromMilliseconds(targetInDay),
         },
         timeZone,
         disambiguation: "compatible",
@@ -542,11 +560,9 @@ function roundCalendarInstant({
     weekStartsOn,
     increment,
     mode,
-    functionName,
 }: {
-    functionName: string;
     epochMilliseconds: number;
-    unit: CalendarUnitType;
+    unit: CalendarUnitType | "decade";
     timeZone: string;
     weekStartsOn: WeekdayType;
     increment: number;
@@ -565,12 +581,10 @@ function roundCalendarInstant({
               : 0;
     const gridIndex = Math.floor(index / increment) * increment;
     const lower = startOfCivilDay({
-        functionName: functionName,
         date: addCivilUnits({ date: origin, unit, amount: gridIndex }),
         timeZone,
     });
     const upper = startOfCivilDay({
-        functionName: functionName,
         date: addCivilUnits({
             date: origin,
             unit,
@@ -618,49 +632,6 @@ function addCivilUnits({
     });
 }
 
-/**
- * The first instant of a civil day.
- *
- * A midnight that repeats uses the earlier occurrence. A midnight that
- * daylight saving skips uses the first instant that exists.
- */
-function startOfCivilDay({
-    date,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    date: CivilDateType;
-    timeZone: string;
-}): number {
-    const parts = {
-        year: date.year,
-        month: date.month,
-        day: date.day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    };
-    const earlier = instantFromWallTime({
-        functionName: functionName,
-        parts,
-        timeZone,
-        disambiguation: "earlier",
-    });
-    const wall = readDateParts({ epochMilliseconds: earlier, timeZone });
-    if (wall.day === date.day && wall.hour === 0 && wall.minute === 0) {
-        return earlier;
-    }
-
-    return instantFromWallTime({
-        functionName: functionName,
-        parts,
-        timeZone,
-        disambiguation: "later",
-    });
-}
-
 /** @param weekStartsOn - ISO weekday that starts a week. */
 function alignPartsToUnitStart({
     parts,
@@ -678,7 +649,7 @@ function alignPartsToUnitStart({
     };
     unit: TimeUnitType | "decade";
     weekStartsOn: WeekdayType;
-}): Record<keyof DatePartsInputType, number> {
+}): GregorianPartsType {
     let year = parts.year;
     let month = parts.month;
     let day = parts.day;
@@ -736,9 +707,11 @@ function alignPartsToUnitStart({
 }
 
 /**
+ * The units from `largestUnit` down to `smallestUnit`, largest first.
+ *
  * @throws {@link RangeError} When `smallestUnit` is coarser than `largestUnit`.
  */
-function durationFieldsBetween({
+function unitsBetween({
     largestUnit,
     smallestUnit,
     functionName,
@@ -746,7 +719,7 @@ function durationFieldsBetween({
     functionName: string;
     largestUnit: TimeUnitType;
     smallestUnit: TimeUnitType;
-}): (keyof DurationType)[] {
+}): TimeUnitType[] {
     const order: readonly TimeUnitType[] = [
         "year",
         "month",
@@ -763,7 +736,7 @@ function durationFieldsBetween({
     const smallestIndex = order.indexOf(
         smallestUnit === "quarter" ? "month" : smallestUnit,
     );
-    if (largestIndex < 0 || smallestIndex < 0 || smallestIndex < largestIndex) {
+    if (smallestIndex < largestIndex) {
         throw rangeError({
             functionName,
             argumentName: "smallestUnit",
@@ -772,28 +745,18 @@ function durationFieldsBetween({
         });
     }
 
+    const usesWeeks = largestUnit === "week" || smallestUnit === "week";
     return order
         .slice(largestIndex, smallestIndex + 1)
-        .map((unit) => durationFieldByUnit[unit]);
-}
-
-function unitForDurationField(fieldName: keyof DurationType): TimeUnitType {
-    if (fieldName === "years") return "year";
-    if (fieldName === "months") return "month";
-    if (fieldName === "weeks") return "week";
-    if (fieldName === "days") return "day";
-    if (fieldName === "hours") return "hour";
-    if (fieldName === "minutes") return "minute";
-    if (fieldName === "seconds") return "second";
-
-    return "millisecond";
+        .filter((unit) => unit !== "week" || usesWeeks);
 }
 
 /**
  * Whole units from `earlier` to `later`.
  *
- * Calendar units count on the wall clock. Clock units divide the elapsed
- * milliseconds. `rounding` applies to the leftover fraction.
+ * Calendar units count on the wall clock, always from `earlier`, so adding
+ * the count back never passes `later`. Clock units divide the elapsed
+ * milliseconds. `rounding` applies to the signed count.
  *
  * @param timeZone - Zone for a calendar unit.
  * @param rounding - How to treat the fractional unit.
@@ -820,36 +783,100 @@ export function differenceInInstantUnit({
         return applyRounding({ value: quotient, rounding });
     }
 
-    const sign = Math.sign(laterEpoch - earlierEpoch);
-    if (sign === 0) return 0;
+    if (laterEpoch === earlierEpoch) return 0;
 
-    const forwardLater = sign > 0 ? laterEpoch : earlierEpoch;
-    const forwardEarlier = sign > 0 ? earlierEpoch : laterEpoch;
-    const whole = largestFittingUnits({
-        functionName: functionName,
-        earlierEpoch: forwardEarlier,
-        laterEpoch: forwardLater,
+    const { amount, reached, next } = countCalendarUnits({
+        functionName,
+        laterEpoch,
+        earlierEpoch,
+        base: {},
         unit,
         timeZone,
     });
-    const cursor = addWholeUnits({
-        functionName: functionName,
-        epochMilliseconds: forwardEarlier,
-        unit,
-        amount: whole,
-        timeZone,
+    const fraction = Math.abs((laterEpoch - reached) / (next - reached));
+    const sign = Math.sign(laterEpoch - earlierEpoch);
+
+    return applyRounding({
+        value: sign * (Math.abs(amount) + fraction),
+        rounding,
     });
-    const next = addWholeUnits({
-        functionName: functionName,
-        epochMilliseconds: forwardEarlier,
-        unit,
-        amount: whole + 1,
-        timeZone,
-    });
-    const fraction = (forwardLater - cursor) / (next - cursor);
-    const rounded = applyRounding({ value: whole + fraction, rounding });
-    return sign * rounded;
 }
+
+/**
+ * The most whole calendar units that fit between two instants.
+ *
+ * The civil dates give the count to within a step or two, because a unit is
+ * only completed once its wall time is reached.
+ *
+ * @param base - Larger units already counted from `earlierEpoch`.
+ * @returns The signed `amount`, the instant it `reached`, and the instant of the `next` unit, which is past `laterEpoch`.
+ */
+function countCalendarUnits({
+    laterEpoch,
+    earlierEpoch,
+    base,
+    unit,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    laterEpoch: number;
+    earlierEpoch: number;
+    base: DurationType;
+    unit: CalendarUnitType;
+    timeZone: string;
+}): { amount: number; reached: number; next: number } {
+    const direction = laterEpoch < earlierEpoch ? -1 : 1;
+    const { field, size } = calendarSteps[unit];
+    const instantAfter = (count: number) =>
+        addDurationToInstant({
+            functionName,
+            epochMilliseconds: earlierEpoch,
+            duration: {
+                ...base,
+                [field]: (base[field] ?? 0) + direction * count * size,
+            },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+    const isPast = (instant: number) => direction * (instant - laterEpoch) > 0;
+
+    const boundaries = calendarBoundariesBetween({
+        functionName,
+        laterEpoch,
+        earlierEpoch: instantAfter(0),
+        unit,
+        timeZone,
+        weekStartsOn: 1,
+    });
+    let count = Math.max(0, direction * boundaries);
+    while (count > 0 && isPast(instantAfter(count))) count -= 1;
+
+    let next = instantAfter(count + 1);
+    while (!isPast(next)) {
+        count += 1;
+        next = instantAfter(count + 1);
+    }
+
+    return {
+        amount: count === 0 ? 0 : direction * count,
+        reached: instantAfter(count),
+        next,
+    };
+}
+
+/** The duration field each calendar unit is added with. */
+const calendarSteps = {
+    year: { field: "years", size: 1 },
+    quarter: { field: "months", size: 3 },
+    month: { field: "months", size: 1 },
+    week: { field: "weeks", size: 1 },
+    day: { field: "days", size: 1 },
+} as const satisfies Record<
+    CalendarUnitType,
+    { field: keyof DurationType; size: number }
+>;
 
 /** @param month - A month from 1 through 12. */
 function quarterIndex({
@@ -860,40 +887,6 @@ function quarterIndex({
     month: number;
 }): number {
     return year * 4 + Math.floor((month - 1) / 3);
-}
-
-/**
- * Picks the occurrence of a wall time that contains an instant.
- *
- * A repeated time has two instants. The later one is used when it is still
- * at or before the instant, which is the occurrence that instant sits in.
- * A skipped boundary has no exact instant, so the later candidate is the
- * first instant after the gap.
- */
-function wallInstantContaining({
-    parts,
-    timeZone,
-    epochMilliseconds,
-    functionName,
-}: {
-    functionName: string;
-    parts: Required<DatePartsInputType>;
-    timeZone: string;
-    epochMilliseconds: number;
-}): number {
-    const earlier = instantFromWallTime({
-        functionName: functionName,
-        parts,
-        timeZone,
-        disambiguation: "earlier",
-    });
-    const later = instantFromWallTime({
-        functionName: functionName,
-        parts,
-        timeZone,
-        disambiguation: "later",
-    });
-    return later <= epochMilliseconds ? later : earlier;
 }
 
 /** @param unit - The clock unit being rounded. */
@@ -943,6 +936,11 @@ function roundToStep({
     return lower + step;
 }
 
+/** @returns The wall time of `parts`, read as if it were UTC. */
+function wallEpochMilliseconds(parts: GregorianPartsType): number {
+    return UTCEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
+}
+
 /** @returns Milliseconds since the wall-clock midnight of `parts`. */
 function wallMilliseconds(parts: {
     hour: number;
@@ -959,7 +957,7 @@ function wallMilliseconds(parts: {
 /**
  * @param value - A signed fractional count.
  * @param rounding - How to turn it into an integer.
- * @returns The integer. `"round"` at a half moves away from zero.
+ * @returns The integer, never `-0`. `"round"` at a half moves away from zero.
  */
 function applyRounding({
     value,
@@ -968,127 +966,15 @@ function applyRounding({
     value: number;
     rounding: RoundingModeType;
 }): number {
-    if (rounding === "truncate") return Math.trunc(value);
-    if (rounding === "floor") return Math.floor(value);
-    if (rounding === "ceil") return Math.ceil(value);
+    const roundingFunctions = {
+        truncate: Math.trunc,
+        floor: Math.floor,
+        ceil: Math.ceil,
+        round: (count: number) =>
+            Math.sign(count) * Math.round(Math.abs(count)),
+    };
 
-    const sign = Math.sign(value);
-    const absolute = Math.abs(value);
-    const whole = Math.trunc(absolute);
-    if (absolute - whole < 0.5) return sign * whole;
-
-    return sign * (whole + 1);
-}
-
-/**
- * @param laterEpoch - An instant at or after `earlierEpoch`.
- * @param timeZone - Zone for a calendar unit.
- * @returns The largest non-negative `n` such that adding `n` units does not pass `laterEpoch`.
- */
-function largestFittingUnits({
-    earlierEpoch,
-    laterEpoch,
-    unit,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    earlierEpoch: number;
-    laterEpoch: number;
-    unit: CalendarUnitType;
-    timeZone: string;
-}): number {
-    let high = 1;
-    while (
-        addWholeUnits({
-            functionName: functionName,
-            epochMilliseconds: earlierEpoch,
-            unit,
-            amount: high,
-            timeZone,
-        }) <= laterEpoch
-    ) {
-        if (high > 2_000_000) {
-            break;
-        }
-        high *= 2;
-    }
-
-    let low = 0;
-    while (low < high) {
-        const middle = Math.floor((low + high + 1) / 2);
-        if (
-            addWholeUnits({
-                functionName: functionName,
-                epochMilliseconds: earlierEpoch,
-                unit,
-                amount: middle,
-                timeZone,
-            }) <= laterEpoch
-        ) {
-            low = middle;
-        } else {
-            high = middle - 1;
-        }
-    }
-
-    return low;
-}
-
-/**
- * @param amount - A non-negative whole count.
- * @param timeZone - Zone for a calendar unit.
- */
-function addWholeUnits({
-    epochMilliseconds,
-    unit,
-    amount,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    epochMilliseconds: number;
-    unit: CalendarUnitType;
-    amount: number;
-    timeZone: string;
-}): number {
-    if (amount === 0) return epochMilliseconds;
-    if (unit === "week") {
-        return addDurationToInstant({
-            functionName: functionName,
-            epochMilliseconds,
-            duration: { weeks: amount },
-            timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
-        });
-    }
-
-    if (unit === "day") {
-        return addDurationToInstant({
-            functionName: functionName,
-            epochMilliseconds,
-            duration: { days: amount },
-            timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
-        });
-    }
-
-    const months =
-        unit === "year"
-            ? amount * 12
-            : unit === "quarter"
-              ? amount * 3
-              : amount;
-    return addDurationToInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        duration: { months },
-        timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
-    });
+    return roundingFunctions[rounding](value) + 0;
 }
 
 /**

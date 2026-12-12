@@ -30,6 +30,7 @@ export function isWithinLast({
     now,
     timeZone,
 }: IsWithinLastArgumentsType): boolean {
+    const zone = resolveTimeZone({ functionName: "isWithinLast", timeZone });
     const checked = readDuration(duration);
     if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
@@ -41,7 +42,6 @@ export function isWithinLast({
         });
     }
 
-    const zone = resolveTimeZone({ functionName: "isWithinLast", timeZone });
     const instant = readDateInput({
         functionName: "isWithinLast",
         value: date,

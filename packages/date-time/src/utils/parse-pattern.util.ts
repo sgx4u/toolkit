@@ -1,6 +1,10 @@
-import type { DatePartsType, DatePartsInputType } from "../types/time.type.js";
+import type { DatePartsType } from "../types/time.type.js";
 import { readPattern } from "./format-pattern.util.js";
-import { isRealGregorianDay, ISOWeekdayNumber } from "./gregorian.util.js";
+import {
+    isRealGregorianDay,
+    ISOWeekdayNumber,
+    type GregorianPartsType,
+} from "./gregorian.util.js";
 
 /** Fields collected while parsing a pattern. */
 type ParsedFieldsType = {
@@ -44,7 +48,7 @@ export function parseNumericPattern({
     reference: DatePartsType;
     dateFieldPresent: boolean;
     locale?: string | readonly string[] | undefined;
-}): Required<DatePartsInputType> | undefined {
+}): GregorianPartsType | undefined {
     const pieces = readPattern({
         pattern: pattern,
         functionName: functionName,

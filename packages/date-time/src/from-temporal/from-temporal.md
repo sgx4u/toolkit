@@ -32,7 +32,7 @@ fromTemporal({ epochMilliseconds: 0 })?.toISOString();
 
 ## Edge cases
 
-An object without a finite `epochMilliseconds` returns `undefined`.
+An object without a finite `epochMilliseconds`, or with one outside the range `Date` can store, returns `undefined`.
 
 ## Related
 

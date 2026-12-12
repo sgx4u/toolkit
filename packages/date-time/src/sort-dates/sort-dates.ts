@@ -1,6 +1,6 @@
-import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import type { SortDatesArgumentsType } from "./sort-dates.type.js";
+import { readDateList } from "../utils/compare.util.js";
 
 /**
  * Returns a new array of dates in time order.
@@ -9,15 +9,15 @@ import type { SortDatesArgumentsType } from "./sort-dates.type.js";
  * original relative order.
  *
  * @returns A new array of new `Date` objects, or `undefined` when `dates` is not an array or contains an unusable date.
- * @throws {@link RangeError} When `order` is not a known direction.
+ * @throws {@link RangeError} When `order` is not a known direction, or `timeZone` is not usable.
  * @example
  * sortDates({ dates: ["2024-01-02T00:00:00Z", "2024-01-01T00:00:00Z"] })?.map((date) => date.toISOString()); // ["2024-01-01T00:00:00.000Z", "2024-01-02T00:00:00.000Z"]
  */
 export function sortDates({
     dates,
     order = "ascending",
+    timeZone,
 }: SortDatesArgumentsType): Date[] | undefined {
-    if (!Array.isArray(dates)) return undefined;
     if (order !== "ascending" && order !== "descending") {
         throw rangeError({
             functionName: "sortDates",
@@ -28,20 +28,9 @@ export function sortDates({
     }
 
     const direction = order === "ascending" ? 1 : -1;
-    const resolved: { date: Date; index: number }[] = [];
-    for (const [index, value] of dates.entries()) {
-        const date = readDateInput({ functionName: "sortDates", value });
-        if (date === undefined) return undefined;
-
-        resolved.push({ date, index });
-    }
-
-    return resolved
-        .sort((left, right) => {
-            const difference = left.date.getTime() - right.date.getTime();
-            if (difference === 0) return left.index - right.index;
-
-            return difference * direction;
-        })
-        .map((entry) => new Date(entry.date.getTime()));
+    return readDateList({
+        functionName: "sortDates",
+        values: dates,
+        timeZone,
+    })?.sort((left, right) => (left.getTime() - right.getTime()) * direction);
 }

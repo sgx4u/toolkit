@@ -1,10 +1,8 @@
-import type { LeapDayBirthdayType } from "./get-age.type.js";
 import {
-    anniversaryDate,
-    compareCalendarDates,
+    completedYears,
+    readLeapDayPolicy,
 } from "../utils/anniversary.util.js";
-import { readDateInput } from "../utils/date-input.util.js";
-import { rangeError } from "../utils/error.util.js";
+import { readDateInput, readNowInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetAgeArgumentsType } from "./get-age.type.js";
 
@@ -25,76 +23,30 @@ export function getAge({
     timeZone,
     leapDayBirthdayInCommonYears,
 }: GetAgeArgumentsType): number | undefined {
-    const zone = resolveTimeZone({ functionName: "getAge", timeZone });
+    const functionName = "getAge";
+    const zone = resolveTimeZone({ functionName, timeZone });
+    const leapDayBirthday = readLeapDayPolicy({
+        functionName,
+        value: leapDayBirthdayInCommonYears,
+    });
     const birth = readDateInput({
-        functionName: "getAge",
+        functionName,
         value: birthDate,
         timeZone: zone,
     });
-    const reference = readNow({ now, timeZone: zone });
+    const reference = readNowInput({ functionName, now, timeZone: zone });
     if (birth === undefined || reference === undefined) return undefined;
     if (birth.getTime() > reference.getTime()) return undefined;
 
-    const policy = readLeapDayPolicy(leapDayBirthdayInCommonYears);
-    const birthParts = readDateParts({
-        epochMilliseconds: birth.getTime(),
-        timeZone: zone,
+    return completedYears({
+        birth: readDateParts({
+            epochMilliseconds: birth.getTime(),
+            timeZone: zone,
+        }),
+        today: readDateParts({
+            epochMilliseconds: reference.getTime(),
+            timeZone: zone,
+        }),
+        leapDayBirthday,
     });
-    const nowParts = readDateParts({
-        epochMilliseconds: reference.getTime(),
-        timeZone: zone,
-    });
-    let years = nowParts.year - birthParts.year;
-    const anniversary = anniversaryDate({
-        birth: birthParts,
-        year: nowParts.year,
-        leapDayBirthday: policy,
-    });
-    if (
-        compareCalendarDates({
-            left: {
-                year: nowParts.year,
-                month: nowParts.month,
-                day: nowParts.day,
-            },
-            right: anniversary,
-        }) < 0
-    ) {
-        years -= 1;
-    }
-
-    return years;
-}
-
-/**
- * @returns `"march-1"` when the option is omitted.
- * @throws {@link RangeError} When the value is not one of the two policies.
- */
-export function readLeapDayPolicy(
-    value: LeapDayBirthdayType | undefined,
-): LeapDayBirthdayType {
-    if (value === undefined) return "march-1";
-    if (value !== "march-1" && value !== "february-28") {
-        throw rangeError({
-            functionName: "getAge",
-            argumentName: "leapDayBirthdayInCommonYears",
-            requirement: `"march-1" or "february-28"`,
-            value,
-        });
-    }
-
-    return value;
-}
-
-/** @param timeZone - Zone for a date-only override. */
-function readNow({
-    now,
-    timeZone,
-}: {
-    now: unknown;
-    timeZone: string;
-}): Date | undefined {
-    if (now === undefined) return new Date(Date.now());
-
-    return readDateInput({ functionName: "getAge", value: now, timeZone });
 }

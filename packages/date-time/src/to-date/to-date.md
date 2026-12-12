@@ -34,19 +34,21 @@ function toDate(toDateArguments: ToDateArgumentsType): Date | undefined;
 
 ```ts
 toDate({
-    date: { value: "2026-11-26", timeZone: "Asia/Kolkata" },
-}).toISOString();
+    date: "2026-11-26",
+    timeZone: "Asia/Kolkata",
+})?.toISOString();
 // "2026-11-25T18:30:00.000Z"
 
-toDate({ date: { value: "2026-11-26", timeZone: "UTC" } }).toISOString();
+toDate({ date: "2026-11-26", timeZone: "UTC" })?.toISOString();
 // "2026-11-26T00:00:00.000Z"
 
-toDate({ date: { value: "2024-02-29T00:00:00+0530" } }).toISOString();
+toDate({ date: "2024-02-29T00:00:00+0530" })?.toISOString();
 // "2024-02-28T18:30:00.000Z"
 
 toDate({
-    date: { value: "2024-09-08", timeZone: "America/Santiago" },
-}).toISOString();
+    date: "2024-09-08",
+    timeZone: "America/Santiago",
+})?.toISOString();
 // "2024-09-08T04:00:00.000Z"
 ```
 

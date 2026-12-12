@@ -46,3 +46,13 @@ describe("sortDates invalid input and ties", () => {
         ).toEqual([5, 5, 1]);
     });
 });
+
+describe("sortDates date-only strings", () => {
+    it("reads a date-only string in the given zone", () => {
+        const dates = ["2026-01-01", "2026-01-01T01:00:00Z"];
+        const first = (timeZone: string) =>
+            sortDates({ dates, timeZone })?.[0]?.toISOString();
+        expect(first("UTC")).toBe("2026-01-01T00:00:00.000Z");
+        expect(first("America/New_York")).toBe("2026-01-01T01:00:00.000Z");
+    });
+});

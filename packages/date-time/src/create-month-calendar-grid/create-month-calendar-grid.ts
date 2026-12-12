@@ -9,11 +9,12 @@ import {
     ISOWeekdayNumber,
 } from "../utils/gregorian.util.js";
 import {
-    instantFromWallTime,
     resolveTimeZone,
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import type { CreateMonthCalendarGridArgumentsType } from "./create-month-calendar-grid.type.js";
+import { dateFromInstant } from "../utils/date-input.util.js";
+import { startOfCivilDay } from "../utils/wall-time.util.js";
 
 /**
  * Builds the weeks that cover one month, for a calendar UI.
@@ -39,18 +40,6 @@ export function createMonthCalendarGrid({
     timeZone,
     fixedWeekCount,
 }: CreateMonthCalendarGridArgumentsType): MonthCalendarGridType | undefined {
-    const yearNumber = readInteger(year);
-    const monthNumber = readInteger(month);
-
-    if (
-        yearNumber === undefined ||
-        monthNumber === undefined ||
-        monthNumber < 1 ||
-        monthNumber > 12
-    ) {
-        return undefined;
-    }
-
     const weekStart = resolveWeekStartsOn({
         weekStartsOn: weekStartsOn,
         functionName: "createMonthCalendarGrid",
@@ -59,20 +48,23 @@ export function createMonthCalendarGrid({
         functionName: "createMonthCalendarGrid",
         timeZone,
     });
+    if (!Number.isInteger(year) || !Number.isInteger(month)) return undefined;
+    if (month < 1 || month > 12) return undefined;
+
     const firstWeekday = ISOWeekdayNumber({
-        year: yearNumber,
-        month: monthNumber,
+        year,
+        month,
         day: 1,
     });
     const leading = (firstWeekday - weekStart + 7) % 7;
     const length = daysInGregorianMonth({
-        year: yearNumber,
-        month: monthNumber,
+        year,
+        month,
     });
     const weekCount = fixedWeekCount ? 6 : Math.ceil((leading + length) / 7);
     const gridStart = addGregorianDays({
-        year: yearNumber,
-        month: monthNumber,
+        year,
+        month,
         day: 1,
         dayCount: -leading,
     });
@@ -89,42 +81,19 @@ export function createMonthCalendarGrid({
                 dayCount: weekIndex * 7 + dayIndex,
             });
 
+            const date = dateFromInstant(
+                startOfCivilDay({ date: calendar, timeZone: zone }),
+            );
+            if (date === undefined) return undefined;
+
             days.push({
-                date: new Date(
-                    instantFromWallTime({
-                        functionName: "createMonthCalendarGrid",
-                        parts: {
-                            year: calendar.year,
-                            month: calendar.month,
-                            day: calendar.day,
-                            hour: 0,
-                            minute: 0,
-                            second: 0,
-                            millisecond: 0,
-                        },
-                        timeZone: zone,
-                        disambiguation: "compatible",
-                    }),
-                ),
-                isInMonth:
-                    calendar.year === yearNumber &&
-                    calendar.month === monthNumber,
+                date,
+                isInMonth: calendar.year === year && calendar.month === month,
             });
         }
 
         weeks.push({ days });
     }
 
-    return { year: yearNumber, month: monthNumber, weeks };
-}
-
-/**
- * @param value - A candidate integer.
- * @returns The value when it is a finite integer, otherwise `undefined`.
- */
-function readInteger(value: unknown): number | undefined {
-    if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
-    if (!Number.isInteger(value)) return undefined;
-
-    return value;
+    return { year, month, weeks };
 }

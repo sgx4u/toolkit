@@ -32,6 +32,13 @@ function findClosestDateIndex(
 - **Default:**
 - **Meaning:** The dates to search.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -47,7 +54,7 @@ findClosestDateIndex({ target: "2024-01-01T00:00:00Z", candidates: [] });
 
 ## Edge cases
 
-On a tie the earlier candidate wins. Equal candidates keep the first index. An empty list returns `-1`. A `target` or candidate that is not a real date throws `RangeError`. A value of `candidates` that is not an array throws `TypeError`.
+On a tie the earlier candidate wins. Equal candidates keep the first index. An empty list returns `-1`. A value of `candidates` that is not an array, and a `target` or candidate that is not a real date, return `undefined`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

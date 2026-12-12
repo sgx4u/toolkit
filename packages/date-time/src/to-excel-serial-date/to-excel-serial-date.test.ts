@@ -55,7 +55,7 @@ describe("toExcelSerialDate", () => {
         expect(march! - february!).toBe(2);
     });
 
-    it("uses the 1904 system when asked and rejects dates before the epoch", () => {
+    it("uses the 1904 system when asked and returns undefined for dates before the epoch", () => {
         expect(
             toExcelSerialDate({
                 date: "1904-01-01T00:00:00Z",
@@ -84,16 +84,16 @@ describe("toExcelSerialDate", () => {
                 dateSystem: 1904,
             }),
         ).toBe(60);
-        expect(() =>
+        expect(
             toExcelSerialDate({ date: "1899-12-31T00:00:00Z", ...utc }),
-        ).toThrow(RangeError);
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             toExcelSerialDate({
                 date: "1903-12-31T00:00:00Z",
                 ...utc,
                 dateSystem: 1904,
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
         expect(() =>
             toExcelSerialDate({
                 date: "2024-02-29T00:00:00Z",
@@ -129,9 +129,9 @@ describe("toExcelSerialDate", () => {
         expect(
             toExcelSerialDate({ date: "1900-01-01T05:00:00Z", ...newYork }),
         ).toBe(1);
-        expect(() =>
+        expect(
             toExcelSerialDate({ date: "1900-01-01T04:59:00Z", ...newYork }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
         expect(
             toExcelSerialDate({
                 date: "2024-02-29T18:30:00Z",
@@ -140,7 +140,7 @@ describe("toExcelSerialDate", () => {
         ).toBe(45_352);
     });
 
-    it("throws when the date is invalid", () => {
+    it("returns undefined when the date is invalid", () => {
         expect(
             toExcelSerialDate({ date: "2024-02-30", ...utc }),
         ).toBeUndefined();

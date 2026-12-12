@@ -34,12 +34,12 @@ describe("findClosestDate unusable instants", () => {
             scenario: "a date whose clock cannot be read",
             target: brokenClockDate,
         },
-    ])("throws a RangeError when the target is $scenario", ({ target }) => {
-        expect(() =>
+    ])("returns undefined when the target is $scenario", ({ target }) => {
+        expect(
             findClosestDate({
                 target: target as never,
                 candidates: [new Date(0)],
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
     });
 });

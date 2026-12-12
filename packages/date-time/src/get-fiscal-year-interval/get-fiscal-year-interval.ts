@@ -3,18 +3,17 @@ import {
     fiscalStartCalendarYear,
     readFiscalSettings,
 } from "../utils/fiscal.util.js";
-import {
-    instantFromWallTime,
-    resolveTimeZone,
-} from "../utils/time-zone.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetFiscalYearIntervalArgumentsType } from "./get-fiscal-year-interval.type.js";
+import { dateFromInstant } from "../utils/date-input.util.js";
+import { startOfCivilDay } from "../utils/wall-time.util.js";
 
 /**
  * Returns the half-open interval of a fiscal year.
  *
  * The end is the first instant of the next fiscal year.
  *
- * @returns `{ start, end }` in the zone, or `undefined` when `fiscalYear` is not an integer.
+ * @returns `{ start, end }` in the zone, or `undefined` when `fiscalYear` is not an integer or is outside the range of `Date`.
  * @throws {@link TypeError} When `fiscalYearStartMonth` is missing.
  * @throws {@link RangeError} When the start month or `timeZone` is not usable.
  * @example
@@ -27,6 +26,10 @@ export function getFiscalYearInterval(
         options: getFiscalYearIntervalArguments,
         functionName: "getFiscalYearInterval",
     });
+    const timeZone = resolveTimeZone({
+        functionName: "getFiscalYearInterval",
+        timeZone: getFiscalYearIntervalArguments.timeZone,
+    });
     if (
         typeof getFiscalYearIntervalArguments.fiscalYear !== "number" ||
         !Number.isInteger(getFiscalYearIntervalArguments.fiscalYear)
@@ -34,41 +37,20 @@ export function getFiscalYearInterval(
         return undefined;
     }
 
-    const timeZone = resolveTimeZone({
-        functionName: "getFiscalYearInterval",
-        timeZone: getFiscalYearIntervalArguments.timeZone,
-    });
     const startYear = fiscalStartCalendarYear({
         fiscalYear: getFiscalYearIntervalArguments.fiscalYear,
         settings,
     });
-    const start = instantFromWallTime({
-        functionName: "getFiscalYearInterval",
-        parts: {
-            year: startYear,
-            month: settings.startMonth,
-            day: 1,
-            hour: 0,
-            minute: 0,
-            second: 0,
-            millisecond: 0,
-        },
-        timeZone,
-        disambiguation: "compatible",
-    });
-    const end = instantFromWallTime({
-        functionName: "getFiscalYearInterval",
-        parts: {
-            year: startYear + 1,
-            month: settings.startMonth,
-            day: 1,
-            hour: 0,
-            minute: 0,
-            second: 0,
-            millisecond: 0,
-        },
-        timeZone,
-        disambiguation: "compatible",
-    });
-    return { start: new Date(start), end: new Date(end) };
+    const startOfYear = (year: number) =>
+        dateFromInstant(
+            startOfCivilDay({
+                date: { year, month: settings.startMonth, day: 1 },
+                timeZone,
+            }),
+        );
+    const start = startOfYear(startYear);
+    const end = startOfYear(startYear + 1);
+    if (start === undefined || end === undefined) return undefined;
+
+    return { start, end };
 }

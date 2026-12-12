@@ -76,7 +76,7 @@ getAgeAsDuration({
 
 ## Edge cases
 
-Invalid inputs return `undefined`, as for `getAge`. Unknown `leapDayBirthdayInCommonYears` or an invalid `timeZone` throws.
+Invalid inputs return `undefined`, as for `getAge`. Months are counted from the birth day itself, so a birthday on the 31st stays on the last day of every shorter month. Unknown `leapDayBirthdayInCommonYears` or an invalid `timeZone` throws.
 
 ## Related
 

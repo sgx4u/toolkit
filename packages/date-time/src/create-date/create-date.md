@@ -85,20 +85,18 @@ function createDate(
 
 ```ts
 createDate({
-    parts: {
-        year: 2026,
-        month: 11,
-        day: 26,
-        hour: 9,
-        timeZone: "Asia/Kolkata",
-    },
+    year: 2026,
+    month: 11,
+    day: 26,
+    hour: 9,
+    timeZone: "Asia/Kolkata",
 })?.toISOString();
 // "2026-11-26T03:30:00.000Z"
 ```
 
 ## Edge cases
 
-Invalid or out-of-range parts return `undefined`. An unusable `timeZone` or `disambiguation` throws `RangeError`. `"reject"` throws on a daylight-saving gap or overlap.
+Invalid or out-of-range parts, or a result outside the range of `Date`, return `undefined`. An unusable `timeZone` or `disambiguation` throws `RangeError`. `"reject"` throws on a daylight-saving gap or overlap.
 
 ## Related
 

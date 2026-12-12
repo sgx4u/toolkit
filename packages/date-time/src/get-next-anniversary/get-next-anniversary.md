@@ -83,7 +83,7 @@ getNextAnniversary({
 
 ## Edge cases
 
-When today is the anniversary and `includeToday` is `true`, the result is the start of today. `false` moves to the following year. A February 29 date uses `leapDayBirthdayInCommonYears`. The result is the start of that calendar day in `timeZone`.
+When today is the anniversary and `includeToday` is `true`, the result is the start of today. `false` moves to the following year. A February 29 date uses `leapDayBirthdayInCommonYears`. The result is the start of that calendar day in `timeZone`. A date that is not usable returns `undefined`.
 
 ## Related
 

@@ -5,10 +5,10 @@ import type { FindClosestDateIndexArgumentsType } from "./find-closest-date-inde
  * Returns the index of the candidate nearest to a target.
  *
  * On a tie the earlier candidate wins. Equal candidates keep the first
- * index. An empty list returns `-1`.
+ * index.
  *
- * @throws {@link TypeError} When `candidates` is not an array.
- * @throws {@link RangeError} When `target` or a candidate is not a real date.
+ * @returns The index, `-1` for an empty list, or `undefined` when a value is not a real date.
+ * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * findClosestDateIndex({
  *   target: "2024-01-01T12:00:00Z",
@@ -18,12 +18,12 @@ import type { FindClosestDateIndexArgumentsType } from "./find-closest-date-inde
 export function findClosestDateIndex({
     target,
     candidates,
-}: FindClosestDateIndexArgumentsType): number {
-    return (
-        closestDate({
-            functionName: "findClosestDateIndex",
-            target,
-            candidates,
-        })?.index ?? -1
-    );
+    timeZone,
+}: FindClosestDateIndexArgumentsType): number | undefined {
+    return closestDate({
+        functionName: "findClosestDateIndex",
+        target,
+        candidates,
+        timeZone,
+    })?.index;
 }

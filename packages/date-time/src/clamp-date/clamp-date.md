@@ -39,6 +39,13 @@ function clampDate(
 - **Default:**
 - **Meaning:** Inclusive end of the range.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -52,7 +59,7 @@ clampDate({
 
 ## Edge cases
 
-`start` after `end` throws `RangeError`. A value that is not a real date returns `undefined`. The inputs are not mutated. A date already inside the range is returned as its own instant.
+`start` after `end`, or a value that is not a real date, returns `undefined`. An unusable `timeZone` throws `RangeError`. The inputs are not mutated. A date already inside the range is returned as its own instant.
 
 ## Related
 

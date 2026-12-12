@@ -61,7 +61,7 @@ toExcelSerialDate({
 
 ## Edge cases
 
-The integer is the calendar day in `timeZone` and the fraction is the time of day there. The 1900 system returns 61 for 1900-03-01 and never returns 60. A date before the epoch throws `RangeError`: 1900-01-01 for the 1900 system, and 1904-01-01 for the 1904 system. An unknown `dateSystem` throws `RangeError`.
+The integer is the calendar day in `timeZone` and the fraction is the time of day there. The 1900 system returns 61 for 1900-03-01 and never returns 60. A date before the epoch returns `undefined`: 1900-01-01 for the 1900 system, and 1904-01-01 for the 1904 system. An unknown `dateSystem` throws `RangeError`.
 
 Daylight saving changes the local day and the fraction. `2024-01-15T05:00:00Z` is midnight in `America/New_York` and serial `45306`. `2024-07-15T04:00:00Z` is midnight there in summer time and serial `45488`. On the 2024 spring-forward, `2024-03-10T06:30:00Z` is 1:30 local and serial `45361.0625`, while `2024-03-10T07:30:00Z` is 3:30 local because 2:00 does not exist.
 

@@ -21,7 +21,7 @@ describe("normalizeDuration", () => {
                 timeZone: "UTC",
                 largestUnit: "year",
             }),
-        ).toEqual({ months: 2, weeks: 1, days: 2 });
+        ).toEqual({ months: 2, days: 9 });
     });
 });
 

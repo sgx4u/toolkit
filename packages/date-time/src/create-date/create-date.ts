@@ -5,6 +5,7 @@ import {
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 import type { CreateDateArgumentsType } from "./create-date.type.js";
+import { dateFromInstant } from "../utils/date-input.util.js";
 
 /**
  * Builds the instant for wall-clock fields in a time zone.
@@ -44,15 +45,15 @@ export function createDate({
         second,
         millisecond,
     });
-    if (completed === undefined) return undefined;
-
     const zone = resolveTimeZone({ functionName: "createDate", timeZone });
     const resolvedDisambiguation = resolveDisambiguation({
         value: disambiguation,
         functionName: "createDate",
     });
 
-    return new Date(
+    if (completed === undefined) return undefined;
+
+    return dateFromInstant(
         instantFromWallTime({
             functionName: "createDate",
             parts: completed,

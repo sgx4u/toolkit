@@ -1,11 +1,6 @@
 import type { WeekdayType } from "../types/time.type.js";
 import type { LocaleWeekInfoType } from "../types/calendar-grid.type.js";
-import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import {
-    addGregorianDays,
-    ISOWeekdayNumber,
-    UTCEpochMilliseconds,
-} from "./gregorian.util.js";
+import { gregorianDayNumber, ISOWeekdayNumber } from "./gregorian.util.js";
 
 /** How many ISO weeks a year contains. */
 export function ISOWeeksInYear(year: number): 52 | 53 {
@@ -49,26 +44,11 @@ export function dayOfYear({
     month: number;
     day: number;
 }): number {
-    const start = UTCEpochMilliseconds({
-        year,
-        monthIndex: 0,
-        day: 1,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-    const current = UTCEpochMilliseconds({
-        year,
-        monthIndex: month - 1,
-        day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-
-    return Math.round((current - start) / MILLISECONDS_PER_DAY) + 1;
+    return (
+        gregorianDayNumber({ year, month, day }) -
+        gregorianDayNumber({ year, month: 1, day: 1 }) +
+        1
+    );
 }
 
 /**
@@ -176,38 +156,19 @@ export function weekOfDate({
     weekStartsOn: WeekdayType;
     minimumDaysInFirstWeek: number;
 }): { week: number; weekYear: number } {
-    const weekStart = startOfWeek({ year, month, day, weekStartsOn });
-    const thisYearStart = startOfWeekOne({
-        year,
-        weekStartsOn,
-        minimumDaysInFirstWeek,
-    });
-    if (compareCalendar({ left: weekStart, right: thisYearStart }) < 0) {
-        const previousStart = startOfWeekOne({
-            year: year - 1,
-            weekStartsOn,
-            minimumDaysInFirstWeek,
-        });
-
-        return {
-            week: weekNumber({ weekOne: previousStart, weekStart }),
-            weekYear: year - 1,
-        };
+    const dayNumber = gregorianDayNumber({ year, month, day });
+    const firstDayOf = (weekYear: number) =>
+        firstDayOfWeekOne({ weekYear, weekStartsOn, minimumDaysInFirstWeek });
+    let weekYear = year;
+    if (dayNumber < firstDayOf(year)) {
+        weekYear -= 1;
+    } else if (dayNumber >= firstDayOf(year + 1)) {
+        weekYear += 1;
     }
 
-    const nextYearStart = startOfWeekOne({
-        year: year + 1,
-        weekStartsOn,
-        minimumDaysInFirstWeek,
-    });
-    if (compareCalendar({ left: weekStart, right: nextYearStart }) >= 0) {
-        return { week: 1, weekYear: year + 1 };
-    }
+    const week = Math.floor((dayNumber - firstDayOf(weekYear)) / 7) + 1;
 
-    return {
-        week: weekNumber({ weekOne: thisYearStart, weekStart }),
-        weekYear: year,
-    };
+    return { week, weekYear };
 }
 
 /**
@@ -222,51 +183,24 @@ function normalizeWeekday(day: number): WeekdayType | undefined {
 }
 
 /**
- * @param month - Month from 1 through 12.
  * @param weekStartsOn - ISO weekday that starts the week.
+ * @param minimumDaysInFirstWeek - Days of `weekYear` the first week must contain.
+ * @returns The day number of the day that starts week 1.
  */
-function startOfWeek({
-    year,
-    month,
-    day,
-    weekStartsOn,
-}: {
-    year: number;
-    month: number;
-    day: number;
-    weekStartsOn: WeekdayType;
-}): { year: number; month: number; day: number } {
-    const weekday = ISOWeekdayNumber({ year, month, day });
-    const distance = (weekday - weekStartsOn + 7) % 7;
-    return addGregorianDays({ year, month, day, dayCount: -distance });
-}
-
-/**
- * @param weekStartsOn - ISO weekday that starts the week.
- * @param minimumDaysInFirstWeek - Days of `year` the first week must contain.
- */
-function startOfWeekOne({
-    year,
+function firstDayOfWeekOne({
+    weekYear,
     weekStartsOn,
     minimumDaysInFirstWeek,
 }: {
-    year: number;
+    weekYear: number;
     weekStartsOn: WeekdayType;
     minimumDaysInFirstWeek: number;
-}): { year: number; month: number; day: number } {
-    const januaryWeekday = ISOWeekdayNumber({ year, month: 1, day: 1 });
-    const daysBefore = (januaryWeekday - weekStartsOn + 7) % 7;
-    const daysInYear = 7 - daysBefore;
-    if (daysInYear >= minimumDaysInFirstWeek) {
-        return addGregorianDays({
-            year,
-            month: 1,
-            day: 1,
-            dayCount: -daysBefore,
-        });
-    }
+}): number {
+    const january1 = { year: weekYear, month: 1, day: 1 };
+    const daysBefore = (ISOWeekdayNumber(january1) - weekStartsOn + 7) % 7;
+    const isWeekOne = 7 - daysBefore >= minimumDaysInFirstWeek;
 
-    return addGregorianDays({ year, month: 1, day: 1, dayCount: daysInYear });
+    return gregorianDayNumber(january1) - daysBefore + (isWeekOne ? 0 : 7);
 }
 
 /** Week fields as `Intl.Locale` exposes them, under either name. */
@@ -276,47 +210,3 @@ type RuntimeWeekInfoType = {
     minimalDays?: number;
     minimumDays?: number;
 };
-
-/** @returns Negative when `left` is earlier. */
-function compareCalendar({
-    left,
-    right,
-}: {
-    left: { year: number; month: number; day: number };
-    right: { year: number; month: number; day: number };
-}): number {
-    if (left.year !== right.year) return left.year - right.year;
-    if (left.month !== right.month) return left.month - right.month;
-
-    return left.day - right.day;
-}
-
-/** @param weekOne - The start of week 1. */
-function weekNumber({
-    weekOne,
-    weekStart,
-}: {
-    weekOne: { year: number; month: number; day: number };
-    weekStart: { year: number; month: number; day: number };
-}): number {
-    const origin = UTCEpochMilliseconds({
-        year: weekOne.year,
-        monthIndex: weekOne.month - 1,
-        day: weekOne.day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-    const current = UTCEpochMilliseconds({
-        year: weekStart.year,
-        monthIndex: weekStart.month - 1,
-        day: weekStart.day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-
-    return Math.round((current - origin) / (7 * MILLISECONDS_PER_DAY)) + 1;
-}

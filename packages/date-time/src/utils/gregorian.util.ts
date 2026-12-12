@@ -1,4 +1,4 @@
-import type { WeekdayType } from "../types/time.type.js";
+import type { TimeOfDayType, WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 
 /**
@@ -57,19 +57,10 @@ export function ISOWeekdayNumber({
     month: number;
     day: number;
 }): WeekdayType {
-    const epochMilliseconds = UTCEpochMilliseconds({
-        year,
-        monthIndex: month - 1,
-        day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-    const javascriptWeekday = new Date(epochMilliseconds).getUTCDay();
-    if (javascriptWeekday === 0) return 7;
+    const dayNumber = gregorianDayNumber({ year, month, day });
 
-    return javascriptWeekday as WeekdayType;
+    // Day 0, 1970-01-01, is a Thursday.
+    return (((((dayNumber + 3) % 7) + 7) % 7) + 1) as WeekdayType;
 }
 
 /**
@@ -89,20 +80,9 @@ export function addGregorianDays({
     day: number;
     dayCount: number;
 }): { year: number; month: number; day: number } {
-    const epochMilliseconds =
-        UTCEpochMilliseconds({
-            year,
-            monthIndex: month - 1,
-            day,
-            hour: 0,
-            minute: 0,
-            second: 0,
-            millisecond: 0,
-        }) +
-        dayCount * MILLISECONDS_PER_DAY;
-    const parts = readUTCParts(epochMilliseconds);
-
-    return { year: parts.year, month: parts.month, day: parts.day };
+    return gregorianDateFromDayNumber(
+        gregorianDayNumber({ year, month, day }) + dayCount,
+    );
 }
 
 /**
@@ -170,8 +150,8 @@ export function daysInGregorianMonth({
 /**
  * Unix milliseconds for a UTC wall time.
  *
- * Years 0 through 99 are kept as written. `Date.UTC` would otherwise
- * treat them as 1900 through 1999.
+ * The result is plain arithmetic, so it stays exact for years 0 through 99
+ * and for wall times just outside the range a `Date` can store.
  *
  * @param monthIndex - Month index from 0 through 11.
  * @param hour - Hour from 0 through 23.
@@ -196,32 +176,87 @@ export function UTCEpochMilliseconds({
     second: number;
     millisecond: number;
 }): number {
-    const date = new Date(
-        Date.UTC(year, monthIndex, day, hour, minute, second, millisecond),
+    return (
+        gregorianDayNumber({ year, month: monthIndex + 1, day }) *
+            MILLISECONDS_PER_DAY +
+        ((hour * 60 + minute) * 60 + second) * 1_000 +
+        millisecond
     );
-    if (year >= 0 && year < 100) {
-        date.setUTCFullYear(year, monthIndex, day);
-        date.setUTCHours(hour, minute, second, millisecond);
-    }
-
-    return date.getTime();
 }
 
 /**
  * UTC wall-clock fields of an instant.
  *
+ * @param epochMilliseconds - A whole millisecond, also outside the range a `Date` can store.
  * @returns The proleptic Gregorian fields in UTC.
  */
 export function readUTCParts(epochMilliseconds: number): GregorianPartsType {
-    const date = new Date(epochMilliseconds);
+    const dayNumber = Math.floor(epochMilliseconds / MILLISECONDS_PER_DAY);
+    const timeOfDay = epochMilliseconds - dayNumber * MILLISECONDS_PER_DAY;
+
     return {
-        year: date.getUTCFullYear(),
+        ...gregorianDateFromDayNumber(dayNumber),
+        ...timeOfDayFromMilliseconds(timeOfDay),
+    };
+}
+
+/** @param milliseconds - Whole milliseconds since midnight, below one day. */
+export function timeOfDayFromMilliseconds(milliseconds: number): TimeOfDayType {
+    return {
+        hour: Math.floor(milliseconds / 3_600_000),
+        minute: Math.floor(milliseconds / 60_000) % 60,
+        second: Math.floor(milliseconds / 1_000) % 60,
+        millisecond: milliseconds % 1_000,
+    };
+}
+
+/** Days in 400 Gregorian years, after which the calendar repeats. */
+const daysPerCycle = 146_097;
+
+/**
+ * Days from 1970-01-01 to a calendar date.
+ *
+ * The date is moved by whole cycles into 2000 through 2399, because
+ * `Date.UTC` reads years 0 through 99 as 1900 through 1999 and has a limited
+ * range. A month or day past its end carries into the next one. Parsers
+ * compare the fields before and after to find a date that does not exist.
+ */
+export function gregorianDayNumber({
+    year,
+    month,
+    day,
+}: {
+    year: number;
+    month: number;
+    day: number;
+}): number {
+    const cycle = Math.floor(year / 400) - 5;
+
+    return (
+        Date.UTC(year - cycle * 400, month - 1, day) / MILLISECONDS_PER_DAY +
+        cycle * daysPerCycle
+    );
+}
+
+/**
+ * The calendar date a whole number of days from 1970-01-01.
+ *
+ * @param dayNumber - A day number from {@link gregorianDayNumber}.
+ */
+function gregorianDateFromDayNumber(dayNumber: number): {
+    year: number;
+    month: number;
+    day: number;
+} {
+    const cycle = Math.floor(dayNumber / daysPerCycle);
+    const date = new Date(
+        (dayNumber - cycle * daysPerCycle) * MILLISECONDS_PER_DAY,
+    );
+
+    return {
+        year: date.getUTCFullYear() + cycle * 400,
         month: date.getUTCMonth() + 1,
         day: date.getUTCDate(),
-        hour: date.getUTCHours(),
-        minute: date.getUTCMinutes(),
-        second: date.getUTCSeconds(),
-        millisecond: date.getUTCMilliseconds(),
     };
 }
 
