@@ -1,6 +1,5 @@
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-
-const maximumTimeValue = 8_640_000_000_000_000;
+import { dateFromInstant } from "../utils/date-input.util.js";
 
 /**
  * Returns a date from an astronomical Julian Date.
@@ -26,7 +25,6 @@ export function fromJulianDate(julianDate: number): Date | undefined {
     const milliseconds =
         wholeDays * MILLISECONDS_PER_DAY +
         Math.round((daysFromUnixEpoch - wholeDays) * MILLISECONDS_PER_DAY);
-    if (Math.abs(milliseconds) > maximumTimeValue) return undefined;
 
-    return new Date(milliseconds);
+    return dateFromInstant(milliseconds);
 }

@@ -1,7 +1,7 @@
 import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
-import { readInterval } from "../utils/interval.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
 import { transitionsBetween } from "../utils/transition.util.js";
 import type { GetTimeZoneTransitionsArgumentsType } from "./get-time-zone-transitions.type.js";
@@ -11,8 +11,8 @@ const maximumSpan = 50 * 365.25 * MILLISECONDS_PER_DAY;
 /**
  * Returns every offset change inside an interval.
  *
- * @returns The transitions, oldest first.
- * @throws {@link RangeError} When the interval is longer than 50 years, the interval is invalid, or the zone is unknown.
+ * @returns The transitions, oldest first, or `undefined` when `interval` is not valid.
+ * @throws {@link RangeError} When the interval is longer than 50 years or the zone is unknown.
  * @example
  * getTimeZoneTransitions({
  *   interval: {
@@ -25,18 +25,23 @@ const maximumSpan = 50 * 365.25 * MILLISECONDS_PER_DAY;
 export function getTimeZoneTransitions({
     interval,
     timeZone,
-}: GetTimeZoneTransitionsArgumentsType): TimeZoneTransitionType[] {
+}: GetTimeZoneTransitionsArgumentsType): TimeZoneTransitionType[] | undefined {
     const zone = assertTimeZoneName({
         functionName: "getTimeZoneTransitions",
         timeZone,
         argumentName: "timeZone",
     });
-    const checked = readInterval({
-        functionName: "getTimeZoneTransitions",
-        value: interval,
-    });
-    const start = checked.start.getTime();
-    const end = checked.end.getTime();
+    const [start, end] = [interval?.start, interval?.end].map((value) =>
+        readDateInput({
+            functionName: "getTimeZoneTransitions",
+            value,
+            timeZone: zone,
+        })?.getTime(),
+    );
+    if (start === undefined || end === undefined || end < start) {
+        return undefined;
+    }
+
     if (end - start > maximumSpan) {
         throw rangeError({
             functionName: "getTimeZoneTransitions",

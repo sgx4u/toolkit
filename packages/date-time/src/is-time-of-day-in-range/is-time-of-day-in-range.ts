@@ -1,7 +1,7 @@
 import type { TimeOfDayType } from "../types/time.type.js";
-import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
 import { typeError } from "../utils/error.util.js";
+import { readTimeOfDay } from "../utils/time-of-day.util.js";
 import type { IsTimeOfDayInRangeArgumentsType } from "./is-time-of-day-in-range.type.js";
 
 /**
@@ -9,9 +9,10 @@ import type { IsTimeOfDayInRangeArgumentsType } from "./is-time-of-day-in-range.
  *
  * A range whose end is not after its start continues past midnight.
  * `22:00`–`06:00` contains `23:00` and `05:00`. The end is excluded
- * unless `includeEnd` is true.
+ * unless `includeEnd` is true. A `time` that is not a time of day returns
+ * `false`.
  *
- * @throws {@link TypeError} When a bound cannot be read.
+ * @throws {@link TypeError} When `range` or one of its bounds is not usable.
  * @example
  * isTimeOfDayInRange({
  *   time: { hour: 23, minute: 0, second: 0, millisecond: 0 },
@@ -24,45 +25,44 @@ export function isTimeOfDayInRange({
     includeEnd = false,
 }: IsTimeOfDayInRangeArgumentsType): boolean {
     const start = readBound({
-        bound: range.start,
+        bound: range?.start,
         argumentName: "range.start",
     });
-    const end = readBound({ bound: range.end, argumentName: "range.end" });
-    const afterStart = compareTimesOfDay({ first: time, second: start })! >= 0;
-    const beforeEnd = includeEnd
-        ? compareTimesOfDay({ first: time, second: end })! <= 0
-        : compareTimesOfDay({ first: time, second: end })! < 0;
-    if (compareTimesOfDay({ first: end, second: start })! > 0) {
-        return afterStart && beforeEnd;
-    }
+    const end = readBound({ bound: range?.end, argumentName: "range.end" });
+    const value = readTimeOfDay(time);
+    if (value === undefined) return false;
 
-    return afterStart || beforeEnd;
+    const isAfterStart = value >= start;
+    const isBeforeEnd = includeEnd ? value <= end : value < end;
+
+    return end > start
+        ? isAfterStart && isBeforeEnd
+        : isAfterStart || isBeforeEnd;
 }
 
 /**
  * @param argumentName - The parameter name used in an error.
+ * @returns Milliseconds since midnight.
  * @throws {@link TypeError} When the bound cannot be read.
  */
 function readBound({
     bound,
     argumentName,
 }: {
-    bound: TimeOfDayType | string;
+    bound: TimeOfDayType | string | undefined;
     argumentName: string;
-}): TimeOfDayType {
-    if (typeof bound === "string") {
-        const parsed = parseTimeOfDay(bound);
-        if (parsed === undefined) {
-            throw typeError({
-                functionName: "isTimeOfDayInRange",
-                argumentName,
-                requirement: "a time of day",
-                value: bound,
-            });
-        }
-
-        return parsed;
+}): number {
+    const value = readTimeOfDay(
+        typeof bound === "string" ? parseTimeOfDay(bound) : bound,
+    );
+    if (value === undefined) {
+        throw typeError({
+            functionName: "isTimeOfDayInRange",
+            argumentName,
+            requirement: "a time of day",
+            value: bound,
+        });
     }
 
-    return bound;
+    return value;
 }

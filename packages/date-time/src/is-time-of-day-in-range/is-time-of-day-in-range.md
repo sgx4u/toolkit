@@ -66,7 +66,7 @@ isTimeOfDayInRange({
 
 ## Edge cases
 
-A range whose end is not after its start continues past midnight. `22:00`–`06:00` contains 23:00 and 05:00. The end is excluded unless `includeEnd` is `true`. A bound that cannot be read throws a `TypeError`.
+A range whose end is not after its start continues past midnight. `22:00`–`06:00` contains 23:00 and 05:00. The end is excluded unless `includeEnd` is `true`. A `time` that is not a time of day returns `false`. A `range` or bound that cannot be read throws a `TypeError`.
 
 ## Related
 

@@ -102,33 +102,33 @@ describe("findClosestDateIndex", () => {
 
 describe("findClosestDateIndex unusable instants", () => {
     it.each(unusableTargets)(
-        "throws a RangeError when the target is $scenario",
+        "returns undefined when the target is $scenario",
         ({ target }) => {
-            expect(() =>
+            expect(
                 findClosestDateIndex({
                     target: target as never,
                     candidates: [new Date(0)],
                 }),
-            ).toThrow(RangeError);
+            ).toBeUndefined();
         },
     );
 
-    it("throws a RangeError when the target is invalid and the list is empty", () => {
-        expect(() =>
+    it("returns undefined when the target is invalid and the list is empty", () => {
+        expect(
             findClosestDateIndex({
                 target: "nope",
                 candidates: [],
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
     });
 
-    it("throws a RangeError when a candidate is not a real date", () => {
-        expect(() =>
+    it("returns undefined when a candidate is not a real date", () => {
+        expect(
             findClosestDateIndex({
                 target: "2026-01-01T00:00:00Z",
                 candidates: ["2026-01-02T00:00:00Z", "nope"],
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
     });
 
     it("throws a TypeError when candidates is not an array", () => {
@@ -149,7 +149,7 @@ describe("findClosestDateIndex agreement with findClosestDate", () => {
         const index = findClosestDateIndex({ target, candidates });
         expect(index).toBe(1);
         expect(closest?.toISOString()).toBe(
-            new Date(candidates[index] as string).toISOString(),
+            new Date(candidates[index ?? -1] as string).toISOString(),
         );
     });
 
@@ -178,7 +178,7 @@ describe("findClosestDateIndex agreement with findClosestDate", () => {
 
                     expect(index).toBeGreaterThanOrEqual(0);
                     expect(closest?.getTime()).toBe(
-                        candidates[index]?.getTime(),
+                        candidates[index ?? -1]?.getTime(),
                     );
                 },
             ),

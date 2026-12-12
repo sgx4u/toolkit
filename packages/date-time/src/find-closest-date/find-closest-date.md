@@ -32,6 +32,13 @@ function findClosestDate(
 - **Default:**
 - **Meaning:** The dates to search. The array is not reordered.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -47,7 +54,7 @@ findClosestDate({ target: "2024-01-01T00:00:00Z", candidates: [] });
 
 ## Edge cases
 
-On a tie the earlier candidate wins. When two candidates are the same instant, the first one in the list wins. An empty list returns `undefined`. The array is not reordered. A `target` or candidate that is not a real date throws `RangeError`. A value of `candidates` that is not an array throws `TypeError`.
+On a tie the earlier candidate wins. When two candidates are the same instant, the first one in the list wins. An empty list and a `target` or candidate that is not a real date return `undefined`. A `candidates` value that is not an array throws `TypeError`. The array is not reordered. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

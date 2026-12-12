@@ -30,6 +30,13 @@ function isFuture(isFutureArguments: IsFutureArgumentsType): boolean;
 - **Default:**
 - **Meaning:** The instant to use instead of the current time.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -47,7 +54,7 @@ isFuture({ date: "2025-01-01T00:00:00Z", now: "2026-01-01T00:00:00Z" });
 
 ## Edge cases
 
-Equal to `now` returns `false`. `now` defaults to the current time, read on each call. A value that is not a real date returns `false`.
+Equal to `now` returns `false`. `now` defaults to the current time, read on each call. A value that is not a real date returns `false`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

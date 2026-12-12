@@ -25,24 +25,35 @@ function getLatestDate(
 - **Default:**
 - **Meaning:** The dates to search.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
 import { getLatestDate } from "@sgx4u/date-time";
 
-getLatestDate(["2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z"])?.toISOString();
+getLatestDate({
+    dates: ["2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z"],
+})?.toISOString();
 // "2024-01-02T00:00:00.000Z"
 
-getLatestDate(["2024-01-02T00:00:00Z", "2024-01-01T00:00:00Z"])?.toISOString();
+getLatestDate({
+    dates: ["2024-01-02T00:00:00Z", "2024-01-01T00:00:00Z"],
+})?.toISOString();
 // "2024-01-02T00:00:00.000Z"
 
-getLatestDate([]);
+getLatestDate({ dates: [] });
 // undefined
 ```
 
 ## Edge cases
 
-An empty list returns `undefined`. A non-array throws. A bad entry throws.
+An empty list and an entry that is not a real date return `undefined`. A `dates` value that is not an array throws `TypeError`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

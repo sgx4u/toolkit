@@ -13,12 +13,12 @@ describe("getTimeZoneTransitions", () => {
             interval: springDay,
             timeZone: "America/New_York",
         });
-        expect(transitions)?.toHaveLength(1);
-        expect(transitions[0]?.instant.toISOString()).toBe(
+        expect(transitions).toHaveLength(1);
+        expect(transitions?.[0]?.instant.toISOString()).toBe(
             "2024-03-10T07:00:00.000Z",
         );
-        expect(transitions[0]?.offsetMinutesBefore).toBe(-300);
-        expect(transitions[0]?.offsetMinutesAfter).toBe(-240);
+        expect(transitions?.[0]?.offsetMinutesBefore).toBe(-300);
+        expect(transitions?.[0]?.offsetMinutesAfter).toBe(-240);
         expect(
             getTimeZoneTransitions({
                 interval: {
@@ -26,7 +26,7 @@ describe("getTimeZoneTransitions", () => {
                     end: new Date("2024-03-11T00:00:00.000Z"),
                 },
                 timeZone: "America/New_York",
-            })[0]?.instant.toISOString(),
+            })?.[0]?.instant.toISOString(),
         ).toBe("2024-03-10T07:00:00.000Z");
     });
 
@@ -76,31 +76,29 @@ describe("getTimeZoneTransitions", () => {
         ).toThrow('"interval"');
         expect(() =>
             getTimeZoneTransitions({
-                interval: {
-                    start: new Date("2024-03-11T00:00:00Z"),
-                    end: new Date("2024-03-10T00:00:00Z"),
-                },
-                timeZone: "UTC",
-            }),
-        ).toThrow('"interval"');
-        expect(() =>
-            getTimeZoneTransitions({
                 interval: springDay,
                 timeZone: "Mars/Base",
             }),
         ).toThrow('"timeZone"');
-        expect(() =>
+    });
+
+    it.each([
+        { scenario: "null", interval: null },
+        {
+            scenario: "an end before the start",
+            interval: { start: springDay.end, end: springDay.start },
+        },
+        {
+            scenario: "a bound that is not a date",
+            interval: { start: "nope", end: springDay.end },
+        },
+    ])("returns undefined when the interval is $scenario", ({ interval }) => {
+        expect(
             getTimeZoneTransitions({
-                interval: null as never,
+                interval: interval as never,
                 timeZone: "UTC",
             }),
-        ).toThrow(TypeError);
-        expect(() =>
-            getTimeZoneTransitions({
-                interval: null as never,
-                timeZone: "UTC",
-            }),
-        ).toThrow('"interval"');
+        ).toBeUndefined();
     });
 
     it("includes a span of exactly 50 years", () => {
@@ -125,9 +123,9 @@ describe("getTimeZoneTransitions", () => {
             timeZone: "America/New_York",
         });
         expect(
-            transitions.map((transition) => transition.instant.toISOString()),
+            transitions?.map((transition) => transition.instant.toISOString()),
         ).toEqual(["2024-03-10T07:00:00.000Z", "2024-11-03T06:00:00.000Z"]);
-        expect(transitions[1]?.offsetMinutesBefore).toBe(-240);
-        expect(transitions[1]?.offsetMinutesAfter).toBe(-300);
+        expect(transitions?.[1]?.offsetMinutesBefore).toBe(-240);
+        expect(transitions?.[1]?.offsetMinutesAfter).toBe(-300);
     });
 });

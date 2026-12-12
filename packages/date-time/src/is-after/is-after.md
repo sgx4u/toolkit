@@ -30,6 +30,13 @@ function isAfter(isAfterArguments: IsAfterArgumentsType): boolean;
 - **Default:**
 - **Meaning:** The date to test against.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
@@ -56,7 +63,7 @@ isAfter({
 
 ## Edge cases
 
-Equal instants return `false`. A value that is not a real date returns `false`.
+Equal instants return `false`. A value that is not a real date returns `false`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

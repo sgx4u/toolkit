@@ -132,13 +132,13 @@ describe("comparison and arithmetic", () => {
                 end: "2024-01-05T00:00:00Z",
             })?.toISOString(),
         ).toBe("2024-01-05T00:00:00.000Z");
-        expect(() =>
+        expect(
             clampDate({
                 date: "2024-01-03T00:00:00Z",
                 start: "2024-01-05T00:00:00Z",
                 end: "2024-01-01T00:00:00Z",
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
         expect(
             sortDates({ dates, order: "descending" })?.map((date) =>
                 date.toISOString(),

@@ -1,4 +1,4 @@
-import { readDateInput } from "../utils/date-input.util.js";
+import { readDateInput, dateFromInstant } from "../utils/date-input.util.js";
 import {
     assertTimeZoneName,
     instantFromWallTime,
@@ -38,6 +38,10 @@ export function changeTimeZoneKeepingWallTime({
         argumentName: "toTimeZone",
     });
 
+    const resolvedDisambiguation = resolveDisambiguation({
+        value: disambiguation,
+        functionName: "changeTimeZoneKeepingWallTime",
+    });
     const instant = readDateInput({
         functionName: "changeTimeZoneKeepingWallTime",
         value: date,
@@ -49,15 +53,12 @@ export function changeTimeZoneKeepingWallTime({
         epochMilliseconds: instant.getTime(),
         timeZone: source,
     });
-    return new Date(
+    return dateFromInstant(
         instantFromWallTime({
             functionName: "changeTimeZoneKeepingWallTime",
             parts,
             timeZone: target,
-            disambiguation: resolveDisambiguation({
-                value: disambiguation,
-                functionName: "changeTimeZoneKeepingWallTime",
-            }),
+            disambiguation: resolvedDisambiguation,
         }),
     );
 }

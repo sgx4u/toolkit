@@ -1,5 +1,8 @@
 import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
-import { readDateParts } from "./time-zone.util.js";
+import {
+    maximumEpochMilliseconds,
+    offsetMillisecondsAt,
+} from "./time-zone.util.js";
 
 const stepMilliseconds = 6 * 3_600_000;
 const millisecondsPerMinute = 60_000;
@@ -7,25 +10,27 @@ const millisecondsPerMinute = 60_000;
 /**
  * Offset changes inside `[start, end)`.
  *
- * The scan steps at most six hours, then binary-searches to the millisecond.
+ * A bound outside the range of `Date` is moved to its edge. The scan steps at most six hours, then binary-searches to the millisecond.
  *
  * @param end - The exclusive end.
  * @param timeZone - An IANA zone or fixed offset.
  * @returns The transitions, oldest first.
  */
 export function transitionsBetween({
-    start,
-    end,
+    start: requestedStart,
+    end: requestedEnd,
     timeZone,
 }: {
     start: number;
     end: number;
     timeZone: string;
 }): TimeZoneTransitionType[] {
+    const start = Math.max(requestedStart, -maximumEpochMilliseconds);
+    const end = Math.min(requestedEnd, maximumEpochMilliseconds);
     const transitions: TimeZoneTransitionType[] = [];
     let cursor = start;
-    let offset = offsetMilliseconds({ epochMilliseconds: cursor, timeZone });
-    const offsetBeforeStart = offsetMilliseconds({
+    let offset = offsetMillisecondsAt({ epochMilliseconds: cursor, timeZone });
+    const offsetBeforeStart = offsetMillisecondsAt({
         epochMilliseconds: start - 1,
         timeZone,
     });
@@ -38,7 +43,7 @@ export function transitionsBetween({
     }
     while (cursor < end) {
         const probe = Math.min(cursor + stepMilliseconds, end);
-        const probeOffset = offsetMilliseconds({
+        const probeOffset = offsetMillisecondsAt({
             epochMilliseconds: probe,
             timeZone,
         });
@@ -52,8 +57,10 @@ export function transitionsBetween({
         while (high - low > 1) {
             const middle = low + Math.floor((high - low) / 2);
             if (
-                offsetMilliseconds({ epochMilliseconds: middle, timeZone }) ===
-                offset
+                offsetMillisecondsAt({
+                    epochMilliseconds: middle,
+                    timeZone,
+                }) === offset
             ) {
                 low = middle;
             } else {
@@ -61,7 +68,7 @@ export function transitionsBetween({
             }
         }
 
-        const offsetAfter = offsetMilliseconds({
+        const offsetAfter = offsetMillisecondsAt({
             epochMilliseconds: high,
             timeZone,
         });
@@ -80,17 +87,4 @@ export function transitionsBetween({
     }
 
     return transitions;
-}
-
-function offsetMilliseconds({
-    epochMilliseconds,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): number {
-    return Math.round(
-        readDateParts({ epochMilliseconds, timeZone }).offsetMinutes *
-            millisecondsPerMinute,
-    );
 }

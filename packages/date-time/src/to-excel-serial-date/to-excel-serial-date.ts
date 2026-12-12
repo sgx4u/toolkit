@@ -9,10 +9,10 @@ import type { ToExcelSerialDateArgumentsType } from "./to-excel-serial-date.type
  *
  * The integer is the calendar day in `timeZone` and the fraction is the
  * time of day. The 1900 system never returns 60 and returns 61 for
- * 1900-03-01. A date before the epoch throws.
+ * 1900-03-01.
  *
- * @returns The serial number, or `undefined` when `date` is not a real date.
- * @throws {@link RangeError} When the date is before the epoch, `dateSystem` is not 1900 or 1904, or `timeZone` is invalid.
+ * @returns The serial number, or `undefined` when `date` is not a real date or is before the epoch.
+ * @throws {@link RangeError} When `dateSystem` is not 1900 or 1904, or `timeZone` is invalid.
  * @example
  * toExcelSerialDate({ date: "1900-03-01T00:00:00Z", timeZone: "UTC" }); // 61
  */
@@ -21,7 +21,10 @@ export function toExcelSerialDate({
     timeZone,
     dateSystem: dateSystemInput,
 }: ToExcelSerialDateArgumentsType): number | undefined {
-    const dateSystem = readDateSystem(dateSystemInput);
+    const dateSystem = readDateSystem({
+        functionName: "toExcelSerialDate",
+        value: dateSystemInput,
+    });
     const zone = resolveTimeZone({
         functionName: "toExcelSerialDate",
         timeZone,
@@ -38,36 +41,26 @@ export function toExcelSerialDate({
         timeZone: zone,
     });
     const serial = serialFromParts({ parts, dateSystem });
-    if (dateSystem === 1900 && serial < 1) {
-        throw rangeError({
-            functionName: "toExcelSerialDate",
-            argumentName: "date",
-            requirement: "a date on or after 1900-01-01",
-            value: date,
-        });
-    }
+    const firstSerial = dateSystem === 1900 ? 1 : 0;
 
-    if (dateSystem === 1904 && serial < 0) {
-        throw rangeError({
-            functionName: "toExcelSerialDate",
-            argumentName: "date",
-            requirement: "a date on or after 1904-01-01",
-            value: date,
-        });
-    }
-
-    return serial;
+    return serial < firstSerial ? undefined : serial;
 }
 
 /**
  * @returns `1900` when the option is omitted.
  * @throws {@link RangeError} When the value is not `1900` or `1904`.
  */
-export function readDateSystem(value: 1900 | 1904 | undefined): 1900 | 1904 {
+export function readDateSystem({
+    value,
+    functionName,
+}: {
+    value: 1900 | 1904 | undefined;
+    functionName: string;
+}): 1900 | 1904 {
     if (value === undefined) return 1900;
     if (value !== 1900 && value !== 1904) {
         throw rangeError({
-            functionName: "toExcelSerialDate",
+            functionName,
             argumentName: "dateSystem",
             requirement: "1900 or 1904",
             value,

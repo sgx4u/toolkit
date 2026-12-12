@@ -59,3 +59,26 @@ describe("isTimeOfDayInRange inclusive end and unreadable bounds", () => {
         );
     });
 });
+
+describe("isTimeOfDayInRange values that are not a time of day", () => {
+    const noon = { hour: 12, minute: 0, second: 0, millisecond: 0 };
+    const range = { start: "22:00", end: "06:00" };
+
+    it.each([null, {}, { ...noon, hour: 99 }])(
+        "returns false for the time %o",
+        (time) => {
+            expect(isTimeOfDayInRange({ time: time as never, range })).toBe(
+                false,
+            );
+        },
+    );
+
+    it.each([null, {}, { start: "25:00", end: "06:00" }])(
+        "throws a TypeError for the range %o",
+        (badRange) => {
+            expect(() =>
+                isTimeOfDayInRange({ time: noon, range: badRange as never }),
+            ).toThrow(TypeError);
+        },
+    );
+});

@@ -1,12 +1,15 @@
 import type { CronScheduleType } from "../types/cron.type.js";
-import type { DatePartsInputType, DatePartsType } from "../types/time.type.js";
+import type { DatePartsType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import {
     addDurationToInstant,
     adjacentDayStart,
     startOfInstant,
 } from "./arithmetic.util.js";
-import { daysInGregorianMonth } from "./gregorian.util.js";
+import {
+    daysInGregorianMonth,
+    type GregorianPartsType,
+} from "./gregorian.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
 const monthNames = [
@@ -1207,7 +1210,7 @@ function wallInstantNotBefore({
     functionName,
 }: {
     functionName: string;
-    parts: Required<DatePartsInputType>;
+    parts: GregorianPartsType;
     timeZone: string;
     epochMilliseconds: number;
 }): number {

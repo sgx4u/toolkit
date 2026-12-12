@@ -1,6 +1,10 @@
 import type { CalendarDateType, TimeOfDayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { addGregorianDays, UTCEpochMilliseconds } from "./gregorian.util.js";
+import {
+    addGregorianDays,
+    gregorianDayNumber,
+    timeOfDayFromMilliseconds,
+} from "./gregorian.util.js";
 
 /** The calendar date and time of day named by a spreadsheet serial. */
 export type ExcelDatePartsType = CalendarDateType & TimeOfDayType;
@@ -21,18 +25,14 @@ export function serialFromParts({
     parts: ExcelDatePartsType;
     dateSystem: 1900 | 1904;
 }): number {
-    const fraction = timeFraction(parts);
-    if (dateSystem === 1904) {
-        return daysBetween({ year: 1904, month: 1, day: 1, parts }) + fraction;
-    }
+    const days =
+        gregorianDayNumber(parts) -
+        gregorianDayNumber({ year: dateSystem, month: 1, day: 1 });
+    if (dateSystem === 1904) return days + timeFraction(parts);
 
-    const days = daysBetween({ year: 1900, month: 1, day: 1, parts });
-    const onOrAfterMarch =
-        parts.year > 1900 ||
-        (parts.year === 1900 &&
-            (parts.month > 3 || (parts.month === 3 && parts.day >= 1)));
+    const daysUntilMarch1900 = 59;
 
-    return days + (onOrAfterMarch ? 2 : 1) + fraction;
+    return days + (days >= daysUntilMarch1900 ? 2 : 1) + timeFraction(parts);
 }
 
 /**
@@ -58,64 +58,19 @@ export function partsFromSerial({
             : wholeDays > 60
               ? wholeDays - 2
               : wholeDays - 1;
-    const epochYear = dateSystem === 1904 ? 1904 : 1900;
-    const calendar = addGregorianDays({
-        year: epochYear,
-        month: 1,
-        day: 1,
-        dayCount: daysFromEpoch,
-    });
-    let milliseconds = Math.round(fraction * MILLISECONDS_PER_DAY);
-    let dated = calendar;
-    if (milliseconds === MILLISECONDS_PER_DAY) {
-        dated = addGregorianDays({
-            year: calendar.year,
-            month: calendar.month,
-            day: calendar.day,
-            dayCount: 1,
-        });
-        milliseconds = 0;
-    }
+    // A fraction within half a millisecond of midnight rounds to the next day.
+    const milliseconds = Math.round(fraction * MILLISECONDS_PER_DAY);
+    const isNextDay = milliseconds === MILLISECONDS_PER_DAY;
 
-    const hour = Math.floor(milliseconds / 3_600_000);
-    const minute = Math.floor((milliseconds % 3_600_000) / 60_000);
-    const second = Math.floor((milliseconds % 60_000) / 1_000);
-    const millisecond = milliseconds % 1_000;
-
-    return { ...dated, hour, minute, second, millisecond };
-}
-
-function daysBetween({
-    year,
-    month,
-    day,
-    parts,
-}: {
-    year: number;
-    month: number;
-    day: number;
-    parts: CalendarDateType;
-}): number {
-    const start = UTCEpochMilliseconds({
-        year,
-        monthIndex: month - 1,
-        day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-    const current = UTCEpochMilliseconds({
-        year: parts.year,
-        monthIndex: parts.month - 1,
-        day: parts.day,
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-    });
-
-    return Math.round((current - start) / MILLISECONDS_PER_DAY);
+    return {
+        ...addGregorianDays({
+            year: dateSystem,
+            month: 1,
+            day: 1,
+            dayCount: daysFromEpoch + (isNextDay ? 1 : 0),
+        }),
+        ...timeOfDayFromMilliseconds(isNextDay ? 0 : milliseconds),
+    };
 }
 
 /** @returns The fraction of a 24-hour day. */
