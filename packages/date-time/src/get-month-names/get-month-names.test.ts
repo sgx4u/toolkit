@@ -76,3 +76,33 @@ describe("getMonthNames and getWeekdayNames calendar and locale", () => {
         expect(() => getMonthNames({ locale: 5 as never })).toThrow(TypeError);
     });
 });
+
+describe("getMonthNames in a date when the locale writes only the number", () => {
+    it.each([
+        { locale: "ja", width: "short", first: "1月" },
+        { locale: "zh", width: "short", first: "1月" },
+        { locale: "zh", width: "long", first: "一月" },
+        { locale: "ko", width: "narrow", first: "1월" },
+    ] as const)(
+        "uses the standalone name for $locale $width",
+        ({ locale, width, first }) => {
+            const inDate = getMonthNames({ locale, width, context: "format" });
+
+            expect(inDate[0]).toBe(first);
+            expect(inDate).toEqual(getMonthNames({ locale, width }));
+        },
+    );
+
+    it("keeps the name used inside a date where the locale has one", () => {
+        expect(getMonthNames({ locale: "fi", context: "format" })[0]).toBe(
+            "tammikuuta",
+        );
+        expect(
+            getMonthNames({
+                locale: "de",
+                width: "short",
+                context: "format",
+            })[0],
+        ).toBe("Jan.");
+    });
+});
