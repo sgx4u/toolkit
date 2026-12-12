@@ -179,3 +179,21 @@ describe("getSunTimes at the limits of Date", () => {
         }
     });
 });
+
+describe("getSunTimes when solar noon is about twelve hours from local noon", () => {
+    it("takes the solar noon that is nearer to local noon", () => {
+        // Los Angeles noon is 20:00Z; solar noon at 62.4 degrees east is 08:04Z.
+        const times = getSunTimes({
+            date: "2029-02-05",
+            location: { latitude: 0, longitude: 62.43866848759353 },
+            timeZone: "America/Los_Angeles",
+        });
+
+        expect(
+            Math.abs(
+                (times?.solarNoon.getTime() ?? 0) -
+                    Date.parse("2029-02-05T08:04:00Z"),
+            ),
+        ).toBeLessThan(120_000);
+    });
+});

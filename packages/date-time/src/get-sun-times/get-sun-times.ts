@@ -105,7 +105,7 @@ export function getSunTimes({
     });
     const utcMidnight =
         Math.floor(localNoon / MILLISECONDS_PER_DAY) * MILLISECONDS_PER_DAY;
-    const noonUTC =
+    const firstNoonUTC =
         utcMidnight +
         Math.round(
             (localNoon -
@@ -115,7 +115,22 @@ export function getSunTimes({
         ) *
             MILLISECONDS_PER_DAY +
         12 * 3_600_000;
-    const solarNoon = refinedEvent({ noonUTC, location, side: 0 });
+    const firstNoon = refinedEvent({
+        noonUTC: firstNoonUTC,
+        location,
+        side: 0,
+    });
+    if (firstNoon === undefined) return undefined;
+
+    // The rough guess ignores the equation of time; pick the nearer solar day.
+    const noonUTC =
+        firstNoonUTC +
+        Math.round((localNoon - firstNoon.getTime()) / MILLISECONDS_PER_DAY) *
+            MILLISECONDS_PER_DAY;
+    const solarNoon =
+        noonUTC === firstNoonUTC
+            ? firstNoon
+            : refinedEvent({ noonUTC, location, side: 0 });
     if (solarNoon === undefined) return undefined;
 
     const result: SunTimesType = { solarNoon };
