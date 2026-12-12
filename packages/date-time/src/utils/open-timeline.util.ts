@@ -35,12 +35,14 @@ export type OpenTimelineType = {
  * @param spansStartingOn - The spans that start on a civil day, in any order.
  * @param adjacentActiveDay - The nearest day after, or before, a day that can hold open time.
  * @param maximumDays - How many days all searches on this timeline may visit together.
+ * @param horizonDay - The last day a search may visit.
  */
 export function createOpenTimeline({
     clock,
     spansStartingOn,
     adjacentActiveDay,
-    maximumDays,
+    maximumDays = Number.POSITIVE_INFINITY,
+    horizonDay = Number.POSITIVE_INFINITY,
 }: {
     clock: DayClockType;
     spansStartingOn: (argumentsObject: { day: number }) => SpanType[];
@@ -48,7 +50,8 @@ export function createOpenTimeline({
         day: number;
         direction: 1 | -1;
     }) => number;
-    maximumDays: number;
+    maximumDays?: number;
+    horizonDay?: number;
 }): OpenTimelineType {
     const spansByDay = new Map<number, SpanType[]>();
     const runsByDay = new Map<number, SpanType[]>();
@@ -85,7 +88,7 @@ export function createOpenTimeline({
             visitedDays += 1;
         }
 
-        return visitedDays <= maximumDays;
+        return visitedDays <= maximumDays && day <= horizonDay;
     }
 
     return {

@@ -76,51 +76,92 @@ export function createOpeningHours({
     timeZone: string;
     functionName: string;
 }): OpeningHoursType {
-    const timeline = scheduleTimeline({ schedule, timeZone, functionName });
+    const { rangesByWeekday, closedDays } = readSchedule({
+        schedule,
+        functionName,
+    });
+    const clock = createDayClock({ timeZone });
+    const timelineFrom = (epochMilliseconds: number): TimelineFromType => {
+        const firstDay = clock.dayOf({ epochMilliseconds });
+        const timeline = createOpenTimeline({
+            clock,
+            horizonDay: firstDay + searchDays,
+            spansStartingOn: ({ day }): SpanType[] => {
+                if (closedDays.has(day)) return [];
+
+                const nextDayOpen = !closedDays.has(day + 1);
+                return (rangesByWeekday.get(weekdayOfDay(day)) ?? []).flatMap(
+                    (range) => {
+                        const span = rangeSpanOnDay({
+                            clock,
+                            day,
+                            range,
+                            nextDayOpen,
+                        });
+                        return span === undefined ? [] : [span];
+                    },
+                );
+            },
+            adjacentActiveDay: ({ day, direction }) => day + direction,
+        });
+
+        return {
+            timeline,
+            horizonEnd: clock.startOf({ day: firstDay + searchDays + 1 }),
+        };
+    };
 
     return {
         isOpen: ({ epochMilliseconds }) =>
-            timeline.isOpen({ epochMilliseconds }),
+            timelineFrom(epochMilliseconds).timeline.isOpen({
+                epochMilliseconds,
+            }),
         nextOpening: ({ epochMilliseconds }) => {
-            const span = timeline.spanFrom({ epochMilliseconds });
+            const from = timelineFrom(epochMilliseconds);
+            const span = from.timeline.spanFrom({ epochMilliseconds });
             if (span === undefined) return undefined;
             if (span.start > epochMilliseconds) return span.start;
             if (
-                !timeline.isOpen({ epochMilliseconds: epochMilliseconds - 1 })
+                !from.timeline.isOpen({
+                    epochMilliseconds: epochMilliseconds - 1,
+                })
             ) {
                 return epochMilliseconds;
             }
 
-            const closing = stretchEnd({ timeline, from: span.end });
+            const closing = stretchEnd({ ...from, from: span.end });
             if (closing === undefined) return undefined;
 
-            return timeline.spanFrom({ epochMilliseconds: closing })?.start;
+            return from.timeline.spanFrom({ epochMilliseconds: closing })
+                ?.start;
         },
         nextClosing: ({ epochMilliseconds }) => {
-            const span = timeline.spanFrom({ epochMilliseconds });
+            const from = timelineFrom(epochMilliseconds);
+            const span = from.timeline.spanFrom({ epochMilliseconds });
 
             return span === undefined
                 ? undefined
-                : stretchEnd({ timeline, from: span.end });
+                : stretchEnd({ ...from, from: span.end });
         },
     };
 }
+
+/** A timeline that searches 400 days from one instant, and where that ends. */
+type TimelineFromType = { timeline: OpenTimelineType; horizonEnd: number };
 
 /**
  * Follows open time that continues from one day into the next.
  *
  * @param from - An instant where open time ended for the day.
- * @returns The first instant that is closed, or `undefined` when open time continues for the whole search.
+ * @returns The first instant that is closed, or `undefined` when open time continues to the end of the search.
  */
 function stretchEnd({
     timeline,
+    horizonEnd,
     from,
-}: {
-    timeline: OpenTimelineType;
-    from: number;
-}): number | undefined {
+}: TimelineFromType & { from: number }): number | undefined {
     let end = from;
-    for (let step = 0; step < searchDays; step += 1) {
+    while (end < horizonEnd) {
         const next = timeline.spanFrom({ epochMilliseconds: end });
         if (next?.start !== end) return end;
 
@@ -128,44 +169,6 @@ function stretchEnd({
     }
 
     return undefined;
-}
-
-function scheduleTimeline({
-    schedule,
-    timeZone,
-    functionName,
-}: {
-    schedule: WeeklyScheduleType;
-    timeZone: string;
-    functionName: string;
-}): OpenTimelineType {
-    const { rangesByWeekday, closedDays } = readSchedule({
-        schedule,
-        functionName,
-    });
-    const clock = createDayClock({ timeZone });
-
-    return createOpenTimeline({
-        clock,
-        maximumDays: 2 * searchDays + 2,
-        spansStartingOn: ({ day }): SpanType[] => {
-            if (closedDays.has(day)) return [];
-
-            const nextDayOpen = !closedDays.has(day + 1);
-            return (rangesByWeekday.get(weekdayOfDay(day)) ?? []).flatMap(
-                (range) => {
-                    const span = rangeSpanOnDay({
-                        clock,
-                        day,
-                        range,
-                        nextDayOpen,
-                    });
-                    return span === undefined ? [] : [span];
-                },
-            );
-        },
-        adjacentActiveDay: ({ day, direction }) => day + direction,
-    });
 }
 
 /**

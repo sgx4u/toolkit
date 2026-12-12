@@ -37,6 +37,8 @@ export type DayClockType = {
     wall: (argumentsObject: {
         day: number;
         millisecondOfDay: number;
+        /** Move a skipped time forward by the gap, as `addDuration` does, instead of to the end of the gap. */
+        shiftSkipped?: boolean;
     }) => number;
     /** The same, for a time of day. */
     wallTime: (argumentsObject: { day: number; time: TimeOfDayType }) => number;
@@ -150,9 +152,11 @@ export function createDayClock({
     function wall({
         day,
         millisecondOfDay,
+        shiftSkipped = false,
     }: {
         day: number;
         millisecondOfDay: number;
+        shiftSkipped?: boolean;
     }): number {
         const stretches = stretchesOf(day);
         const wallClock = day * MILLISECONDS_PER_DAY + millisecondOfDay;
@@ -161,16 +165,21 @@ export function createDayClock({
         }
 
         let skipped: number | undefined;
+        let shifted: number | undefined;
         for (const [index, stretch] of stretches.entries()) {
             const until =
                 stretches[index + 1]?.from ?? Number.POSITIVE_INFINITY;
             const instant = wallClock - stretch.offset;
             if (instant >= stretch.from && instant < until) return instant;
-            if (instant >= until) skipped = until;
+            if (instant >= until) {
+                skipped = until;
+                shifted ??= instant;
+            }
         }
 
         return (
-            skipped ?? wallClock - (stretches[0] as OffsetStretchType).offset
+            (shiftSkipped ? shifted : skipped) ??
+            wallClock - (stretches[0] as OffsetStretchType).offset
         );
     }
 

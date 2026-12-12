@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitInterval } from "../index.js";
+import { addDuration, splitInterval } from "../index.js";
 
 function iso(
     pieces: readonly { start: Date; end: Date }[] | undefined,
@@ -313,5 +313,35 @@ describe("splitInterval data and options", () => {
             }),
         ).toThrow(RangeError);
         expect(performance.now() - started).toBeLessThan(100);
+    });
+});
+
+describe("splitInterval in a clock gap", () => {
+    it("lands where addDuration lands for every piece", () => {
+        // 02:30 does not exist in New York on 2026-03-08, so that step is 03:30.
+        const start = "2026-03-07T07:30:00Z";
+        const pieces = splitInterval({
+            start,
+            end: "2026-03-11T07:30:00Z",
+            step: { days: 1 },
+            timeZone: "America/New_York",
+        });
+
+        expect(pieces?.map((piece) => piece.end.toISOString())).toEqual([
+            "2026-03-08T07:30:00.000Z",
+            "2026-03-09T06:30:00.000Z",
+            "2026-03-10T06:30:00.000Z",
+            "2026-03-11T06:30:00.000Z",
+            "2026-03-11T07:30:00.000Z",
+        ]);
+        pieces?.slice(0, 4).forEach((piece, index) => {
+            expect(piece.end.toISOString()).toBe(
+                addDuration({
+                    date: start,
+                    duration: { days: index + 1 },
+                    timeZone: "America/New_York",
+                })?.toISOString(),
+            );
+        });
     });
 });

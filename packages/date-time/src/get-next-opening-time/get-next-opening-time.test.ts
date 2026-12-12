@@ -239,3 +239,52 @@ function isOpenAtProbe(schedule: never): boolean {
         timeZone: "UTC",
     });
 }
+
+describe("getNextOpeningTime and getNextClosingTime share one 400-day search", () => {
+    const thursdays = (count: number) =>
+        Array.from({ length: count }, (_, week) => {
+            const date = new Date(Date.UTC(2026, 10, 26 + 7 * week));
+            return {
+                year: date.getUTCFullYear(),
+                month: date.getUTCMonth() + 1,
+                day: date.getUTCDate(),
+            };
+        });
+    const schedule = (closedWeeks: number) => ({
+        hours: { 4: [{ start: "09:00", end: "17:00" }] },
+        closures: thursdays(closedWeeks),
+    });
+
+    it("finds an opening 392 days away and none 406 days away", () => {
+        const date = "2026-11-25T12:00:00Z";
+
+        expect(
+            getNextOpeningTime({
+                date,
+                schedule: schedule(56),
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2027-12-23T09:00:00.000Z");
+        expect(
+            getNextOpeningTime({
+                date,
+                schedule: schedule(58),
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+        expect(
+            getNextClosingTime({
+                date,
+                schedule: schedule(58),
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+        expect(
+            getNextClosingTime({
+                date,
+                schedule: schedule(56),
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2027-12-23T17:00:00.000Z");
+    });
+});

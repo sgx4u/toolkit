@@ -273,7 +273,8 @@ export function readInterval({
  * Counting from `start` means a month that is too short for the day does
  * not move later steps. A step of clock units is plain elapsed time. A
  * step with calendar units moves the calendar day first, keeps the wall
- * time of `start`, then adds the clock units, as `addDuration` does.
+ * time of `start`, then adds the clock units, as `addDuration` does. A wall
+ * time that a clock gap skips moves forward by the length of the gap.
  *
  * @param step - A valid duration.
  * @param clock - The zone's day clock. Only a step with calendar units uses it.
@@ -315,6 +316,7 @@ export function createStepper({
                           )) +
                     days * count,
                 millisecondOfDay: local.millisecondOfDay,
+                shiftSkipped: true,
             }) +
                 count * clockStep,
         );

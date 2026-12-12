@@ -21,11 +21,12 @@ function day(
  * are observed on Monday and Tuesday, and a Sunday Christmas is observed
  * on Tuesday because Boxing Day keeps Monday.
  *
- * The early May holiday starts in 1978. The one-off changes are the Spring
- * bank holiday moved in 2012 and 2022, the Diamond Jubilee (2012), the Early
- * May holiday moved to VE Day in 2020, the Platinum Jubilee and the State
- * Funeral of Queen Elizabeth II (2022), and the Coronation (2023). Other
- * one-off holidays, such as 2011 and 2002, are not listed.
+ * The early May holiday starts in 1978. The one-off changes since then are
+ * included: the early May holiday moved to VE Day in 1995 and 2020, the Spring
+ * bank holiday moved in 2002, 2012, and 2022, and the extra holidays are the
+ * royal weddings of 1981 and 2011, the Millennium (1999), the Golden Jubilee
+ * (2002), the Diamond Jubilee (2012), the Platinum Jubilee and the State
+ * Funeral of Queen Elizabeth II (2022), and the Coronation (2023).
  */
 export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
     {
@@ -49,12 +50,22 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         type: "bank",
         date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: 1 },
         activeFromYear: 1978,
-        activeUntilYear: 2019,
+        activeUntilYear: 1994,
     },
     {
         name: "Early May bank holiday",
         type: "bank",
-        date: { kind: "year-table", dates: { 2020: day(2020, 5, 8) } },
+        date: {
+            kind: "year-table",
+            dates: { 1995: day(1995, 5, 8), 2020: day(2020, 5, 8) },
+        },
+    },
+    {
+        name: "Early May bank holiday",
+        type: "bank",
+        date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: 1 },
+        activeFromYear: 1996,
+        activeUntilYear: 2019,
     },
     {
         name: "Early May bank holiday",
@@ -63,14 +74,16 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         activeFromYear: 2021,
     },
     {
-        name: "Coronation bank holiday",
+        name: "Spring bank holiday",
         type: "bank",
-        date: { kind: "year-table", dates: { 2023: day(2023, 5, 8) } },
+        date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: -1 },
+        activeUntilYear: 2001,
     },
     {
         name: "Spring bank holiday",
         type: "bank",
         date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: -1 },
+        activeFromYear: 2003,
         activeUntilYear: 2011,
     },
     {
@@ -78,23 +91,12 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         type: "bank",
         date: {
             kind: "year-table",
-            dates: { 2012: day(2012, 6, 4), 2022: day(2022, 6, 2) },
+            dates: {
+                2002: day(2002, 6, 4),
+                2012: day(2012, 6, 4),
+                2022: day(2022, 6, 2),
+            },
         },
-    },
-    {
-        name: "Diamond Jubilee bank holiday",
-        type: "bank",
-        date: { kind: "year-table", dates: { 2012: day(2012, 6, 5) } },
-    },
-    {
-        name: "Platinum Jubilee bank holiday",
-        type: "bank",
-        date: { kind: "year-table", dates: { 2022: day(2022, 6, 3) } },
-    },
-    {
-        name: "State Funeral of Queen Elizabeth II",
-        type: "bank",
-        date: { kind: "year-table", dates: { 2022: day(2022, 9, 19) } },
     },
     {
         name: "Spring bank holiday",
@@ -108,6 +110,62 @@ export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
         type: "bank",
         date: { kind: "nth-weekday", month: 5, weekday: 1, occurrence: -1 },
         activeFromYear: 2023,
+    },
+    {
+        name: "Royal wedding bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 1981: day(1981, 7, 29), 2011: day(2011, 4, 29) },
+        },
+    },
+    {
+        name: "Golden Jubilee bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 2002: day(2002, 6, 3) },
+        },
+    },
+    {
+        name: "Millennium bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 1999: day(1999, 12, 31) },
+        },
+    },
+    {
+        name: "Diamond Jubilee bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 2012: day(2012, 6, 5) },
+        },
+    },
+    {
+        name: "Platinum Jubilee bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 2022: day(2022, 6, 3) },
+        },
+    },
+    {
+        name: "State Funeral of Queen Elizabeth II",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 2022: day(2022, 9, 19) },
+        },
+    },
+    {
+        name: "Coronation bank holiday",
+        type: "bank",
+        date: {
+            kind: "year-table",
+            dates: { 2023: day(2023, 5, 8) },
+        },
     },
     {
         name: "Summer bank holiday",

@@ -75,3 +75,46 @@ describe("unitedKingdomHolidays one-off changes and start years", () => {
         });
     });
 });
+
+describe("unitedKingdomHolidays one-off days of 1981 to 2011", () => {
+    const dates = (year: number): Record<string, string> =>
+        Object.fromEntries(
+            (unitedKingdomHolidays(year) ?? []).map((holiday) => [
+                holiday.date as string,
+                holiday.name as string,
+            ]),
+        );
+
+    it("moves the Early May holiday of 1995 to VE Day", () => {
+        expect(dates(1995)).toMatchObject({
+            "1995-05-08": "Early May bank holiday",
+        });
+        expect(dates(1995)).not.toHaveProperty("1995-05-01");
+        expect(dates(1996)).toMatchObject({
+            "1996-05-06": "Early May bank holiday",
+        });
+    });
+
+    it("moves the Spring bank holiday of 2002 and adds the Golden Jubilee", () => {
+        expect(dates(2002)).toMatchObject({
+            "2002-06-03": "Golden Jubilee bank holiday",
+            "2002-06-04": "Spring bank holiday",
+        });
+        expect(dates(2002)).not.toHaveProperty("2002-05-27");
+        expect(dates(2003)).toMatchObject({
+            "2003-05-26": "Spring bank holiday",
+        });
+    });
+
+    it("adds the royal weddings and the Millennium", () => {
+        expect(dates(1981)).toMatchObject({
+            "1981-07-29": "Royal wedding bank holiday",
+        });
+        expect(dates(1999)).toMatchObject({
+            "1999-12-31": "Millennium bank holiday",
+        });
+        expect(dates(2011)).toMatchObject({
+            "2011-04-29": "Royal wedding bank holiday",
+        });
+    });
+});
