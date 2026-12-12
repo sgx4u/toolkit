@@ -8,6 +8,7 @@ import type { FindClosestDateIndexArgumentsType } from "./find-closest-date-inde
  * index.
  *
  * @returns The index, `-1` for an empty list, or `undefined` when a value is not a real date.
+ * @throws {@link TypeError} When `candidates` is not an array.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * findClosestDateIndex({

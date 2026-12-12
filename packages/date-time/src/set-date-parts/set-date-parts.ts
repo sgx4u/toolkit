@@ -1,12 +1,14 @@
 import { setPartsOnInstant } from "../utils/arithmetic.util.js";
 import { readDateInput, dateFromInstant } from "../utils/date-input.util.js";
-import { typeError } from "../utils/error.util.js";
 import {
     resolveDisambiguation,
     resolveOverflow,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import { arePartsInRange } from "../utils/validated-parts.util.js";
+import {
+    arePartsInRange,
+    assertPartsObject,
+} from "../utils/validated-parts.util.js";
 import type { SetDatePartsArgumentsType } from "./set-date-parts.type.js";
 
 /**
@@ -29,15 +31,6 @@ export function setDateParts({
     disambiguation,
     overflow,
 }: SetDatePartsArgumentsType): Date | undefined {
-    if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
-        throw typeError({
-            functionName: "setDateParts",
-            argumentName: "parts",
-            requirement: "an object of date fields",
-            value: parts,
-        });
-    }
-
     const zone = resolveTimeZone({ functionName: "setDateParts", timeZone });
     const resolvedDisambiguation = resolveDisambiguation({
         value: disambiguation,
@@ -47,6 +40,7 @@ export function setDateParts({
         value: overflow,
         functionName: "setDateParts",
     });
+    assertPartsObject({ functionName: "setDateParts", parts });
     const resolved = readDateInput({
         functionName: "setDateParts",
         value: date,

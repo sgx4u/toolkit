@@ -152,6 +152,33 @@ describe("bad data and bad options", () => {
                     leapDayBirthdayInCommonYears: bad,
                 }),
             () => dateTime.removeDuplicateDates({ dates: [date], unit: bad }),
+            () =>
+                dateTime.createDate({
+                    year: 2026,
+                    month: 13,
+                    disambiguation: bad,
+                }),
+            () =>
+                dateTime.getNextAnniversary({
+                    date,
+                    leapDayBirthdayInCommonYears: bad,
+                }),
+            () =>
+                dateTime.listDatesInInterval({
+                    start: date,
+                    end: date,
+                    alignToUnit: bad,
+                }),
+            () =>
+                dateTime.fromExcelSerialDate({
+                    serial: Number.NaN,
+                    dateSystem: bad,
+                }),
+            () =>
+                dateTime.getWallTimeStatus({
+                    parts: { year: 2026, month: 13 },
+                    timeZone: bad,
+                }),
         ]) {
             expect(call).toThrow(RangeError);
         }
@@ -274,12 +301,17 @@ describe("results outside the range of Date", () => {
         for (const zone of ["UTC", "Asia/Kolkata", "America/New_York"]) {
             for (const date of [minimumDate, maximumDate]) {
                 expect(
-                    dateTime.addDuration({
-                        date,
-                        duration: { days: date === maximumDate ? -1 : 1 },
-                        timeZone: zone,
-                    }),
-                ).toBeInstanceOf(Date);
+                    dateTime
+                        .addDuration({
+                            date,
+                            duration: { hours: date === maximumDate ? -1 : 1 },
+                            timeZone: zone,
+                        })
+                        ?.getTime(),
+                ).toBe(
+                    date.getTime() +
+                        (date === maximumDate ? -3_600_000 : 3_600_000),
+                );
             }
         }
     });

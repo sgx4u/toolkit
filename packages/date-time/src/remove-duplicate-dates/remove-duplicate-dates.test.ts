@@ -22,10 +22,10 @@ describe("removeDuplicateDates", () => {
 });
 
 describe("removeDuplicateDates unusable input", () => {
-    it("returns undefined when dates is not an array", () => {
-        expect(
-            removeDuplicateDates({ dates: "nope" as never }),
-        ).toBeUndefined();
+    it("throws a TypeError when dates is not an array", () => {
+        expect(() => removeDuplicateDates({ dates: "nope" as never })).toThrow(
+            TypeError,
+        );
     });
 
     it("returns undefined when an entry is not a date", () => {

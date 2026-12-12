@@ -8,6 +8,7 @@ import type { FindClosestDateArgumentsType } from "./find-closest-date.type.js";
  * instant, the first one in the list wins.
  *
  * @returns A new `Date`, or `undefined` when the list is empty or a value is not a real date.
+ * @throws {@link TypeError} When `candidates` is not an array.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * findClosestDate({

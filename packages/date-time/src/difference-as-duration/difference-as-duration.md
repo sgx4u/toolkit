@@ -37,14 +37,14 @@ function differenceAsDuration(
 - **Type:** `TimeUnitType`
 - **Required:** no
 - **Default:** `"year"`
-- **Meaning:** The largest unit in the result.
+- **Meaning:** The largest unit in the result. Weeks appear only when this or `smallestUnit` is `"week"`.
 
 ### `smallestUnit`
 
 - **Type:** `TimeUnitType`
 - **Required:** no
 - **Default:** `"millisecond"`
-- **Meaning:** The smallest unit in the result. A clock unit may be fractional so the
+- **Meaning:** The smallest unit in the result. A clock unit may be fractional, so the elapsed time still matches.
 
 ### `timeZone`
 

@@ -21,8 +21,10 @@ describe("getEarliestDate", () => {
             })?.toISOString(),
         ).toBe("2024-01-02T00:00:00.000Z");
     });
-    it("returns undefined when dates is not an array", () => {
-        expect(getEarliestDate({ dates: null as never })).toBeUndefined();
+    it("throws a TypeError when dates is not an array", () => {
+        expect(() => getEarliestDate({ dates: null as never })).toThrow(
+            TypeError,
+        );
     });
 
     it("returns undefined when an entry is not a real date", () => {

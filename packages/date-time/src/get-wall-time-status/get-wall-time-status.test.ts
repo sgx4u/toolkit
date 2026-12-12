@@ -143,10 +143,18 @@ describe("getWallTimeStatus unusable parts", () => {
         { scenario: "null", parts: null },
         { scenario: "an array", parts: [] },
         { scenario: "a string", parts: "2026-01-01" },
-        { scenario: "an object without a year", parts: { month: 1 } },
-    ])("returns undefined when parts is $scenario", ({ parts }) => {
-        expect(
+    ])("throws a TypeError when parts is $scenario", ({ parts }) => {
+        expect(() =>
             getWallTimeStatus({ parts: parts as never, timeZone: "UTC" }),
+        ).toThrow(TypeError);
+    });
+
+    it("returns undefined when parts has no year", () => {
+        expect(
+            getWallTimeStatus({
+                parts: { month: 1 } as never,
+                timeZone: "UTC",
+            }),
         ).toBeUndefined();
     });
 });

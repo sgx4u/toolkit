@@ -4,13 +4,17 @@ import {
     assertTimeZoneName,
     findWallTimeInstants,
 } from "../utils/time-zone.util.js";
-import { readValidatedParts } from "../utils/validated-parts.util.js";
+import {
+    assertPartsObject,
+    readValidatedParts,
+} from "../utils/validated-parts.util.js";
 import type { GetWallTimeStatusArgumentsType } from "./get-wall-time-status.type.js";
 
 /**
  * Reports whether a wall time exists once, never, or twice.
  *
  * @returns `"valid"`, `"skipped"`, or `"repeated"`, or `undefined` when `parts` is not a real calendar day and time that `Date` can store.
+ * @throws {@link TypeError} When `parts` is not an object.
  * @throws {@link RangeError} When the zone is unknown.
  * @example
  * getWallTimeStatus({
@@ -27,6 +31,7 @@ export function getWallTimeStatus({
         timeZone,
         argumentName: "timeZone",
     });
+    assertPartsObject({ functionName: "getWallTimeStatus", parts });
     const complete = readValidatedParts(parts);
     if (complete === undefined) return undefined;
 

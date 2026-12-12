@@ -53,7 +53,7 @@ getLatestDate({ dates: [] });
 
 ## Edge cases
 
-An empty list, a value that is not an array, and an entry that is not a real date return `undefined`. An unusable `timeZone` throws `RangeError`.
+An empty list and an entry that is not a real date return `undefined`. A `dates` value that is not an array throws `TypeError`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

@@ -92,7 +92,7 @@ roundToUnit({
 
 ## Edge cases
 
-For minutes the increment must be one of 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, or 30. An increment that does not divide the next clock unit throws `RangeError`, so `7` minutes throws. `"nearest"` at the exact halfway point moves away from the earlier boundary. An unknown `mode` throws `RangeError`. A date that is not a real date returns `undefined`.
+An increment must divide the next larger unit: `1000` for milliseconds, `60` for seconds and minutes, `24` for hours, `12` for months, and `4` for quarters. Years and decades take any increment and count from year 0, so `5` years rounds to 2025 or 2030. Weeks and days take only `1`. Any other increment throws `RangeError`, so `7` minutes throws. `"nearest"` at the exact halfway point moves to the later boundary. An unknown `mode` throws `RangeError`. A date that is not a real date returns `undefined`.
 
 Units are measured on the wall clock in `timeZone`. A daylight-saving gap that removes the rounded boundary moves forward to the first instant that exists. `2024-03-10T06:40:00Z` is 1:40 in `America/New_York`. Rounding that instant to the hour returns `2024-03-10T07:00:00.000Z`, because 2:00 does not exist. A clock change earlier in the day does not shift the result, and an instant in a repeated hour keeps its own occurrence: `2024-11-03T06:20:00Z` rounded down to the hour in `America/New_York` is `2024-11-03T06:00:00.000Z`.
 
