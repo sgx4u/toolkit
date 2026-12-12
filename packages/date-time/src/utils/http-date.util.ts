@@ -71,41 +71,27 @@ export function parseHTTPDateText({
 }): number | undefined {
     const fixdate = fixdateExpression.exec(value)?.groups;
     if (fixdate !== undefined) {
-        return buildHTTPInstant({ groups: fixdate, yearLength: 4 });
+        return buildHTTPInstant(fixdate);
     }
 
     const rfc850 = rfc850Expression.exec(value)?.groups;
     if (rfc850 !== undefined) {
         const year = expandTwoDigitYear({ year: Number(rfc850.year), now });
-        return buildHTTPInstant({
-            groups: { ...rfc850, year: String(year) },
-            yearLength: 4,
-        });
+        return buildHTTPInstant({ ...rfc850, year: String(year) });
     }
 
     const asctime = asctimeExpression.exec(value)?.groups;
     if (asctime !== undefined) {
-        return buildHTTPInstant({
-            groups: { ...asctime, day: asctime.day?.trim() },
-            yearLength: 4,
-        });
+        return buildHTTPInstant(asctime);
     }
 
     return undefined;
 }
 
-/**
- * @param groups - Named date fields. `year` may already be four digits.
- * @param yearLength - Expected digit count before expansion. Unused after expansion.
- */
-function buildHTTPInstant({
-    groups,
-    yearLength,
-}: {
-    groups: Record<string, string | undefined>;
-    yearLength: number;
-}): number | undefined {
-    void yearLength;
+/** @param groups - The named date fields. `year` has four digits. */
+function buildHTTPInstant(
+    groups: Record<string, string | undefined>,
+): number | undefined {
     const year = Number(groups.year);
     const month =
         shortMonths.indexOf(groups.month as (typeof shortMonths)[number]) + 1;
