@@ -50,7 +50,7 @@ isValidDate("2024-02-30"); // false
 
 A function that needs one value takes that value directly: `isValidDate(value)`, `isLeapYear(year)`. A function that needs several values takes one flat object, and options are fields of that same object: `addDuration({ date, duration, timeZone })`.
 
-Standard abbreviations are written in all capitals inside identifiers: `formatIsoDate`, `parseIsoDuration`, `toUtc`, `formatRfc2822Date`, `formatHttpDate`. File names stay kebab-case.
+An abbreviation is written as an ordinary word inside a name: `formatIsoDate`, `parseIsoDuration`, `getUtcOffset`, `formatRfc2822Date`, `formatHttpDate`. File names stay kebab-case.
 
 Invalid data returns `undefined`. An `is*` function returns `false` for invalid input. A parser returns `undefined` when the text does not match. A function throws when `undefined` would hide a programming mistake: an unknown unit, an unusable time zone or locale, an invalid `weekStartsOn`, an invalid enum, or an invalid `createDateTime` config. The functions that throw are listed under Errors. Each guide names the case in `@throws`.
 

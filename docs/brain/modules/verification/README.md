@@ -158,7 +158,7 @@ Repo-wide in effect, kept here because they define what verified means. Each is 
 
 - The six verified packages were renamed in #202 to #205 and #201. The static scan of 2026-12-10 found no capital-run names in them.
 - Packages not yet verified still export 87 names with a capital run, by the static scan of 2026-12-10: `date-time` 17, `number` 2, `object` 15, `retry` 1, `sanitize` 1, `string` 45 and `tool-schema` 6. Each verify task renames its own, as a visible rename the Owner sees in the pull request ([Q-003](#open-questions)).
-- Two README sentences (`array`, `date-time`) still say the opposite and must be corrected.
+- The `array` README still says the opposite and must be corrected.
 
 <h3 id="d-002">⚖️ D-002 · Public shapes are `type` aliases, not `interface`</h3>
 

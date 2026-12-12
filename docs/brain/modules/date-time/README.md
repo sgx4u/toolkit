@@ -88,7 +88,85 @@ Areas of the code, as they appear in the README: Dates and parts, Durations and 
 
 <h2 id="decisions">⚖️ Decisions</h2>
 
-None are recorded for this package alone. The decisions that govern it are repo-wide and live in [verification](../verification/README.md#decisions): [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. Design facts the code already shows (for example the behaviours in the Goal) are not written as decisions here, because the sources do not show that the Owner decided them; the Owner may accept them later.
+The repo-wide decisions in [verification](../verification/README.md#decisions) also govern this package: [D-001](../verification/README.md#d-001) names, [D-002](../verification/README.md#d-002) types, [D-003](../verification/README.md#d-003) the stop rule and [D-004](../verification/README.md#d-004) CI. The six below were recommended in the package review of 2026-12-12, and the Owner answered: "go ahead with all seven recommendations and the split". The seventh was about size budgets: merge duplicates first, then raise only what still does not fit.
+
+<h3 id="d-001">⚖️ D-001 · A recurrence rule skips a month or year without its day</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the package review chat
+
+**Context.** A monthly rule from the 31st moved to 28 February. The package says it follows RFC 5545, and that rule skips the month.
+
+**Decision.** A rule skips a period that does not have the day.
+
+**Options.**
+
+- **Skip the period** — chosen. It is the RFC rule.
+- **Move to the last day of the month** — rejected. It was the old behaviour and it is not RFC 5545.
+
+<h3 id="d-002">⚖️ D-002 · Every step is counted from the start</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the package review chat
+
+**Context.** Monthly steps from 31 January gave 29 February and then 29 March, because each step started from the one before.
+
+**Decision.** Step `n` is the start plus `n` steps, so the list gives 29 February and then 31 March.
+
+**Options.**
+
+- **Count from the start** — chosen. A short month changes only its own step.
+- **Count from the step before** — rejected. Dates drift after a short month.
+
+<h3 id="d-003">⚖️ D-003 · Bad data returns `undefined`, and bad options throw</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the package review chat
+
+**Context.** `sortDates` returned `undefined` for a bad date while `getLatestDate` threw.
+
+**Decision.** Bad data, and a result outside the range of `Date`, returns `undefined`; an `is*` function returns `false`. A bad option or a wrong argument shape throws.
+
+**Options.**
+
+- **`undefined` for data, throw for options** — chosen. One rule for the whole package.
+- **A choice per function** — rejected. A caller cannot tell which functions need a guard.
+
+<h3 id="d-004">⚖️ D-004 · A difference has weeks only when the caller asks for them</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the package review chat
+
+**Context.** `differenceAsDuration` gave `{ weeks: 3, days: 1 }` for 22 days.
+
+**Decision.** Weeks appear only when the caller names the unit.
+
+**Options.**
+
+- **Only when asked** — chosen. `Temporal` does the same.
+- **Weeks by default** — rejected. It was the old behaviour.
+
+<h3 id="d-005">⚖️ D-005 · The cron and recurrence describers cover every part of a rule</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the package review chat
+
+**Context.** Some parts were left out of the text, so `*/5 * * * *` read as "At every minute".
+
+**Decision.** The text covers every part the rule sets. The cost is more code.
+
+**Options.**
+
+- **Cover every part** — chosen. A wrong sentence is worse than none.
+- **Leave parts out** — rejected. The text is smaller to build and can be wrong.
+
+<h3 id="d-006">⚖️ D-006 · Hours that cross midnight stop there when the next day is closed</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> accepted 2026-12-12, by the Owner in the package review chat
+
+**Context.** A Monday shift from 22:00 to 06:00 ran on into a closed Tuesday for business hours, while opening hours stopped.
+
+**Decision.** Both stop at midnight when the next day is closed.
+
+**Options.**
+
+- **Stop at midnight** — chosen. Both functions agree and a closed day stays closed.
+- **Run on into the closed day** — rejected. It was the old behaviour of business hours only.
 
 <br />
 
@@ -99,7 +177,6 @@ None are recorded for this package alone. The decisions that govern it are repo-
 Known gaps from the static scan of 2026-12-10:
 
 - coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
-- 17 exported names with a capital-letter run (for example `getUTCOffset`, `getISOWeek`, `getISOWeekYear`); see [D-001](../verification/README.md#d-001)
 
 <br />
 
