@@ -18,8 +18,8 @@ import {
     daysInGregorianMonth,
     gregorianDayNumber,
     isRealGregorianDay,
-    ISOWeekdayNumber,
-    UTCEpochMilliseconds,
+    isoWeekdayNumber,
+    utcEpochMilliseconds,
 } from "./gregorian.util.js";
 import { formatCalendarText } from "./iso.util.js";
 import { readDateParts } from "./time-zone.util.js";
@@ -216,7 +216,7 @@ export function observeDate({
 }): CalendarDateType {
     if (policy === "none" || !isWeekend({ date, weekendDays })) return date;
     if (policy === "nearest-weekday") {
-        const weekday = ISOWeekdayNumber({
+        const weekday = isoWeekdayNumber({
             year: date.year,
             month: date.month,
             day: date.day,
@@ -245,7 +245,7 @@ export function observeDate({
     }
 
     if (policy === "next-monday") {
-        const weekday = ISOWeekdayNumber({
+        const weekday = isoWeekdayNumber({
             year: date.year,
             month: date.month,
             day: date.day,
@@ -285,7 +285,7 @@ function isWeekend({
     weekendDays: readonly WeekdayType[];
 }): boolean {
     return weekendDays.includes(
-        ISOWeekdayNumber({ year: date.year, month: date.month, day: date.day }),
+        isoWeekdayNumber({ year: date.year, month: date.month, day: date.day }),
     );
 }
 
@@ -306,7 +306,7 @@ function nthWeekday({
     weekday: WeekdayType;
     occurrence: number;
 }): CalendarDateType | undefined {
-    const firstWeekday = ISOWeekdayNumber({ year, month, day: 1 });
+    const firstWeekday = isoWeekdayNumber({ year, month, day: 1 });
     const firstOffset = (weekday - firstWeekday + 7) % 7;
     const index = occurrence > 0 ? occurrence - 1 : undefined;
     if (index !== undefined) {
@@ -327,7 +327,7 @@ function nthWeekday({
         day: 1,
         dayCount: -1,
     });
-    const lastWeekday = ISOWeekdayNumber({
+    const lastWeekday = isoWeekdayNumber({
         year: lastDay.year,
         month: lastDay.month,
         day: lastDay.day,
@@ -364,7 +364,7 @@ function intlCalendarDates({
         day: "numeric",
     });
     const matches: CalendarDateType[] = [];
-    let cursor = UTCEpochMilliseconds({
+    let cursor = utcEpochMilliseconds({
         year,
         monthIndex: 0,
         day: 1,
@@ -373,7 +373,7 @@ function intlCalendarDates({
         second: 0,
         millisecond: 0,
     });
-    const end = UTCEpochMilliseconds({
+    const end = utcEpochMilliseconds({
         year: year + 1,
         monthIndex: 0,
         day: 1,

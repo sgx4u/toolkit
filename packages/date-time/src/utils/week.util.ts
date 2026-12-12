@@ -1,10 +1,10 @@
 import type { WeekdayType } from "../types/time.type.js";
 import type { LocaleWeekInfoType } from "../types/calendar-grid.type.js";
-import { gregorianDayNumber, ISOWeekdayNumber } from "./gregorian.util.js";
+import { gregorianDayNumber, isoWeekdayNumber } from "./gregorian.util.js";
 
 /** How many ISO weeks a year contains. */
-export function ISOWeeksInYear(year: number): 52 | 53 {
-    const december28 = ISOWeekOfDate({ year, month: 12, day: 28 });
+export function isoWeeksInYear(year: number): 52 | 53 {
+    const december28 = isoWeekOfDate({ year, month: 12, day: 28 });
     return december28.week === 53 ? 53 : 52;
 }
 
@@ -25,7 +25,7 @@ export function weekOfMonth({
     day: number;
     weekStartsOn: WeekdayType;
 }): number {
-    const firstWeekday = ISOWeekdayNumber({ year, month, day: 1 });
+    const firstWeekday = isoWeekdayNumber({ year, month, day: 1 });
     const leadingDays = (firstWeekday - weekStartsOn + 7) % 7;
     return Math.floor((day + leadingDays - 1) / 7) + 1;
 }
@@ -83,7 +83,7 @@ export function localeWeekInfo(locale?: string): LocaleWeekInfoType {
  * @param month - Month from 1 through 12.
  * @returns The ISO week, from 1 through 53, and the week-year.
  */
-export function ISOWeekOfDate({
+export function isoWeekOfDate({
     year,
     month,
     day,
@@ -197,7 +197,7 @@ function firstDayOfWeekOne({
     minimumDaysInFirstWeek: number;
 }): number {
     const january1 = { year: weekYear, month: 1, day: 1 };
-    const daysBefore = (ISOWeekdayNumber(january1) - weekStartsOn + 7) % 7;
+    const daysBefore = (isoWeekdayNumber(january1) - weekStartsOn + 7) % 7;
     const isWeekOne = 7 - daysBefore >= minimumDaysInFirstWeek;
 
     return gregorianDayNumber(january1) - daysBefore + (isWeekOne ? 0 : 7);

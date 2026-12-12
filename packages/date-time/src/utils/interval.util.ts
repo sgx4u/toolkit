@@ -8,7 +8,7 @@ import { rangeError, typeError } from "./error.util.js";
 import {
     addGregorianMonths,
     gregorianDayNumber,
-    readUTCParts,
+    readUtcParts,
 } from "./gregorian.util.js";
 
 /**
@@ -297,7 +297,7 @@ export function createStepper({
     }
 
     const local = clock.localOf({ epochMilliseconds: start });
-    const date = readUTCParts(local.day * MILLISECONDS_PER_DAY);
+    const date = readUtcParts(local.day * MILLISECONDS_PER_DAY);
     const months = (step.years ?? 0) * 12 + (step.months ?? 0);
     const days = (step.weeks ?? 0) * 7 + (step.days ?? 0);
     return (count) =>

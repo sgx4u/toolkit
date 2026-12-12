@@ -1,7 +1,7 @@
 import { isDateValue } from "./date-value.util.js";
 import { parseStrictDateString } from "./date-string.util.js";
 import { rangeError, typeError } from "./error.util.js";
-import { UTCEpochMilliseconds } from "./gregorian.util.js";
+import { utcEpochMilliseconds } from "./gregorian.util.js";
 import {
     instantFromWallTime,
     maximumEpochMilliseconds,
@@ -129,7 +129,7 @@ export function readDateInput({
     const { offsetMinutes, ...parts } = parsed;
     if (offsetMinutes !== undefined) {
         return dateFromInstant(
-            UTCEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 }) -
+            utcEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 }) -
                 offsetMinutes * 60_000,
         );
     }

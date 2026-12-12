@@ -105,7 +105,7 @@ export function getSunTimes({
     });
     const utcMidnight =
         Math.floor(localNoon / MILLISECONDS_PER_DAY) * MILLISECONDS_PER_DAY;
-    const firstNoonUTC =
+    const firstNoonUtc =
         utcMidnight +
         Math.round(
             (localNoon -
@@ -116,44 +116,44 @@ export function getSunTimes({
             MILLISECONDS_PER_DAY +
         12 * 3_600_000;
     const firstNoon = refinedEvent({
-        noonUTC: firstNoonUTC,
+        noonUtc: firstNoonUtc,
         location,
         side: 0,
     });
     if (firstNoon === undefined) return undefined;
 
     // The rough guess ignores the equation of time; pick the nearer solar day.
-    const noonUTC =
-        firstNoonUTC +
+    const noonUtc =
+        firstNoonUtc +
         Math.round((localNoon - firstNoon.getTime()) / MILLISECONDS_PER_DAY) *
             MILLISECONDS_PER_DAY;
     const solarNoon =
-        noonUTC === firstNoonUTC
+        noonUtc === firstNoonUtc
             ? firstNoon
-            : refinedEvent({ noonUTC, location, side: 0 });
+            : refinedEvent({ noonUtc, location, side: 0 });
     if (solarNoon === undefined) return undefined;
 
     const result: SunTimesType = { solarNoon };
     const sunrise = refinedEvent({
-        noonUTC,
+        noonUtc,
         location,
         side: -1,
         zenith: officialZenith,
     });
     const sunset = refinedEvent({
-        noonUTC,
+        noonUtc,
         location,
         side: 1,
         zenith: officialZenith,
     });
     const civilDawn = refinedEvent({
-        noonUTC,
+        noonUtc,
         location,
         side: -1,
         zenith: civilZenith,
     });
     const civilDusk = refinedEvent({
-        noonUTC,
+        noonUtc,
         location,
         side: 1,
         zenith: civilZenith,
@@ -182,18 +182,18 @@ export function getSunTimes({
  *
  * `side` is `-1` before noon, `1` after noon, and `0` for solar noon.
  *
- * @param noonUTC - UTC noon of the civil day.
+ * @param noonUtc - UTC noon of the civil day.
  * @param side - Which side of noon to solve.
  * @param zenith - The zenith angle. Omit it for solar noon.
  * @returns The event, or `undefined` when the sun does not cross `zenith`.
  */
 function refinedEvent({
-    noonUTC,
+    noonUtc,
     location,
     side,
     zenith,
 }: {
-    noonUTC: number;
+    noonUtc: number;
     location: SunLocationType;
     side: -1 | 0 | 1;
     zenith?: number | undefined;
@@ -201,7 +201,7 @@ function refinedEvent({
     let minutes = 720 - 4 * location.longitude;
     for (let iteration = 0; iteration < 3; iteration += 1) {
         const position = sunPosition(
-            (noonUTC - 12 * 3_600_000 + minutes * 60_000) /
+            (noonUtc - 12 * 3_600_000 + minutes * 60_000) /
                 MILLISECONDS_PER_DAY +
                 2_440_587.5,
         );
@@ -222,7 +222,7 @@ function refinedEvent({
         minutes = solarNoonMinutes + side * angle * 4;
     }
 
-    return dateFromMinutes({ noonUTC, minutesFromUTCMidnight: minutes });
+    return dateFromMinutes({ noonUtc, minutesFromUtcMidnight: minutes });
 }
 
 function sunPosition(julianDay: number): {
@@ -314,18 +314,18 @@ function hourAngle({
 }
 
 /**
- * @param noonUTC - UTC noon of the civil day, used as the day anchor.
- * @param minutesFromUTCMidnight - Minutes from 00:00 UTC, which may fall outside 0 through 1440.
+ * @param noonUtc - UTC noon of the civil day, used as the day anchor.
+ * @param minutesFromUtcMidnight - Minutes from 00:00 UTC, which may fall outside 0 through 1440.
  */
 function dateFromMinutes({
-    noonUTC,
-    minutesFromUTCMidnight,
+    noonUtc,
+    minutesFromUtcMidnight,
 }: {
-    noonUTC: number;
-    minutesFromUTCMidnight: number;
+    noonUtc: number;
+    minutesFromUtcMidnight: number;
 }): Date | undefined {
-    const UTCMidnight = noonUTC - 12 * 3_600_000;
-    return dateFromInstant(UTCMidnight + minutesFromUTCMidnight * 60_000);
+    const utcMidnight = noonUtc - 12 * 3_600_000;
+    return dateFromInstant(utcMidnight + minutesFromUtcMidnight * 60_000);
 }
 
 /** @param degreesValue - An angle in degrees. */

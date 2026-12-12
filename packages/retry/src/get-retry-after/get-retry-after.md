@@ -52,7 +52,7 @@ getRetryAfter(new Headers({ "retry-after-ms": "1500", "retry-after": "10" }), {
 
 ## Edge cases
 
-`retry-after-ms` is milliseconds and wins when it parses. `Retry-After` is delta-seconds or an HTTP date from `parseHTTPDate`. A negative number or a date in the past returns 0. Malformed text, `null`, `undefined`, and a value that is neither headers nor a string return `undefined`. `now` that is not a finite number throws `RangeError`. `now` that is not a number throws `TypeError`.
+`retry-after-ms` is milliseconds and wins when it parses. `Retry-After` is delta-seconds or an HTTP date from `parseHttpDate`. A negative number or a date in the past returns 0. Malformed text, `null`, `undefined`, and a value that is neither headers nor a string return `undefined`. `now` that is not a finite number throws `RangeError`. `now` that is not a number throws `TypeError`.
 
 ## Related
 

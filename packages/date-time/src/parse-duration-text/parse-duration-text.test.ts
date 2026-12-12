@@ -3,10 +3,10 @@ import {
     formatDuration,
     formatDurationAsClock,
     formatDurationCompact,
-    formatISODuration,
+    formatIsoDuration,
     isValidDuration,
     parseDurationText,
-    parseISODuration,
+    parseIsoDuration,
 } from "../index.js";
 
 describe("duration text", () => {
@@ -24,11 +24,11 @@ describe("duration text", () => {
         expect(parseDurationText("1 blob")).toBeUndefined();
         expect(parseDurationText(". seconds")).toBeUndefined();
         expect(parseDurationText("nope")).toBeUndefined();
-        expect(parseISODuration("PT1H30M")).toEqual({ hours: 1, minutes: 30 });
-        expect(parseISODuration("P")).toBeUndefined();
-        expect(formatISODuration({ hours: 1, minutes: 30 })).toBe("PT1H30M");
+        expect(parseIsoDuration("PT1H30M")).toEqual({ hours: 1, minutes: 30 });
+        expect(parseIsoDuration("P")).toBeUndefined();
+        expect(formatIsoDuration({ hours: 1, minutes: 30 })).toBe("PT1H30M");
         expect(
-            parseISODuration(formatISODuration({ hours: 1, minutes: 30 })!),
+            parseIsoDuration(formatIsoDuration({ hours: 1, minutes: 30 })!),
         ).toEqual({
             hours: 1,
             minutes: 30,

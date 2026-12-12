@@ -39,4 +39,4 @@ None.
 
 - [`isValidTimeZone`](../is-valid-time-zone/is-valid-time-zone.md)
 - [`listTimeZones`](../list-time-zones/list-time-zones.md)
-- [`getUTCOffset`](../get-utc-offset/get-utc-offset.md)
+- [`getUtcOffset`](../get-utc-offset/get-utc-offset.md)

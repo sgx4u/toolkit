@@ -130,7 +130,7 @@ const dateTime = createDateTime({
     weekStartsOn: 7,
     timeZone: "Asia/Kolkata",
 });
-dateTime.formatISODate({ date: "2026-01-02T00:00:00Z" });
+dateTime.formatIsoDate({ date: "2026-01-02T00:00:00Z" });
 // "2026-01-02"
 ```
 

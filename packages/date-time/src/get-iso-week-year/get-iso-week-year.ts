@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import { ISOWeekOfDate } from "../utils/week.util.js";
-import type { GetISOWeekYearArgumentsType } from "./get-iso-week-year.type.js";
+import { isoWeekOfDate } from "../utils/week.util.js";
+import type { GetIsoWeekYearArgumentsType } from "./get-iso-week-year.type.js";
 
 /**
  * Returns the year the ISO week belongs to.
@@ -12,15 +12,15 @@ import type { GetISOWeekYearArgumentsType } from "./get-iso-week-year.type.js";
  * @returns The ISO week-year, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
- * getISOWeekYear({ date: "2026-01-01T00:00:00Z", timeZone: "UTC" }); // 2026
+ * getIsoWeekYear({ date: "2026-01-01T00:00:00Z", timeZone: "UTC" }); // 2026
  */
-export function getISOWeekYear({
+export function getIsoWeekYear({
     date,
     timeZone,
-}: GetISOWeekYearArgumentsType): number | undefined {
-    const zone = resolveTimeZone({ functionName: "getISOWeekYear", timeZone });
+}: GetIsoWeekYearArgumentsType): number | undefined {
+    const zone = resolveTimeZone({ functionName: "getIsoWeekYear", timeZone });
     const instant = readDateInput({
-        functionName: "getISOWeekYear",
+        functionName: "getIsoWeekYear",
         value: date,
         timeZone: zone,
     });
@@ -30,7 +30,7 @@ export function getISOWeekYear({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
     });
-    return ISOWeekOfDate({
+    return isoWeekOfDate({
         year: parts.year,
         month: parts.month,
         day: parts.day,

@@ -63,5 +63,5 @@ A bad `date` returns `undefined`. An unknown zone throws `RangeError`. An unknow
 
 ## Related
 
-- [`getUTCOffset`](../get-utc-offset/get-utc-offset.md) reads the offset at an instant.
+- [`getUtcOffset`](../get-utc-offset/get-utc-offset.md) reads the offset at an instant.
 - [`createDate`](../create-date/create-date.md) builds an instant from wall-clock fields.

@@ -1,6 +1,6 @@
 import { rangeError } from "../utils/error.util.js";
 import { formatOffsetText } from "../utils/offset-text.util.js";
-import type { FormatUTCOffsetArgumentsType } from "./format-utc-offset.type.js";
+import type { FormatUtcOffsetArgumentsType } from "./format-utc-offset.type.js";
 
 /**
  * Formats a UTC offset in minutes.
@@ -12,16 +12,16 @@ import type { FormatUTCOffsetArgumentsType } from "./format-utc-offset.type.js";
  * @returns The offset text, or `undefined` when `offsetMinutes` is not a finite number or rounds to 24 hours or more either way.
  * @throws {@link RangeError} When `style` is not one of the three styles.
  * @example
- * formatUTCOffset({ offsetMinutes: 330 }); // "+05:30"
+ * formatUtcOffset({ offsetMinutes: 330 }); // "+05:30"
  */
-export function formatUTCOffset({
+export function formatUtcOffset({
     offsetMinutes,
     style = "extended",
     useZForZero,
-}: FormatUTCOffsetArgumentsType): string | undefined {
+}: FormatUtcOffsetArgumentsType): string | undefined {
     if (style !== "extended" && style !== "basic" && style !== "short") {
         throw rangeError({
-            functionName: "formatUTCOffset",
+            functionName: "formatUtcOffset",
             argumentName: "style",
             requirement: `"extended", "basic", or "short"`,
             value: style,

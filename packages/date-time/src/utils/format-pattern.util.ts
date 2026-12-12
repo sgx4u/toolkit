@@ -4,7 +4,7 @@ import type { OffsetTextStyleType } from "./offset-text.util.js";
 import { formatOffsetText } from "./offset-text.util.js";
 import {
     dayOfYear,
-    ISOWeekOfDate,
+    isoWeekOfDate,
     localeWeekInfo,
     weekOfDate,
 } from "./week.util.js";
@@ -271,7 +271,7 @@ function formatToken({
             return pad({ value: year, width: 4 });
         case "Y":
         case "YYYY": {
-            const weekYear = ISOWeekOfDate(calendarDay).weekYear;
+            const weekYear = isoWeekOfDate(calendarDay).weekYear;
 
             return token === "Y"
                 ? String(weekYear)

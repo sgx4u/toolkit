@@ -30,16 +30,16 @@ import { formatDateWithStyle } from "../format-date-with-style/format-date-with-
 import { formatDuration } from "../format-duration/format-duration.js";
 import { formatDurationAsClock } from "../format-duration-as-clock/format-duration-as-clock.js";
 import { formatDurationCompact } from "../format-duration-compact/format-duration-compact.js";
-import { formatHTTPDate } from "../format-http-date/format-http-date.js";
-import { formatISODate } from "../format-iso-date/format-iso-date.js";
-import { formatISODateTime } from "../format-iso-date-time/format-iso-date-time.js";
-import { formatISODuration } from "../format-iso-duration/format-iso-duration.js";
-import { formatRFC2822Date } from "../format-rfc2822-date/format-rfc2822-date.js";
+import { formatHttpDate } from "../format-http-date/format-http-date.js";
+import { formatIsoDate } from "../format-iso-date/format-iso-date.js";
+import { formatIsoDateTime } from "../format-iso-date-time/format-iso-date-time.js";
+import { formatIsoDuration } from "../format-iso-duration/format-iso-duration.js";
+import { formatRfc2822Date } from "../format-rfc2822-date/format-rfc2822-date.js";
 import { formatRelativeCalendarDay } from "../format-relative-calendar-day/format-relative-calendar-day.js";
 import { formatRelativeTime } from "../format-relative-time/format-relative-time.js";
 import { formatTimeOfDay } from "../format-time-of-day/format-time-of-day.js";
 import { formatTimeZoneName } from "../format-time-zone-name/format-time-zone-name.js";
-import { formatUTCOffset } from "../format-utc-offset/format-utc-offset.js";
+import { formatUtcOffset } from "../format-utc-offset/format-utc-offset.js";
 import { fromExcelSerialDate } from "../from-excel-serial-date/from-excel-serial-date.js";
 import { fromJulianDate } from "../from-julian-date/from-julian-date.js";
 import { fromTemporal } from "../from-temporal/from-temporal.js";
@@ -58,9 +58,9 @@ import { getFiscalYear } from "../get-fiscal-year/get-fiscal-year.js";
 import { getFiscalYearInterval } from "../get-fiscal-year-interval/get-fiscal-year-interval.js";
 import { getHoliday } from "../get-holiday/get-holiday.js";
 import { getHolidaysInYear } from "../get-holidays-in-year/get-holidays-in-year.js";
-import { getISOWeek } from "../get-iso-week/get-iso-week.js";
-import { getISOWeekYear } from "../get-iso-week-year/get-iso-week-year.js";
-import { getISOWeeksInYear } from "../get-iso-weeks-in-year/get-iso-weeks-in-year.js";
+import { getIsoWeek } from "../get-iso-week/get-iso-week.js";
+import { getIsoWeekYear } from "../get-iso-week-year/get-iso-week-year.js";
+import { getIsoWeeksInYear } from "../get-iso-weeks-in-year/get-iso-weeks-in-year.js";
 import { getIntervalDuration } from "../get-interval-duration/get-interval-duration.js";
 import { getIntervalGaps } from "../get-interval-gaps/get-interval-gaps.js";
 import { getIntervalIntersection } from "../get-interval-intersection/get-interval-intersection.js";
@@ -89,7 +89,7 @@ import { getSeason } from "../get-season/get-season.js";
 import { getTimeOfDay } from "../get-time-of-day/get-time-of-day.js";
 import { getTimeZoneDifference } from "../get-time-zone-difference/get-time-zone-difference.js";
 import { getTimeZoneTransitions } from "../get-time-zone-transitions/get-time-zone-transitions.js";
-import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
+import { getUtcOffset } from "../get-utc-offset/get-utc-offset.js";
 import { getWallTimeStatus } from "../get-wall-time-status/get-wall-time-status.js";
 import { getWeekOfMonth } from "../get-week-of-month/get-week-of-month.js";
 import { getWeekOfYear } from "../get-week-of-year/get-week-of-year.js";
@@ -130,16 +130,16 @@ import { negateDuration } from "../negate-duration/negate-duration.js";
 import { normalizeDuration } from "../normalize-duration/normalize-duration.js";
 import { parseDateWithPattern } from "../parse-date-with-pattern/parse-date-with-pattern.js";
 import { parseDurationText } from "../parse-duration-text/parse-duration-text.js";
-import { parseHTTPDate } from "../parse-http-date/parse-http-date.js";
-import { parseISODate } from "../parse-iso-date/parse-iso-date.js";
-import { parseISODateTime } from "../parse-iso-date-time/parse-iso-date-time.js";
-import { parseISODuration } from "../parse-iso-duration/parse-iso-duration.js";
+import { parseHttpDate } from "../parse-http-date/parse-http-date.js";
+import { parseIsoDate } from "../parse-iso-date/parse-iso-date.js";
+import { parseIsoDateTime } from "../parse-iso-date-time/parse-iso-date-time.js";
+import { parseIsoDuration } from "../parse-iso-duration/parse-iso-duration.js";
 import { parseLocaleDate } from "../parse-locale-date/parse-locale-date.js";
-import { parseRFC2822Date } from "../parse-rfc2822-date/parse-rfc2822-date.js";
+import { parseRfc2822Date } from "../parse-rfc2822-date/parse-rfc2822-date.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
-import { parseUTCOffset } from "../parse-utc-offset/parse-utc-offset.js";
+import { parseUtcOffset } from "../parse-utc-offset/parse-utc-offset.js";
 import { removeDuplicateDates } from "../remove-duplicate-dates/remove-duplicate-dates.js";
-import { reviveISODateTimes } from "../revive-iso-date-times/revive-iso-date-times.js";
+import { reviveIsoDateTimes } from "../revive-iso-date-times/revive-iso-date-times.js";
 import { roundDuration } from "../round-duration/round-duration.js";
 import { roundToUnit } from "../round-to-unit/round-to-unit.js";
 import { setDateParts } from "../set-date-parts/set-date-parts.js";
@@ -199,12 +199,12 @@ const configuredFunctions: ConfiguredFunctionsType = {
     formatDuration,
     formatDurationAsClock,
     formatDurationCompact,
-    formatISODate,
-    formatISODateTime,
-    formatRFC2822Date,
+    formatIsoDate,
+    formatIsoDateTime,
+    formatRfc2822Date,
     formatTimeOfDay,
     formatTimeZoneName,
-    formatUTCOffset,
+    formatUtcOffset,
     fromExcelSerialDate,
     getAge,
     getAgeAsDuration,
@@ -219,8 +219,8 @@ const configuredFunctions: ConfiguredFunctionsType = {
     getFiscalYearInterval,
     getHoliday,
     getHolidaysInYear,
-    getISOWeek,
-    getISOWeekYear,
+    getIsoWeek,
+    getIsoWeekYear,
     getIntervalDuration,
     getIntervalGaps,
     getIntervalIntersection,
@@ -245,7 +245,7 @@ const configuredFunctions: ConfiguredFunctionsType = {
     getTimeOfDay,
     getTimeZoneDifference,
     getTimeZoneTransitions,
-    getUTCOffset,
+    getUtcOffset,
     getWallTimeStatus,
     getWeekOfMonth,
     getWeekOfYear,
@@ -276,8 +276,8 @@ const configuredFunctions: ConfiguredFunctionsType = {
     millisecondsToDuration,
     normalizeDuration,
     parseDateWithPattern,
-    parseISODate,
-    parseISODateTime,
+    parseIsoDate,
+    parseIsoDateTime,
     parseLocaleDate,
     removeDuplicateDates,
     roundDuration,
@@ -299,13 +299,13 @@ const styledFunctions: StyledFunctionsType = {
 };
 
 const plainFunctions: PlainFunctionsType = {
-    formatHTTPDate,
-    formatISODuration,
+    formatHttpDate,
+    formatIsoDuration,
     fromJulianDate,
     fromTemporal,
     fromUnixSeconds,
     getDaysInYear,
-    getISOWeeksInYear,
+    getIsoWeeksInYear,
     getLocalTimeZone,
     isDate,
     isLeapYear,
@@ -315,12 +315,12 @@ const plainFunctions: PlainFunctionsType = {
     listTimeZones,
     negateDuration,
     parseDurationText,
-    parseHTTPDate,
-    parseISODuration,
-    parseRFC2822Date,
+    parseHttpDate,
+    parseIsoDuration,
+    parseRfc2822Date,
     parseTimeOfDay,
-    parseUTCOffset,
-    reviveISODateTimes,
+    parseUtcOffset,
+    reviveIsoDateTimes,
     toJulianDate,
     toTemporalInstant,
     toUnixSeconds,

@@ -1,6 +1,6 @@
 import type { CalendarDateType, TimeOfDayType } from "../types/time.type.js";
 import {
-    UTCEpochMilliseconds,
+    utcEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 import { findWallTimeInstants, readDateParts } from "./time-zone.util.js";
@@ -103,5 +103,5 @@ export function firstInstantAtWallTime({
 }
 
 function wallClockMilliseconds(parts: GregorianPartsType): number {
-    return UTCEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
+    return utcEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
 }

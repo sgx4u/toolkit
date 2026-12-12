@@ -1,18 +1,18 @@
-# `formatISODateTime`
+# `formatIsoDateTime`
 
 Formats an instant as an ISO date-time with a numeric offset.
 
 ## Import
 
 ```ts
-import { formatISODateTime } from "@sgx4u/date-time";
+import { formatIsoDateTime } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function formatISODateTime(
-    formatIsoDateTimeArguments: FormatISODateTimeArgumentsType,
+function formatIsoDateTime(
+    formatIsoDateTimeArguments: FormatIsoDateTimeArgumentsType,
 ): string | undefined;
 ```
 
@@ -49,23 +49,23 @@ function formatISODateTime(
 ## Examples
 
 ```ts
-formatISODateTime({ date: "2024-02-29T00:00:00.000Z", timeZone: "UTC" });
+formatIsoDateTime({ date: "2024-02-29T00:00:00.000Z", timeZone: "UTC" });
 // "2024-02-29T00:00:00.000Z"
 
-formatISODateTime({
+formatIsoDateTime({
     date: "2026-11-25T22:00:00.000Z",
     timeZone: "Asia/Kolkata",
     precision: "minute",
 });
 // "2026-11-26T03:30+05:30"
 
-formatISODateTime({
+formatIsoDateTime({
     date: "2024-02-28T18:30:00.000Z",
     timeZone: "Asia/Kolkata",
 });
 // "2024-02-29T00:00:00.000+05:30"
 
-formatISODateTime({
+formatIsoDateTime({
     date: "2024-03-10T06:30:00.000Z",
     timeZone: "America/New_York",
     precision: "minute",
@@ -75,9 +75,9 @@ formatISODateTime({
 
 ## Edge cases
 
-The offset is `Z` only when `timeZone` is `"UTC"`. Any other offset is written as `±HH:mm`, or `±HH:mm:ss` when the zone's offset at that instant has seconds, as many zones did before 1950, so the text names the same instant and `parseISODateTime` reads it back. A year outside 0 through 9999 is an expanded year such as `+012345`. `includeTimeZoneName` appends `[zone]` for an IANA name, including `[UTC]`. An unknown `precision` throws `RangeError`. A date that is not usable returns `undefined`. On the New York spring-forward morning, `2024-03-10T06:30:00.000Z` is still `01:30-05:00`.
+The offset is `Z` only when `timeZone` is `"UTC"`. Any other offset is written as `±HH:mm`, or `±HH:mm:ss` when the zone's offset at that instant has seconds, as many zones did before 1950, so the text names the same instant and `parseIsoDateTime` reads it back. A year outside 0 through 9999 is an expanded year such as `+012345`. `includeTimeZoneName` appends `[zone]` for an IANA name, including `[UTC]`. An unknown `precision` throws `RangeError`. A date that is not usable returns `undefined`. On the New York spring-forward morning, `2024-03-10T06:30:00.000Z` is still `01:30-05:00`.
 
 ## Related
 
-- [`formatISODate`](../format-iso-date/format-iso-date.md) writes only the calendar date.
-- [`parseISODateTime`](../parse-iso-date-time/parse-iso-date-time.md) reads an ISO date-time.
+- [`formatIsoDate`](../format-iso-date/format-iso-date.md) writes only the calendar date.
+- [`parseIsoDateTime`](../parse-iso-date-time/parse-iso-date-time.md) reads an ISO date-time.

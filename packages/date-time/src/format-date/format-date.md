@@ -85,6 +85,6 @@ Quoted text is literal and `''` is one quote. An unsupported ASCII letter run th
 
 ## Related
 
-- [`formatISODate`](../format-iso-date/format-iso-date.md) writes `YYYY-MM-DD` in the zone.
+- [`formatIsoDate`](../format-iso-date/format-iso-date.md) writes `YYYY-MM-DD` in the zone.
 - [`formatDateWithStyle`](../format-date-with-style/format-date-with-style.md) uses `Intl` date and time styles.
 - [`getDateParts`](../get-date-parts/get-date-parts.md) reads the fields the pattern uses.

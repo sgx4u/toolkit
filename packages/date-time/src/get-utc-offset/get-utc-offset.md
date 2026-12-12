@@ -1,18 +1,18 @@
-# `getUTCOffset`
+# `getUtcOffset`
 
 Returns the offset from UTC, in minutes, for an instant in a zone.
 
 ## Import
 
 ```ts
-import { getUTCOffset } from "@sgx4u/date-time";
+import { getUtcOffset } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function getUTCOffset(
-    getUtcOffsetArguments: GetUTCOffsetArgumentsType,
+function getUtcOffset(
+    getUtcOffsetArguments: GetUtcOffsetArgumentsType,
 ): number | undefined;
 ```
 
@@ -35,18 +35,18 @@ function getUTCOffset(
 ## Examples
 
 ```ts
-import { getUTCOffset } from "@sgx4u/date-time";
+import { getUtcOffset } from "@sgx4u/date-time";
 
-getUTCOffset({ date: "2024-06-15T12:00:00Z", timeZone: "Asia/Kolkata" });
+getUtcOffset({ date: "2024-06-15T12:00:00Z", timeZone: "Asia/Kolkata" });
 // 330
 
-getUTCOffset({ date: "2024-01-15T12:00:00Z", timeZone: "America/New_York" });
+getUtcOffset({ date: "2024-01-15T12:00:00Z", timeZone: "America/New_York" });
 // -300
 
-getUTCOffset({ date: "2024-07-15T12:00:00Z", timeZone: "America/New_York" });
+getUtcOffset({ date: "2024-07-15T12:00:00Z", timeZone: "America/New_York" });
 // -240
 
-getUTCOffset({ date: "2024-06-15T12:00:00Z", timeZone: "UTC" });
+getUtcOffset({ date: "2024-06-15T12:00:00Z", timeZone: "UTC" });
 // 0
 ```
 

@@ -11,12 +11,12 @@ import { parseOffsetText } from "../utils/offset-text.util.js";
  * @returns Minutes east of UTC, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` is not a string.
  * @example
- * parseUTCOffset("+05:30"); // 330
+ * parseUtcOffset("+05:30"); // 330
  */
-export function parseUTCOffset(value: string): number | undefined {
+export function parseUtcOffset(value: string): number | undefined {
     if (typeof value !== "string") {
         throw typeError({
-            functionName: "parseUTCOffset",
+            functionName: "parseUtcOffset",
             argumentName: "value",
             requirement: "a string",
             value,

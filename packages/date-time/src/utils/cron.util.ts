@@ -18,9 +18,9 @@ import { rangeError, typeError } from "./error.util.js";
 import {
     daysInGregorianMonth,
     gregorianDayNumber,
-    ISOWeekdayNumber,
-    readUTCParts,
-    UTCEpochMilliseconds,
+    isoWeekdayNumber,
+    readUtcParts,
+    utcEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 import { isIntegerList, rangeOf } from "./integer-list.util.js";
@@ -494,9 +494,9 @@ function civilDay(dayNumber: number): {
     day: number;
     weekday: number;
 } {
-    const date = readUTCParts(dayNumber * MILLISECONDS_PER_DAY);
+    const date = readUtcParts(dayNumber * MILLISECONDS_PER_DAY);
 
-    return { ...date, weekday: ISOWeekdayNumber(date) };
+    return { ...date, weekday: isoWeekdayNumber(date) };
 }
 
 /**
@@ -1641,7 +1641,7 @@ function wallInstantNotBefore({
     if (matches.length === 0) {
         // A skipped wall time: the first instant at or after it is where the
         // clock lands, which is the end of the gap.
-        const wallAsUTC = UTCEpochMilliseconds({
+        const wallAsUtc = utcEpochMilliseconds({
             ...parts,
             monthIndex: parts.month - 1,
         });
@@ -1655,7 +1655,7 @@ function wallInstantNotBefore({
                         epochMilliseconds: middle,
                         timeZone,
                     }) >=
-                wallAsUTC
+                wallAsUtc
             ) {
                 high = middle;
             } else {

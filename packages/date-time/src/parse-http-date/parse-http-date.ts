@@ -1,5 +1,5 @@
 import { typeError } from "../utils/error.util.js";
-import { parseHTTPDateText } from "../utils/http-date.util.js";
+import { parseHttpDateText } from "../utils/http-date.util.js";
 
 /**
  * Parses an HTTP date in IMF-fixdate, RFC 850, or asctime form.
@@ -10,18 +10,18 @@ import { parseHTTPDateText } from "../utils/http-date.util.js";
  *
  * @throws {@link TypeError} When `value` is not a string.
  * @example
- * parseHTTPDate("Thu, 26 Nov 2026 22:00:00 GMT")?.toISOString(); // "2026-11-26T22:00:00.000Z"
+ * parseHttpDate("Thu, 26 Nov 2026 22:00:00 GMT")?.toISOString(); // "2026-11-26T22:00:00.000Z"
  */
-export function parseHTTPDate(value: string): Date | undefined {
+export function parseHttpDate(value: string): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
-            functionName: "parseHTTPDate",
+            functionName: "parseHttpDate",
             argumentName: "value",
             requirement: "a string",
             value,
         });
     }
 
-    const instant = parseHTTPDateText({ value, now: Date.now() });
+    const instant = parseHttpDateText({ value, now: Date.now() });
     return instant === undefined ? undefined : new Date(instant);
 }

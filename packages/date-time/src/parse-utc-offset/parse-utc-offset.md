@@ -1,17 +1,17 @@
-# `parseUTCOffset`
+# `parseUtcOffset`
 
 Parses a UTC offset into minutes.
 
 ## Import
 
 ```ts
-import { parseUTCOffset } from "@sgx4u/date-time";
+import { parseUtcOffset } from "@sgx4u/date-time";
 ```
 
 ## Signature
 
 ```ts
-function parseUTCOffset(value: string): number | undefined;
+function parseUtcOffset(value: string): number | undefined;
 ```
 
 ## Parameters
@@ -26,16 +26,16 @@ function parseUTCOffset(value: string): number | undefined;
 ## Examples
 
 ```ts
-parseUTCOffset("Z");
+parseUtcOffset("Z");
 // 0
 
-parseUTCOffset("+05:30");
+parseUtcOffset("+05:30");
 // 330
 
-parseUTCOffset("+05");
+parseUtcOffset("+05");
 // 300
 
-parseUTCOffset("-08:00");
+parseUtcOffset("-08:00");
 // -480
 ```
 
@@ -45,5 +45,5 @@ Text that does not match returns `undefined`. Accepted forms are `Z`, `z`, `±HH
 
 ## Related
 
-- [`formatUTCOffset`](../format-utc-offset/format-utc-offset.md) writes minutes as offset text.
-- [`getUTCOffset`](../get-utc-offset/get-utc-offset.md) reads the offset of an instant in a zone.
+- [`formatUtcOffset`](../format-utc-offset/format-utc-offset.md) writes minutes as offset text.
+- [`getUtcOffset`](../get-utc-offset/get-utc-offset.md) reads the offset of an instant in a zone.

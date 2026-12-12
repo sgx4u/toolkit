@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { isWithinLast } from "../index.js";
 
-const UTCNow = {
+const utcNow = {
     now: "2026-03-31T00:00:00Z",
     timeZone: "UTC",
 };
@@ -58,14 +58,14 @@ describe("isWithinLast", () => {
             isWithinLast({
                 date: "2026-02-28T00:00:00Z",
                 duration: { months: 1 },
-                ...UTCNow,
+                ...utcNow,
             }),
         ).toBe(true);
         expect(
             isWithinLast({
                 date: "2026-02-27T23:59:59.999Z",
                 duration: { months: 1 },
-                ...UTCNow,
+                ...utcNow,
             }),
         ).toBe(false);
         expect(

@@ -1,4 +1,4 @@
-import { parseHTTPDate } from "@sgx4u/date-time";
+import { parseHttpDate } from "@sgx4u/date-time";
 import { millisecondsPerSecond } from "../constants/retry-defaults.constants.js";
 import { readHeaders } from "./header-source.util.js";
 import { parseDecimal } from "./parse-decimal.util.js";
@@ -74,7 +74,7 @@ function retryAfterTextToMilliseconds({
         return Math.max(0, Math.round(seconds * millisecondsPerSecond));
     }
 
-    const date = parseHTTPDate(trimmed);
+    const date = parseHttpDate(trimmed);
     if (date === undefined) return undefined;
 
     return Math.max(0, date.getTime() - now);

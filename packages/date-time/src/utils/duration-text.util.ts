@@ -65,7 +65,7 @@ const timeFieldNames: readonly DurationFieldNameType[] = [
 const clockExpression =
     /^(?<negative>-)?(?:(?<hours>\d+):)?(?<minutes>\d{1,2}):(?<seconds>\d{1,2}(?:\.\d+)?)$/;
 
-const ISOExpression =
+const isoExpression =
     /^(?<negative>-)?P(?:(?<years>\d+(?:\.\d+)?)Y)?(?:(?<months>\d+(?:\.\d+)?)M)?(?:(?<weeks>\d+(?:\.\d+)?)W)?(?:(?<days>\d+(?:\.\d+)?)D)?(?:T(?:(?<hours>\d+(?:\.\d+)?)H)?(?:(?<minutes>\d+(?:\.\d+)?)M)?(?:(?<seconds>\d+(?:\.\d+)?)S)?)?$/;
 
 /**
@@ -228,8 +228,8 @@ function isDurationSpace(character: string): boolean {
  *
  * @returns The duration, or `undefined` when the text does not match.
  */
-export function parseISODurationText(value: string): DurationType | undefined {
-    const groups = ISOExpression.exec(value)?.groups;
+export function parseIsoDurationText(value: string): DurationType | undefined {
+    const groups = isoExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
     const sign = groups.negative === undefined ? 1 : -1;
@@ -264,7 +264,7 @@ export function parseISODurationText(value: string): DurationType | undefined {
  *
  * @returns The text, or `undefined` when ISO 8601 has no text for it, such as a field too large to write without an exponent.
  */
-export function formatISODurationText(
+export function formatIsoDurationText(
     duration: DurationType,
 ): string | undefined {
     const sign = durationFieldNames.some(

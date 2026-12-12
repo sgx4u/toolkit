@@ -21,12 +21,12 @@ describe("createDateTime", () => {
             }),
         );
         expect(
-            dateTime.formatISODate({
+            dateTime.formatIsoDate({
                 date: "2026-11-25T22:00:00Z",
             }),
         ).toBe("2026-11-26");
         expect(
-            dateTime.formatISODate({
+            dateTime.formatIsoDate({
                 date: "2026-11-25T22:00:00Z",
                 timeZone: "UTC",
             }),
@@ -276,7 +276,7 @@ describe("createDateTime config handling", () => {
 
     it("skips call arguments that are undefined", () => {
         expect(
-            createDateTime({ timeZone: "UTC" }).formatISODate({
+            createDateTime({ timeZone: "UTC" }).formatIsoDate({
                 date: "2026-11-25T22:00:00Z",
                 timeZone: undefined,
             } as never),

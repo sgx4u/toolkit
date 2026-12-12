@@ -8,7 +8,7 @@ import {
     readDateParts,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import type { FormatISODateTimeArgumentsType } from "./format-iso-date-time.type.js";
+import type { FormatIsoDateTimeArgumentsType } from "./format-iso-date-time.type.js";
 
 /**
  * Formats an instant as an ISO date-time with a numeric offset.
@@ -23,25 +23,25 @@ import type { FormatISODateTimeArgumentsType } from "./format-iso-date-time.type
  * @returns The ISO text, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When the zone or `precision` is invalid.
  * @example
- * formatISODateTime({
+ * formatIsoDateTime({
  *   date: "2026-11-25T22:00:00.000Z",
  *   timeZone: "Asia/Kolkata",
  *   precision: "minute",
  * }); // "2026-11-26T03:30+05:30"
  */
-export function formatISODateTime({
+export function formatIsoDateTime({
     date,
     timeZone,
     precision = "millisecond",
     includeTimeZoneName,
-}: FormatISODateTimeArgumentsType): string | undefined {
+}: FormatIsoDateTimeArgumentsType): string | undefined {
     if (
         precision !== "minute" &&
         precision !== "second" &&
         precision !== "millisecond"
     ) {
         throw rangeError({
-            functionName: "formatISODateTime",
+            functionName: "formatIsoDateTime",
             argumentName: "precision",
             requirement: `"minute", "second", or "millisecond"`,
             value: precision,
@@ -49,11 +49,11 @@ export function formatISODateTime({
     }
 
     const zone = resolveTimeZone({
-        functionName: "formatISODateTime",
+        functionName: "formatIsoDateTime",
         timeZone,
     });
     const resolved = readDateInput({
-        functionName: "formatISODateTime",
+        functionName: "formatIsoDateTime",
         value: date,
         timeZone: zone,
     });

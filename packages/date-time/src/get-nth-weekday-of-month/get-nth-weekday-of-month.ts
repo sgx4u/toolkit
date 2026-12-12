@@ -1,7 +1,7 @@
 import { assertInteger, assertIntegerInRange } from "../utils/assert.util.js";
 import {
     daysInGregorianMonth,
-    ISOWeekdayNumber,
+    isoWeekdayNumber,
 } from "../utils/gregorian.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -75,7 +75,7 @@ export function getNthWeekdayOfMonth({
         });
     }
 
-    const firstWeekday = ISOWeekdayNumber({
+    const firstWeekday = isoWeekdayNumber({
         year: yearNumber,
         month: monthNumber,
         day: 1,

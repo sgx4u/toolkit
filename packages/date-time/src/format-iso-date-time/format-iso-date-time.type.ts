@@ -2,7 +2,7 @@ import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 
 /** How much of an ISO date-time to write. */
-export type FormatISODateTimeOptionsType = TimeZoneOptionsType & {
+export type FormatIsoDateTimeOptionsType = TimeZoneOptionsType & {
     /**
      * The smallest field written after the minute.
      *
@@ -17,7 +17,7 @@ export type FormatISODateTimeOptionsType = TimeZoneOptionsType & {
     includeTimeZoneName?: boolean;
 };
 
-export type FormatISODateTimeArgumentsType = FormatISODateTimeOptionsType & {
+export type FormatIsoDateTimeArgumentsType = FormatIsoDateTimeOptionsType & {
     /** The instant to format. */
     date: DateInputType;
 };

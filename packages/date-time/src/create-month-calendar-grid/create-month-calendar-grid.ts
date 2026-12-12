@@ -6,7 +6,7 @@ import type {
 import {
     addGregorianDays,
     daysInGregorianMonth,
-    ISOWeekdayNumber,
+    isoWeekdayNumber,
 } from "../utils/gregorian.util.js";
 import {
     resolveTimeZone,
@@ -51,7 +51,7 @@ export function createMonthCalendarGrid({
     if (!Number.isInteger(year) || !Number.isInteger(month)) return undefined;
     if (month < 1 || month > 12) return undefined;
 
-    const firstWeekday = ISOWeekdayNumber({
+    const firstWeekday = isoWeekdayNumber({
         year,
         month,
         day: 1,

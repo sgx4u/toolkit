@@ -7,7 +7,7 @@ import type { PatternPieceType } from "./format-pattern.util.js";
 import { readPattern } from "./format-pattern.util.js";
 import {
     isRealGregorianDay,
-    ISOWeekdayNumber,
+    isoWeekdayNumber,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 import { assertLocale } from "./locale.util.js";
@@ -205,7 +205,7 @@ function parseNumericPattern({
 
     if (
         found.weekday !== undefined &&
-        found.weekday !== ISOWeekdayNumber({ year, month, day })
+        found.weekday !== isoWeekdayNumber({ year, month, day })
     ) {
         return undefined;
     }

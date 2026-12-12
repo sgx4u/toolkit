@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { formatISODateTime, parseISODateTime } from "../index.js";
+import { formatIsoDateTime, parseIsoDateTime } from "../index.js";
 
-describe("formatISODateTime", () => {
+describe("formatIsoDateTime", () => {
     it("writes milliseconds and uses Z only for UTC", () => {
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-02-29T00:00:00.000Z",
                 timeZone: "UTC",
             }),
         ).toBe("2024-02-29T00:00:00.000Z");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-02-29T00:00:00.000Z",
                 timeZone: "UTC",
                 precision: "millisecond",
@@ -18,7 +18,7 @@ describe("formatISODateTime", () => {
             }),
         ).toBe("2024-02-29T00:00:00.000Z");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2026-11-25T22:00:00.000Z",
                 timeZone: "UTC",
                 includeTimeZoneName: true,
@@ -28,20 +28,20 @@ describe("formatISODateTime", () => {
 
     it("writes the India offset for leap-day midnight and the next year", () => {
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-02-28T18:30:00.000Z",
                 timeZone: "Asia/Kolkata",
             }),
         ).toBe("2024-02-29T00:00:00.000+05:30");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-12-31T22:00:00.000Z",
                 timeZone: "Asia/Kolkata",
                 precision: "minute",
             }),
         ).toBe("2025-01-01T03:30+05:30");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2026-11-25T22:00:00.000Z",
                 timeZone: "Asia/Kolkata",
                 precision: "second",
@@ -51,14 +51,14 @@ describe("formatISODateTime", () => {
 
     it("shows the spring-forward jump and both fall-back offsets", () => {
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-03-10T06:30:00.000Z",
                 timeZone: "America/New_York",
                 precision: "minute",
             }),
         ).toBe("2024-03-10T01:30-05:00");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-03-10T07:30:00.000Z",
                 timeZone: "America/New_York",
                 precision: "minute",
@@ -66,13 +66,13 @@ describe("formatISODateTime", () => {
             }),
         ).toBe("2024-03-10T03:30-04:00[America/New_York]");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-11-03T05:30:00.000Z",
                 timeZone: "America/New_York",
             }),
         ).toBe("2024-11-03T01:30:00.000-04:00");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2024-11-03T06:30:00.000Z",
                 timeZone: "America/New_York",
             }),
@@ -81,37 +81,37 @@ describe("formatISODateTime", () => {
 
     it("rejects an unknown precision and a date that does not parse", () => {
         expect(() =>
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2026-01-01T00:00:00Z",
                 timeZone: "UTC",
                 precision: "hour" as "minute",
             }),
         ).toThrow(RangeError);
         expect(() =>
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "2026-01-01T00:00:00Z",
                 timeZone: "UTC",
                 precision: "hour" as "minute",
             }),
         ).toThrow(
-            'formatISODateTime: expected "precision" to be "minute", "second", or "millisecond", but received "hour".',
+            'formatIsoDateTime: expected "precision" to be "minute", "second", or "millisecond", but received "hour".',
         );
         expect(
-            formatISODateTime({ date: "nope", timeZone: "UTC" }),
+            formatIsoDateTime({ date: "nope", timeZone: "UTC" }),
         ).toBeUndefined();
     });
 });
 
-describe("formatISODateTime offsets with seconds and expanded years", () => {
+describe("formatIsoDateTime offsets with seconds and expanded years", () => {
     it("writes the seconds of an offset so the text names the same instant", () => {
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "1900-01-01T00:00:00Z",
                 timeZone: "Asia/Kolkata",
             }),
         ).toBe("1900-01-01T05:21:10.000+05:21:10");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: "1900-01-01T00:00:00Z",
                 timeZone: "Asia/Kolkata",
                 precision: "minute",
@@ -121,13 +121,13 @@ describe("formatISODateTime offsets with seconds and expanded years", () => {
 
     it("writes a year outside 0 through 9999 as an expanded year", () => {
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: new Date(Date.UTC(12345, 0, 1)),
                 timeZone: "UTC",
             }),
         ).toBe("+012345-01-01T00:00:00.000Z");
         expect(
-            formatISODateTime({
+            formatIsoDateTime({
                 date: new Date(Date.UTC(0, 0, 1)).setUTCFullYear(-1),
                 timeZone: "UTC",
             }),
@@ -135,7 +135,7 @@ describe("formatISODateTime offsets with seconds and expanded years", () => {
     });
 });
 
-describe("formatISODateTime at the limits of the Date range", () => {
+describe("formatIsoDateTime at the limits of the Date range", () => {
     it.each([
         {
             timeZone: "Asia/Kolkata",
@@ -159,10 +159,10 @@ describe("formatISODateTime at the limits of the Date range", () => {
         },
     ])("writes readable text for $date in $timeZone", (testCase) => {
         const { date, timeZone, expected } = testCase;
-        const text = formatISODateTime({ date, timeZone });
+        const text = formatIsoDateTime({ date, timeZone });
 
         expect(text).toBe(expected);
-        expect(parseISODateTime({ value: text as string })?.getTime()).toBe(
+        expect(parseIsoDateTime({ value: text as string })?.getTime()).toBe(
             date,
         );
     });

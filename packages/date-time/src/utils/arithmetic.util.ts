@@ -22,7 +22,7 @@ import {
     gregorianDayNumber,
     isRealGregorianDay,
     timeOfDayFromMilliseconds,
-    UTCEpochMilliseconds,
+    utcEpochMilliseconds,
     type GregorianPartsType,
 } from "./gregorian.util.js";
 import { clockMilliseconds, hasCalendarUnits } from "./duration.util.js";
@@ -963,7 +963,7 @@ function roundToStep({
 
 /** @returns The wall time of `parts`, read as if it were UTC. */
 function wallEpochMilliseconds(parts: GregorianPartsType): number {
-    return UTCEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
+    return utcEpochMilliseconds({ ...parts, monthIndex: parts.month - 1 });
 }
 
 /** @returns Milliseconds since the wall-clock midnight of `parts`. */
