@@ -36,9 +36,19 @@ describe("parseHTTPDate", () => {
         try {
             expect(
                 parseHTTPDate(
-                    "Thursday, 01-Jan-70 00:00:00 GMT",
+                    "Wednesday, 01-Jan-70 00:00:00 GMT",
                 )?.toISOString(),
-            ).toBe("1970-01-01T00:00:00.000Z");
+            ).toBe("2070-01-01T00:00:00.000Z");
+            expect(
+                parseHTTPDate(
+                    "Thursday, 26-Nov-76 00:00:00 GMT",
+                )?.toISOString(),
+            ).toBe("2076-11-26T00:00:00.000Z");
+            expect(
+                parseHTTPDate(
+                    "Saturday, 01-Jan-77 00:00:00 GMT",
+                )?.toISOString(),
+            ).toBe("1977-01-01T00:00:00.000Z");
             expect(
                 parseHTTPDate(
                     "Thursday, 26-Nov-26 00:00:00 GMT",
@@ -101,5 +111,53 @@ describe("parseHTTPDate two-digit years far in the future", () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe("parseHTTPDate two-digit years follow RFC 9110", () => {
+    const read = (value: string, now: string) => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date(now));
+        try {
+            return parseHTTPDate(value)?.toISOString();
+        } finally {
+            vi.useRealTimers();
+        }
+    };
+
+    it("keeps a year that is not more than 50 years ahead", () => {
+        expect(
+            read("Wednesday, 01-Jan-70 00:00:00 GMT", "2026-06-15T00:00:00Z"),
+        ).toBe("2070-01-01T00:00:00.000Z");
+        expect(
+            read("Thursday, 26-Nov-76 00:00:00 GMT", "2026-06-15T00:00:00Z"),
+        ).toBe("2076-11-26T00:00:00.000Z");
+    });
+
+    it("moves a year that is more than 50 years ahead to the century before", () => {
+        expect(
+            read("Saturday, 01-Jan-77 00:00:00 GMT", "2026-06-15T00:00:00Z"),
+        ).toBe("1977-01-01T00:00:00.000Z");
+        expect(
+            read("Sunday, 06-Nov-94 08:49:37 GMT", "2026-06-15T00:00:00Z"),
+        ).toBe("1994-11-06T08:49:37.000Z");
+    });
+
+    it("follows the century of the clock", () => {
+        expect(
+            read("Saturday, 06-Nov-94 08:49:37 GMT", "2099-06-15T00:00:00Z"),
+        ).toBe("2094-11-06T08:49:37.000Z");
+        expect(
+            read("Friday, 01-Jan-00 00:00:00 GMT", "2099-06-15T00:00:00Z"),
+        ).toBe("2100-01-01T00:00:00.000Z");
+    });
+
+    it("rejects a day that is not two digits in RFC 850", () => {
+        expect(
+            read("Sunday, 6-Nov-94 08:49:37 GMT", "2026-06-15T00:00:00Z"),
+        ).toBeUndefined();
+        expect(
+            read("Sunday, 00-Nov-94 08:49:37 GMT", "2026-06-15T00:00:00Z"),
+        ).toBeUndefined();
     });
 });

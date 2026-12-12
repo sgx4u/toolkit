@@ -57,7 +57,7 @@ formatUTCOffset({ offsetMinutes: -90, style: "short" });
 
 ## Edge cases
 
-A fraction is rounded in the minutes: `-332.4` is `"-05:32"`. `basic` writes `330` as `"+0530"`. `short` drops a zero minute part, so `300` is `"+5"` and `-300` is `"-5"`. A non-number throws `TypeError`. `NaN` throws `RangeError`. An unknown `style` throws `RangeError`.
+A fraction is rounded to the nearest whole minute: `-332.4` is `"-05:32"` and `119.6` is `"+02:00"`. `basic` writes `330` as `"+0530"`. `short` drops a zero minute part, so `300` is `"+5"` and `-300` is `"-5"`. A value that is not a finite number returns `undefined`. An unknown `style` throws `RangeError`, even when `offsetMinutes` is not a number.
 
 ## Related
 

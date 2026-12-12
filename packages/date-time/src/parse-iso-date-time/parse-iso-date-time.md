@@ -60,9 +60,9 @@ parseISODateTime({
 
 ## Edge cases
 
-Text that does not match returns `undefined`. That includes an impossible day, a missing offset when `defaultTimeZone` is omitted, and a bracketed zone that disagrees with the numeric offset. Extra fractional digits are truncated to milliseconds. A value that is not a string throws `TypeError`. An unknown `disambiguation` throws `RangeError`.
+Text that does not match returns `undefined`. That includes an impossible day, a missing offset when `defaultTimeZone` is omitted, and a bracketed zone that disagrees with the numeric offset. Extra fractional digits are truncated to milliseconds. A value that is not a string throws `TypeError`. An unknown `disambiguation` or a `defaultTimeZone` that is not a usable zone throws `RangeError`, even when the text does not match. A year may be an expanded year such as `+012345`. An instant outside the `Date` range returns `undefined`.
 
-`Z`, `±HH:mm`, and `±HHmm` place the instant directly. A bracketed zone or `defaultTimeZone` resolves the wall time in that zone. `"compatible"` moves a skipped time forward by the gap and keeps the earlier instant of a repeated time. On 2024-03-10 in `America/New_York`, `02:30` does not exist: `"compatible"` returns `2024-03-10T07:30:00.000Z`, `"earlier"` returns `2024-03-10T06:30:00.000Z`, and `"reject"` returns `undefined`. On the 2024-11-03 overlap, `01:30` with the default keeps `2024-11-03T05:30:00.000Z`, and `"later"` returns `2024-11-03T06:30:00.000Z`.
+`Z`, `±HH:mm`, `±HHmm`, and the forms with seconds, `±HH:mm:ss` and `±HHmmss`, place the instant directly. A bracketed zone or `defaultTimeZone` resolves the wall time in that zone. `"compatible"` moves a skipped time forward by the gap and keeps the earlier instant of a repeated time. On 2024-03-10 in `America/New_York`, `02:30` does not exist: `"compatible"` returns `2024-03-10T07:30:00.000Z`, `"earlier"` returns `2024-03-10T06:30:00.000Z`, and `"reject"` returns `undefined`. On the 2024-11-03 overlap, `01:30` with the default keeps `2024-11-03T05:30:00.000Z`, and `"later"` returns `2024-11-03T06:30:00.000Z`.
 
 ## Related
 

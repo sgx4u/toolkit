@@ -1,5 +1,8 @@
-import { isRealGregorianDay } from "./gregorian.util.js";
-import { UTCEpochMilliseconds } from "./gregorian.util.js";
+import type { DatePartsInputType } from "../types/time.type.js";
+import type { DisambiguationType } from "../types/options.type.js";
+import { padTwoDigits as pad } from "./english-names.util.js";
+import { isRealGregorianDay, UTCEpochMilliseconds } from "./gregorian.util.js";
+import { parseOffsetText } from "./offset-text.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
 /** A lenient ISO date-time, including an optional RFC 9557 zone suffix. */
@@ -15,20 +18,28 @@ export type LenientISODateTimeType = {
     timeZoneName?: string;
 };
 
-const calendarExpression = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/;
+const yearPattern = "(?<year>\\d{4}|[+-]\\d{6})";
+
+const calendarExpression = new RegExp(
+    "^" + yearPattern + "-(?<month>\\d{2})-(?<day>\\d{2})$",
+);
 
 const lenientDateTimeExpression = new RegExp(
     "^" +
-        "(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})" +
+        yearPattern +
+        "-(?<month>\\d{2})-(?<day>\\d{2})" +
         "[Tt](?<hour>\\d{2}):(?<minute>\\d{2})" +
         "(?::(?<second>\\d{2})(?:\\.(?<fraction>\\d+))?)?" +
-        "(?:(?<zulu>[Zz])|(?<offsetSign>[+-])(?:(?<offsetHour>\\d{2}):(?<offsetMinute>\\d{2})|(?<offsetBasic>\\d{4})))?" +
+        "(?<offset>[Zz]|[+-]\\d{2}(?::\\d{2}(?::\\d{2})?|\\d{2}(?:\\d{2})?))?" +
         "(?:\\[(?<zone>[^\\]]+)\\])?" +
         "$",
 );
 
 /**
  * Parses a `YYYY-MM-DD` string into a real calendar day.
+ *
+ * A year outside 0000 through 9999 is written with a sign and six digits,
+ * such as `+012345` or `-000001`. `-000000` is not a year.
  *
  * @returns The calendar fields, or `undefined` when the day does not exist.
  */
@@ -38,10 +49,12 @@ export function parseCalendarText(
     const groups = calendarExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
-    const year = Number(groups.year);
+    const year = readYear(groups.year as string);
     const month = Number(groups.month);
     const day = Number(groups.day);
-    if (!isRealGregorianDay({ year, month, day })) return undefined;
+    if (year === undefined || !isRealGregorianDay({ year, month, day })) {
+        return undefined;
+    }
 
     return { year, month, day };
 }
@@ -49,9 +62,10 @@ export function parseCalendarText(
 /**
  * Parses an ISO date-time, allowing extra fractional digits and a zone suffix.
  *
- * Fractions longer than three digits are truncated to milliseconds. A
- * missing offset is allowed; the caller decides whether a default zone
- * can fill it. The calendar day must exist.
+ * Fractions longer than three digits are truncated to milliseconds. An
+ * offset is `Z`, `±HH:mm`, `±HHmm`, or either with seconds. A missing
+ * offset is allowed; the caller decides whether a default zone can fill
+ * it. The calendar day must exist.
  *
  * @returns The fields, or `undefined` when the text does not match.
  */
@@ -61,13 +75,14 @@ export function parseLenientISODateTime(
     const groups = lenientDateTimeExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
-    const year = Number(groups.year);
+    const year = readYear(groups.year as string);
     const month = Number(groups.month);
     const day = Number(groups.day);
     const hour = Number(groups.hour);
     const minute = Number(groups.minute);
     const second = groups.second === undefined ? 0 : Number(groups.second);
     if (
+        year === undefined ||
         !isRealGregorianDay({ year, month, day }) ||
         hour > 23 ||
         minute > 59 ||
@@ -85,21 +100,11 @@ export function parseLenientISODateTime(
         second,
         millisecond: truncateFraction(groups.fraction),
     };
-    if (groups.zulu !== undefined) {
-        parsed.offsetMinutes = 0;
-    } else if (groups.offsetSign !== undefined) {
-        const basic = groups.offsetBasic;
-        const offsetHour = Number(
-            basic === undefined ? groups.offsetHour : basic.slice(0, 2),
-        );
-        const offsetMinute = Number(
-            basic === undefined ? groups.offsetMinute : basic.slice(2),
-        );
-        if (offsetHour > 23 || offsetMinute > 59) return undefined;
+    if (groups.offset !== undefined) {
+        const offsetMinutes = parseOffsetText(groups.offset);
+        if (offsetMinutes === undefined) return undefined;
 
-        const magnitude = offsetHour * 60 + offsetMinute;
-        parsed.offsetMinutes =
-            groups.offsetSign === "-" ? -magnitude : magnitude;
+        parsed.offsetMinutes = offsetMinutes;
     }
 
     if (groups.zone !== undefined) {
@@ -112,7 +117,8 @@ export function parseLenientISODateTime(
 /**
  * Writes a calendar date as `YYYY-MM-DD`.
  *
- * @param year - Full year. Years outside 0 through 9999 are signed and padded.
+ * @param year - Full year. Years outside 0 through 9999 are written with a
+ * sign and six digits, as ISO 8601 expanded years.
  * @param month - Month from 1 through 12.
  */
 export function formatCalendarText({
@@ -124,36 +130,47 @@ export function formatCalendarText({
     month: number;
     day: number;
 }): string {
-    return `${padYear(year)}-${pad(month)}-${pad(day)}`;
+    return `${formatYear(year)}-${pad(month)}-${pad(day)}`;
 }
 
 /**
- * Writes an offset as `Z` or `±HH:mm`.
+ * The instant for a wall-clock time, or `undefined` when it cannot be placed.
  *
- * @param offsetMinutes - Minutes east of UTC. A fraction is rounded to the nearest minute for display.
- * @param useZuluForZero - Whether a zero offset is `Z`.
+ * A time that a zone skips or repeats under `"reject"`, and a time outside
+ * the `Date` range, have no instant.
  */
-export function formatOffsetText({
-    offsetMinutes,
-    useZuluForZero,
+export function instantFromWallTimeOrUndefined({
+    functionName,
+    parts,
+    timeZone,
+    disambiguation,
 }: {
-    offsetMinutes: number;
-    useZuluForZero: boolean;
-}): string {
-    if (offsetMinutes === 0 && useZuluForZero) return "Z";
-
-    const sign = offsetMinutes < 0 ? "-" : "+";
-    const absolute = Math.abs(Math.round(offsetMinutes));
-    const hours = Math.floor(absolute / 60);
-    const minutes = absolute % 60;
-    return `${sign}${pad(hours)}:${pad(minutes)}`;
+    functionName: string;
+    parts: Required<DatePartsInputType>;
+    timeZone: string;
+    disambiguation: DisambiguationType;
+}): number | undefined {
+    try {
+        const instant = instantFromWallTime({
+            functionName,
+            parts,
+            timeZone,
+            disambiguation,
+        });
+        return Number.isFinite(instant) && Math.abs(instant) <= 8.64e15
+            ? instant
+            : undefined;
+    } catch {
+        return undefined;
+    }
 }
 
 /**
  * The instant named by a lenient ISO date-time.
  *
  * When an offset and a bracketed zone both exist and disagree, the result
- * is `undefined`. A missing offset uses `defaultTimeZone`.
+ * is `undefined`. A missing offset uses `defaultTimeZone`, which the caller
+ * has already checked.
  *
  * @param parsed - Fields from `parseLenientISODateTime`.
  * @param defaultTimeZone - Zone used when the text has no offset.
@@ -169,7 +186,7 @@ export function instantFromLenientISO({
     functionName: string;
     parsed: LenientISODateTimeType;
     defaultTimeZone: string | undefined;
-    disambiguation: "compatible" | "earlier" | "later" | "reject";
+    disambiguation: DisambiguationType;
 }): number | undefined {
     const wall = {
         year: parsed.year,
@@ -181,16 +198,21 @@ export function instantFromLenientISO({
         millisecond: parsed.millisecond,
     };
     if (parsed.offsetMinutes !== undefined) {
-        const utc = UTCEpochMilliseconds({
-            year: parsed.year,
-            monthIndex: parsed.month - 1,
-            day: parsed.day,
-            hour: parsed.hour,
-            minute: parsed.minute,
-            second: parsed.second,
-            millisecond: parsed.millisecond,
-        });
-        const instant = utc - parsed.offsetMinutes * 60_000;
+        const instant =
+            UTCEpochMilliseconds({
+                year: parsed.year,
+                monthIndex: parsed.month - 1,
+                day: parsed.day,
+                hour: parsed.hour,
+                minute: parsed.minute,
+                second: parsed.second,
+                millisecond: parsed.millisecond,
+            }) -
+            parsed.offsetMinutes * 60_000;
+        if (!Number.isFinite(instant) || Math.abs(instant) > 8.64e15) {
+            return undefined;
+        }
+
         if (parsed.timeZoneName !== undefined) {
             try {
                 const zoneOffset = readDateParts({
@@ -210,16 +232,18 @@ export function instantFromLenientISO({
 
     const zone = parsed.timeZoneName ?? defaultTimeZone;
     if (zone === undefined) return undefined;
-    try {
-        return instantFromWallTime({
-            functionName: functionName,
-            parts: wall,
-            timeZone: zone,
-            disambiguation,
-        });
-    } catch {
-        return undefined;
-    }
+
+    return instantFromWallTimeOrUndefined({
+        functionName,
+        parts: wall,
+        timeZone: zone,
+        disambiguation,
+    });
+}
+
+/** @returns The year, or `undefined` for `-000000`. */
+function readYear(text: string): number | undefined {
+    return text === "-000000" ? undefined : Number(text);
 }
 
 /**
@@ -233,18 +257,11 @@ function truncateFraction(fraction: string | undefined): number {
 }
 
 /**
- * @param value - A number from 0 through 99.
- * @returns Two digits.
+ * @param year - Any year.
+ * @returns Four digits from 0 through 9999, otherwise a sign and six digits.
  */
-function pad(value: number): string {
-    return String(value).padStart(2, "0");
-}
+function formatYear(year: number): string {
+    if (year >= 0 && year <= 9999) return String(year).padStart(4, "0");
 
-/**
- * @param year - A year that may be outside four digits.
- * @returns At least four digits, with a sign when the year is negative.
- */
-function padYear(year: number): string {
-    const absolute = String(Math.abs(year)).padStart(4, "0");
-    return year < 0 ? `-${absolute}` : absolute;
+    return `${year < 0 ? "-" : "+"}${String(Math.abs(year)).padStart(6, "0")}`;
 }

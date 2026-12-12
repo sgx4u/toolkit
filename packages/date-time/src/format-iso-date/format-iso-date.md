@@ -50,7 +50,7 @@ formatISODate({
 
 ## Edge cases
 
-The date is the wall-clock date in the zone. `2026-11-25T22:00:00Z` is still 25 November in UTC and is 26 November in `Asia/Kolkata`. A date that is not usable returns `undefined`. An unusable `timeZone` throws `RangeError`.
+The date is the wall-clock date in the zone. `2026-11-25T22:00:00Z` is still 25 November in UTC and is 26 November in `Asia/Kolkata`. A year outside 0 through 9999 is an ISO 8601 expanded year with a sign and six digits, such as `+012345-01-01` and `-000001-01-01`. A date that is not usable returns `undefined`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

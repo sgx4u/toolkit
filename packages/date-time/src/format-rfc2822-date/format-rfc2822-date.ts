@@ -1,22 +1,13 @@
 import { readDateInput } from "../utils/date-input.util.js";
+import { shortWeekdayNames } from "../utils/english-names.util.js";
 import { formatRFC2822Text } from "../utils/rfc2822.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import type { FormatRFC2822DateArgumentsType } from "./format-rfc2822-date.type.js";
 
-const shortWeekdays = [
-    "Mon",
-    "Tue",
-    "Wed",
-    "Thu",
-    "Fri",
-    "Sat",
-    "Sun",
-] as const;
-
 /**
  * Formats a date as an RFC 2822 date with a numeric offset.
  *
- * @returns `Thu, 26 Nov 2026 03:30:00 +0530`, or `undefined` when `date` is not usable.
+ * @returns `Thu, 26 Nov 2026 03:30:00 +0530`, or `undefined` when `date` is not usable or its year is outside 0 through 9999.
  * @throws {@link RangeError} When the zone is unusable.
  * @example
  * formatRFC2822Date({
@@ -43,7 +34,7 @@ export function formatRFC2822Date({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,
     });
-    const weekday = shortWeekdays[parts.weekday - 1] as string;
+    const weekday = shortWeekdayNames[parts.weekday - 1] as string;
     return formatRFC2822Text({
         weekday,
         day: parts.day,

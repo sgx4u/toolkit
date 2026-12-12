@@ -1,19 +1,14 @@
-import { readUTCParts, UTCEpochMilliseconds } from "./gregorian.util.js";
-
-const shortMonths = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-] as const;
+import {
+    padTwoDigits as pad,
+    shortMonthNames,
+    shortWeekdayNames,
+} from "./english-names.util.js";
+import {
+    ISOWeekdayNumber,
+    readUTCParts,
+    UTCEpochMilliseconds,
+} from "./gregorian.util.js";
+import { formatOffsetText, parseOffsetText } from "./offset-text.util.js";
 
 const obsoleteOffsets: Readonly<Record<string, number>> = {
     UT: 0,
@@ -34,16 +29,19 @@ const rfc2822Expression = new RegExp(
         "(?<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\s+" +
         "(?<year>\\d{2,4})\\s+" +
         "(?<hour>\\d{2}):(?<minute>\\d{2})(?::(?<second>\\d{2}))?\\s+" +
-        "(?:(?<sign>[+-])(?<offsetHour>\\d{2})(?<offsetMinute>\\d{2})|(?<zone>UT|GMT|EST|EDT|CST|CDT|MST|MDT|PST|PDT))$",
+        "(?:(?<offset>[+-]\\d{4})|(?<zone>UT|GMT|EST|EDT|CST|CDT|MST|MDT|PST|PDT))" +
+        "(?:\\s*\\([^()]*\\))*$",
     "i",
 );
 
 /**
  * Parses an RFC 2822 date.
  *
- * The weekday is optional. Seconds are optional. The zone may be a numeric
- * offset or one of the obsolete names `UT`, `GMT`, `EST`, `EDT`, `CST`,
- * `CDT`, `MST`, `MDT`, `PST`, and `PDT`.
+ * The weekday is optional, and when it is present it must name the day of
+ * the date. Seconds are optional. The zone may be a numeric offset or one
+ * of the obsolete names `UT`, `GMT`, `EST`, `EDT`, `CST`, `CDT`, `MST`,
+ * `MDT`, `PST`, and `PDT`. Comments in parentheses after the zone are
+ * ignored.
  *
  * @returns The instant, or `undefined` when the text does not match.
  */
@@ -52,7 +50,7 @@ export function parseRFC2822Text(value: string): number | undefined {
     if (groups === undefined) return undefined;
 
     const month =
-        shortMonths.findIndex(
+        shortMonthNames.findIndex(
             (name) => name.toLowerCase() === groups.month?.toLowerCase(),
         ) + 1;
     const yearText = groups.year as string;
@@ -64,7 +62,10 @@ export function parseRFC2822Text(value: string): number | undefined {
     const second = groups.second === undefined ? 0 : Number(groups.second);
     if (month < 1 || hour > 23 || minute > 59 || second > 59) return undefined;
 
-    const offsetMinutes = readOffset(groups);
+    const offsetMinutes =
+        groups.offset === undefined
+            ? obsoleteOffsets[(groups.zone as string).toUpperCase()]
+            : parseOffsetText(groups.offset);
     if (offsetMinutes === undefined) return undefined;
 
     const utc = UTCEpochMilliseconds({
@@ -76,20 +77,30 @@ export function parseRFC2822Text(value: string): number | undefined {
         second,
         millisecond: 0,
     });
-    const instant = utc - offsetMinutes * 60_000;
     const check = readUTCParts(utc);
     if (check.year !== year || check.month !== month || check.day !== day) {
         return undefined;
     }
 
-    return instant;
+    if (
+        groups.weekday !== undefined &&
+        groups.weekday.toLowerCase() !==
+            shortWeekdayNames[
+                ISOWeekdayNumber({ year, month, day }) - 1
+            ]?.toLowerCase()
+    ) {
+        return undefined;
+    }
+
+    return utc - offsetMinutes * 60_000;
 }
 
 /**
  * Formats an instant as an RFC 2822 date with a numeric offset.
  *
- * @param offsetMinutes - The zone offset in minutes.
+ * @param offsetMinutes - The zone offset in minutes, rounded to a whole minute.
  * @param month - The month from 1 through 12.
+ * @returns The text, or `undefined` when the year is not four digits.
  */
 export function formatRFC2822Text({
     weekday,
@@ -109,29 +120,16 @@ export function formatRFC2822Text({
     minute: number;
     second: number;
     offsetMinutes: number;
-}): string {
-    const monthName = shortMonths[month - 1] as string;
-    const sign = offsetMinutes < 0 ? "-" : "+";
-    const absolute = Math.abs(Math.round(offsetMinutes));
-    const offset = `${sign}${String(Math.floor(absolute / 60)).padStart(2, "0")}${String(absolute % 60).padStart(2, "0")}`;
+}): string | undefined {
+    if (year < 0 || year > 9999) return undefined;
 
-    return `${weekday}, ${String(day).padStart(2, "0")} ${monthName} ${formatRfcYear(year)} ${pad(hour)}:${pad(minute)}:${pad(second)} ${offset}`;
-}
+    const offset = formatOffsetText({
+        offsetMinutes: Math.round(offsetMinutes),
+        style: "basic",
+        useZuluForZero: false,
+    });
 
-/** @returns Offset minutes, or `undefined` when the zone is unknown. */
-function readOffset(
-    groups: Record<string, string | undefined>,
-): number | undefined {
-    if (groups.sign !== undefined) {
-        const hours = Number(groups.offsetHour);
-        const minutes = Number(groups.offsetMinute);
-        if (hours > 23 || minutes > 59) return undefined;
-
-        const magnitude = hours * 60 + minutes;
-        return groups.sign === "-" ? -magnitude : magnitude;
-    }
-
-    return obsoleteOffsets[(groups.zone as string).toUpperCase()];
+    return `${weekday}, ${pad(day)} ${shortMonthNames[month - 1] as string} ${String(year).padStart(4, "0")} ${pad(hour)}:${pad(minute)}:${pad(second)} ${offset}`;
 }
 
 /**
@@ -140,20 +138,4 @@ function readOffset(
  */
 function expandYear(year: number): number {
     return year >= 50 ? 1900 + year : 2000 + year;
-}
-
-/**
- * @param year - The calendar year, which may be negative or longer than four digits.
- * @returns At least four digits, with a minus sign when the year is negative.
- */
-function formatRfcYear(year: number): string {
-    const negative = year < 0;
-    const digits = String(Math.abs(Math.trunc(year))).padStart(4, "0");
-
-    return negative ? `-${digits}` : digits;
-}
-
-/** @returns Two digits. */
-function pad(value: number): string {
-    return String(value).padStart(2, "0");
 }

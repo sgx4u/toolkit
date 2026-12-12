@@ -171,12 +171,24 @@ describe("formatISODate date whose clock cannot be read", () => {
 });
 
 describe("formatISODate years before year zero", () => {
-    it("writes a negative year with a minus sign and four digits", () => {
+    it("writes a year outside 0 through 9999 as an expanded year", () => {
         expect(
             formatISODate({
                 date: new Date(Date.UTC(-5, 0, 1)),
                 timeZone: "UTC",
             }),
-        ).toBe("-0005-01-01");
+        ).toBe("-000005-01-01");
+        expect(
+            formatISODate({
+                date: new Date(Date.UTC(12345, 0, 1)),
+                timeZone: "UTC",
+            }),
+        ).toBe("+012345-01-01");
+        expect(
+            formatISODate({
+                date: new Date(Date.UTC(0, 0, 1)).setUTCFullYear(0),
+                timeZone: "UTC",
+            }),
+        ).toBe("0000-01-01");
     });
 });

@@ -59,7 +59,7 @@ formatRFC2822Date({ date: "2024-02-29T23:59:59Z", timeZone: "UTC" });
 
 ## Edge cases
 
-The offset follows the zone at that instant, so New York is `-0400` in July and `-0500` in January. A date that is not usable returns `undefined`. An unusable zone throws `RangeError`.
+The offset follows the zone at that instant, so New York is `-0400` in July and `-0500` in January. An offset with seconds is rounded to a whole minute. A year outside 0 through 9999 returns `undefined`. A date that is not usable returns `undefined`. An unusable zone throws `RangeError`.
 
 ## Related
 

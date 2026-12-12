@@ -101,3 +101,36 @@ describe("formatISODateTime", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatISODateTime offsets with seconds and expanded years", () => {
+    it("writes the seconds of an offset so the text names the same instant", () => {
+        expect(
+            formatISODateTime({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "Asia/Kolkata",
+            }),
+        ).toBe("1900-01-01T05:21:10.000+05:21:10");
+        expect(
+            formatISODateTime({
+                date: "1900-01-01T00:00:00Z",
+                timeZone: "Asia/Kolkata",
+                precision: "minute",
+            }),
+        ).toBe("1900-01-01T05:21+05:21:10");
+    });
+
+    it("writes a year outside 0 through 9999 as an expanded year", () => {
+        expect(
+            formatISODateTime({
+                date: new Date(Date.UTC(12345, 0, 1)),
+                timeZone: "UTC",
+            }),
+        ).toBe("+012345-01-01T00:00:00.000Z");
+        expect(
+            formatISODateTime({
+                date: new Date(Date.UTC(0, 0, 1)).setUTCFullYear(-1),
+                timeZone: "UTC",
+            }),
+        ).toBe("-000001-01-01T00:00:00.000Z");
+    });
+});

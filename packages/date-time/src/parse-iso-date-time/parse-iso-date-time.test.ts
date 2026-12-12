@@ -71,14 +71,12 @@ describe("parseISODateTime", () => {
                 value: "2026-11-26T03:30:00+00:00[Asia/Kolkata]",
             }),
         ).toBeUndefined();
-        expect(
+        expect(() =>
             parseISODateTime({
                 value: "2026-11-26T03:30:00",
-                ...{
-                    defaultTimeZone: "Mars/Base",
-                },
+                defaultTimeZone: "Mars/Base",
             }),
-        ).toBeUndefined();
+        ).toThrow(RangeError);
     });
 
     it("resolves a New York gap and overlap", () => {
@@ -208,5 +206,71 @@ describe("parseISODateTime offsets, optional seconds, and zone names", () => {
         },
     ])("returns undefined for $scenario", ({ value }) => {
         expect(parseISODateTime({ value })).toBeUndefined();
+    });
+});
+
+describe("parseISODateTime options, offsets with seconds, and expanded years", () => {
+    it("reports a bad default zone even when the text does not match", () => {
+        expect(() =>
+            parseISODateTime({ value: "nope", defaultTimeZone: "Mars/Base" }),
+        ).toThrow(
+            'parseISODateTime: expected "defaultTimeZone" to be an IANA time zone or ±HH:mm offset, but received "Mars/Base".',
+        );
+        expect(() =>
+            parseISODateTime({
+                value: "nope",
+                disambiguation: "x" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads an offset with seconds", () => {
+        expect(
+            parseISODateTime({
+                value: "1900-01-01T05:21:10.000+05:21:10",
+            })?.toISOString(),
+        ).toBe("1900-01-01T00:00:00.000Z");
+        expect(
+            parseISODateTime({
+                value: "1900-01-01T05:21:10-052110",
+            })?.toISOString(),
+        ).toBe("1900-01-01T10:42:20.000Z");
+        expect(
+            parseISODateTime({ value: "1900-01-01T05:21:10+05:21:60" }),
+        ).toBeUndefined();
+    });
+
+    it("reads an expanded year and rejects minus zero", () => {
+        expect(
+            parseISODateTime({
+                value: "+012345-01-01T00:00:00Z",
+            })?.toISOString(),
+        ).toBe("+012345-01-01T00:00:00.000Z");
+        expect(
+            parseISODateTime({
+                value: "-000001-01-01T00:00:00Z",
+            })?.toISOString(),
+        ).toBe("-000001-01-01T00:00:00.000Z");
+        expect(
+            parseISODateTime({ value: "-000000-01-01T00:00:00Z" }),
+        ).toBeUndefined();
+        expect(
+            parseISODateTime({ value: "12345-01-01T00:00:00Z" }),
+        ).toBeUndefined();
+    });
+
+    it("returns undefined for an instant outside the Date range", () => {
+        expect(
+            parseISODateTime({ value: "+275760-09-13T00:00:00.001Z" }),
+        ).toBeUndefined();
+        expect(
+            parseISODateTime({ value: "+275760-09-13T00:00:00Z" })?.getTime(),
+        ).toBe(8.64e15);
+        expect(
+            parseISODateTime({
+                value: "+275760-09-13T12:00:00",
+                defaultTimeZone: "America/New_York",
+            }),
+        ).toBeUndefined();
     });
 });
