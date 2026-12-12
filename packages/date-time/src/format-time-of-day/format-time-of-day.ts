@@ -1,11 +1,15 @@
 import { rangeError } from "../utils/error.util.js";
+import { arePartsInRange } from "../utils/validated-parts.util.js";
+import { assertLocale } from "../utils/locale.util.js";
+import type { TimeOfDayType } from "../types/time.type.js";
 import type { FormatTimeOfDayArgumentsType } from "./format-time-of-day.type.js";
 
 /**
  * Formats a time of day in a locale.
  *
- * @returns Locale clock text, or `undefined` when `time` is not usable.
- * @throws {@link RangeError} When the precision or hour cycle is unknown.
+ * @returns Locale clock text, or `undefined` when `time` is not usable,
+ * for example an hour of 25 or a fractional minute.
+ * @throws {@link RangeError} When the precision, hour cycle, or locale is unknown.
  * @example
  * formatTimeOfDay({
  *   time: { hour: 15, minute: 30, second: 0, millisecond: 0 },
@@ -19,17 +23,6 @@ export function formatTimeOfDay({
     precision = "minute",
     hourCycle,
 }: FormatTimeOfDayArgumentsType): string | undefined {
-    if (
-        typeof time !== "object" ||
-        time === null ||
-        !Number.isFinite(time.hour) ||
-        !Number.isFinite(time.minute) ||
-        !Number.isFinite(time.second) ||
-        !Number.isFinite(time.millisecond)
-    ) {
-        return undefined;
-    }
-
     if (
         precision !== "minute" &&
         precision !== "second" &&
@@ -52,6 +45,9 @@ export function formatTimeOfDay({
         });
     }
 
+    assertLocale({ locale, functionName: "formatTimeOfDay" });
+    if (!isTimeOfDay(time)) return undefined;
+
     const instant = new Date(
         Date.UTC(
             2020,
@@ -73,4 +69,15 @@ export function formatTimeOfDay({
             : {}),
         ...(hourCycle !== undefined ? { hourCycle } : {}),
     }).format(instant);
+}
+
+function isTimeOfDay(time: unknown): time is TimeOfDayType {
+    if (typeof time !== "object" || time === null) return false;
+
+    const fields = time as Record<string, unknown>;
+    return (
+        ["hour", "minute", "second", "millisecond"].every(
+            (name) => typeof fields[name] === "number",
+        ) && arePartsInRange(fields)
+    );
 }

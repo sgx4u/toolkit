@@ -1,19 +1,20 @@
 import type { DatePartsType } from "../types/time.type.js";
-import { dayOfYear, ISOWeekOfDate, weekOfDate } from "./week.util.js";
-import { localeWeekInfo } from "./week.util.js";
+import { rangeError } from "./error.util.js";
+import type { OffsetTextStyleType } from "./offset-text.util.js";
+import { formatOffsetText } from "./offset-text.util.js";
+import {
+    dayOfYear,
+    ISOWeekOfDate,
+    localeWeekInfo,
+    weekOfDate,
+} from "./week.util.js";
 
-const supportedTokens = new Set([
+/** Tokens `formatDate` writes and `parseDateWithPattern` reads back. */
+const parsableTokens = new Set([
     "G",
     "GGGG",
     "y",
-    "yy",
     "yyyy",
-    "Y",
-    "YYYY",
-    "Q",
-    "QQ",
-    "QQQ",
-    "QQQQ",
     "M",
     "MM",
     "MMM",
@@ -23,18 +24,12 @@ const supportedTokens = new Set([
     "LL",
     "LLL",
     "LLLL",
-    "w",
-    "ww",
     "d",
     "dd",
-    "D",
-    "DDD",
     "E",
     "EEE",
     "EEEE",
     "EEEEE",
-    "e",
-    "ee",
     "a",
     "h",
     "hh",
@@ -51,6 +46,23 @@ const supportedTokens = new Set([
     "S",
     "SS",
     "SSS",
+]);
+
+/** Tokens `formatDate` writes but cannot be read back. */
+const writeOnlyTokens = new Set([
+    "yy",
+    "Y",
+    "YYYY",
+    "Q",
+    "QQ",
+    "QQQ",
+    "QQQQ",
+    "w",
+    "ww",
+    "D",
+    "DDD",
+    "e",
+    "ee",
     "X",
     "XX",
     "XXX",
@@ -64,8 +76,41 @@ const supportedTokens = new Set([
     "VV",
 ]);
 
+const offsetStyles = ["hours", "basic", "extended"] as const;
+
+/** Tokens that come straight from one `Intl` part. */
+const intlTokens: Readonly<
+    Record<
+        string,
+        {
+            fields: Intl.DateTimeFormatOptions;
+            partType: Intl.DateTimeFormatPartTypes;
+        }
+    >
+> = {
+    G: { fields: { era: "short" }, partType: "era" },
+    GGGG: { fields: { era: "long" }, partType: "era" },
+    MMM: { fields: { month: "short" }, partType: "month" },
+    LLL: { fields: { month: "short" }, partType: "month" },
+    MMMM: { fields: { month: "long" }, partType: "month" },
+    LLLL: { fields: { month: "long" }, partType: "month" },
+    MMMMM: { fields: { month: "narrow" }, partType: "month" },
+    E: { fields: { weekday: "short" }, partType: "weekday" },
+    EEE: { fields: { weekday: "short" }, partType: "weekday" },
+    EEEE: { fields: { weekday: "long" }, partType: "weekday" },
+    EEEEE: { fields: { weekday: "narrow" }, partType: "weekday" },
+    a: {
+        fields: { hour: "numeric", hourCycle: "h12" },
+        partType: "dayPeriod",
+    },
+    O: { fields: { timeZoneName: "shortOffset" }, partType: "timeZoneName" },
+    OOOO: { fields: { timeZoneName: "longOffset" }, partType: "timeZoneName" },
+    z: { fields: { timeZoneName: "short" }, partType: "timeZoneName" },
+    zzzz: { fields: { timeZoneName: "long" }, partType: "timeZoneName" },
+};
+
 /** One piece of a format pattern. */
-type PatternPieceType =
+export type PatternPieceType =
     { kind: "literal"; text: string } | { kind: "field"; token: string };
 
 /**
@@ -73,31 +118,31 @@ type PatternPieceType =
  *
  * Numeric fields use Latin digits. Names come from `Intl` for `locale`.
  *
+ * @param pieces - The pattern, read with `readPattern`.
  * @param parts - Wall-clock fields, including the weekday and offset.
  * @param locale - A BCP 47 tag or a list of tags.
  * @param instant - The instant, used when a token needs `Intl`.
- * @throws {@link RangeError} When the pattern contains an unknown token.
  */
 export function formatWithPattern({
     parts,
-    pattern,
+    pieces,
     locale,
     timeZone,
     instant,
-    functionName,
 }: {
-    functionName: string;
     parts: DatePartsType;
-    pattern: string;
+    pieces: readonly PatternPieceType[];
     locale: string | readonly string[] | undefined;
     timeZone: string;
     instant: number;
 }): string {
     let text = "";
-    for (const piece of readPattern({
-        pattern: pattern,
-        functionName: functionName,
-    })) {
+    const yearOfEra = pieces.some(
+        (piece) =>
+            piece.kind === "field" &&
+            (piece.token === "G" || piece.token === "GGGG"),
+    );
+    for (const piece of pieces) {
         text +=
             piece.kind === "literal"
                 ? piece.text
@@ -107,6 +152,7 @@ export function formatWithPattern({
                       locale,
                       timeZone,
                       instant,
+                      yearOfEra,
                   });
     }
 
@@ -117,16 +163,19 @@ export function formatWithPattern({
  * Splits a pattern into literals and field tokens.
  *
  * Text inside single quotes is literal. `''` is one quote. A run of the
- * same ASCII letter must be a supported token.
+ * same ASCII letter must be a supported token. When the pattern is for
+ * parsing, a token that can only be written is not supported either.
  *
  * @throws {@link RangeError} When a letter run is not a supported token.
  */
 export function readPattern({
     pattern,
     functionName,
+    forParsing,
 }: {
     pattern: string;
     functionName: string;
+    forParsing: boolean;
 }): PatternPieceType[] {
     const pieces: PatternPieceType[] = [];
     let index = 0;
@@ -146,10 +195,16 @@ export function readPattern({
             }
 
             const token = pattern.slice(index, end);
-            if (!supportedTokens.has(token)) {
-                throw new RangeError(
-                    `${functionName}: expected "pattern" to use a supported token, but received ${JSON.stringify(token)}.`,
-                );
+            if (
+                !parsableTokens.has(token) &&
+                (forParsing || !writeOnlyTokens.has(token))
+            ) {
+                throw rangeError({
+                    functionName,
+                    argumentName: "pattern",
+                    requirement: `a pattern of ${forParsing ? "readable" : "supported"} tokens (${JSON.stringify(token)} is not)`,
+                    value: pattern,
+                });
             }
 
             pieces.push({ kind: "field", token });
@@ -180,44 +235,43 @@ function formatToken({
     locale,
     timeZone,
     instant,
+    yearOfEra,
 }: {
     token: string;
     parts: DatePartsType;
     locale: string | readonly string[] | undefined;
     timeZone: string;
     instant: number;
+    yearOfEra: boolean;
 }): string {
+    const intlToken = intlTokens[token];
+    if (intlToken !== undefined) {
+        return intlPart({
+            instant,
+            locale,
+            timeZone,
+            fields: intlToken.fields,
+            partType: intlToken.partType,
+        });
+    }
+
     const quarter = (Math.floor((parts.month - 1) / 3) + 1) as 1 | 2 | 3 | 4;
+    const year = yearOfEra && parts.year < 1 ? 1 - parts.year : parts.year;
+    const calendarDay = {
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+    };
     switch (token) {
-        case "G":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { era: "short" },
-                partType: "era",
-            });
-        case "GGGG":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { era: "long" },
-                partType: "era",
-            });
         case "y":
-            return String(parts.year);
+            return String(year);
         case "yy":
-            return pad({ value: Math.abs(parts.year) % 100, width: 2 });
+            return pad({ value: Math.abs(year) % 100, width: 2 });
         case "yyyy":
-            return pad({ value: parts.year, width: 4 });
+            return pad({ value: year, width: 4 });
         case "Y":
         case "YYYY": {
-            const weekYear = ISOWeekOfDate({
-                year: parts.year,
-                month: parts.month,
-                day: parts.day,
-            }).weekYear;
+            const weekYear = ISOWeekOfDate(calendarDay).weekYear;
 
             return token === "Y"
                 ? String(weekYear)
@@ -232,116 +286,33 @@ function formatToken({
         case "QQQQ":
             return `${String(quarter)} quarter`;
         case "M":
+        case "L":
             return String(parts.month);
         case "MM":
         case "LL":
             return pad({ value: parts.month, width: 2 });
-        case "L":
-            return String(parts.month);
-        case "MMM":
-        case "LLL":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { month: "short" },
-                partType: "month",
-            });
-        case "MMMM":
-        case "LLLL":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { month: "long" },
-                partType: "month",
-            });
-        case "MMMMM":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { month: "narrow" },
-                partType: "month",
-            });
         case "w":
-            return String(
-                weekOfDate({
-                    year: parts.year,
-                    month: parts.month,
-                    day: parts.day,
-                    weekStartsOn: 1,
-                    minimumDaysInFirstWeek: 4,
-                }).week,
-            );
         case "ww":
-            return pad({
+            return clock({
                 value: weekOfDate({
-                    year: parts.year,
-                    month: parts.month,
-                    day: parts.day,
+                    ...calendarDay,
                     weekStartsOn: 1,
                     minimumDaysInFirstWeek: 4,
                 }).week,
-                width: 2,
+                width: token.length,
             });
         case "d":
-            return String(parts.day);
         case "dd":
-            return pad({ value: parts.day, width: 2 });
+            return clock({ value: parts.day, width: token.length });
         case "D":
-            return String(
-                dayOfYear({
-                    year: parts.year,
-                    month: parts.month,
-                    day: parts.day,
-                }),
-            );
+            return String(dayOfYear(calendarDay));
         case "DDD":
-            return pad({
-                value: dayOfYear({
-                    year: parts.year,
-                    month: parts.month,
-                    day: parts.day,
-                }),
-                width: 3,
-            });
-        case "E":
-        case "EEE":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { weekday: "short" },
-                partType: "weekday",
-            });
-        case "EEEE":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { weekday: "long" },
-                partType: "weekday",
-            });
-        case "EEEEE":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { weekday: "narrow" },
-                partType: "weekday",
-            });
+            return pad({ value: dayOfYear(calendarDay), width: 3 });
         case "e":
-            return String(localWeekday({ parts, locale }));
         case "ee":
-            return pad({ value: localWeekday({ parts, locale }), width: 2 });
-        case "a":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { hour: "numeric", hourCycle: "h12" },
-                partType: "dayPeriod",
+            return clock({
+                value: localWeekday({ parts, locale }),
+                width: token.length,
             });
         case "h":
         case "hh":
@@ -373,50 +344,13 @@ function formatToken({
         case "X":
         case "XX":
         case "XXX":
-            return offsetToken({
-                offsetMinutes: parts.offsetMinutes,
-                width: token.length,
-                useZulu: true,
-            });
         case "x":
         case "xx":
         case "xxx":
-            return offsetToken({
-                offsetMinutes: parts.offsetMinutes,
-                width: token.length,
-                useZulu: false,
-            });
-        case "O":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { timeZoneName: "shortOffset" },
-                partType: "timeZoneName",
-            });
-        case "OOOO":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { timeZoneName: "longOffset" },
-                partType: "timeZoneName",
-            });
-        case "z":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { timeZoneName: "short" },
-                partType: "timeZoneName",
-            });
-        case "zzzz":
-            return intlPart({
-                instant,
-                locale,
-                timeZone,
-                fields: { timeZoneName: "long" },
-                partType: "timeZoneName",
+            return formatOffsetText({
+                offsetMinutes: Math.round(parts.offsetMinutes),
+                style: offsetStyles[token.length - 1] as OffsetTextStyleType,
+                useZuluForZero: token.startsWith("X"),
             });
         default:
             // `readPattern` only passes supported tokens, so this is "VV".
@@ -473,7 +407,11 @@ function intlPart({
     fields: Intl.DateTimeFormatOptions;
     partType: Intl.DateTimeFormatPartTypes;
 }): string {
-    const formatter = new Intl.DateTimeFormat(locale, { ...fields, timeZone });
+    const formatter = new Intl.DateTimeFormat(locale, {
+        ...fields,
+        calendar: "gregory",
+        timeZone,
+    });
     return (
         formatter
             .formatToParts(instant)
@@ -517,32 +455,4 @@ function pad({ value, width }: { value: number; width: number }): string {
 function hour12(hour: number): number {
     const remainder = hour % 12;
     return remainder === 0 ? 12 : remainder;
-}
-
-/**
- * @param offsetMinutes - Minutes east of UTC.
- * @param width - 1, 2, or 3, selecting the ISO offset width.
- * @param useZulu - Whether zero is `Z`.
- */
-function offsetToken({
-    offsetMinutes,
-    width,
-    useZulu,
-}: {
-    offsetMinutes: number;
-    width: number;
-    useZulu: boolean;
-}): string {
-    if (offsetMinutes === 0 && useZulu) return "Z";
-
-    const sign = offsetMinutes < 0 ? "-" : "+";
-    const absolute = Math.abs(Math.round(offsetMinutes));
-    const hours = Math.floor(absolute / 60);
-    const minutes = absolute % 60;
-    if (width === 1) return `${sign}${String(hours).padStart(2, "0")}`;
-    if (width === 2) {
-        return `${sign}${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
-    }
-
-    return `${sign}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }

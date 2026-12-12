@@ -1,12 +1,17 @@
-import { typeError } from "../utils/error.util.js";
-import { parseDateWithPattern } from "../parse-date-with-pattern/parse-date-with-pattern.js";
+import { parseWithPattern } from "../utils/parse-pattern.util.js";
 import type { MatchesDatePatternArgumentsType } from "./matches-date-pattern.type.js";
+
+/** 2000-01-01, a leap year, so a pattern without a year does not depend on the clock. */
+const referenceInstant = 946_684_800_000;
 
 /**
  * Reports whether text fits a date pattern and is a real date.
  *
+ * Fields the pattern omits come from 1 January 2000, so the answer never
+ * depends on the clock: `MM-dd` accepts `02-29`.
+ *
  * @throws {@link TypeError} When `value` or `pattern` is not a string.
- * @throws {@link RangeError} When the pattern contains an unknown token.
+ * @throws {@link RangeError} When the pattern contains a token that cannot be read, or `locale` is invalid.
  * @example
  * matchesDatePattern({ value: "2026-11-26", pattern: "yyyy-MM-dd" }); // true
  */
@@ -15,30 +20,15 @@ export function matchesDatePattern({
     pattern,
     locale,
 }: MatchesDatePatternArgumentsType): boolean {
-    if (typeof value !== "string") {
-        throw typeError({
-            functionName: "matchesDatePattern",
-            argumentName: "value",
-            requirement: "a string",
-            value,
-        });
-    }
-
-    if (typeof pattern !== "string") {
-        throw typeError({
-            functionName: "matchesDatePattern",
-            argumentName: "pattern",
-            requirement: "a string",
-            value: pattern,
-        });
-    }
-
     return (
-        parseDateWithPattern({
+        parseWithPattern({
+            functionName: "matchesDatePattern",
             value,
             pattern,
             timeZone: "UTC",
-            ...(locale !== undefined ? { locale } : {}),
+            locale,
+            referenceDate: referenceInstant,
+            disambiguation: undefined,
         }) !== undefined
     );
 }

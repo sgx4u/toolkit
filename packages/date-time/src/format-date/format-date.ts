@@ -1,6 +1,10 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
-import { formatWithPattern } from "../utils/format-pattern.util.js";
+import {
+    formatWithPattern,
+    readPattern,
+} from "../utils/format-pattern.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import type { FormatDateArgumentsType } from "./format-date.type.js";
 
@@ -14,7 +18,7 @@ import type { FormatDateArgumentsType } from "./format-date.type.js";
  *
  * @returns The formatted text, or `undefined` when `date` is not usable.
  * @throws {@link TypeError} When `pattern` is not a string.
- * @throws {@link RangeError} When the zone or a token is invalid.
+ * @throws {@link RangeError} When the zone, the locale, or a token is invalid.
  * @example
  * formatDate({
  *   date: "2026-11-25T22:00:00.000Z",
@@ -37,6 +41,12 @@ export function formatDate({
         });
     }
 
+    assertLocale({ locale, functionName: "formatDate" });
+    const pieces = readPattern({
+        pattern,
+        functionName: "formatDate",
+        forParsing: false,
+    });
     const zone = resolveTimeZone({ functionName: "formatDate", timeZone });
     const resolved = readDateInput({
         functionName: "formatDate",
@@ -47,9 +57,8 @@ export function formatDate({
 
     const instant = resolved.getTime();
     return formatWithPattern({
-        functionName: "formatDate",
         parts: readDateParts({ epochMilliseconds: instant, timeZone: zone }),
-        pattern,
+        pieces,
         locale,
         timeZone: zone,
         instant,

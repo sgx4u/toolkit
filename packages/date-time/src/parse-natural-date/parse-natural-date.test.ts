@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { Temporal } from "temporal-polyfill";
 import {
     findDatesInText,
     parseNaturalDate,
@@ -321,5 +322,172 @@ describe("parseNaturalDate clock without a period", () => {
                 timeZone: "UTC",
             })?.toISOString(),
         ).toBe("2026-11-27T14:30:00.000Z");
+    });
+});
+
+describe("parseNaturalDate edge phrases", () => {
+    const read = (text: string, preferFuture?: boolean) =>
+        parseNaturalDate({
+            text,
+            ...now,
+            ...(preferFuture === undefined ? {} : { preferFuture }),
+        })?.toISOString();
+
+    it("returns undefined for an offset past the Date range", () => {
+        expect(read("in 99999999999 days")).toBeUndefined();
+        expect(read("99999999999 years ago")).toBeUndefined();
+    });
+
+    it("reads at with noon, midnight, and a bare hour", () => {
+        expect(read("tomorrow at noon")).toBe("2026-11-27T12:00:00.000Z");
+        expect(read("tomorrow at midnight")).toBe("2026-11-27T00:00:00.000Z");
+        expect(read("tomorrow at 5")).toBe("2026-11-27T05:00:00.000Z");
+        expect(read("tomorrow at 17:30")).toBe("2026-11-27T17:30:00.000Z");
+    });
+
+    it("reads a leap day in the next or previous leap year", () => {
+        expect(read("feb 29")).toBe("2028-02-29T00:00:00.000Z");
+        expect(read("feb 29", false)).toBe("2024-02-29T00:00:00.000Z");
+        expect(read("29 feb")).toBe("2028-02-29T00:00:00.000Z");
+        expect(read("feb 30")).toBeUndefined();
+        expect(read("feb 29 2027")).toBeUndefined();
+    });
+
+    it("keeps a leap day that is today", () => {
+        expect(
+            parseNaturalDate({
+                text: "feb 29",
+                now: "2028-02-29T12:00:00Z",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2028-02-29T00:00:00.000Z");
+    });
+
+    it("reads a year after a comma", () => {
+        expect(read("Dec 25, 2027")).toBe("2027-12-25T00:00:00.000Z");
+    });
+});
+
+describe("parseNaturalDate days that daylight saving moved", () => {
+    it.each([
+        {
+            text: "tomorrow",
+            now: "2022-09-11T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-12T03:00:00.000Z",
+        },
+        {
+            text: "yesterday",
+            now: "2022-09-12T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-11T04:00:00.000Z",
+        },
+        {
+            text: "this friday",
+            now: "1997-10-06T12:00:00Z",
+            timeZone: "America/Araguaina",
+            expected: "1997-10-10T02:00:00.000Z",
+        },
+        {
+            text: "next friday",
+            now: "1997-09-29T12:00:00Z",
+            timeZone: "America/Araguaina",
+            expected: "1997-10-10T02:00:00.000Z",
+        },
+        {
+            text: "last friday",
+            now: "1997-10-13T12:00:00Z",
+            timeZone: "America/Araguaina",
+            expected: "1997-10-10T02:00:00.000Z",
+        },
+        {
+            text: "wednesday",
+            now: "1985-04-03T09:00:00Z",
+            timeZone: "Asia/Amman",
+            preferFuture: false,
+            expected: "1985-04-02T21:00:00.000Z",
+        },
+        {
+            text: "2022-09-11",
+            now: "2022-09-01T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-11T04:00:00.000Z",
+        },
+        {
+            text: "sep 11",
+            now: "2022-09-01T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-11T04:00:00.000Z",
+        },
+    ])(
+        "reads $text at the start of its civil day in $timeZone",
+        ({ expected, ...options }) => {
+            expect(parseNaturalDate(options)?.toISOString()).toBe(expected);
+        },
+    );
+
+    it("matches Temporal on every day since 1990 whose midnight does not exist, in the zones that skip it", () => {
+        const names = [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday",
+        ];
+        let checked = 0;
+        for (const timeZone of [
+            "Africa/Cairo",
+            "America/Araguaina",
+            "America/Asuncion",
+            "America/Campo_Grande",
+            "America/Havana",
+            "America/Santiago",
+            "America/Sao_Paulo",
+            "Asia/Amman",
+            "Asia/Beirut",
+            "Asia/Damascus",
+            "Asia/Gaza",
+            "Asia/Tehran",
+            "Pacific/Apia",
+        ]) {
+            let cursor = Temporal.Instant.from(
+                "1990-01-01T00:00:00Z",
+            ).toZonedDateTimeISO(timeZone);
+            for (let step = 0; step < 60; step += 1) {
+                const next = cursor.getTimeZoneTransition("next");
+                if (next === null || next.year > 2030) break;
+
+                cursor = next;
+                const day = next.toPlainDate();
+                const start = day.toZonedDateTime(timeZone);
+                if (start.hour === 0) continue;
+
+                const startOfDay = (offset: number) =>
+                    day.add({ days: offset }).toZonedDateTime(timeZone)
+                        .epochMilliseconds;
+                const now = day.toZonedDateTime({
+                    timeZone,
+                    plainTime: "12:00:00",
+                }).epochMilliseconds;
+                const cases = [
+                    ["tomorrow", startOfDay(1)],
+                    ["yesterday", startOfDay(-1)],
+                    [
+                        `this ${names[day.dayOfWeek - 1] as string}`,
+                        start.epochMilliseconds,
+                    ],
+                ] as const;
+                for (const [text, expected] of cases) {
+                    expect(
+                        parseNaturalDate({ text, now, timeZone })?.getTime(),
+                    ).toBe(expected);
+                    checked += 1;
+                }
+            }
+        }
+
+        expect(checked).toBeGreaterThan(100);
     });
 });

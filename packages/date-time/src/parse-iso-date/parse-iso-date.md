@@ -53,7 +53,7 @@ parseISODate({ value: "2024-02-30", timeZone: "UTC" });
 
 ## Edge cases
 
-Text that is not a real calendar date returns `undefined`, including February 30, a non-leap February 29, and a date-time string. A value that is not a string throws `TypeError`. An unusable `timeZone` throws `RangeError`.
+Text that is not a real calendar date returns `undefined`, including February 30, a non-leap February 29, and a date-time string. A value that is not a string throws `TypeError`. An unusable `timeZone` throws `RangeError`, even when the text does not match. An expanded year such as `+012345-06-07` or `-000001-06-07` is accepted, and `-000000` is not. A day outside the `Date` range returns `undefined`.
 
 Midnight uses compatible disambiguation. A daylight-saving gap that skips midnight moves forward to the first instant that exists. In `America/Santiago`, `2024-09-08` is `2024-09-08T04:00:00.000Z`. A repeated midnight keeps the earlier instant. Summer and winter offsets differ: `2024-01-15` in `America/New_York` is `2024-01-15T05:00:00.000Z`.
 

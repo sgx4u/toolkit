@@ -100,3 +100,11 @@ describe("formatTimeZoneName", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatTimeZoneName locale", () => {
+    it("throws a RangeError naming the function for a bad locale", () => {
+        expect(() =>
+            formatTimeZoneName({ timeZone: "UTC", locale: "not a tag" }),
+        ).toThrow('formatTimeZoneName: expected "locale"');
+    });
+});

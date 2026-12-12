@@ -53,23 +53,14 @@ describe("formatDateRange", () => {
         ).toBe(`Mar 10${dash}11, 2024`);
     });
 
-    it("rejects a start that is after the end", () => {
-        expect(() =>
+    it("returns undefined when the start is after the end", () => {
+        expect(
             formatDateRange({
                 start: "2026-01-05T00:00:00Z",
                 end: "2026-01-03T00:00:00Z",
                 timeZone: "UTC",
             }),
-        ).toThrow(RangeError);
-        expect(() =>
-            formatDateRange({
-                start: "2026-01-05T00:00:00Z",
-                end: "2026-01-03T00:00:00Z",
-                timeZone: "UTC",
-            }),
-        ).toThrow(
-            'formatDateRange: expected "start" to be a date at or before "end", but received "2026-01-05T00:00:00Z".',
-        );
+        ).toBeUndefined();
         expect(
             formatDateRange({
                 start: "nope",
@@ -94,5 +85,41 @@ describe("formatDateRange time style and extra options", () => {
                 hourCycle: "h23",
             }),
         ).toMatch(/09:00.*10:30/);
+    });
+});
+
+describe("formatDateRange calendar and option checks", () => {
+    const range = {
+        start: "2026-11-26T09:00:00Z",
+        end: "2026-11-28T09:00:00Z",
+        timeZone: "UTC",
+    };
+
+    it("uses the Gregorian calendar unless the caller names another", () => {
+        expect(
+            formatDateRange({ ...range, locale: "th-TH", dateStyle: "long" }),
+        ).toBe("26 – 28 พฤศจิกายน ค.ศ. 2026");
+    });
+
+    it("throws a package error for a bad option or locale", () => {
+        expect(() =>
+            formatDateRange({ ...range, dateStyle: "huge" as never }),
+        ).toThrow('formatDateRange: expected "dateStyle"');
+        expect(() =>
+            formatDateRange({ ...range, calendar: "notacalendar" }),
+        ).toThrow('formatDateRange: expected "calendar"');
+        expect(() =>
+            formatDateRange({ ...range, locale: "not a tag" }),
+        ).toThrow('formatDateRange: expected "locale"');
+    });
+
+    it("reports a bad option even when the start is after the end", () => {
+        expect(() =>
+            formatDateRange({
+                start: range.end,
+                end: range.start,
+                hourCycle: "h99" as never,
+            }),
+        ).toThrow(RangeError);
     });
 });

@@ -16,7 +16,7 @@ export type FormatUTCOffsetOptionsType = {
 
 export type FormatUTCOffsetArgumentsType = FormatUTCOffsetOptionsType & {
     /**
-     * Minutes east of UTC. A fraction is kept in the minutes.
+     * Minutes east of UTC. A fraction is rounded to the nearest minute.
      */
     offsetMinutes: number;
 };

@@ -56,7 +56,7 @@ getWeekdayNames({ locale: "en-US", startsOn: 7 })[0];
 
 ## Edge cases
 
-The names come from the runtime for a fixed UTC week, so the result does not depend on the system zone. Monday 3 January 2000 is the reference Monday. An invalid `width` or `startsOn` throws a `RangeError`.
+The names come from the runtime for a fixed UTC week, so the result does not depend on the system zone. Monday 3 January 2000 is the reference Monday. An invalid `width`, `startsOn`, or `locale` throws a `RangeError`.
 
 ## Related
 

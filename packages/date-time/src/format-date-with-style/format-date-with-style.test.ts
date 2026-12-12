@@ -91,3 +91,77 @@ describe("formatDateWithStyle calendar, numbering system, and hour cycle", () =>
         ).toBe("11/26/26, 15:05");
     });
 });
+
+describe("formatDateWithStyle calendar and option checks", () => {
+    const date = "2026-11-26T09:05:07Z";
+
+    it("uses the Gregorian calendar unless the caller names another", () => {
+        expect(
+            formatDateWithStyle({
+                date,
+                locale: "th-TH",
+                timeZone: "UTC",
+                dateStyle: "long",
+            }),
+        ).toBe("26 พฤศจิกายน ค.ศ. 2026");
+        expect(
+            formatDateWithStyle({
+                date,
+                locale: "th-TH",
+                timeZone: "UTC",
+                dateStyle: "long",
+                calendar: "buddhist",
+            }),
+        ).toBe("26 พฤศจิกายน 2569");
+    });
+
+    it.each([
+        { option: "dateStyle", value: "huge", error: RangeError },
+        { option: "timeStyle", value: "huge", error: RangeError },
+        { option: "hourCycle", value: "h99", error: RangeError },
+        { option: "calendar", value: "notacalendar", error: RangeError },
+        { option: "calendar", value: "x", error: RangeError },
+        { option: "numberingSystem", value: "nope", error: RangeError },
+        { option: "dateStyle", value: 3, error: TypeError },
+        { option: "calendar", value: 3, error: TypeError },
+    ])(
+        "throws a package error for $option $value",
+        ({ option, value, error }) => {
+            expect(() =>
+                formatDateWithStyle({
+                    date,
+                    timeZone: "UTC",
+                    [option]: value,
+                } as never),
+            ).toThrow(error);
+            expect(() =>
+                formatDateWithStyle({
+                    date,
+                    timeZone: "UTC",
+                    [option]: value,
+                } as never),
+            ).toThrow(`formatDateWithStyle: expected "${option}"`);
+        },
+    );
+
+    it("accepts a calendar alias and a numbering system", () => {
+        expect(
+            formatDateWithStyle({
+                date,
+                locale: "en-US",
+                timeZone: "UTC",
+                calendar: "islamicc",
+                numberingSystem: "arab",
+            }),
+        ).toBeDefined();
+    });
+
+    it("reports a bad option even when the date is not usable", () => {
+        expect(() =>
+            formatDateWithStyle({ date: "nope", locale: "not a tag" }),
+        ).toThrow('formatDateWithStyle: expected "locale"');
+        expect(() =>
+            formatDateWithStyle({ date: "nope", dateStyle: "x" as never }),
+        ).toThrow(RangeError);
+    });
+});

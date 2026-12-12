@@ -127,3 +127,86 @@ describe("formatDate quoting, week years, and clock edge cases", () => {
         ).toBe("5");
     });
 });
+
+describe("formatDate locale, calendar, and option order", () => {
+    const date = "2026-11-26T09:05:07.123Z";
+
+    it.each([
+        {
+            locale: "th-TH",
+            expected: "26 พฤศจิกายน 2026 วันพฤหัสบดี ค.ศ.",
+        },
+        { locale: "fa-IR", expected: "26 نوامبر 2026 پنجشنبه م." },
+        { locale: "ar-SA", expected: "26 نوفمبر 2026 الخميس م" },
+    ])(
+        "writes Gregorian names and Latin digits for $locale",
+        ({ locale, expected }) => {
+            expect(
+                formatDate({
+                    date,
+                    pattern: "d MMMM yyyy EEEE G",
+                    locale,
+                    timeZone: "UTC",
+                }),
+            ).toBe(expected);
+        },
+    );
+
+    it("throws a RangeError for a locale that is not a BCP 47 tag", () => {
+        expect(() =>
+            formatDate({
+                date,
+                pattern: "yyyy",
+                locale: "not a tag",
+                timeZone: "UTC",
+            }),
+        ).toThrow('formatDate: expected "locale" to be a BCP 47 language tag');
+    });
+
+    it("reports a bad pattern even when the date is not usable", () => {
+        expect(() =>
+            formatDate({ date: "nope", pattern: "yyyy ZZ", timeZone: "UTC" }),
+        ).toThrow(RangeError);
+        expect(() =>
+            formatDate({ date: "nope", pattern: "yyyy", locale: "x y" }),
+        ).toThrow(RangeError);
+    });
+
+    it("writes the year of the era when the pattern has an era", () => {
+        const bc = new Date(Date.UTC(2000, 0, 1)).setUTCFullYear(-4);
+
+        expect(
+            formatDate({
+                date: bc,
+                pattern: "G y",
+                locale: "en-US",
+                timeZone: "UTC",
+            }),
+        ).toBe("BC 5");
+        expect(
+            formatDate({
+                date: bc,
+                pattern: "yyyy GGGG",
+                locale: "en-US",
+                timeZone: "UTC",
+            }),
+        ).toBe("0005 Before Christ");
+        expect(formatDate({ date: bc, pattern: "y", timeZone: "UTC" })).toBe(
+            "-4",
+        );
+    });
+
+    it("writes the ISO offset tokens with CLDR minutes", () => {
+        const pattern = "X XX XXX x xx xxx";
+
+        expect(formatDate({ date, pattern, timeZone: "Asia/Kolkata" })).toBe(
+            "+0530 +0530 +05:30 +0530 +0530 +05:30",
+        );
+        expect(formatDate({ date, pattern, timeZone: "UTC" })).toBe(
+            "Z Z Z +00 +0000 +00:00",
+        );
+        expect(
+            formatDate({ date, pattern, timeZone: "America/New_York" }),
+        ).toBe("-05 -0500 -05:00 -05 -0500 -05:00");
+    });
+});

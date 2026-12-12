@@ -4,8 +4,9 @@ import { parseHTTPDateText } from "../utils/http-date.util.js";
 /**
  * Parses an HTTP date in IMF-fixdate, RFC 850, or asctime form.
  *
- * Text that does not match returns `undefined`. A two-digit RFC 850 year
- * uses the current time to decide the century.
+ * Text that does not match returns `undefined`. A two-digit RFC 850 year is
+ * the latest year with those last two digits that is not more than 50
+ * years after the current year, as RFC 9110 requires.
  *
  * @throws {@link TypeError} When `value` is not a string.
  * @example

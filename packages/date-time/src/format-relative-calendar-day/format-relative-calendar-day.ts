@@ -1,6 +1,7 @@
 import { calendarBoundariesBetween } from "../utils/arithmetic.util.js";
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readDateInput, readNowInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { FormatRelativeCalendarDayArgumentsType } from "./format-relative-calendar-day.type.js";
 
@@ -10,10 +11,12 @@ import type { FormatRelativeCalendarDayArgumentsType } from "./format-relative-c
  * The same day is "Today at {time}". The previous and next days use the
  * locale's yesterday and tomorrow words. The six days around today use the
  * weekday name and the time. Anything further away uses a medium date and
- * the time.
+ * the time. The word that joins the day and the time is the one `Intl`
+ * uses in `locale` for a long date with a time, so `"de"` gives
+ * "Gestern um 17:00".
  *
  * @returns The localized text, or `undefined` when `date` or `now` is not usable.
- * @throws {@link RangeError} When `timeStyle` or `timeZone` is invalid.
+ * @throws {@link RangeError} When `timeStyle`, `timeZone`, or `locale` is invalid.
  * @example
  * formatRelativeCalendarDay({
  *   date: "2026-01-01T17:00:00Z",
@@ -38,6 +41,7 @@ export function formatRelativeCalendarDay({
         });
     }
 
+    assertLocale({ locale, functionName: "formatRelativeCalendarDay" });
     const zone = resolveTimeZone({
         functionName: "formatRelativeCalendarDay",
         timeZone,
@@ -49,14 +53,11 @@ export function formatRelativeCalendarDay({
     });
     if (instant === undefined) return undefined;
 
-    const reference =
-        now === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName: "formatRelativeCalendarDay",
-                  value: now,
-                  timeZone: zone,
-              });
+    const reference = readNowInput({
+        functionName: "formatRelativeCalendarDay",
+        now,
+        timeZone: zone,
+    });
     if (reference === undefined) return undefined;
 
     const dayDifference = calendarBoundariesBetween({
@@ -67,29 +68,37 @@ export function formatRelativeCalendarDay({
         timeZone: zone,
         weekStartsOn: 1,
     });
-    const time = new Intl.DateTimeFormat(locale, {
-        timeZone: zone,
-        timeStyle,
-    }).format(instant);
-    if (dayDifference >= -1 && dayDifference <= 1) {
-        const dayWord = new Intl.RelativeTimeFormat(locale, {
-            numeric: "auto",
-        }).format(dayDifference, "day");
-
-        return `${capitalize(dayWord)} at ${time}`;
-    }
-
     if (dayDifference >= -6 && dayDifference <= 6) {
-        const weekday = new Intl.DateTimeFormat(locale, {
+        const withTime = new Intl.DateTimeFormat(locale, {
             timeZone: zone,
-            weekday: "long",
+            calendar: "gregory",
+            dateStyle: "long",
+            timeStyle,
         }).format(instant);
+        const longDate = new Intl.DateTimeFormat(locale, {
+            timeZone: zone,
+            calendar: "gregory",
+            dateStyle: "long",
+        }).format(instant);
+        const replacement =
+            dayDifference >= -1 && dayDifference <= 1
+                ? capitalize(
+                      new Intl.RelativeTimeFormat(locale, {
+                          numeric: "auto",
+                      }).format(dayDifference, "day"),
+                  )
+                : new Intl.DateTimeFormat(locale, {
+                      timeZone: zone,
+                      calendar: "gregory",
+                      weekday: "long",
+                  }).format(instant);
 
-        return `${weekday} at ${time}`;
+        return withTime.replace(longDate, replacement);
     }
 
     return new Intl.DateTimeFormat(locale, {
         timeZone: zone,
+        calendar: "gregory",
         dateStyle: "medium",
         timeStyle,
     }).format(instant);

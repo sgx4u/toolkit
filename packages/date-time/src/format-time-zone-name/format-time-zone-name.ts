@@ -1,5 +1,6 @@
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readNowInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
 import type { FormatTimeZoneNameArgumentsType } from "./format-time-zone-name.type.js";
 
@@ -16,7 +17,7 @@ const styles = [
  * Returns the localized name of a time zone at an instant.
  *
  * @returns Text such as `India Standard Time` or `GMT+5:30`, or `undefined` when `at` is not usable.
- * @throws {@link RangeError} When the zone or style is invalid.
+ * @throws {@link RangeError} When the zone, the locale, or the style is invalid.
  * @example
  * formatTimeZoneName({
  *   timeZone: "Asia/Kolkata",
@@ -45,14 +46,12 @@ export function formatTimeZoneName({
         });
     }
 
-    const instant =
-        at === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName: "formatTimeZoneName",
-                  value: at,
-                  timeZone: zone,
-              });
+    assertLocale({ locale, functionName: "formatTimeZoneName" });
+    const instant = readNowInput({
+        functionName: "formatTimeZoneName",
+        now: at,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const part = new Intl.DateTimeFormat(locale, {

@@ -25,3 +25,17 @@ describe("formatHTTPDate", () => {
         expect(formatHTTPDate(new Date(Number.NaN))).toBeUndefined();
     });
 });
+
+describe("formatHTTPDate years", () => {
+    it("returns undefined outside 0 through 9999", () => {
+        expect(
+            formatHTTPDate(new Date(Date.UTC(0, 0, 1)).setUTCFullYear(10000)),
+        ).toBeUndefined();
+        expect(
+            formatHTTPDate(new Date(Date.UTC(0, 0, 1)).setUTCFullYear(-1)),
+        ).toBeUndefined();
+        expect(
+            formatHTTPDate(new Date(Date.UTC(0, 0, 1)).setUTCFullYear(9999)),
+        ).toBe("Fri, 01 Jan 9999 00:00:00 GMT");
+    });
+});

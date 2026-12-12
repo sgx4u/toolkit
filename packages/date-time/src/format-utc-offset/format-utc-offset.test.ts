@@ -42,3 +42,47 @@ describe("formatUTCOffset", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("formatUTCOffset rounding and option order", () => {
+    it("rounds a fraction to the nearest minute before splitting it", () => {
+        expect(formatUTCOffset({ offsetMinutes: 119.6 })).toBe("+02:00");
+        expect(formatUTCOffset({ offsetMinutes: -119.6 })).toBe("-02:00");
+        expect(formatUTCOffset({ offsetMinutes: 330.4 })).toBe("+05:30");
+        expect(formatUTCOffset({ offsetMinutes: 59.5, style: "basic" })).toBe(
+            "+0100",
+        );
+        expect(formatUTCOffset({ offsetMinutes: 119.6, style: "short" })).toBe(
+            "+2",
+        );
+    });
+
+    it("never writes a negative zero", () => {
+        expect(formatUTCOffset({ offsetMinutes: -0.4 })).toBe("+00:00");
+        expect(
+            formatUTCOffset({ offsetMinutes: -0.4, useZForZero: true }),
+        ).toBe("Z");
+    });
+
+    it("reports a bad style even when the offset is not a number", () => {
+        expect(() =>
+            formatUTCOffset({
+                offsetMinutes: Number.NaN,
+                style: "long" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+});
+
+describe("formatUTCOffset offsets of a day or more", () => {
+    it.each([1e308, 1e9, 1500, 1439.6, -1439.6, -1500, 1440])(
+        "returns undefined for %s",
+        (offsetMinutes) => {
+            expect(formatUTCOffset({ offsetMinutes })).toBeUndefined();
+        },
+    );
+
+    it("writes the largest offset of a day", () => {
+        expect(formatUTCOffset({ offsetMinutes: 1439.4 })).toBe("+23:59");
+        expect(formatUTCOffset({ offsetMinutes: -1439 })).toBe("-23:59");
+    });
+});

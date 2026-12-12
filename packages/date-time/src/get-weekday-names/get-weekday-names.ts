@@ -1,4 +1,5 @@
 import { rangeError } from "../utils/error.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 import { resolveWeekStartsOn } from "../utils/time-zone.util.js";
 import type { GetWeekdayNamesArgumentsType } from "./get-weekday-names.type.js";
 
@@ -8,7 +9,7 @@ import type { GetWeekdayNamesArgumentsType } from "./get-weekday-names.type.js";
  * The names come from `Intl` for a fixed UTC week, so the result does not
  * depend on the system zone. Monday 3 January 2000 is the reference Monday.
  *
- * @throws {@link RangeError} When `width` or `startsOn` is invalid.
+ * @throws {@link RangeError} When `width`, `startsOn`, or `locale` is invalid.
  * @example
  * getWeekdayNames({ locale: "en-US" })[0]; // "Monday"
  */
@@ -29,8 +30,13 @@ export function getWeekdayNames(
         weekStartsOn: getWeekdayNamesArguments.startsOn,
         functionName: "getWeekdayNames",
     });
+    assertLocale({
+        locale: getWeekdayNamesArguments.locale,
+        functionName: "getWeekdayNames",
+    });
     const formatter = new Intl.DateTimeFormat(getWeekdayNamesArguments.locale, {
         weekday: width,
+        calendar: "gregory",
         timeZone: "UTC",
     });
     const names: string[] = [];

@@ -402,18 +402,18 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `findClosestDate` — TypeError When `candidates` is not an array. RangeError When `timeZone` is not usable.
 - `findClosestDateIndex` — TypeError When `candidates` is not an array. RangeError When `timeZone` is not usable.
 - `findDatesInText` — TypeError When `text` is not a string. RangeError When `timeZone` is not a usable zone.
-- `formatDate` — TypeError When `pattern` is not a string. RangeError When the zone or a token is invalid.
-- `formatDateRange` — RangeError When `start` is after `end`, or the zone is unusable.
-- `formatDateWithStyle` — RangeError When the zone is unusable.
+- `formatDate` — TypeError When `pattern` is not a string. RangeError When the zone, the locale, or a token is invalid.
+- `formatDateRange` — TypeError When an option has the wrong type. RangeError When the zone, the locale, a style, the calendar, the numbering system, or the hour cycle is unusable.
+- `formatDateWithStyle` — TypeError When an option has the wrong type. RangeError When the zone, the locale, a style, the calendar, the numbering system, or the hour cycle is unusable.
 - `formatDuration` — RangeError When `style` is invalid.
 - `formatDurationCompact` — RangeError When `maximumUnitCount` is not a positive integer.
 - `formatISODate` — RangeError When `timeZone` is not a usable zone. TypeError When `timeZone` is not a string.
 - `formatISODateTime` — RangeError When the zone or `precision` is invalid.
-- `formatRelativeCalendarDay` — RangeError When `timeStyle` or `timeZone` is invalid.
-- `formatRelativeTime` — RangeError When `unit`, `style`, or `numeric` is invalid.
+- `formatRelativeCalendarDay` — RangeError When `timeStyle`, `timeZone`, or `locale` is invalid.
+- `formatRelativeTime` — RangeError When `unit`, `style`, `numeric`, or `locale` is invalid.
 - `formatRFC2822Date` — RangeError When the zone is unusable.
-- `formatTimeOfDay` — RangeError When the precision or hour cycle is unknown.
-- `formatTimeZoneName` — RangeError When the zone or style is invalid.
+- `formatTimeOfDay` — RangeError When the precision, hour cycle, or locale is unknown.
+- `formatTimeZoneName` — RangeError When the zone, the locale, or the style is invalid.
 - `formatUTCOffset` — RangeError When `style` is not one of the three styles.
 - `fromExcelSerialDate` — RangeError When `dateSystem` is not `1900` or `1904`, or `timeZone` is not usable.
 - `getAge` — RangeError When `leapDayBirthdayInCommonYears` is unknown, or `timeZone` is not usable.
@@ -434,11 +434,11 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getISOWeek` — RangeError When `timeZone` is not usable.
 - `getISOWeekYear` — RangeError When `timeZone` is not usable.
 - `getLatestDate` — TypeError When `dates` is not an array. RangeError When `timeZone` is not usable.
-- `getLocaleDatePattern` — RangeError When `style` is not `"short"` or `"medium"`, or `locale` is not a BCP 47 tag. TypeError When `locale` is not a string.
+- `getLocaleDatePattern` — RangeError When `locale` is not a BCP 47 tag. TypeError When `locale` is not a string.
 - `getLocaleHourCycle` — RangeError When `locale` is not a BCP 47 language tag. TypeError When `locale` is not a string.
 - `getLocaleWeekInfo` — RangeError When `locale` is not a BCP 47 language tag. TypeError When `locale` is not a string.
 - `getMillisecondsUntilNextUnit` — RangeError When `unit` is not a time unit, or `weekStartsOn` or `timeZone` is invalid.
-- `getMonthNames` — RangeError When `width` is not a known length.
+- `getMonthNames` — RangeError When `width`, `context`, or `locale` is not a known value.
 - `getNextAnniversary` — RangeError When `timeZone` or leap-day policy options are invalid.
 - `getNextBusinessDay` — RangeError When 3660 consecutive days have no business day.
 - `getNextBusinessHoursStart` — RangeError When 3660 consecutive days have no business day.
@@ -464,7 +464,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getTimeZoneTransitions` — RangeError When the interval is longer than 50 years or the zone is unknown.
 - `getUTCOffset` — RangeError When `timeZone` is not usable.
 - `getWallTimeStatus` — TypeError When `parts` is not an object. RangeError When the zone is unknown.
-- `getWeekdayNames` — RangeError When `width` or `startsOn` is invalid.
+- `getWeekdayNames` — RangeError When `width`, `startsOn`, or `locale` is invalid.
 - `getWeekOfMonth` — RangeError When `timeZone` or `weekStartsOn` is invalid.
 - `getWeekOfYear` — RangeError When `minimumDaysInFirstWeek` is outside 1 through 7, or `weekStartsOn` or `timeZone` is invalid.
 - `isAfter` — RangeError When `timeZone` is not usable.
@@ -490,16 +490,16 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `listBusinessDaysInInterval` — RangeError When the result would exceed 100000 days.
 - `listDatesInInterval` — RangeError When `step` does not move time forward, the result would exceed 100000 dates, `alignToUnit` is unknown, or `weekStartsOn` or `timeZone` is invalid.
 - `listRecurrenceOccurrences` — RangeError When more than `limit` occurrences fall in the interval.
-- `matchesDatePattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains an unknown token.
+- `matchesDatePattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains a token that cannot be read, or `locale` is invalid.
 - `mergeIntervals` — RangeError When an interval is invalid.
 - `millisecondsToDuration` — RangeError When a unit is unknown or `smallestUnit` is larger than `largestUnit`.
 - `normalizeDuration` — RangeError When `largestUnit` is unknown or `timeZone` is invalid.
 - `parseCronExpression` — TypeError When `expression` is not a string. RangeError When `seconds` is not a known mode.
-- `parseDateWithPattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains an unknown token, `timeZone` is invalid, or `locale` is invalid.
+- `parseDateWithPattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains a token that cannot be read, `timeZone` is invalid, `locale` is invalid, or `disambiguation` is not one of the four modes.
 - `parseDurationText` — TypeError When `value` is not a string.
 - `parseHTTPDate` — TypeError When `value` is not a string.
 - `parseISODate` — TypeError When `value` is not a string. RangeError When `timeZone` is not usable.
-- `parseISODateTime` — TypeError When `value` is not a string. RangeError When `disambiguation` is not one of the four modes.
+- `parseISODateTime` — TypeError When `value` is not a string. RangeError When `disambiguation` is not one of the four modes, or `defaultTimeZone` is not a usable zone.
 - `parseISODuration` — TypeError When `value` is not a string.
 - `parseLocaleDate` — TypeError When `value` is not a string. RangeError When `locale` or `timeZone` is invalid.
 - `parseNaturalDate` — TypeError When `text` is not a string. RangeError When `timeZone` is invalid.

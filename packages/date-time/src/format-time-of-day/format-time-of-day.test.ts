@@ -79,3 +79,38 @@ describe("formatTimeOfDay", () => {
         ).toThrow("hourCycle");
     });
 });
+
+describe("formatTimeOfDay data and option checks", () => {
+    it.each([
+        { scenario: "hour 25", time: { ...afternoon, hour: 25 } },
+        { scenario: "hour 24", time: { ...afternoon, hour: 24 } },
+        { scenario: "a negative hour", time: { ...afternoon, hour: -1 } },
+        { scenario: "minute 60", time: { ...afternoon, minute: 60 } },
+        { scenario: "second 60", time: { ...afternoon, second: 60 } },
+        {
+            scenario: "millisecond 1000",
+            time: { ...afternoon, millisecond: 1000 },
+        },
+        {
+            scenario: "a fractional minute",
+            time: { ...afternoon, minute: 1.5 },
+        },
+    ])("returns undefined for $scenario", ({ time }) => {
+        expect(formatTimeOfDay({ time, locale: "en-US" })).toBeUndefined();
+    });
+
+    it("reports a bad option even when the time is not usable", () => {
+        expect(() =>
+            formatTimeOfDay({
+                time: { ...afternoon, hour: 25 },
+                precision: "hour" as never,
+            }),
+        ).toThrow(RangeError);
+        expect(() =>
+            formatTimeOfDay({
+                time: { ...afternoon, hour: 25 },
+                locale: "not a tag",
+            }),
+        ).toThrow('formatTimeOfDay: expected "locale"');
+    });
+});

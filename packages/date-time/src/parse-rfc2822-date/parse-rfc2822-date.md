@@ -41,7 +41,7 @@ parseRFC2822Date("30 Feb 2024 00:00:00 GMT");
 
 ## Edge cases
 
-Text that does not match returns `undefined`, including an impossible day and an offset that is not a real clock offset. The weekday and the seconds may be omitted. Numeric offsets and the obsolete zone names (`EST`, `PDT`, `UT`, `GMT`) are accepted. A two-digit year from `00` through `49` is 2000 through 2049, and `50` through `99` is 1950 through 1999. A value that is not a string throws `TypeError`. The offset written in the text places the instant.
+Text that does not match returns `undefined`, including an impossible day and an offset that is not a real clock offset. The weekday and the seconds may be omitted. A weekday that is not the day of the date returns `undefined`. Comments in parentheses after the zone are ignored. Numeric offsets and the obsolete zone names (`EST`, `PDT`, `UT`, `GMT`) are accepted. A two-digit year from `00` through `49` is 2000 through 2049, and `50` through `99` is 1950 through 1999. A value that is not a string throws `TypeError`. The offset written in the text places the instant.
 
 ## Related
 

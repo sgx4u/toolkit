@@ -175,3 +175,76 @@ describe("formatRelativeCalendarDay current time and invalid now", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatRelativeCalendarDay joins the day and the time in the locale", () => {
+    const now = "2026-12-12T10:00:00Z";
+    const options = { now, timeZone: "UTC" };
+
+    it.each([
+        {
+            locale: "de",
+            date: "2026-12-11T17:00:00Z",
+            expected: "Gestern um 17:00",
+        },
+        {
+            locale: "fr",
+            date: "2026-12-13T17:00:00Z",
+            expected: "Demain à 17:00",
+        },
+        {
+            locale: "de",
+            date: "2026-12-09T17:00:00Z",
+            expected: "Mittwoch um 17:00",
+        },
+        {
+            locale: "ja",
+            date: "2026-12-09T17:00:00Z",
+            expected: "水曜日 17:00",
+        },
+    ])("writes $expected", ({ locale, date, expected }) => {
+        expect(formatRelativeCalendarDay({ date, locale, ...options })).toBe(
+            expected,
+        );
+    });
+
+    it("joins a Spanish day and time with the words of the Intl data", () => {
+        // Older Intl data writes "Ayer, 17:00".
+        expect(
+            formatRelativeCalendarDay({
+                date: "2026-12-11T17:00:00Z",
+                locale: "es",
+                ...options,
+            }),
+        ).toMatch(/^Ayer(?: a las|,) 17:00$/u);
+    });
+
+    it("keeps the English words", () => {
+        expect(
+            formatRelativeCalendarDay({
+                date: "2026-12-11T17:00:00Z",
+                locale: "en",
+                ...options,
+            }),
+        ).toBe("Yesterday at 5:00 PM");
+    });
+
+    it("uses the Gregorian calendar for a far date", () => {
+        expect(
+            formatRelativeCalendarDay({
+                date: "2026-11-01T09:00:00Z",
+                locale: "th-TH",
+                ...options,
+            }),
+        ).toBe("1 พ.ย. 2026 09:00");
+    });
+
+    it("throws a RangeError for a locale that is not a BCP 47 tag", () => {
+        expect(() =>
+            formatRelativeCalendarDay({
+                date: "nope",
+                locale: "not a tag",
+                ...options,
+            }),
+        ).toThrow('formatRelativeCalendarDay: expected "locale"');
+    });
+});
