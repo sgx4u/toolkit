@@ -10,7 +10,7 @@ import type { ParseDateWithPatternArgumentsType } from "./parse-date-with-patter
  * not roll it into the next month. Missing fields come from
  * `referenceDate`, except time fields, which become zero when any date
  * field is present. Tokens that `formatDate` can write but this cannot
- * read (`Y`, `Q`, `w`, `D`, `e`, `X`, `x`, `O`, `z`, `VV`) are rejected.
+ * read (`yy`, `Y`, `Q`, `w`, `D`, `e`, `X`, `x`, `O`, `z`, `VV`) are rejected.
  * An ambiguous name, such as the narrow month `J`, returns `undefined`.
  *
  * @throws {@link TypeError} When `value` or `pattern` is not a string.

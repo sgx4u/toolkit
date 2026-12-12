@@ -47,7 +47,6 @@ type LocaleType = string | readonly string[] | undefined;
 const widths: Readonly<Record<string, readonly [number, number]>> = {
     y: [1, 6],
     yyyy: [4, 6],
-    yy: [2, 2],
     S: [1, 1],
     SS: [2, 2],
     SSS: [3, 3],
@@ -121,7 +120,6 @@ export function parseWithPattern({
             epochMilliseconds: referenceInstant.getTime(),
             timeZone: zone,
         }),
-        dateFieldPresent: true,
         locale,
     });
     if (fields === undefined) return undefined;
@@ -149,20 +147,17 @@ export function parseWithPattern({
  *
  * @param pieces - The pattern, read with `readPattern` for parsing.
  * @param reference - Fields used when the pattern omits them.
- * @param dateFieldPresent - When true, omitted time fields become zero.
  * @param locale - The locale used for names. Omitted means the runtime locale.
  */
 function parseNumericPattern({
     value,
     pieces,
     reference,
-    dateFieldPresent,
     locale,
 }: {
     value: string;
     pieces: readonly PatternPieceType[];
     reference: DatePartsType;
-    dateFieldPresent: boolean;
     locale?: LocaleType;
 }): GregorianPartsType | undefined {
     const found = matchPieces({
@@ -172,14 +167,14 @@ function parseNumericPattern({
         index: 0,
         fields: {},
         labelsOf: labelCache(locale),
+        failed: new Set(),
     });
     if (found === undefined) return undefined;
 
     const useZeroTime =
-        dateFieldPresent &&
-        (found.year !== undefined ||
-            found.month !== undefined ||
-            found.day !== undefined);
+        found.year !== undefined ||
+        found.month !== undefined ||
+        found.day !== undefined;
     const year = found.year ?? reference.year;
     const month = found.month ?? reference.month;
     const day = found.day ?? reference.day;
@@ -234,6 +229,7 @@ function matchPieces({
     index,
     fields,
     labelsOf,
+    failed,
 }: {
     pieces: readonly PatternPieceType[];
     pieceIndex: number;
@@ -241,10 +237,49 @@ function matchPieces({
     index: number;
     fields: ParsedFieldsType;
     labelsOf: (token: string) => NameLabelType[];
+    failed: Set<number>;
 }): ParsedFieldsType | undefined {
     const piece = pieces[pieceIndex];
     if (piece === undefined) return index === value.length ? fields : undefined;
 
+    // Whether the rest matches depends on where it starts, not on the fields.
+    const key = pieceIndex * (value.length + 1) + index;
+    if (failed.has(key)) return undefined;
+
+    const matched = matchFrom({
+        pieces,
+        pieceIndex,
+        value,
+        index,
+        fields,
+        labelsOf,
+        failed,
+        piece,
+    });
+    if (matched === undefined) failed.add(key);
+
+    return matched;
+}
+
+function matchFrom({
+    pieces,
+    pieceIndex,
+    value,
+    index,
+    fields,
+    labelsOf,
+    failed,
+    piece,
+}: {
+    pieces: readonly PatternPieceType[];
+    pieceIndex: number;
+    value: string;
+    index: number;
+    fields: ParsedFieldsType;
+    labelsOf: (token: string) => NameLabelType[];
+    failed: Set<number>;
+    piece: PatternPieceType;
+}): ParsedFieldsType | undefined {
     if (piece.kind === "literal") {
         if (!value.startsWith(piece.text, index)) return undefined;
 
@@ -255,6 +290,7 @@ function matchPieces({
             index: index + piece.text.length,
             fields,
             labelsOf,
+            failed,
         });
     }
 
@@ -271,6 +307,7 @@ function matchPieces({
             index: read.nextIndex,
             fields: { ...fields, ...read.fields },
             labelsOf,
+            failed,
         });
         if (matched !== undefined) return matched;
     }
@@ -358,7 +395,7 @@ function numberFields({
 }): ParsedFieldsType | undefined {
     switch (token[0]) {
         case "y":
-            return { year: token === "yy" ? 2000 + number : number };
+            return { year: number };
         case "M":
         case "L":
             return { month: number };

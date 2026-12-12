@@ -14,7 +14,6 @@ const parsableTokens = new Set([
     "G",
     "GGGG",
     "y",
-    "yy",
     "yyyy",
     "M",
     "MM",
@@ -51,6 +50,7 @@ const parsableTokens = new Set([
 
 /** Tokens `formatDate` writes but cannot be read back. */
 const writeOnlyTokens = new Set([
+    "yy",
     "Y",
     "YYYY",
     "Q",

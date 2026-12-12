@@ -155,12 +155,6 @@ describe("parseDateWithPattern tokens and mismatches", () => {
 
     it.each([
         {
-            scenario: "a two-digit year",
-            value: "26-11-26",
-            pattern: "yy-MM-dd",
-            expected: "2026-11-26T00:00:00.000Z",
-        },
-        {
             scenario: "tenths of a second",
             value: "2026-11-26 10:20:30.5",
             pattern: "yyyy-MM-dd HH:mm:ss.S",
@@ -353,6 +347,7 @@ describe("parseDateWithPattern options, tokens, and round trips", () => {
     });
 
     it.each([
+        "yy",
         "Q",
         "QQQ",
         "Y",
@@ -436,5 +431,20 @@ describe("parseDateWithPattern options, tokens, and round trips", () => {
         expect(read("275759-09-14", "yyyy-MM-dd")).toBe(
             "+275759-09-14T00:00:00.000Z",
         );
+    });
+});
+
+describe("parseDateWithPattern repeated unpadded tokens", () => {
+    it("fails fast when many numeric tokens share too few digits", () => {
+        const started = Date.now();
+
+        expect(
+            parseDateWithPattern({
+                value: `${"9".repeat(40)}x`,
+                pattern: "dM".repeat(16),
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+        expect(Date.now() - started).toBeLessThan(1000);
     });
 });
