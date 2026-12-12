@@ -8,7 +8,7 @@ links:
     - brain/modules/verification/README.md
 graph: []
 branch: task/verification-T-003
-pr: null
+pr: https://github.com/sgx4u/toolkit/pull/268
 created: 2026-12-10
 updated: 2026-12-12
 ---
