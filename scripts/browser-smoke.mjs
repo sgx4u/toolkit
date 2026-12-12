@@ -12,7 +12,13 @@
  */
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+    existsSync,
+    mkdtempSync,
+    readdirSync,
+    readFileSync,
+    rmSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -231,6 +237,7 @@ function toScriptJson(value) {
  * @returns {Promise<Record<string, EntryOutcome>>}
  */
 async function runPage(page, chromePath) {
+    const builtFiles = listBuiltFiles();
     const server = createServer();
     await new Promise((resolve) => {
         server.listen(0, "127.0.0.1", () => resolve(undefined));
@@ -269,7 +276,7 @@ async function runPage(page, chromePath) {
             chrome.once("error", reject);
             server.on("request", (request, response) => {
                 if (request.method !== "POST") {
-                    serveFile(page, request.url ?? "/", response);
+                    serveFile(page, builtFiles, request.url ?? "/", response);
                     return;
                 }
 
@@ -296,22 +303,54 @@ async function runPage(page, chromePath) {
 }
 
 /**
+ * Lists the JavaScript files in the `dist` of every package.
+ *
+ * The server answers only with these, so a request cannot name another file.
+ *
+ * @returns {Map<string, string>} Absolute path per URL, such as `/array/dist/index.js`.
+ */
+function listBuiltFiles() {
+    /** @type {Map<string, string>} */
+    const files = new Map();
+    for (const { directory } of listWorkspacePackages(repositoryRoot)) {
+        const distDirectory = path.join(directory, "dist");
+        if (!existsSync(distDirectory)) continue;
+
+        for (const file of readdirSync(distDirectory, {
+            recursive: true,
+            encoding: "utf8",
+        })) {
+            if (!file.endsWith(".js")) continue;
+
+            const url = path.posix.join(
+                "/",
+                path.basename(directory),
+                "dist",
+                file.replaceAll(path.sep, "/"),
+            );
+            files.set(url, path.join(distDirectory, file));
+        }
+    }
+    return files;
+}
+
+/**
  * Answers with the page, or with a JavaScript file from a package's `dist`.
  *
  * @param {string} page
+ * @param {Map<string, string>} builtFiles Absolute path per URL.
  * @param {string} url
  * @param {import("node:http").ServerResponse} response
  */
-function serveFile(page, url, response) {
+function serveFile(page, builtFiles, url, response) {
     if (url === "/") {
         response.setHeader("Content-Type", "text/html");
         response.end(page);
         return;
     }
 
-    const isBuiltFile = /^\/[\w-]+\/dist\/[\w./-]+\.js$/.test(url);
-    const file = path.join(repositoryRoot, "packages", url);
-    if (!isBuiltFile || url.includes("..") || !existsSync(file)) {
+    const file = builtFiles.get(url);
+    if (file === undefined) {
         response.statusCode = 404;
         response.end();
         return;
