@@ -68,6 +68,7 @@ Tick each box only when a test or check proves it.
 <h2 id="progress">📈 Progress</h2>
 
 - 2026-12-12 — Found by the calibration run of [verification/T-003](../verification/T-003-behaviour-checks.md), with the committed seed and with seed 2036159404. Not started.
+- 2026-12-12 — The Owner deferred this to the finalizing of the package. Do not start it before that.
 
 <br />
 

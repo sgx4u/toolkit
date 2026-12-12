@@ -108,6 +108,7 @@ The same list as numbered checks (V-1 to V-14), with where each came from and ho
 - Coverage thresholds that are 100 everywhere: on 2026-12-12 they are 100 in 11 packages, 95/90 in 4 and 90/84 in 3 (`pnpm verify:package` reports them, each verify task fixes its own).
 - About 2% size headroom on every entry: the command reports it, each verify task fixes its own.
 - The known findings in `scripts/verify-baseline.json`: 220 in 11 packages on 2026-12-12. Each verify task empties its own package.
+- A direct start of the scripts on Windows: `node scripts/verify-package.mjs` fails there, because `scripts/pnpm-process.mjs` quotes `pnpm` wrongly for `cmd.exe` when `npm_execpath` is not set. `pnpm verify:package` works.
 - The list of functions for the options contract (V-6) in every package but `boolean`, `contrast` and `redact`, and a committed seed in every property test (V-8). Each verify task adds its own.
 - Manual by design: option names under D-001, top-down order (V-1), the code read (V-2), the comment read (V-3, in part), reuse (V-12) and the stop rule (V-14).
 
