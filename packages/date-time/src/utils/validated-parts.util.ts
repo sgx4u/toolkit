@@ -22,8 +22,6 @@ const partLimits = {
 export function readValidatedParts(
     parts: DatePartsInputType,
 ): GregorianPartsType | undefined {
-    if (!isPartsObject(parts)) return undefined;
-
     if (!Object.hasOwn(parts, "year") || parts.year === undefined) {
         return undefined;
     }

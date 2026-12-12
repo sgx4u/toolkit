@@ -57,7 +57,7 @@ durationToMilliseconds({
 
 ## Edge cases
 
-Without `relativeTo`, a day is 24 hours and a week is 7 days. Months or years without `relativeTo` throw `RangeError`.
+Without `relativeTo`, a day is 24 hours and a week is 7 days. Months or years without `relativeTo` throw `RangeError`. A bad `duration` or `relativeTo`, or a length too large for a number, returns `undefined`. An unusable `timeZone` throws `RangeError`, even without `relativeTo`.
 
 ## Related
 

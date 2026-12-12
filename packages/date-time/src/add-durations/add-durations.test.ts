@@ -75,3 +75,14 @@ describe("addDurations fractions and sign cancelling", () => {
         ).toEqual({});
     });
 });
+
+describe("addDurations past the largest number", () => {
+    it.each(["years", "days", "hours", "milliseconds"] as const)(
+        "returns undefined when the %s cannot be written",
+        (field) => {
+            const huge = { [field]: Number.MAX_VALUE };
+
+            expect(addDurations({ first: huge, second: huge })).toBeUndefined();
+        },
+    );
+});

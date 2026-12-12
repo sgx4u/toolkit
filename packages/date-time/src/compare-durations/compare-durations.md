@@ -63,7 +63,7 @@ compareDurations({
 
 ## Edge cases
 
-Months or years without `relativeTo` throw `RangeError`. The error names `first` or `second`, whichever duration has those units. A bad duration or `relativeTo` returns `undefined`. One calendar day can be shorter than 24 elapsed hours across a daylight-saving gap when `relativeTo` is set.
+Months or years without `relativeTo` throw `RangeError`. The error names `first` or `second`, whichever duration has those units. A bad duration or `relativeTo` returns `undefined`, and so does a length too large for a number. One calendar day can be shorter than 24 elapsed hours across a daylight-saving gap when `relativeTo` is set. An unusable `timeZone` throws `RangeError`, even without `relativeTo`.
 
 ## Related
 

@@ -83,7 +83,7 @@ splitInterval({
 
 Piece `n` starts at `start` plus `n` steps, so a month step from January 31 gives February 28 or 29, then March 31, then April 30. The last piece is shorter when the interval does not divide evenly, and an empty remainder is not emitted. An empty interval returns `[]`. An end before the start, a date that is not real, or a `step` that is not a duration returns `undefined`. A zero, negative, or sub-millisecond step, an unusable `timeZone`, or more than 100000 pieces throws `RangeError`; the options are checked before the dates. A date-only `start` or `end` is midnight in `timeZone`.
 
-Hours and smaller units are elapsed time. Days, weeks, months, and years step on the wall clock in `timeZone`. One calendar day across the 2024 spring-forward in `America/New_York` is 23 hours, and a step that lands in a skipped wall time moves forward by the gap, as `addDuration` does: the piece that starts at `2024-03-09T14:00:00.000Z` ends at `2024-03-10T13:00:00.000Z`.
+Hours and smaller units are elapsed time. Days, weeks, months, and years step on the wall clock in `timeZone`. One calendar day across the 2024 spring-forward in `America/New_York` is 23 hours, and a step that lands in a skipped wall time moves forward by the gap, as `addDuration` does: the piece that starts at `2024-03-09T14:00:00.000Z` ends at `2024-03-10T13:00:00.000Z`. A day that the zone skips whole, such as 30 December 2011 in `Pacific/Apia`, has no piece.
 
 ## Related
 

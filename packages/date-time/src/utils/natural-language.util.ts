@@ -126,15 +126,7 @@ export function parseEnglishRange({
     text,
     ...context
 }: ContextType & { text: string }): { date: Date; end?: Date } | undefined {
-    let range: RangeType | undefined;
-    try {
-        range = readEnglishRange({ text, context });
-    } catch (error) {
-        if (error instanceof RangeError) return undefined;
-
-        throw error;
-    }
-
+    const range = readEnglishRange({ text, context });
     if (range === undefined) return undefined;
 
     const date = dateFromInstant(range.start);

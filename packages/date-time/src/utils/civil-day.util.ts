@@ -5,6 +5,8 @@ import {
     parseFixedOffsetMinutes,
 } from "./time-zone.util.js";
 
+/** Every day that the range of `Date` touches in any zone is at most this far from day `0`. */
+export const maximumDayNumber = 100_000_001;
 const gridDays = 2;
 const millisecondsPerMinute = 60_000;
 
@@ -128,17 +130,21 @@ export function createDayClock({
     function stretchesOf(day: number): OffsetStretchType[] {
         if (fixedStretches !== undefined) return fixedStretches;
 
-        const block = Math.floor(day / gridDays);
+        // No offset changes outside the range of `Date`, and a day number past
+        // 2 ** 53 could not be counted up.
+        const block = Math.floor(
+            Math.min(Math.max(day, -maximumDayNumber), maximumDayNumber) /
+                gridDays,
+        );
         let stretches = stretchesByBlock.get(block);
         if (stretches === undefined) {
-            const first = block;
             stretches = [
                 {
                     from: Number.NEGATIVE_INFINITY,
-                    offset: offsetAtPoint(first),
+                    offset: offsetAtPoint(block),
                 },
             ];
-            for (let cell = first; cell < first + 2; cell += 1) {
+            for (let cell = block; cell < block + 2; cell += 1) {
                 for (const change of changesInCell(cell)) {
                     stretches.push({ from: change.at, offset: change.offset });
                 }
@@ -160,27 +166,20 @@ export function createDayClock({
     }): number {
         const stretches = stretchesOf(day);
         const wallClock = day * MILLISECONDS_PER_DAY + millisecondOfDay;
-        if (stretches.length === 1) {
-            return wallClock - (stretches[0] as OffsetStretchType).offset;
-        }
+        // A skipped time, read with the offset from before the gap.
+        const shifted = wallClock - (stretches[0] as OffsetStretchType).offset;
+        if (stretches.length === 1) return shifted;
 
-        let skipped: number | undefined;
-        let shifted: number | undefined;
+        let skipped = shifted;
         for (const [index, stretch] of stretches.entries()) {
             const until =
                 stretches[index + 1]?.from ?? Number.POSITIVE_INFINITY;
             const instant = wallClock - stretch.offset;
             if (instant >= stretch.from && instant < until) return instant;
-            if (instant >= until) {
-                skipped = until;
-                shifted ??= instant;
-            }
+            if (instant >= until) skipped = until;
         }
 
-        return (
-            (shiftSkipped ? shifted : skipped) ??
-            wallClock - (stretches[0] as OffsetStretchType).offset
-        );
+        return shiftSkipped ? shifted : skipped;
     }
 
     function localOf({ epochMilliseconds }: { epochMilliseconds: number }): {

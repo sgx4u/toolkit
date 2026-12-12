@@ -12,7 +12,7 @@ graph: []
 branch: null
 pr: null
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -67,7 +67,7 @@ Tick each box only when a test or check proves it.
 - [ ] Every function that takes an options object rejects arrays, `null` and other non-objects with the shared error (V-6).
 - [ ] The property tests pass at about 100 times the usual runs with the committed seed and with a fresh seed (V-8).
 - [ ] The browser smoke loads every entry of the built package in headless Chrome and gets the right answers (V-11).
-- [ ] Correct the README sentence that says standard abbreviations stay in capitals; it contradicts [D-001](../verification/README.md#d-001).
+- [✔] Correct the README sentence that says standard abbreviations stay in capitals; it contradicts [D-001](../verification/README.md#d-001).
 - [ ] The review stopped by the stop rule: the last pass found nothing wrong, unsafe or against a written rule (V-14).
 - [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
 
@@ -87,6 +87,7 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-10 — Written from the checklist; not started.
+- 2026-12-12 — The README sentence was already correct: #244 rewrote it on 2026-12-11, and none of the 145 exports has a run of capitals. Only that box is ticked.
 
 <br />
 

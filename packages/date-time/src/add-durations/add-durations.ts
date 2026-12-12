@@ -52,6 +52,8 @@ export function addDurations({
         milliseconds: clockMilliseconds(sum),
         largestUnit: "hour",
     });
+    if (clock === undefined) return undefined;
+
     const combined = { ...calendar, ...clock };
 
     return isDurationValue(combined) ? combined : undefined;

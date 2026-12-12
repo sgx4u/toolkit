@@ -11,18 +11,18 @@ import {
 } from "./business-config.util.js";
 import {
     createDayClock,
+    maximumDayNumber,
     rangeSpanOnDay,
     weekdayOfDay,
     type DayClockType,
 } from "./civil-day.util.js";
 import { readConfiguredHolidays } from "./holiday.util.js";
 import { createOpenTimeline } from "./open-timeline.util.js";
-import { readDateParts, resolveTimeZone } from "./time-zone.util.js";
+import { resolveTimeZone } from "./time-zone.util.js";
 
 const defaultWorkingDays: readonly WeekdayType[] = [1, 2, 3, 4, 5];
 const defaultWorkingHours = [{ start: "09:00", end: "17:00" }] as const;
 const maximumWorkingDays = 25_000;
-const maximumDayNumber = 100_000_001;
 
 /** A business calendar with its defaults filled in and its holidays read. */
 export type ResolvedBusinessCalendarType = {
@@ -108,23 +108,24 @@ export function addBusinessInstant({
     calendar: ResolvedBusinessCalendarType;
 }): number | undefined {
     if (amount === 0) return epochMilliseconds;
+    // More days than the whole range of `Date` holds.
+    if (Math.abs(amount) > 2 * maximumDayNumber) return undefined;
 
-    const day = calendar.clock.dayOf({ epochMilliseconds });
+    const { day, millisecondOfDay } = calendar.clock.localOf({
+        epochMilliseconds,
+    });
     const target = businessDayAway({
         calendar,
         day,
         count: Math.abs(amount),
         direction: amount > 0 ? 1 : -1,
     });
-    if (target === undefined) return undefined;
 
     return withinDateRange(
-        calendar.clock.wallTime({
+        calendar.clock.wall({
             day: target,
-            time: readDateParts({
-                epochMilliseconds,
-                timeZone: calendar.timeZone,
-            }),
+            millisecondOfDay,
+            shiftSkipped: true,
         }),
     );
 }
@@ -152,9 +153,7 @@ export function adjacentBusinessDayStart({
         direction,
     });
 
-    return target === undefined
-        ? undefined
-        : withinDateRange(calendar.clock.startOf({ day: target }));
+    return withinDateRange(calendar.clock.startOf({ day: target }));
 }
 
 /**
@@ -248,10 +247,12 @@ export function addBusinessMilliseconds({
     let remaining = Math.abs(milliseconds);
     let cursor = epochMilliseconds;
     for (;;) {
-        const span = forward
-            ? timeline.spanFrom({ epochMilliseconds: cursor })
-            : timeline.spanBefore({ epochMilliseconds: cursor });
-        if (span === undefined) throw workingDayLimitError(functionName);
+        const span = requireSpan({
+            functionName,
+            span: forward
+                ? timeline.spanFrom({ epochMilliseconds: cursor })
+                : timeline.spanBefore({ epochMilliseconds: cursor }),
+        });
 
         const available = span.end - span.start;
         if (remaining <= available) {
@@ -296,26 +297,33 @@ export function businessHoursBetween({
         throw workingDayLimitError(functionName);
     }
 
-    const timeline = businessTimeline({ calendar });
+    // The days are counted above, so the search needs no limit of its own.
+    const timeline = businessTimeline({
+        calendar,
+        maximumDays: Number.POSITIVE_INFINITY,
+    });
     let cursor = start;
     let total = 0;
     while (cursor < end) {
-        const span = timeline.spanFrom({ epochMilliseconds: cursor });
-        if (span === undefined) throw workingDayLimitError(functionName);
+        const span = requireSpan({
+            functionName,
+            span: timeline.spanFrom({ epochMilliseconds: cursor }),
+        });
         if (span.start >= end) break;
 
         total += Math.min(span.end, end) - span.start;
         cursor = span.end;
     }
 
-    return (sign * total) / 3_600_000;
+    // Adding 0 turns the -0 of an empty reversed span into 0.
+    return (sign * total) / 3_600_000 + 0;
 }
 
 /**
  * The instant itself when it is open, otherwise the next opening.
  *
  * @returns The instant, or `undefined` when it is outside the range of `Date`.
- * @throws {@link RangeError} When the calendar has no working weekday, or no opening follows within 25000 working days.
+ * @throws {@link RangeError} When the calendar has no working weekday.
  */
 export function nextBusinessOpening({
     epochMilliseconds,
@@ -326,12 +334,12 @@ export function nextBusinessOpening({
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): number | undefined {
-    const span = businessTimeline({ calendar }).spanFrom({
-        epochMilliseconds,
+    const { start } = requireSpan({
+        functionName,
+        span: businessTimeline({ calendar }).spanFrom({ epochMilliseconds }),
     });
-    if (span === undefined) throw workingDayLimitError(functionName);
 
-    return withinDateRange(span.start);
+    return withinDateRange(start);
 }
 
 /** Whether an instant is inside working hours on a business day. */
@@ -400,14 +408,16 @@ function longestWorkingDay(calendar: ResolvedBusinessCalendarType): number {
 /** The open time of a calendar: working windows on business days. */
 function businessTimeline({
     calendar,
+    maximumDays = maximumWorkingDays,
 }: {
     calendar: ResolvedBusinessCalendarType;
+    maximumDays?: number;
 }): OpenTimelineType {
     const { clock, ranges } = calendar;
 
     return createOpenTimeline({
         clock,
-        maximumDays: maximumWorkingDays,
+        maximumDays,
         spansStartingOn: ({ day }): SpanType[] => {
             if (!isBusinessDay({ calendar, day })) return [];
             if (ranges.length === 0) {
@@ -446,7 +456,7 @@ function neighbouringBusinessDay({
         }
     }
 
-    return businessDayAway({ calendar, day, count: 1, direction }) ?? day;
+    return businessDayAway({ calendar, day, count: 1, direction });
 }
 
 /**
@@ -455,7 +465,7 @@ function neighbouringBusinessDay({
  * It counts business days with whole weeks and a search over the holidays,
  * so a distant answer costs no more than a near one.
  *
- * @returns The day, or `undefined` when it is outside the range of `Date`.
+ * @returns The day. It can lie outside the range of `Date`.
  */
 function businessDayAway({
     calendar,
@@ -467,9 +477,8 @@ function businessDayAway({
     day: number;
     count: number;
     direction: 1 | -1;
-}): number | undefined {
+}): number {
     const weeks = Math.ceil(count / (7 - calendar.weekendDays.length));
-    if ((weeks - 1) * 7 > 2 * maximumDayNumber) return undefined;
 
     let low = 1;
     let high = (weeks + calendar.closedWorkingDays.length + 1) * 7;
@@ -492,8 +501,7 @@ function businessDayAway({
         }
     }
 
-    const target = day + direction * low;
-    return Math.abs(target) > maximumDayNumber ? undefined : target;
+    return day + direction * low;
 }
 
 /** Business days in `[from, to)`, counted with whole weeks and a search over the holidays. */
@@ -506,8 +514,6 @@ function businessDayCount({
     from: number;
     to: number;
 }): number {
-    if (to <= from) return 0;
-
     const weekCount = Math.floor((to - from) / 7);
     let count = weekCount * (7 - calendar.weekendDays.length);
     for (let day = from + weekCount * 7; day < to; day += 1) {
@@ -535,6 +541,19 @@ function firstIndexAtOrAfter(sorted: readonly number[], value: number): number {
     }
 
     return low;
+}
+
+/** @throws {@link RangeError} When the search stopped at its day limit. */
+function requireSpan({
+    span,
+    functionName,
+}: {
+    span: SpanType | undefined;
+    functionName: string;
+}): SpanType {
+    if (span === undefined) throw workingDayLimitError(functionName);
+
+    return span;
 }
 
 function workingDayLimitError(functionName: string): RangeError {

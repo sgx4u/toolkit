@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { formatTimeZoneName, parseLocaleDate } from "../index.js";
 
 describe("locale dates and zone names", () => {
@@ -169,5 +169,36 @@ describe("parseLocaleDate round trips with the numeric Intl format", () => {
         expect(() =>
             parseLocaleDate({ value: "nope", locale: "not a tag" }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("parseLocaleDate with names between the numbers", () => {
+    it("needs the text between the numbers and not the text at the end", () => {
+        const parts: Intl.DateTimeFormatPart[] = [
+            { type: "year", value: "2000" },
+            { type: "literal", value: "年" },
+            { type: "month", value: "11" },
+            { type: "literal", value: "月" },
+            { type: "day", value: "26" },
+            { type: "literal", value: "日" },
+        ];
+        const spy = vi
+            .spyOn(Intl.DateTimeFormat.prototype, "formatToParts")
+            .mockReturnValue(parts);
+        try {
+            const read = (value: string): string | undefined =>
+                parseLocaleDate({
+                    value,
+                    locale: "ja",
+                    // A fixed offset, because `Intl` is replaced here.
+                    timeZone: "+00:00",
+                })?.toISOString();
+
+            expect(read("2026年11月5日")).toBe("2026-11-05T00:00:00.000Z");
+            expect(read("2026年11月5")).toBe("2026-11-05T00:00:00.000Z");
+            expect(read("2026115")).toBeUndefined();
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

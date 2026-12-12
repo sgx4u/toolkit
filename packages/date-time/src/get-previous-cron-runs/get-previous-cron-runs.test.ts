@@ -404,3 +404,32 @@ describe("getPreviousCronRuns in a zone that repeats two hours", () => {
         ]);
     });
 });
+
+describe("getPreviousCronRuns at the start of the range of Date", () => {
+    it.each(["UTC", "-12:00", "+14:00"])(
+        "stops at the first instant in %s",
+        (timeZone) => {
+            const runs = getPreviousCronRuns({
+                schedule: "0 * * * *",
+                now: new Date(-8.64e15 + 5 * 3_600_000 + 1),
+                count: 9,
+                timeZone,
+            });
+
+            expect(runs?.map((run) => run.getTime() + 8.64e15)).toEqual(
+                [5, 4, 3, 2, 1, 0].map((hour) => hour * 3_600_000),
+            );
+        },
+    );
+
+    it("has no run on a day that the zone skips whole", () => {
+        // Samoa went from 29 to 31 December 2011.
+        expect(
+            getPreviousCronRuns({
+                schedule: "0 5 30 12 *",
+                now: "2012-06-01T00:00:00Z",
+                timeZone: "Pacific/Apia",
+            })?.map((run) => run.toISOString()),
+        ).toEqual(["2010-12-30T15:00:00.000Z"]);
+    });
+});

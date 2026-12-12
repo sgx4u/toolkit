@@ -475,8 +475,7 @@ export function earlierCronRuns({
             lastParts,
             lastIsRepeated,
         })) {
-            const run = dateFromInstant(instant);
-            if (run !== undefined) runs.push(run);
+            runs.push(new Date(instant));
         }
 
         day = matching - 1;
@@ -961,7 +960,7 @@ function isLaterRepeatedInstant(options: {
 }
 
 /**
- * The matching instants on one day, newest first.
+ * The scheduled instants on one matching day, newest first.
  *
  * @param before - Instants at or after this are left out.
  * @param lowest - Instants before this are left out.
@@ -994,13 +993,6 @@ function latestInstantsOnDay({
     lastIsRepeated: boolean;
 }): number[] {
     const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
-    if (
-        !schedule.months.includes(parts.month) ||
-        !dayMatches({ schedule, parts })
-    ) {
-        return [];
-    }
-
     const instants: number[] = [];
     const isLastDay =
         parts.year === lastParts.year &&
@@ -1565,10 +1557,9 @@ function readScheduledInstant({
         timeZone,
         disambiguation: "earlier",
     });
-    if (dateFromInstant(instant) === undefined) {
-        // Below the range, so a search that goes back has nothing earlier.
-        return instant < 0 ? Number.NEGATIVE_INFINITY : undefined;
-    }
+    // Only times before the end of the search are read, so a time outside the
+    // range of `Date` is below it.
+    if (dateFromInstant(instant) === undefined) return Number.NEGATIVE_INFINITY;
 
     const resolved = readDateParts({
         epochMilliseconds: instant,
@@ -1655,8 +1646,9 @@ function wallInstantNotBefore({
         return Math.max(high, epochMilliseconds);
     }
 
-    return (
-        matches.find((instant) => instant >= epochMilliseconds) ??
-        (matches[matches.length - 1] as number)
-    );
+    const earlier = matches[0] as number;
+
+    return earlier >= epochMilliseconds
+        ? earlier
+        : (matches[matches.length - 1] as number);
 }

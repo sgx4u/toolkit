@@ -75,3 +75,27 @@ describe("endOfUnit units without a clock length", () => {
         ).toBe(expected);
     });
 });
+
+describe("endOfUnit when the clock goes back", () => {
+    it("ends the day before a midnight that happens twice", () => {
+        // Havana goes back from 01:00 to 00:00 on 1 November 2026.
+        expect(
+            endOfUnit({
+                date: "2026-10-31T16:00:00Z",
+                unit: "day",
+                timeZone: "America/Havana",
+            })?.toISOString(),
+        ).toBe("2026-11-01T03:59:59.999Z");
+    });
+
+    it("ends the hour at a jump one minute after it starts", () => {
+        // St John's went from 00:01 to 01:01 on 2 April 2006.
+        expect(
+            endOfUnit({
+                date: "2006-04-02T03:30:30Z",
+                unit: "hour",
+                timeZone: "America/St_Johns",
+            })?.toISOString(),
+        ).toBe("2006-04-02T03:30:59.999Z");
+    });
+});

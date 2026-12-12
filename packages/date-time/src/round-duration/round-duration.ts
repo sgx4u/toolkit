@@ -1,8 +1,15 @@
 import type { DurationType } from "../types/duration.type.js";
-import type { ClockUnitType, TimeUnitType } from "../types/time.type.js";
+import type { CalendarUnitType, ClockUnitType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { durationToMilliseconds } from "../duration-to-milliseconds/duration-to-milliseconds.js";
 import { millisecondsToDuration } from "../milliseconds-to-duration/milliseconds-to-duration.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import {
+    differenceInInstantUnit,
+    elapsedMilliseconds,
+    type RoundingModeType,
+} from "../utils/arithmetic.util.js";
+import { dateFromInstant, readDateInput } from "../utils/date-input.util.js";
+import { measureDuration } from "../utils/duration-length.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -32,8 +39,8 @@ const unitMilliseconds: Readonly<Record<string, number>> = {
  * needs `relativeTo`. A fraction of a unit is measured against the length
  * of that unit from `relativeTo`.
  *
- * @returns A new duration in whole units of `smallestUnit`, or `undefined` when `duration` is not usable.
- * @throws {@link RangeError} When a calendar unit has no `relativeTo`, `mode` is unknown, or `smallestUnit` is unknown.
+ * @returns A new duration in whole units of `smallestUnit`, or `undefined` when `duration` or `relativeTo` is not usable, or a calendar unit is counted past the range of `Date`.
+ * @throws {@link RangeError} When a calendar unit, or a duration with months or years, has no `relativeTo`, `mode` is unknown, or `smallestUnit` is unknown.
  * @example
  * roundDuration({ duration: { minutes: 90 }, smallestUnit: "hour" }); // { hours: 2 }
  */
@@ -72,21 +79,23 @@ export function roundDuration({
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
 
-    const length = durationToMilliseconds({
-        duration: checked,
-        timeZone: zone,
-        ...(relativeTo !== undefined ? { relativeTo } : {}),
-    });
-    if (length === undefined) return undefined;
-
     if (relativeTo !== undefined && !(unit in clockUnitMilliseconds)) {
         return roundOnCalendar({
-            length,
-            unit,
+            duration: checked,
+            unit: unit as CalendarUnitType,
             mode,
-            durationArguments: { relativeTo, timeZone: zone },
+            relativeTo,
+            timeZone: zone,
         });
     }
+
+    const length = measureDuration({
+        functionName: "roundDuration",
+        duration: checked,
+        relativeTo,
+        timeZone: zone,
+    });
+    if (length === undefined) return undefined;
 
     const size = unitMilliseconds[unit] as number;
     const rounded = roundToSize({ value: length, size, mode });
@@ -103,58 +112,66 @@ export function roundDuration({
     }) as DurationType;
 }
 
+/** The duration field, and how many of it, each calendar unit is written with. */
+const calendarFields = {
+    year: ["years", 1],
+    quarter: ["months", 3],
+    month: ["months", 1],
+    week: ["weeks", 1],
+    day: ["days", 1],
+} as const satisfies Record<
+    CalendarUnitType,
+    readonly [keyof DurationType, number]
+>;
+
 /**
  * Rounds to whole days, weeks, months, quarters, or years counted on the
  * calendar from `relativeTo`, so a day of 23 or 25 hours is one day.
  *
- * @param length - The signed length from `relativeTo`, in milliseconds.
+ * @returns The duration, or `undefined` when `relativeTo` is not usable or the duration ends outside the range of `Date`.
  */
 function roundOnCalendar({
-    length,
+    duration,
     unit,
     mode,
-    durationArguments,
+    relativeTo,
+    timeZone,
 }: {
-    length: number;
-    unit: TimeUnitType;
+    duration: DurationType;
+    unit: CalendarUnitType;
     mode: "nearest" | "down" | "up";
-    durationArguments: Pick<
-        RoundDurationArgumentsType,
-        "relativeTo" | "timeZone"
-    >;
-}): DurationType {
-    const sign = length < 0 ? -1 : 1;
-    const field =
-        unit === "year"
-            ? "years"
-            : unit === "week"
-              ? "weeks"
-              : unit === "day"
-                ? "days"
-                : "months";
-    const perUnit = unit === "quarter" ? 3 : 1;
-    const elapsed = (count: number): number =>
-        Math.abs(
-            durationToMilliseconds({
-                duration: { [field]: sign * count * perUnit },
-                ...durationArguments,
-            }) as number,
-        );
-    const magnitude = Math.abs(length);
-    let whole = Math.floor(magnitude / elapsed(1));
-    while (whole > 0 && elapsed(whole) > magnitude) whole -= 1;
-    while (elapsed(whole + 1) <= magnitude) whole += 1;
+    relativeTo: DateInputType;
+    timeZone: string;
+}): DurationType | undefined {
+    const functionName = "roundDuration";
+    const start = readDateInput({ functionName, value: relativeTo, timeZone });
+    if (start === undefined) return undefined;
 
-    const fraction =
-        (magnitude - elapsed(whole)) / (elapsed(whole + 1) - elapsed(whole));
-    const count =
-        mode === "down" || fraction === 0
-            ? whole
-            : mode === "up"
-              ? whole + 1
-              : whole + Math.round(fraction);
+    const earlierEpoch = start.getTime();
+    const laterEpoch =
+        earlierEpoch +
+        elapsedMilliseconds({
+            functionName,
+            epochMilliseconds: earlierEpoch,
+            duration,
+            timeZone,
+        });
+    if (dateFromInstant(laterEpoch) === undefined) return undefined;
 
-    return count === 0 ? {} : { [field]: sign * count * perUnit };
+    const awayFromZero = laterEpoch < earlierEpoch ? "floor" : "ceil";
+    const count = differenceInInstantUnit({
+        functionName,
+        laterEpoch,
+        earlierEpoch,
+        unit,
+        timeZone,
+        rounding: { nearest: "round", down: "truncate", up: awayFromZero }[
+            mode
+        ] as RoundingModeType,
+    });
+    const [field, size] = calendarFields[unit];
+
+    return count === 0 ? {} : { [field]: count * size };
 }
 
 /**

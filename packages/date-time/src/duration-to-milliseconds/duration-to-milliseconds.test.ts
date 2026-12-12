@@ -68,3 +68,22 @@ describe("durationToMilliseconds relativeTo validation", () => {
         ).toBeUndefined();
     });
 });
+
+describe("durationToMilliseconds past the largest number", () => {
+    it.each([
+        { duration: { hours: Number.MAX_VALUE } },
+        { duration: { weeks: Number.MAX_VALUE } },
+        { duration: { years: Number.MAX_VALUE }, relativeTo: "2026-01-01" },
+    ])("returns undefined for %j", (options) => {
+        expect(
+            durationToMilliseconds({ ...options, timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+
+    it("rejects an unusable time zone even without relativeTo", () => {
+        const timeZone = "Nope/Zone";
+        expect(() =>
+            durationToMilliseconds({ duration: { days: 1 }, timeZone }),
+        ).toThrow(RangeError);
+    });
+});

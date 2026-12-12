@@ -172,11 +172,12 @@ The repo-wide decisions in [verification](../verification/README.md#decisions) a
 
 <h2 id="verification">🔍 Verification status</h2>
 
-⬜ **Not verified yet.** [T-001](./T-001-verify-date-time.md) holds the checklist for this package and cannot start before [verification/T-003](../verification/T-003-behaviour-checks.md).
+🟡 **Partly verified.** [T-001](./T-001-verify-date-time.md) holds the checklist. Everything a person can check without the shared scripts was checked on 2026-12-12: coverage is 100% on lines, branches, functions and statements and the threshold holds it there, the guides, JSDoc and `FUNCTIONS.md` agree, the property tests passed at 100 times the usual runs, and every entry answers correctly in headless Chrome.
 
-Known gaps from the static scan of 2026-12-10:
+Known gaps:
 
-- coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
+- `pnpm verify:package` and the shared options helper do not exist yet ([verification/T-003](../verification/T-003-behaviour-checks.md)), so the two boxes that need them are open.
+- Most functions take one arguments object and answer a wrong one with `undefined`, or with the engine's own `TypeError` for `null` and `undefined`. Only the `create*` factories reject it with the shared error (V-6).
 
 <br />
 

@@ -9,10 +9,10 @@ links:
     - brain/modules/verification/README.md
     - project/date-time/README.md
 graph: []
-branch: null
-pr: null
+branch: task/date-time-T-001
+pr: https://github.com/sgx4u/toolkit/pull/265
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 <div align="center">
@@ -61,17 +61,17 @@ Decide whether `@sgx4u/date-time` is good to go: run every check in the [verific
 Tick each box only when a test or check proves it.
 
 - [ ] `pnpm verify:package date-time` passes from a fresh checkout (V-7, V-9, V-10, V-13).
-- [ ] Coverage is 100% on lines, branches, functions and statements, and `vitest.config.ts` says 100 (now: lines 90, branches 84 (functions and statements not set)).
+- [✔] Coverage is 100% on lines, branches, functions and statements, and `vitest.config.ts` says 100.
 - [ ] The names and types check of [verification/T-002](../verification/T-002-static-rules-check.md) passes with an empty baseline for this package (V-5).
-- [ ] Every export has a guide, a JSDoc block and a `FUNCTIONS.md` row that say the same thing, and the README matches the code (V-3, V-4).
+- [✔] Every export has a guide, a JSDoc block and a `FUNCTIONS.md` row that say the same thing, and the README matches the code (V-3, V-4).
 - [ ] Every function that takes an options object rejects arrays, `null` and other non-objects with the shared error (V-6).
-- [ ] The property tests pass at about 100 times the usual runs with the committed seed and with a fresh seed (V-8).
-- [ ] The browser smoke loads every entry of the built package in headless Chrome and gets the right answers (V-11).
-- [x] Correct the README sentence that says standard abbreviations stay in capitals; it contradicts [D-001](../verification/README.md#d-001).
-- [ ] `pnpm --filter @sgx4u/date-time test:zones` passes in all seven time zones (the CI job `test-time-zones`).
-- [ ] Every subpath (`recurrence`, `cron`, `natural-language`, `astronomy`, the three holiday lists) is loaded by the browser smoke.
-- [ ] The review stopped by the stop rule: the last pass found nothing wrong, unsafe or against a written rule (V-14).
-- [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
+- [✔] The property tests pass at about 100 times the usual runs with the committed seed and with a fresh seed (V-8).
+- [✔] The browser smoke loads every entry of the built package in headless Chrome and gets the right answers (V-11).
+- [✔] Correct the README sentence that says standard abbreviations stay in capitals; it contradicts [D-001](../verification/README.md#d-001).
+- [✔] `pnpm --filter @sgx4u/date-time test:zones` passes in all seven time zones (the CI job `test-time-zones`).
+- [✔] Every subpath (`recurrence`, `cron`, `natural-language`, `astronomy`, the three holiday lists) is loaded by the browser smoke.
+- [✔] The review stopped by the stop rule: the last pass found nothing wrong, unsafe or against a written rule (V-14).
+- [✔] Full checks pass ([definition](../../../../AGENTS.md#commands)).
 
 <br />
 
@@ -89,9 +89,16 @@ Tick each box only when a test or check proves it.
 Newest last. One line per meaningful step: date, what happened, and links.
 
 - 2026-12-10 — Written from the checklist; not started.
+- 2026-12-12 — Started before verification/T-003 at the Owner's request, with the checks it would add done by hand. Raised coverage to 100% on all four metrics, removed the branches no input can reach, and fixed the bugs this found: three searches that never ended, results of `NaN` or `{}` for huge durations, days that a zone skips whole, and a business day that lands in a clock gap.
+- 2026-12-12 — The property tests at 100 times the usual runs, with the committed seed and fresh ones, found that rounding up to a day could return an instant before the date when the clock falls back over midnight. Fixed. An independent review then found nothing wrong, unsafe or against a written rule.
 
 <br />
 
 <h2 id="handoff">🤝 Handoff</h2>
 
 After the merge, run `pnpm verify:package date-time` once on `develop`. A failure there becomes a new task in this module, not an edit of this one. Anything you chose to leave unfixed ([D-003](../verification/README.md#d-003)) goes here with the reason.
+
+This task stays `todo`, because three boxes need work from the verification module:
+
+- V-5 and V-7: `pnpm verify:package` and the static rules command do not exist yet. Checked by hand: none of the 184 exports has a run of capitals, and the source declares no `interface`.
+- V-6: most functions return `undefined` or `false` for an array, string or number in place of the arguments object, and `null` or `undefined` gives the engine's own `TypeError`. The other utility packages do the same, and about 140 functions here would change. The shared helper and the rule belong to [verification/T-003](../verification/T-003-behaviour-checks.md).

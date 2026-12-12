@@ -124,19 +124,38 @@ export function endOfInstant({
         ...aligned,
         ...addCivilUnits({ date: aligned, unit, amount: 1 }),
     };
-    const { matches } = findWallTimeInstants({ parts: next, timeZone });
+    return finalStartOfCivilDay({ date: next, timeZone }) - 1;
+}
+
+/**
+ * The instant a civil day starts and the day before it is over.
+ *
+ * This is the first instant of the day, unless the clock then falls back
+ * over midnight. The day before comes back there, and ends at the second
+ * midnight.
+ */
+function finalStartOfCivilDay({
+    date,
+    timeZone,
+}: {
+    date: CivilDateType;
+    timeZone: string;
+}): number {
+    const { year, month, day } = date;
+    const midnight = { year, month, day, ...timeOfDayFromMilliseconds(0) };
+    const { matches } = findWallTimeInstants({ parts: midnight, timeZone });
     const lastMatch = matches[matches.length - 1];
     if (matches.length > 1 && lastMatch !== undefined) {
         const before = readDateParts({
             epochMilliseconds: lastMatch - 1,
             timeZone,
         });
-        if (gregorianDayNumber(before) < gregorianDayNumber(next)) {
-            return lastMatch - 1;
+        if (gregorianDayNumber(before) < gregorianDayNumber(date)) {
+            return lastMatch;
         }
     }
 
-    return startOfCivilDay({ date: next, timeZone }) - 1;
+    return startOfCivilDay({ date, timeZone });
 }
 
 /**
@@ -541,7 +560,9 @@ function roundClockInstant({
  * the start of the year. A week or a day is its own grid.
  *
  * Each grid line is the first instant of a civil day, so a midnight that
- * daylight saving moves does not move the grid with it.
+ * daylight saving moves does not move the grid with it. When the clock falls
+ * back over midnight, the upper line is the second midnight, so rounding up
+ * never returns an earlier instant.
  *
  * @param epochMilliseconds - The instant to round.
  * @param unit - A calendar unit.
@@ -571,7 +592,7 @@ function roundCalendarInstant({
         date: addCivilUnits({ date: origin, unit, amount: gridIndex }),
         timeZone,
     });
-    const upper = startOfCivilDay({
+    const upper = finalStartOfCivilDay({
         date: addCivilUnits({
             date: origin,
             unit,

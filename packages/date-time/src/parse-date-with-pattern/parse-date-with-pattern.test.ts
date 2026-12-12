@@ -448,3 +448,17 @@ describe("parseDateWithPattern repeated unpadded tokens", () => {
         expect(Date.now() - started).toBeLessThan(1000);
     });
 });
+
+describe("parseDateWithPattern with a name that starts another name", () => {
+    it.each([1, 10, 11, 12])("reads Vietnamese month %i", (month) => {
+        // "tháng 1" is the start of "tháng 10".
+        expect(
+            parseDateWithPattern({
+                value: `05 tháng ${String(month)} 2026`,
+                pattern: "dd MMMM yyyy",
+                locale: "vi",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe(new Date(Date.UTC(2026, month - 1, 5)).toISOString());
+    });
+});

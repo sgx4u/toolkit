@@ -79,3 +79,20 @@ describe("addDuration disambiguation validation", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("addDuration with the largest numbers", () => {
+    it.each(["years", "months", "weeks", "days", "hours"] as const)(
+        "returns undefined for too many %s",
+        (field) => {
+            for (const timeZone of ["UTC", "America/New_York"]) {
+                expect(
+                    addDuration({
+                        date: "2026-03-01T00:00:00Z",
+                        duration: { [field]: Number.MAX_VALUE },
+                        timeZone,
+                    }),
+                ).toBeUndefined();
+            }
+        },
+    );
+});

@@ -164,3 +164,22 @@ describe("opening hours with several ranges, closures, and clock objects", () =>
         ).toBe(true);
     });
 });
+
+describe("isOpenAt with a schedule that is not valid", () => {
+    it.each([
+        [{ hours: null }, "schedule.hours"],
+        [{ hours: [] }, "schedule.hours"],
+        [{ hours: {}, closures: {} }, "schedule.closures"],
+        [{ hours: {}, closures: [null] }, "schedule.closures[0]"],
+    ])("rejects %j", (schedule, argumentName) => {
+        const read = (): boolean | undefined =>
+            isOpenAt({
+                date: "2026-01-01T00:00:00Z",
+                schedule: schedule as never,
+                timeZone: "UTC",
+            });
+
+        expect(read).toThrow(TypeError);
+        expect(read).toThrow(`"${argumentName}"`);
+    });
+});

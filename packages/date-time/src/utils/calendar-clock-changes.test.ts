@@ -17,6 +17,27 @@ function iso(date: Date | undefined): string | undefined {
     return date?.toISOString();
 }
 
+describe("cron runs at a midnight that daylight saving repeats", () => {
+    it("does not run again when the search starts after the first one", () => {
+        // Havana repeats 00:00 to 01:00 on 2030-11-03: at 04:00Z and at 05:00Z.
+        const search = {
+            schedule: "0 0 * * *",
+            timeZone: "America/Havana",
+            count: 1,
+        } as const;
+        expect(
+            getNextCronRuns({ ...search, now: "2030-11-03T04:00:00Z" })?.map(
+                iso,
+            ),
+        ).toEqual(["2030-11-03T04:00:00.000Z"]);
+        expect(
+            getNextCronRuns({ ...search, now: "2030-11-03T04:01:00Z" })?.map(
+                iso,
+            ),
+        ).toEqual(["2030-11-04T05:00:00.000Z"]);
+    });
+});
+
 describe("cron runs after a midnight that daylight saving skips", () => {
     it("runs at the real midnight of the next day in Havana", () => {
         // Midnight on 2030-03-10 does not exist, so that day starts at 01:00.
@@ -77,7 +98,9 @@ describe("cron runs after a midnight that daylight saving skips", () => {
                     const end = start + 3 * 24 * 60 * minute;
                     const seenWallTimes = new Set<string>();
                     const expected: string[] = [];
-                    for (let at = start; at < end; at += minute) {
+                    // Start early, so a repeat whose first pass is before `start` is known.
+                    const scanStart = start - 3 * 60 * minute;
+                    for (let at = scanStart; at < end; at += minute) {
                         const zoned =
                             Temporal.Instant.fromEpochMilliseconds(
                                 at,
@@ -96,7 +119,9 @@ describe("cron runs after a midnight that daylight saving skips", () => {
                         const wallTime = zoned.toPlainDateTime().toString();
                         if (seenWallTimes.has(wallTime)) continue;
                         seenWallTimes.add(wallTime);
-                        expected.push(new Date(at).toISOString());
+                        if (at >= start) {
+                            expected.push(new Date(at).toISOString());
+                        }
                     }
 
                     expect(

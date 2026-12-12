@@ -114,6 +114,21 @@ describe("a day that starts after, or begins twice, at midnight", () => {
             }),
         ).toBe(true);
     });
+
+    it("ends the day after the date when the clock falls back over midnight", () => {
+        // At 02:31Z, St. John's went from 00:01 on 1987-10-25 back to 23:01 on 1987-10-24.
+        const timeZone = "America/St_Johns";
+        const date = "1987-10-25T02:31:00Z";
+        expect(iso(endOfUnit({ date, unit: "day", timeZone }))).toBe(
+            "1987-10-25T03:29:59.999Z",
+        );
+        expect(
+            getMillisecondsUntilNextUnit({ now: date, unit: "day", timeZone }),
+        ).toBe(59 * 60_000);
+        expect(
+            iso(roundToUnit({ date, unit: "day", mode: "up", timeZone })),
+        ).toBe("1987-10-25T03:30:00.000Z");
+    });
 });
 
 describe("rounding to an hour or minute across a clock change", () => {
@@ -206,6 +221,25 @@ describe("against Temporal near clock changes", () => {
             return { zone, at: base + offset * step * 60_000 };
         });
 
+    /**
+     * When the clock falls back over midnight, the day before comes back, and
+     * the next day starts for good at the second midnight.
+     */
+    function finalStart(firstStart: ReturnType<typeof zoned>): number {
+        const second = firstStart
+            .toPlainDateTime()
+            .toZonedDateTime(firstStart.timeZoneId, {
+                disambiguation: "later",
+            });
+        const before = zoned(
+            second.epochMilliseconds - 1,
+            firstStart.timeZoneId,
+        ).toPlainDate();
+        return Temporal.PlainDate.compare(before, firstStart.toPlainDate()) < 0
+            ? second.epochMilliseconds
+            : firstStart.epochMilliseconds;
+    }
+
     it("starts and ends a day, month, and year where Temporal does", () => {
         fc.assert(
             fc.property(nearTransition, ({ zone, at }) => {
@@ -230,7 +264,7 @@ describe("against Temporal near clock changes", () => {
                     ).toBe(starts[unit].epochMilliseconds);
                     expect(
                         endOfUnit({ date, unit, timeZone: zone })?.getTime(),
-                    ).toBe(nextStarts[unit].epochMilliseconds - 1);
+                    ).toBe(finalStart(nextStarts[unit]) - 1);
                 }
             }),
             { numRuns: 80, seed },
@@ -241,6 +275,15 @@ describe("against Temporal near clock changes", () => {
         fc.assert(
             fc.property(nearTransition, ({ zone, at }) => {
                 const z = zoned(at, zone);
+                const lower = z.startOfDay().epochMilliseconds;
+                const nextDay = z.add({ days: 1 }).startOfDay();
+                const upper = finalStart(nextDay);
+                const isSplit = upper !== nextDay.epochMilliseconds;
+                const splitDay = {
+                    down: lower,
+                    up: at === lower ? lower : upper,
+                    nearest: at < (lower + upper) / 2 ? lower : upper,
+                };
                 for (const unit of ["day", "hour", "minute"] as const) {
                     for (const [mode, roundingMode] of [
                         ["down", "floor"],
@@ -255,8 +298,10 @@ describe("against Temporal near clock changes", () => {
                                 timeZone: zone,
                             })?.getTime(),
                         ).toBe(
-                            z.round({ smallestUnit: unit, roundingMode })
-                                .epochMilliseconds,
+                            unit === "day" && isSplit
+                                ? splitDay[mode]
+                                : z.round({ smallestUnit: unit, roundingMode })
+                                      .epochMilliseconds,
                         );
                     }
                 }

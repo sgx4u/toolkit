@@ -88,7 +88,7 @@ The last slot in that daily window ends at `2026-11-26T17:00:00.000Z`.
 
 ## Edge cases
 
-Busy intervals are merged. An empty busy interval covers nothing and blocks nothing. A slot must fit entirely in free time and inside `within`. A daily window keeps a slot only when the whole slot lies inside one occurrence of the window, so a window that continues past midnight never lets a slot cover the closed hours around it. A date-only value is midnight in `timeZone`. A step or slot that lands in a skipped wall time moves forward by the gap, as `addDuration` does. `busy` that is not an array, a `dailyWindow` that is not a range of times of day, a step or slot duration that does not move time forward, an unusable `timeZone`, more than 100000 slots, or more than 100000 steps to check throws. A `within`, busy interval, or duration that is not usable returns `undefined`.
+Busy intervals are merged. An empty busy interval covers nothing and blocks nothing. A slot must fit entirely in free time and inside `within`. A daily window keeps a slot only when the whole slot lies inside one occurrence of the window, so a window that continues past midnight never lets a slot cover the closed hours around it. A date-only value is midnight in `timeZone`. A step or slot that lands in a skipped wall time moves forward by the gap, as `addDuration` does. A day that the zone skips whole, such as 30 December 2011 in `Pacific/Apia`, gives no slot of its own. `busy` that is not an array, a `dailyWindow` that is not a range of times of day, a step or slot duration that does not move time forward, an unusable `timeZone`, more than 100000 slots, or more than 100000 steps to check throws. A `within`, busy interval, or duration that is not usable returns `undefined`.
 
 ## Related
 
