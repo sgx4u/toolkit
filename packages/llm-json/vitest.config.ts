@@ -6,9 +6,11 @@ import type { ViteUserConfig } from "vitest/config";
  *
  * The binding is annotated so `isolatedDeclarations` can type the default
  * export. Coverage runs with the tests and fails below the package thresholds.
+ * A test gets 30 seconds instead of Vitest's 5, for the property tests.
  */
 const vitestConfig: ViteUserConfig = definePackageVitestConfig({
     test: {
+        testTimeout: 30_000,
         coverage: {
             provider: "v8",
             reporter: ["text"],

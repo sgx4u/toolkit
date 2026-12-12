@@ -269,7 +269,7 @@ describe("against Temporal near clock changes", () => {
             }),
             { numRuns: 80, seed },
         );
-    }, 30_000);
+    });
 
     it("rounds to a day, hour, and minute where Temporal does", () => {
         fc.assert(
@@ -308,7 +308,7 @@ describe("against Temporal near clock changes", () => {
             }),
             { numRuns: 80, seed },
         );
-    }, 30_000);
+    });
 });
 
 describe("a unit that a clock change makes longer, shorter, or split", () => {
@@ -517,7 +517,7 @@ describe("against Temporal at every offset change", () => {
             { numRuns: 400, seed },
         );
         // The Temporal polyfill is slow on a busy CI runner.
-    }, 30_000);
+    });
 });
 
 describe("differences that run backward or span the whole calendar", () => {

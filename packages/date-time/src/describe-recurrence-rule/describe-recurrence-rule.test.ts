@@ -259,7 +259,7 @@ describe("describeRecurrenceRule writes every part", () => {
             ),
             { numRuns: 300, seed: 20_261_212 },
         );
-    }, 30_000);
+    });
 });
 
 describe("describeRecurrenceRule names the start and the zone", () => {

@@ -279,7 +279,7 @@ describe("describeCronExpression writes every field", () => {
             ),
             { numRuns: 300, seed: 20_261_212 },
         );
-    }, 30_000);
+    });
 });
 
 describe("describeCronExpression wording", () => {

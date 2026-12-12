@@ -1,0 +1,221 @@
+{
+    "array": {
+        ".": {
+            "call": "entry.chunk({ array: [1, 2, 3], size: 2 })",
+            "expected": [[1, 2], [3]]
+        },
+        "./async": {
+            "call": "entry.mapAsync({ array: [1, 2], mapper: async (item) => item * 2 })",
+            "expected": [2, 4]
+        },
+        "./combinatorics": {
+            "call": "entry.getPairs([1, 2, 3])",
+            "expected": [
+                [1, 2],
+                [1, 3],
+                [2, 3]
+            ]
+        }
+    },
+    "boolean": {
+        ".": {
+            "call": "entry.xor([true, false])",
+            "expected": true
+        }
+    },
+    "chunk": {
+        ".": {
+            "call": "entry.chunkText({ text: 'hello', maxTokens: 10, overlapTokens: 0 }).map(({ text }) => text)",
+            "expected": ["hello"]
+        }
+    },
+    "contrast": {
+        ".": {
+            "call": "entry.getContrastRatio({ foreground: 'black', background: 'white' })",
+            "expected": 21
+        }
+    },
+    "date-time": {
+        ".": {
+            "call": "entry.compareDates({ first: '2024-01-02T00:00:00Z', second: '2024-01-01T00:00:00Z' })",
+            "expected": 1
+        },
+        "./recurrence": {
+            "call": "entry.listRecurrenceOccurrences({ rule: { start: new Date('2026-11-26T09:00:00Z'), frequency: 'daily', count: 2 }, start: new Date('2026-11-26T00:00:00Z'), end: new Date('2026-11-30T00:00:00Z') }).length",
+            "expected": 2
+        },
+        "./cron": {
+            "call": "entry.doesCronMatch({ schedule: '0 9 * * *', date: '2026-11-26T09:00:00Z', timeZone: 'UTC' })",
+            "expected": true
+        },
+        "./natural-language": {
+            "call": "entry.parseNaturalDate({ text: 'tomorrow', now: '2026-11-26T12:00:00Z', timeZone: 'UTC' }).toISOString()",
+            "expected": "2026-11-27T00:00:00.000Z"
+        },
+        "./astronomy": {
+            "call": "entry.getMoonPhase('2000-01-21T12:36:00.000Z').name",
+            "expected": "full-moon"
+        },
+        "./holidays/india": {
+            "call": "entry.indiaHolidays(2026).some(({ date }) => date === '2026-08-15')",
+            "expected": true
+        },
+        "./holidays/united-states": {
+            "call": "entry.unitedStatesHolidays(2026).some(({ date }) => date === '2026-12-25')",
+            "expected": true
+        },
+        "./holidays/united-kingdom": {
+            "call": "entry.unitedKingdomHolidays(2026).some(({ date }) => date === '2026-12-25')",
+            "expected": true
+        }
+    },
+    "india": {
+        ".": {
+            "call": "entry.isPan('ABCPD1234F')",
+            "expected": true
+        },
+        "./schema": {
+            "call": "entry.PanSchema['~standard'].validate('ABCPD1234F').value",
+            "expected": "ABCPD1234F"
+        }
+    },
+    "llm-json": {
+        ".": {
+            "call": "entry.parsePartialJson('[1, 2, 3').value",
+            "expected": [1, 2]
+        },
+        "./stream": {
+            "call": "Array.fromAsync(entry.parseNdjsonStream({ source: new Response('{\"a\":1}\\n{\"a\":2}\\n').body }), ({ value }) => value)",
+            "expected": [
+                {
+                    "a": 1
+                },
+                {
+                    "a": 2
+                }
+            ]
+        }
+    },
+    "number": {
+        ".": {
+            "call": "entry.addPrecise({ first: 0.1, second: 0.2 })",
+            "expected": 0.3
+        },
+        "./words/en": {
+            "call": "entry.toWords({ value: 42 })",
+            "expected": "forty-two"
+        },
+        "./words/en-IN": {
+            "call": "entry.toWords({ value: 100000 })",
+            "expected": "one lakh"
+        }
+    },
+    "object": {
+        ".": {
+            "call": "entry.cloneDeep({ a: { b: 1 } })",
+            "expected": {
+                "a": {
+                    "b": 1
+                }
+            }
+        },
+        "./json-patch": {
+            "call": "entry.formatJSONPointer(['a', 'b/c'])",
+            "expected": "/a/b~1c"
+        },
+        "./hash": {
+            "call": "entry.canonicalizeJSON({ b: 1, a: 2 })",
+            "expected": "{\"a\":2,\"b\":1}"
+        }
+    },
+    "redact": {
+        ".": {
+            "call": "entry.redact({ text: 'Mail jane@example.com' }).text",
+            "expected": "Mail <EMAIL_ADDRESS_1>"
+        },
+        "./stream": {
+            "call": "new Response(new Response('Mail jane@example.com').body.pipeThrough(new TextDecoderStream()).pipeThrough(entry.createRedactionStream().stream).pipeThrough(new TextEncoderStream())).text()",
+            "expected": "Mail <EMAIL_ADDRESS_1>"
+        }
+    },
+    "retry": {
+        ".": {
+            "call": "entry.retry({ run: async ({ attempt }) => { if (attempt < 2) throw new TypeError('fetch failed'); return 'done'; }, retries: 2, minimumDelay: 0 })",
+            "expected": "done"
+        },
+        "./rate-limit-headers": {
+            "call": "entry.getRateLimitReset(new Headers({ 'x-ratelimit-reset-requests': '1s' }), { now: 0 }).delay",
+            "expected": 1000
+        }
+    },
+    "sanitize": {
+        ".": {
+            "call": "entry.sanitizeHTML('<p onclick=\"run()\">Hi<script>run()</script></p>')",
+            "expected": "<p>Hi</p>"
+        }
+    },
+    "string": {
+        ".": {
+            "call": "entry.collapseWhitespace('a  b')",
+            "expected": "a b"
+        },
+        "./transliterate": {
+            "call": "entry.transliterate('Ünïcode')",
+            "expected": "Unicode"
+        },
+        "./html-entities": {
+            "call": "entry.unescapeHTMLEntities('&lt;p&gt; &copy;')",
+            "expected": "<p> ©"
+        },
+        "./html-parser": {
+            "call": "entry.parseHTMLFragment('<b>Hi</b>').children[0].name",
+            "expected": "b"
+        },
+        "./validators/locale": {
+            "call": "entry.listPostalCodeCountries().includes('IN')",
+            "expected": true
+        }
+    },
+    "to-markdown": {
+        ".": {
+            "call": "entry.toMarkdown('<h1>Hi</h1><p>A <b>bold</b> move.</p>')",
+            "expected": "# Hi\n\nA **bold** move."
+        }
+    },
+    "tool-schema": {
+        ".": {
+            "call": "entry.toToolSchema({ schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] }, provider: 'openai' }).jsonSchema.additionalProperties",
+            "expected": false
+        },
+        "./openai": {
+            "call": "entry.toOpenAIToolSchema({ schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }).jsonSchema.additionalProperties",
+            "expected": false
+        },
+        "./anthropic": {
+            "call": "entry.toAnthropicToolSchema({ schema: { type: 'object', properties: { city: { type: 'string', minLength: 1 } }, required: ['city'] }, lossy: 'describe' }).jsonSchema.properties.city.description",
+            "expected": "Must be at least 1 character."
+        },
+        "./gemini": {
+            "call": "entry.toGeminiToolSchema({ schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }).jsonSchema.required",
+            "expected": ["city"]
+        },
+        "./mcp": {
+            "call": "entry.toMCPToolSchema({ schema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }).jsonSchema.required",
+            "expected": ["city"]
+        }
+    },
+    "unicode-guard": {
+        ".": {
+            "call": "entry.guardText('a\\u200Bb').text",
+            "expected": "ab"
+        },
+        "./confusables": {
+            "call": "entry.areConfusable({ first: 'a', second: '\\u0430' })",
+            "expected": true
+        },
+        "./ideographic-variation": {
+            "call": "entry.isRegisteredIdeographicVariation('\\u{845B}\\u{E0100}')",
+            "expected": true
+        }
+    }
+}

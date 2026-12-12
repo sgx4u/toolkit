@@ -92,7 +92,9 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 ✅ **Verified on 2026-12-03** ([#201](https://github.com/sgx4u/toolkit/pull/201)), by the Owner's seven review phases and the final gate on `develop`: 369 tests, 100% coverage. The full record is in [T-001](./T-001-verify-redact.md). Do not review this package again from the start: the verification harness ([verification/T-003](../verification/T-003-behaviour-checks.md)) re-runs the checks that exist now, and a failure there opens a **new** task in this module.
 
-Known gaps from the static scan of 2026-12-10: none found.
+Known gaps:
+
+- the property "restore puts back exactly the redacted text, across turns" fails at 100 times its usual number of runs, for a text that already holds a placeholder ([T-002](./T-002-literal-placeholder.md))
 
 <br />
 

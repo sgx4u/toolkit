@@ -95,6 +95,7 @@ Known gaps from the static scan of 2026-12-10:
 
 - coverage threshold is lines 90, branches 84 (functions and statements not set); it must be 100 on all four
 - 2 exported names with a capital-letter run (for example `getZScore`, `isNaNNumber`); see [D-001](../verification/README.md#d-001)
+- two properties fail at 100 times their usual number of runs (2026-12-12, committed seeds): `interpolateLinear({ start: 0, end: -0, amount: 1 })` returns `0` and not `-0`, and "recovers a fraction close to the original finite number" fails for `-0.000005`, where the nearest fraction with a denominator up to 1000 is 0 and the test allows less than 0.000005
 
 <br />
 

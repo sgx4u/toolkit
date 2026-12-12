@@ -1,34 +1,37 @@
-import { describe, expect, it } from "vitest";
+import {
+    assertOptionsContract,
+    type OptionsContractEntryType,
+} from "@sgx4u/vitest-config";
 import fc from "fast-check";
+import { describe, expect, it } from "vitest";
 import { getContrastRatio } from "./get-contrast-ratio/get-contrast-ratio.js";
 import { getNearestPassingColor } from "./get-nearest-passing-color/get-nearest-passing-color.js";
 import { getRelativeLuminance } from "./get-relative-luminance/get-relative-luminance.js";
 import { getWcagContrastLevel } from "./get-wcag-contrast-level/get-wcag-contrast-level.js";
 import { meetsWcagContrast } from "./meets-wcag-contrast/meets-wcag-contrast.js";
 
-const optionsFunctions: ReadonlyArray<{
-    name: string;
-    fn: (input: never) => unknown;
-}> = [
-    { name: "getContrastRatio", fn: getContrastRatio },
-    { name: "getNearestPassingColor", fn: getNearestPassingColor },
-    { name: "getWcagContrastLevel", fn: getWcagContrastLevel },
-    { name: "meetsWcagContrast", fn: meetsWcagContrast },
+const optionsFunctions: readonly OptionsContractEntryType[] = [
+    { name: "getContrastRatio", parameter: "options", call: getContrastRatio },
+    {
+        name: "getNearestPassingColor",
+        parameter: "options",
+        call: getNearestPassingColor,
+    },
+    {
+        name: "getWcagContrastLevel",
+        parameter: "options",
+        call: getWcagContrastLevel,
+    },
+    {
+        name: "meetsWcagContrast",
+        parameter: "options",
+        call: meetsWcagContrast,
+    },
 ];
 
-describe("options-object array rejection", () => {
-    it("throws TypeError when options is an array of any length", () => {
-        fc.assert(
-            fc.property(fc.array(fc.anything(), { maxLength: 8 }), (value) => {
-                for (const { name, fn } of optionsFunctions) {
-                    expect(() => fn(value as never)).toThrow(
-                        new TypeError(
-                            `${name}: expected "options" to be an object, but received an array of length ${String(value.length)}.`,
-                        ),
-                    );
-                }
-            }),
-        );
+describe("options that are not an object", () => {
+    it("are rejected by every function that takes options", async () => {
+        await assertOptionsContract(optionsFunctions);
     });
 
     it("throws TypeError when getRelativeLuminance receives an array", () => {
@@ -40,6 +43,7 @@ describe("options-object array rejection", () => {
                     ),
                 );
             }),
+            { seed: 20_261_212 },
         );
     });
 });
@@ -47,16 +51,16 @@ describe("options-object array rejection", () => {
 describe("wrong color type", () => {
     it.each(optionsFunctions)(
         "names $name, the function the caller used, in the message",
-        ({ name, fn }) => {
+        ({ name, call }) => {
             expect(() =>
-                fn({ foreground: 1, background: "white" } as never),
+                call({ foreground: 1, background: "white" } as never),
             ).toThrow(
                 new TypeError(
                     `${name}: expected "foreground" to be a string or an RGB color, but received 1.`,
                 ),
             );
             expect(() =>
-                fn({
+                call({
                     foreground: "black",
                     background: { red: 1, green: 2 },
                 } as never),
@@ -66,7 +70,7 @@ describe("wrong color type", () => {
                 ),
             );
             expect(() =>
-                fn({
+                call({
                     foreground: { red: 1, green: 2, blue: 3, alpha: "1" },
                     background: "white",
                 } as never),

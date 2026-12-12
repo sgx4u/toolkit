@@ -489,7 +489,7 @@ The repo-wide decisions that govern this package live in [verification](../verif
 Known gaps from the static scan of 2026-12-10, updated by the review of 2026-12-11 (branch `review/array`):
 
 - ~~coverage threshold is lines 90, branches 84~~: the threshold is now 100 on lines, branches, functions and statements, and coverage meets it
-- the rest of the checklist (`pnpm verify:package`, the options contract test, the large fuzz run, the browser smoke) still waits on [verification/T-001](../verification/T-001-verify-package-command.md) and [T-003](../verification/T-003-behaviour-checks.md)
+- the rest of the checklist (`pnpm verify:package`, the options contract test, the large fuzz run, the browser smoke) is not done yet; the commands for it exist since [verification/T-003](../verification/T-003-behaviour-checks.md)
 
 <br />
 

@@ -204,7 +204,7 @@ describe("listBusinessDaysInInterval size limit", () => {
                 timeZone: "UTC",
             }),
         ).toThrow(RangeError);
-    }, 30_000);
+    });
 });
 
 describe("listBusinessDaysInInterval zones, junk, and huge ranges", () => {

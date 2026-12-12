@@ -1984,7 +1984,7 @@ describe("listRecurrenceOccurrences against a day-by-day walk", () => {
             }),
             { numRuns: 250, seed: 20_261_212 },
         );
-    }, 30_000);
+    });
 
     it("lists the same instants through a window that starts later", () => {
         fc.assert(
@@ -2011,7 +2011,7 @@ describe("listRecurrenceOccurrences against a day-by-day walk", () => {
             ),
             { numRuns: 150, seed: 20_261_213 },
         );
-    }, 30_000);
+    });
 });
 
 describe("listRecurrenceOccurrences answers rules that cannot match without walking them", () => {
@@ -2594,7 +2594,7 @@ describe("listRecurrenceOccurrences counts sub-daily rules with time limits", ()
             ),
             { numRuns: 50, seed: 20_261_215 },
         );
-    }, 30_000);
+    });
 });
 
 describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whole days", () => {
@@ -2630,7 +2630,7 @@ describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whol
             previous: "2026-10-05T09:46:39.000Z",
             listed: [],
         });
-    }, 30_000);
+    });
 
     it("keeps counting when the count is a billion", () => {
         expect(
@@ -2663,7 +2663,7 @@ describe("listRecurrenceOccurrences counts a COUNT rule with time limits by whol
         expect(() => getNextRecurrenceOccurrence({ rule, now })).toThrow(
             RangeError,
         );
-    }, 30_000);
+    });
 
     it("counts in a zone with daylight saving", () => {
         expect(
@@ -2762,7 +2762,7 @@ describe("listRecurrenceOccurrences stays fast with the day clock", () => {
                 now: new Date("2030-01-01T00:00:00Z"),
             })?.toISOString(),
         ).toBe("2030-03-01T00:00:00.000Z");
-    }, 30_000);
+    });
 });
 
 describe("listRecurrenceOccurrences search reach, week numbers, and repeated starts", () => {
@@ -2909,7 +2909,7 @@ describe("listRecurrenceOccurrences reads only the days it needs", () => {
                 now: new Date("2024-01-01T00:00:00Z"),
             })?.toISOString(),
         ).toBe("2024-03-01T00:00:00.000Z");
-    }, 30_000);
+    });
 
     it("counts a daily COUNT rule in a fixed-offset zone without reading its days", () => {
         const rule = {

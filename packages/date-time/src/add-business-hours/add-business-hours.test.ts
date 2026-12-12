@@ -541,7 +541,7 @@ describe("business time at the ends of the range of Date", () => {
                 }),
             ).toThrow("within 25000 working days");
         }
-    }, 30_000);
+    });
 
     it("counts no business day between a date and itself", () => {
         const date = "2026-01-05T10:00:00Z";

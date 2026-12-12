@@ -7,12 +7,11 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { formatPackageReport, readSizeEntries } from "./verify-package.mjs";
 import {
-    formatPackageReport,
     listWorkspacePackages,
-    readSizeEntries,
     selectPackages,
-} from "./verify-package.mjs";
+} from "./workspace-packages.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const scriptPath = fileURLToPath(
@@ -23,6 +22,7 @@ const packages = ["array", "boolean", "date-time"].map((name) => ({
     name: `@sgx4u/${name}`,
     directory: `/repository/packages/${name}`,
     scripts: ["lint", "test"],
+    devDependencies: ["fast-check"],
 }));
 
 const passingReport = {
