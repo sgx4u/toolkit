@@ -105,3 +105,50 @@ describe("getSunTimes invalid location and date", () => {
         expect(times?.sunset?.toISOString().slice(0, 10)).toBe("1990-03-20");
     });
 });
+
+describe("getSunTimes in zones far from their longitude", () => {
+    const localDay = (date: Date | undefined, timeZone: string): string =>
+        new Intl.DateTimeFormat("en-CA", { timeZone }).format(date);
+
+    it.each([
+        { timeZone: "Pacific/Apia", longitude: -171.75, latitude: -13.83 },
+        { timeZone: "Pacific/Kiritimati", longitude: -157.4, latitude: 1.87 },
+        { timeZone: "Pacific/Auckland", longitude: 174.76, latitude: -36.85 },
+        { timeZone: "America/Anchorage", longitude: -149.9, latitude: 61.2 },
+    ])(
+        "returns the events of the civil day in $timeZone",
+        ({ timeZone, ...location }) => {
+            // The instant is already 2026-06-22 in Apia and Kiritimati.
+            const times = getSunTimes({
+                date: "2026-06-21T12:00:00Z",
+                location,
+                timeZone,
+            });
+            const civilDay = localDay(
+                new Date("2026-06-21T12:00:00Z"),
+                timeZone,
+            );
+
+            expect(localDay(times?.solarNoon, timeZone)).toBe(civilDay);
+            expect(localDay(times?.sunrise, timeZone)).toBe(civilDay);
+            expect(localDay(times?.sunset, timeZone)).toBe(civilDay);
+        },
+    );
+
+    it("keeps solar noon within an hour of local noon", () => {
+        const times = getSunTimes({
+            date: "2026-06-22",
+            location: { latitude: -13.83, longitude: -171.75 },
+            timeZone: "Pacific/Apia",
+        });
+        const hour = Number(
+            new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Pacific/Apia",
+                hour: "2-digit",
+                hourCycle: "h23",
+            }).format(times?.solarNoon),
+        );
+
+        expect(hour).toBe(12);
+    });
+});

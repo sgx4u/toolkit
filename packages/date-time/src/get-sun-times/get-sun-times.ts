@@ -2,8 +2,11 @@ import type { SunTimesType } from "../types/astronomy.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError, typeError } from "../utils/error.util.js";
-import { UTCEpochMilliseconds } from "../utils/gregorian.util.js";
-import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
+import {
+    instantFromWallTime,
+    readDateParts,
+    resolveTimeZone,
+} from "../utils/time-zone.util.js";
 import type {
     SunLocationType,
     GetSunTimesArgumentsType,
@@ -14,6 +17,10 @@ const civilZenith = 96;
 
 /**
  * Returns sunrise, sunset, solar noon, and civil twilight for one day.
+ *
+ * The day is the civil day of `date` in `timeZone`. The events are the ones
+ * nearest to local noon of that day, so a zone far from the longitude of
+ * the place, such as Pacific/Apia, still gets the events of its own day.
  *
  * The calculation is the NOAA solar-position approximation, iterated at the
  * candidate instant. `sunrise` and `sunset` are absent during polar day or
@@ -81,15 +88,32 @@ export function getSunTimes({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
     });
-    const noonUTC = UTCEpochMilliseconds({
-        year: parts.year,
-        monthIndex: parts.month - 1,
-        day: parts.day,
-        hour: 12,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
+    const localNoon = instantFromWallTime({
+        functionName: "getSunTimes",
+        parts: {
+            year: parts.year,
+            month: parts.month,
+            day: parts.day,
+            hour: 12,
+            minute: 0,
+            second: 0,
+            millisecond: 0,
+        },
+        timeZone: zone,
+        disambiguation: "compatible",
     });
+    const utcMidnight =
+        Math.floor(localNoon / MILLISECONDS_PER_DAY) * MILLISECONDS_PER_DAY;
+    const noonUTC =
+        utcMidnight +
+        Math.round(
+            (localNoon -
+                utcMidnight -
+                (720 - 4 * location.longitude) * 60_000) /
+                MILLISECONDS_PER_DAY,
+        ) *
+            MILLISECONDS_PER_DAY +
+        12 * 3_600_000;
     const result: SunTimesType = {
         solarNoon: refinedEvent({ noonUTC, location, side: 0 }) as Date,
     };

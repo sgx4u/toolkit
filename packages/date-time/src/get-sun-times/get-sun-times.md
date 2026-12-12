@@ -23,21 +23,21 @@ function getSunTimes(
 - **Type:** `DateInputType`
 - **Required:** yes
 - **Default:**
-- **Meaning:**
+- **Meaning:** The civil day to measure, as a `Date`, a timestamp, or a date string. A date-only string is midnight in `timeZone`.
 
 ### `location`
 
 - **Type:** `SunLocationType`
 - **Required:** yes
 - **Default:**
-- **Meaning:**
+- **Meaning:** The place on Earth, with `latitude` and `longitude` in degrees. North and east are positive.
 
 ### `timeZone`
 
 - **Type:** `string`
 - **Required:** no
-- **Default:**
-- **Meaning:**
+- **Default:** The system time zone, read on each call.
+- **Meaning:** The time zone of the civil day. The events returned are the ones nearest to local noon of that day, so a zone far from the longitude, such as `Pacific/Apia`, still gets the events of its own day.
 
 ## Examples
 

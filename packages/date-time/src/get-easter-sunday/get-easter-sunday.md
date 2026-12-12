@@ -30,7 +30,7 @@ function getEasterSunday(
 - **Type:** `"western" | "orthodox"`
 - **Required:** no
 - **Default:** `"western"`
-- **Meaning:** Western Easter uses the Gregorian computus. Orthodox Easter uses the
+- **Meaning:** Western Easter uses the Gregorian computus. Orthodox Easter uses the Julian computus converted to a Gregorian date.
 
 ## Examples
 

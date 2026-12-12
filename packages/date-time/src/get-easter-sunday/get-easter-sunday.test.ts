@@ -46,6 +46,14 @@ describe("Easter and Temporal interop", () => {
             "1970-01-01T00:00:00.000Z",
         );
         expect(fromTemporal({ epochMilliseconds: Number.NaN })).toBeUndefined();
-        expect(() => toTemporalInstant(0)).toThrow(TypeError);
+
+        const host = globalThis as { Temporal?: unknown };
+        const original = host.Temporal;
+        host.Temporal = undefined;
+        try {
+            expect(() => toTemporalInstant(0)).toThrow(TypeError);
+        } finally {
+            host.Temporal = original;
+        }
     });
 });
