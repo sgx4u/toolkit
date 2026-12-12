@@ -105,3 +105,48 @@ describe("differenceAsDuration quarter units", () => {
         ).toEqual({ years: 1, months: 7 });
     });
 });
+
+describe("differenceAsDuration across a day the zone skipped", () => {
+    // Apia had no 2011-12-30: the 29th ends at 2011-12-30T10:00:00Z.
+    const timeZone = "Pacific/Apia";
+
+    it("does not count the skipped day when both instants are after it", () => {
+        expect(
+            differenceAsDuration({
+                later: "2011-12-30T10:30:00Z",
+                earlier: "2011-12-30T11:30:00Z",
+                timeZone,
+            }),
+        ).toEqual({ hours: -1 });
+    });
+
+    it.each([
+        {
+            scenario: "backward to the day after the gap",
+            later: "2011-12-30T22:00:00Z",
+            earlier: "2012-01-01T22:00:00Z",
+            days: -2,
+        },
+        {
+            scenario: "backward over the gap",
+            later: "2011-12-29T22:00:00Z",
+            earlier: "2012-01-01T22:00:00Z",
+            days: -4,
+        },
+        {
+            scenario: "forward over the gap",
+            later: "2011-12-30T22:00:00Z",
+            earlier: "2011-12-29T22:00:00Z",
+            days: 2,
+        },
+    ])("counts calendar days $scenario", ({ later, earlier, days }) => {
+        expect(
+            differenceAsDuration({
+                later,
+                earlier,
+                timeZone,
+                largestUnit: "day",
+            }),
+        ).toEqual({ days });
+    });
+});

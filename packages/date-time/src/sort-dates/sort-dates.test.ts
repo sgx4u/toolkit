@@ -11,15 +11,12 @@ describe("sortDates", () => {
         expect(
             sortDates({ dates, order: "descending" })?.[0]?.toISOString(),
         ).toBe("2024-01-02T00:00:00.000Z");
-        expect(sortDates({ dates: "not-array" as unknown as string[] })).toBe(
-            undefined,
-        );
     });
 });
 
 describe("sortDates invalid input and ties", () => {
-    it("returns undefined when dates is not an array", () => {
-        expect(sortDates({ dates: "nope" as never })).toBeUndefined();
+    it("throws a TypeError when dates is not an array", () => {
+        expect(() => sortDates({ dates: "nope" as never })).toThrow(TypeError);
     });
 
     it("throws a RangeError for an unknown order", () => {

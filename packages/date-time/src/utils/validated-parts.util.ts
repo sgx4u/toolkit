@@ -1,4 +1,5 @@
 import type { DatePartsInputType } from "../types/time.type.js";
+import { typeError } from "./error.util.js";
 import {
     isRealGregorianDay,
     type GregorianPartsType,
@@ -21,9 +22,7 @@ const partLimits = {
 export function readValidatedParts(
     parts: DatePartsInputType,
 ): GregorianPartsType | undefined {
-    if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
-        return undefined;
-    }
+    if (!isPartsObject(parts)) return undefined;
 
     if (!Object.hasOwn(parts, "year") || parts.year === undefined) {
         return undefined;
@@ -42,6 +41,28 @@ export function readValidatedParts(
     };
 
     return isRealGregorianDay(complete) ? complete : undefined;
+}
+
+/** @throws {@link TypeError} When `parts` is not a plain object of fields. */
+export function assertPartsObject({
+    parts,
+    functionName,
+}: {
+    functionName: string;
+    parts: unknown;
+}): void {
+    if (isPartsObject(parts)) return;
+
+    throw typeError({
+        functionName,
+        argumentName: "parts",
+        requirement: "an object of date fields",
+        value: parts,
+    });
+}
+
+function isPartsObject(parts: unknown): boolean {
+    return parts !== null && typeof parts === "object" && !Array.isArray(parts);
 }
 
 /**

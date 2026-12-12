@@ -59,7 +59,7 @@ sortDates({ dates: [] })?.length;
 
 ## Edge cases
 
-The input array stays in its original order. Each result is a new `Date`. Equal instants keep their original relative order. A value that is not an array, or an entry that is not a real date, returns `undefined`. An unknown `order` or unusable `timeZone` throws `RangeError`. Ordering compares absolute instants.
+The input array stays in its original order. Each result is a new `Date`. Equal instants keep their original relative order. An entry that is not a real date returns `undefined`. A `dates` value that is not an array throws `TypeError`. An unknown `order` or unusable `timeZone` throws `RangeError`. Ordering compares absolute instants.
 
 ## Related
 

@@ -50,14 +50,20 @@ export const MILLISECONDS_PER_CLOCK_UNIT: Readonly<
 export const MILLISECONDS_PER_DAY = 86_400_000;
 
 /**
- * How many of `unit` fit in the next larger clock or day unit.
+ * How many of `unit` fit in the next larger unit.
  *
- * An increment must divide this number. Days are 24 hours here only for
- * that check; calendar arithmetic does not assume a 24-hour day.
+ * An increment must divide this number, so the steps line up again at every
+ * larger unit. Weeks and days have no such number and round one at a time.
+ * Days are 24 hours here only for that check; calendar arithmetic does not
+ * assume a 24-hour day.
  */
-export const CLOCK_UNIT_DIVISOR: Readonly<
-    Record<"hour" | "minute" | "second" | "millisecond", number>
+export const UNIT_DIVISOR: Readonly<
+    Record<Exclude<TimeUnitType, "year">, number>
 > = {
+    quarter: 4,
+    month: 12,
+    week: 1,
+    day: 1,
     hour: 24,
     minute: 60,
     second: 60,

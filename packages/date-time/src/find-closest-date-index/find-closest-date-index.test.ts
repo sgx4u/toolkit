@@ -131,13 +131,13 @@ describe("findClosestDateIndex unusable instants", () => {
         ).toBeUndefined();
     });
 
-    it("returns undefined when candidates is not an array", () => {
-        expect(
+    it("throws a TypeError when candidates is not an array", () => {
+        expect(() =>
             findClosestDateIndex({
                 target: "2024-01-01T12:00:00Z",
                 candidates: "x" as unknown as string[],
             }),
-        ).toBeUndefined();
+        ).toThrow(TypeError);
     });
 });
 

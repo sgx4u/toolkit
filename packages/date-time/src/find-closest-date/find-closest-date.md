@@ -54,7 +54,7 @@ findClosestDate({ target: "2024-01-01T00:00:00Z", candidates: [] });
 
 ## Edge cases
 
-On a tie the earlier candidate wins. When two candidates are the same instant, the first one in the list wins. An empty list, a value of `candidates` that is not an array, and a `target` or candidate that is not a real date return `undefined`. The array is not reordered. An unusable `timeZone` throws `RangeError`.
+On a tie the earlier candidate wins. When two candidates are the same instant, the first one in the list wins. An empty list and a `target` or candidate that is not a real date return `undefined`. A `candidates` value that is not an array throws `TypeError`. The array is not reordered. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

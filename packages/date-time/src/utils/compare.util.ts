@@ -1,4 +1,5 @@
 import { readDateInput } from "./date-input.util.js";
+import { typeError } from "./error.util.js";
 import { assertOptionalTimeZone } from "./time-zone.util.js";
 
 /**
@@ -7,6 +8,7 @@ import { assertOptionalTimeZone } from "./time-zone.util.js";
  * On a tie the earlier candidate wins. Equal instants keep the first index.
  *
  * @returns The index and the date. The index is `-1` for an empty list. `undefined` when a value is not a real date.
+ * @throws {@link TypeError} When `candidates` is not an array.
  * @throws {@link RangeError} When `timeZone` is not usable.
  */
 export function closestDate({
@@ -20,7 +22,12 @@ export function closestDate({
     candidates: unknown;
     timeZone: string | undefined;
 }): { index: number; date?: Date } | undefined {
-    const dates = readDateList({ values: candidates, timeZone, functionName });
+    const dates = readDateList({
+        values: candidates,
+        argumentName: "candidates",
+        timeZone,
+        functionName,
+    });
     const targetTime = readDateInput({
         functionName,
         value: target,
@@ -46,7 +53,8 @@ export function closestDate({
 }
 
 /**
- * @returns A new date, or `undefined` when the list is empty, is not an array, or holds a value that is not a real date.
+ * @returns A new date, or `undefined` when the list is empty or holds a value that is not a real date.
+ * @throws {@link TypeError} When `dates` is not an array.
  * @throws {@link RangeError} When `timeZone` is not usable.
  */
 export function extremeDate({
@@ -63,6 +71,7 @@ export function extremeDate({
     let chosen: Date | undefined;
     for (const date of readDateList({
         values: dates,
+        argumentName: "dates",
         timeZone,
         functionName,
     }) ?? []) {
@@ -77,21 +86,27 @@ export function extremeDate({
     return chosen;
 }
 
-/** @returns New dates in input order, or `undefined` when one is not usable. */
+/**
+ * @param argumentName - The parameter name used in the error.
+ * @returns New dates in input order, or `undefined` when one is not usable.
+ * @throws {@link TypeError} When `values` is not an array.
+ */
 export function readDateList({
     values,
+    argumentName,
     timeZone,
     functionName,
 }: {
     functionName: string;
     values: unknown;
+    argumentName: string;
     timeZone: string | undefined;
 }): Date[] | undefined {
     const zone = assertOptionalTimeZone({ functionName, timeZone });
-    if (!Array.isArray(values)) return undefined;
+    const list = assertDateList({ functionName, argumentName, value: values });
 
     const dates: Date[] = [];
-    for (const value of values) {
+    for (const value of list) {
         const date = readDateInput({ functionName, value, timeZone: zone });
         if (date === undefined) return undefined;
 
@@ -99,4 +114,29 @@ export function readDateList({
     }
 
     return dates;
+}
+
+/**
+ * @returns The same list.
+ * @throws {@link TypeError} When `value` is not an array.
+ */
+export function assertDateList({
+    value,
+    argumentName,
+    functionName,
+}: {
+    functionName: string;
+    argumentName: string;
+    value: unknown;
+}): readonly unknown[] {
+    if (!Array.isArray(value)) {
+        throw typeError({
+            functionName,
+            argumentName,
+            requirement: "an array of dates",
+            value,
+        });
+    }
+
+    return value;
 }

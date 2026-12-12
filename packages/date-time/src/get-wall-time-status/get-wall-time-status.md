@@ -58,7 +58,7 @@ getWallTimeStatus({
 
 ## Edge cases
 
-`"skipped"` is a spring-forward gap, `"repeated"` is a fall-back overlap, and `"valid"` exists once. Omitted clock fields default to 0, and an omitted month or day defaults to 1. Parts that are not a real calendar day and time, or that fall outside the range of `Date`, return `undefined`. An unknown zone throws a `RangeError`.
+`"skipped"` is a spring-forward gap, `"repeated"` is a fall-back overlap, and `"valid"` exists once. Omitted clock fields default to 0, and an omitted month or day defaults to 1. Parts that are not a real calendar day and time, or that fall outside the range of `Date`, return `undefined`. `parts` that is not an object throws a `TypeError`. An unknown zone throws a `RangeError`.
 
 ## Related
 

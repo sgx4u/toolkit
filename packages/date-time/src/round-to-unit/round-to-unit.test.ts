@@ -356,3 +356,46 @@ describe("roundToUnit decades and week starts", () => {
         ).toBe("2026-12-06T00:00:00.000Z");
     });
 });
+
+describe("roundToUnit calendar increments", () => {
+    it.each([
+        { unit: "year", increment: 5, mode: "down", expected: "2025-01-01" },
+        { unit: "year", increment: 5, mode: "up", expected: "2030-01-01" },
+        { unit: "year", increment: 5, mode: "nearest", expected: "2025-01-01" },
+        { unit: "decade", increment: 10, mode: "down", expected: "2000-01-01" },
+        { unit: "quarter", increment: 2, mode: "up", expected: "2027-01-01" },
+        { unit: "month", increment: 6, mode: "down", expected: "2026-07-01" },
+    ] as const)(
+        "rounds $mode to $increment of $unit",
+        ({ unit, increment, mode, expected }) => {
+            expect(
+                roundToUnit({
+                    date: "2026-08-15T00:00:00Z",
+                    unit,
+                    increment,
+                    mode,
+                    timeZone: "UTC",
+                })?.toISOString(),
+            ).toBe(`${expected}T00:00:00.000Z`);
+        },
+    );
+
+    it.each([
+        { unit: "day", increment: 3 },
+        { unit: "week", increment: 2 },
+        { unit: "month", increment: 5 },
+        { unit: "quarter", increment: 3 },
+    ] as const)(
+        "throws a RangeError for $increment of $unit, whose steps would not line up",
+        ({ unit, increment }) => {
+            expect(() =>
+                roundToUnit({
+                    date: "2026-08-15T00:00:00Z",
+                    unit,
+                    increment,
+                    timeZone: "UTC",
+                }),
+            ).toThrow(RangeError);
+        },
+    );
+});

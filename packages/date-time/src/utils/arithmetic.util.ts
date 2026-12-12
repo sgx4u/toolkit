@@ -1,7 +1,7 @@
 import {
-    CLOCK_UNIT_DIVISOR,
     MILLISECONDS_PER_DAY,
     MILLISECONDS_PER_CLOCK_UNIT,
+    UNIT_DIVISOR,
 } from "../constants/time.constant.js";
 import type { DurationType } from "../types/duration.type.js";
 import type {
@@ -225,8 +225,8 @@ export function roundInstant({
 /**
  * Checks how many units form one rounding step.
  *
- * @param unit - A clock unit needs an increment that divides the next larger unit.
- * @throws {@link RangeError} When `increment` is not a positive integer or does not divide the next clock unit.
+ * @param unit - Any unit but a year or a decade needs an increment that divides the next larger unit.
+ * @throws {@link RangeError} When `increment` is not a positive integer or does not divide the next larger unit.
  */
 export function assertIncrement({
     increment,
@@ -246,9 +246,9 @@ export function assertIncrement({
         });
     }
 
-    if (unit === "decade" || isCalendarUnit(unit)) return;
+    if (unit === "decade" || unit === "year") return;
 
-    const divisor = CLOCK_UNIT_DIVISOR[unit];
+    const divisor = UNIT_DIVISOR[unit];
     if (divisor % increment !== 0) {
         throw rangeError({
             functionName,
@@ -542,8 +542,10 @@ function roundClockInstant({
 }
 
 /**
- * Rounds to a grid of whole calendar units counted from the start of the
- * year, or from the unit itself for a week or a day.
+ * Rounds to a grid of whole calendar units.
+ *
+ * Years and decades are counted from year 0, and quarters and months from
+ * the start of the year. A week or a day is its own grid.
  *
  * Each grid line is the first instant of a civil day, so a midnight that
  * daylight saving moves does not move the grid with it.
@@ -570,15 +572,7 @@ function roundCalendarInstant({
 }): number {
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
-    const fromYearStart =
-        unit === "year" || unit === "month" || unit === "quarter";
-    const origin = fromYearStart ? { ...aligned, month: 1, day: 1 } : aligned;
-    const index =
-        unit === "month"
-            ? aligned.month - 1
-            : unit === "quarter"
-              ? Math.floor((aligned.month - 1) / 3)
-              : 0;
+    const { origin, index } = calendarGridPosition({ aligned, unit });
     const gridIndex = Math.floor(index / increment) * increment;
     const lower = startOfCivilDay({
         date: addCivilUnits({ date: origin, unit, amount: gridIndex }),
@@ -597,6 +591,38 @@ function roundCalendarInstant({
 
     const halfway = lower + (upper - lower) / 2;
     return epochMilliseconds < halfway ? lower : upper;
+}
+
+/**
+ * @param aligned - The first day of the unit.
+ * @returns The day the grid starts on, and how many units after it `aligned` is.
+ */
+function calendarGridPosition({
+    aligned,
+    unit,
+}: {
+    aligned: CivilDateType;
+    unit: CalendarUnitType | "decade";
+}): { origin: CivilDateType; index: number } {
+    const { year, month } = aligned;
+    switch (unit) {
+        case "decade":
+            return {
+                origin: { year: 0, month: 1, day: 1 },
+                index: Math.floor(year / 10),
+            };
+        case "year":
+            return { origin: { year: 0, month: 1, day: 1 }, index: year };
+        case "quarter":
+            return {
+                origin: { year, month: 1, day: 1 },
+                index: Math.floor((month - 1) / 3),
+            };
+        case "month":
+            return { origin: { year, month: 1, day: 1 }, index: month - 1 };
+        default:
+            return { origin: aligned, index: 0 };
+    }
 }
 
 type CivilDateType = { year: number; month: number; day: number };
@@ -805,8 +831,8 @@ export function differenceInInstantUnit({
 /**
  * The most whole calendar units that fit between two instants.
  *
- * The civil dates give the count to within a step or two, because a unit is
- * only completed once its wall time is reached.
+ * The civil dates give the highest possible count. It is one or two lower
+ * when the wall time of the last unit is not reached.
  *
  * @param base - Larger units already counted from `earlierEpoch`.
  * @returns The signed `amount`, the instant it `reached`, and the instant of the `next` unit, which is past `laterEpoch`.
@@ -853,16 +879,15 @@ function countCalendarUnits({
     let count = Math.max(0, direction * boundaries);
     while (count > 0 && isPast(instantAfter(count))) count -= 1;
 
-    let next = instantAfter(count + 1);
-    while (!isPast(next)) {
-        count += 1;
-        next = instantAfter(count + 1);
-    }
+    // The civil dates cap the count. A step into a day the zone skipped lands
+    // on the next day, so it may not be past `laterEpoch` yet.
+    let nextCount = count + 1;
+    while (!isPast(instantAfter(nextCount))) nextCount += 1;
 
     return {
         amount: count === 0 ? 0 : direction * count,
         reached: instantAfter(count),
-        next,
+        next: instantAfter(nextCount),
     };
 }
 
