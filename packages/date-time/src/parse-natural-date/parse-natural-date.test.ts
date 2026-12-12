@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { Temporal } from "temporal-polyfill";
 import {
     findDatesInText,
     parseNaturalDate,
@@ -364,5 +365,118 @@ describe("parseNaturalDate edge phrases", () => {
 
     it("reads a year after a comma", () => {
         expect(read("Dec 25, 2027")).toBe("2027-12-25T00:00:00.000Z");
+    });
+});
+
+describe("parseNaturalDate days that daylight saving moved", () => {
+    it.each([
+        {
+            text: "tomorrow",
+            now: "2022-09-11T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-12T03:00:00.000Z",
+        },
+        {
+            text: "yesterday",
+            now: "2022-09-12T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-11T04:00:00.000Z",
+        },
+        {
+            text: "this friday",
+            now: "1997-10-06T12:00:00Z",
+            timeZone: "America/Araguaina",
+            expected: "1997-10-10T02:00:00.000Z",
+        },
+        {
+            text: "next friday",
+            now: "1997-09-29T12:00:00Z",
+            timeZone: "America/Araguaina",
+            expected: "1997-10-10T02:00:00.000Z",
+        },
+        {
+            text: "last friday",
+            now: "1997-10-13T12:00:00Z",
+            timeZone: "America/Araguaina",
+            expected: "1997-10-10T02:00:00.000Z",
+        },
+        {
+            text: "wednesday",
+            now: "1985-04-03T09:00:00Z",
+            timeZone: "Asia/Amman",
+            preferFuture: false,
+            expected: "1985-04-02T21:00:00.000Z",
+        },
+        {
+            text: "2022-09-11",
+            now: "2022-09-01T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-11T04:00:00.000Z",
+        },
+        {
+            text: "sep 11",
+            now: "2022-09-01T12:00:00Z",
+            timeZone: "America/Santiago",
+            expected: "2022-09-11T04:00:00.000Z",
+        },
+    ])(
+        "reads $text at the start of its civil day in $timeZone",
+        ({ expected, ...options }) => {
+            expect(parseNaturalDate(options)?.toISOString()).toBe(expected);
+        },
+    );
+
+    it("matches Temporal on every zone and day whose midnight does not exist", () => {
+        const names = [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday",
+        ];
+        let checked = 0;
+        for (const timeZone of Intl.supportedValuesOf("timeZone")) {
+            let cursor = Temporal.Instant.from(
+                "1990-01-01T00:00:00Z",
+            ).toZonedDateTimeISO(timeZone);
+            for (let step = 0; step < 60; step += 1) {
+                const next = cursor.getTimeZoneTransition("next");
+                if (next === null || next.year > 2030) break;
+
+                cursor = next;
+                const day = next.toPlainDate();
+                const start = day.toZonedDateTime(timeZone);
+                if (start.hour === 0) continue;
+
+                const noon = (offset: number) =>
+                    day.add({ days: offset }).toZonedDateTime({
+                        timeZone,
+                        plainTime: "12:00:00",
+                    }).epochMilliseconds;
+                const weekdayName = names[day.dayOfWeek - 1] as string;
+                const monday = day.subtract({ days: day.dayOfWeek - 1 });
+                const cases = [
+                    ["tomorrow", noon(-1)],
+                    ["yesterday", noon(1)],
+                    [
+                        `this ${weekdayName}`,
+                        monday.toZonedDateTime({
+                            timeZone,
+                            plainTime: "12:00:00",
+                        }).epochMilliseconds,
+                    ],
+                ] as const;
+                for (const [text, now] of cases) {
+                    expect(
+                        parseNaturalDate({ text, now, timeZone })?.getTime(),
+                    ).toBe(start.epochMilliseconds);
+                    checked += 1;
+                }
+            }
+        }
+
+        expect(checked).toBeGreaterThan(100);
     });
 });

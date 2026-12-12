@@ -204,3 +204,49 @@ describe("parseNaturalDateRange last week and spans", () => {
         ).toEqual(["2026-12-20T00:00:00.000Z", "2026-12-27T00:00:00.000Z"]);
     });
 });
+
+describe("parseNaturalDateRange ends on days that daylight saving moved", () => {
+    const santiago = { timeZone: "America/Santiago" };
+    const read = (text: string, nowText: string) => {
+        const range = parseNaturalDateRange({
+            text,
+            now: nowText,
+            ...santiago,
+        });
+
+        return range === undefined
+            ? undefined
+            : [range.start.toISOString(), range.end.toISOString()];
+    };
+
+    it("ends this weekend at the start of Monday", () => {
+        expect(read("this weekend", "2022-09-08T12:00:00Z")).toEqual([
+            "2022-09-10T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
+    });
+
+    it("ends a week at the start of the next Monday", () => {
+        expect(read("this week", "2022-09-08T12:00:00Z")).toEqual([
+            "2022-09-05T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
+    });
+
+    it("ends from-to and month spans at the start of the next day", () => {
+        expect(read("from friday to sunday", "2022-09-08T12:00:00Z")).toEqual([
+            "2022-09-09T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
+        expect(read("sep 10-11", "2022-09-08T12:00:00Z")).toEqual([
+            "2022-09-10T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
+    });
+
+    it("moves an end that is before its start by a week from the calendar day", () => {
+        expect(read("from sunday to saturday", "2022-09-08T12:00:00Z")).toEqual(
+            ["2022-09-11T04:00:00.000Z", "2022-09-18T03:00:00.000Z"],
+        );
+    });
+});
