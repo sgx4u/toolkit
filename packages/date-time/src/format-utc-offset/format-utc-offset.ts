@@ -9,7 +9,7 @@ import type { FormatUTCOffsetArgumentsType } from "./format-utc-offset.type.js";
  * unless `useZForZero` is true. `short` writes `+5:30`, and `+5` when the
  * minutes are zero.
  *
- * @returns The offset text, or `undefined` when `offsetMinutes` is not a finite number.
+ * @returns The offset text, or `undefined` when `offsetMinutes` is not a finite number or rounds to 24 hours or more either way.
  * @throws {@link RangeError} When `style` is not one of the three styles.
  * @example
  * formatUTCOffset({ offsetMinutes: 330 }); // "+05:30"
@@ -32,8 +32,11 @@ export function formatUTCOffset({
         return undefined;
     }
 
+    const rounded = Math.round(offsetMinutes);
+    if (Math.abs(rounded) >= 24 * 60) return undefined;
+
     return formatOffsetText({
-        offsetMinutes: Math.round(offsetMinutes),
+        offsetMinutes: rounded,
         style,
         useZuluForZero: useZForZero === true,
     });

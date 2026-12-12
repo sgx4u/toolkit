@@ -72,3 +72,17 @@ describe("formatUTCOffset rounding and option order", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("formatUTCOffset offsets of a day or more", () => {
+    it.each([1e308, 1e9, 1500, 1439.6, -1439.6, -1500, 1440])(
+        "returns undefined for %s",
+        (offsetMinutes) => {
+            expect(formatUTCOffset({ offsetMinutes })).toBeUndefined();
+        },
+    );
+
+    it("writes the largest offset of a day", () => {
+        expect(formatUTCOffset({ offsetMinutes: 1439.4 })).toBe("+23:59");
+        expect(formatUTCOffset({ offsetMinutes: -1439 })).toBe("-23:59");
+    });
+});
