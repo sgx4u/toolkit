@@ -58,9 +58,9 @@ describe("splitInterval", () => {
             ),
         ).toEqual([
             ["2024-01-31T00:00:00.000Z", "2024-02-29T00:00:00.000Z"],
-            ["2024-02-29T00:00:00.000Z", "2024-03-29T00:00:00.000Z"],
-            ["2024-03-29T00:00:00.000Z", "2024-04-29T00:00:00.000Z"],
-            ["2024-04-29T00:00:00.000Z", "2024-05-01T00:00:00.000Z"],
+            ["2024-02-29T00:00:00.000Z", "2024-03-31T00:00:00.000Z"],
+            ["2024-03-31T00:00:00.000Z", "2024-04-30T00:00:00.000Z"],
+            ["2024-04-30T00:00:00.000Z", "2024-05-01T00:00:00.000Z"],
         ]);
         expect(
             iso(
@@ -129,8 +129,8 @@ describe("splitInterval", () => {
             ),
         ).toEqual([
             ["2024-09-07T04:00:00.000Z", "2024-09-08T04:00:00.000Z"],
-            ["2024-09-08T04:00:00.000Z", "2024-09-09T04:00:00.000Z"],
-            ["2024-09-09T04:00:00.000Z", "2024-09-09T05:00:00.000Z"],
+            ["2024-09-08T04:00:00.000Z", "2024-09-09T03:00:00.000Z"],
+            ["2024-09-09T03:00:00.000Z", "2024-09-09T05:00:00.000Z"],
         ]);
     });
 
@@ -154,13 +154,6 @@ describe("splitInterval", () => {
                 start: new Date(0),
                 end: new Date(100_001),
                 step: { milliseconds: 1 },
-            }),
-        ).toThrow(RangeError);
-        expect(() =>
-            splitInterval({
-                start: new Date("2026-01-02T00:00:00Z"),
-                end: new Date("2026-01-01T00:00:00Z"),
-                step: { days: 1 },
             }),
         ).toThrow(RangeError);
         expect(() =>
@@ -219,5 +212,106 @@ describe("splitInterval day steps", () => {
                 timeZone: "UTC",
             })?.map((piece) => piece.start.toISOString()),
         ).toEqual(["2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z"]);
+    });
+});
+
+describe("splitInterval data and options", () => {
+    it("returns undefined for an end before the start or a garbage date", () => {
+        const step = { days: 1 };
+
+        expect(
+            splitInterval({
+                start: new Date("2026-01-02T00:00:00Z"),
+                end: new Date("2026-01-01T00:00:00Z"),
+                step,
+            }),
+        ).toBeUndefined();
+        expect(
+            splitInterval({ start: "nope", end: new Date(0), step }),
+        ).toBeUndefined();
+    });
+
+    it("checks the options before the data", () => {
+        expect(() =>
+            splitInterval({
+                start: "nope",
+                end: "nope",
+                step: { days: 1 },
+                timeZone: "Mars/Base",
+            }),
+        ).toThrow(RangeError);
+        expect(() =>
+            splitInterval({
+                start: "nope",
+                end: "nope",
+                step: { days: -1 },
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads date-only strings in the given zone", () => {
+        expect(
+            iso(
+                splitInterval({
+                    start: "2026-01-01",
+                    end: "2026-01-03",
+                    step: { days: 1 },
+                    timeZone: "Asia/Tokyo",
+                }),
+            ),
+        ).toEqual([
+            ["2025-12-31T15:00:00.000Z", "2026-01-01T15:00:00.000Z"],
+            ["2026-01-01T15:00:00.000Z", "2026-01-02T15:00:00.000Z"],
+        ]);
+    });
+
+    it("counts every month from the start, never from a shortened one", () => {
+        expect(
+            iso(
+                splitInterval({
+                    start: "2026-01-31T00:00:00Z",
+                    end: "2026-05-01T00:00:00Z",
+                    step: { months: 1 },
+                    timeZone: "UTC",
+                }),
+            ).map((piece) => piece[1]),
+        ).toEqual([
+            "2026-02-28T00:00:00.000Z",
+            "2026-03-31T00:00:00.000Z",
+            "2026-04-30T00:00:00.000Z",
+            "2026-05-01T00:00:00.000Z",
+        ]);
+    });
+
+    it("does not emit an empty last piece", () => {
+        expect(
+            splitInterval({
+                start: 0,
+                end: 8,
+                step: { milliseconds: 4 },
+            })?.length,
+        ).toBe(2);
+        expect(
+            splitInterval({
+                start: "2026-01-31T00:00:00Z",
+                end: "2026-03-31T00:00:00Z",
+                step: { months: 1 },
+                timeZone: "UTC",
+            })?.length,
+        ).toBe(2);
+    });
+
+    it("stays fast on the widest interval", () => {
+        const started = performance.now();
+
+        expect(() =>
+            splitInterval({
+                start: -8.64e15,
+                end: 8.64e15,
+                step: { hours: 1 },
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+        expect(performance.now() - started).toBeLessThan(100);
     });
 });

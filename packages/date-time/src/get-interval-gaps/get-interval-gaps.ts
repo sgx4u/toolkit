@@ -2,7 +2,8 @@ import type { IntervalType } from "../types/interval.type.js";
 import { typeError } from "../utils/error.util.js";
 import {
     mergeIntervalList,
-    readInterval,
+    readIntervalList,
+    readIntervalOrUndefined,
     subtractIntervalList,
 } from "../utils/interval.util.js";
 import type { GetIntervalGapsArgumentsType } from "./get-interval-gaps.type.js";
@@ -12,7 +13,7 @@ import type { GetIntervalGapsArgumentsType } from "./get-interval-gaps.type.js";
  *
  * When `within` is set, the result is the part of that window the
  * intervals do not cover. Otherwise the result is the gaps between the
- * sorted intervals.
+ * sorted intervals. An empty interval covers nothing.
  *
  * @returns The gaps, sorted, without empty intervals, or `undefined` when an interval is not usable.
  * @throws {@link TypeError} When `intervals` is not an array.
@@ -22,7 +23,7 @@ import type { GetIntervalGapsArgumentsType } from "./get-interval-gaps.type.js";
  *     { start: new Date(0), end: new Date(5) },
  *     { start: new Date(10), end: new Date(15) },
  *   ],
- * })[0]?.start.getTime(); // 5
+ * })?.[0]?.start.getTime(); // 5
  */
 export function getIntervalGaps({
     intervals,
@@ -37,34 +38,21 @@ export function getIntervalGaps({
         });
     }
 
-    let merged: IntervalType[];
-    try {
-        merged = mergeIntervalList({
-            functionName: "getIntervalGaps",
-            intervals,
-            mergeTouching: true,
-        });
-    } catch {
-        return undefined;
-    }
+    const read = readIntervalList({
+        functionName: "getIntervalGaps",
+        intervals,
+    });
+    if (read === undefined) return undefined;
 
+    const merged = mergeIntervalList({ intervals: read, mergeTouching: true });
     if (within !== undefined) {
-        let window: IntervalType;
-        try {
-            window = readInterval({
-                functionName: "getIntervalGaps",
-                value: within,
-                argumentName: "within",
-            });
-        } catch {
-            return undefined;
-        }
-
-        return subtractIntervalList({
+        const window = readIntervalOrUndefined({
             functionName: "getIntervalGaps",
-            source: window,
-            removed: merged,
+            value: within,
         });
+        if (window === undefined) return undefined;
+
+        return subtractIntervalList({ source: window, removed: merged });
     }
 
     const gaps: IntervalType[] = [];

@@ -50,18 +50,27 @@ describe("getIntervalIntersection", () => {
         ).toBe("2024-02-29T00:00:00.000Z");
     });
 
-    it("throws when either side is not a valid interval", () => {
-        expect(() =>
+    it("returns undefined when either side is not a valid interval", () => {
+        expect(
             getIntervalIntersection({
                 first: null as never,
                 second: { start: new Date(0), end: new Date(1) },
             }),
-        ).toThrow(TypeError);
-        expect(() =>
+        ).toBeUndefined();
+        expect(
             getIntervalIntersection({
                 first: { start: new Date(0), end: new Date(5) },
                 second: { start: new Date(4), end: new Date(1) },
             }),
-        ).toThrow(RangeError);
+        ).toBeUndefined();
+    });
+
+    it("shares nothing with an empty interval", () => {
+        expect(
+            getIntervalIntersection({
+                first: { start: new Date(5), end: new Date(5) },
+                second: { start: new Date(0), end: new Date(10) },
+            }),
+        ).toBeUndefined();
     });
 });

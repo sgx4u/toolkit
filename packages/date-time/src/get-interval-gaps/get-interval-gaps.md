@@ -65,7 +65,7 @@ getIntervalGaps({
 
 ## Edge cases
 
-An invalid interval in the list or in `within` returns `undefined`. A non-array `intervals` throws.
+An empty interval covers nothing, so it leaves a gap where it sits. A covered interval that starts after `within` ends does not change the gaps inside `within`. An interval that is not usable, in the list or as `within`, returns `undefined`. A non-array `intervals` throws `TypeError`.
 
 ## Related
 

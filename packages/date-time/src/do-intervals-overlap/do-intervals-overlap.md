@@ -69,7 +69,7 @@ doIntervalsOverlap({ first: leapDay, second: march });
 
 ## Edge cases
 
-Intervals that only share an endpoint do not overlap unless `countTouchingAsOverlap` is `true`. An interval overlaps itself. An interval that is not usable returns `undefined`.
+Intervals that only share an endpoint do not overlap unless `countTouchingAsOverlap` is `true`. A non-empty interval overlaps itself. An empty interval covers nothing, so it never overlaps; with `countTouchingAsOverlap` it still touches the intervals that share its instant. An interval that is not usable returns `undefined`.
 
 ## Related
 

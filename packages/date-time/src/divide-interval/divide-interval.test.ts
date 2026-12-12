@@ -95,3 +95,37 @@ describe("divideInterval", () => {
         ).toBeUndefined();
     });
 });
+
+describe("divideInterval limits and data", () => {
+    it("rejects a part count above 100000 before building anything", () => {
+        const started = performance.now();
+
+        expect(() =>
+            divideInterval({
+                interval: { start: new Date(0), end: new Date(1e9) },
+                partCount: 1e9,
+            }),
+        ).toThrow(
+            'divideInterval: expected "partCount" to be an integer from 1 to 100000, but received 1000000000.',
+        );
+        expect(performance.now() - started).toBeLessThan(100);
+    });
+
+    it("checks the part count before the interval", () => {
+        expect(() =>
+            divideInterval({ interval: null as never, partCount: 0 }),
+        ).toThrow(RangeError);
+    });
+
+    it("reads date strings", () => {
+        expect(
+            divideInterval({
+                interval: {
+                    start: "2026-01-01T00:00:00Z",
+                    end: "2026-01-01T00:00:10Z",
+                } as never,
+                partCount: 2,
+            })?.map((part) => part.end.toISOString()),
+        ).toEqual(["2026-01-01T00:00:05.000Z", "2026-01-01T00:00:10.000Z"]);
+    });
+});

@@ -67,7 +67,7 @@ isWithinInterval({
 
 ## Edge cases
 
-The start is included and the end is excluded: `start <= date < end`. An interval that is not usable, including one whose end is before its start, returns `false`. A value that is not a real date returns `false`.
+The start is included and the end is excluded: `start <= date < end`, so an empty interval contains nothing. An interval that is not usable, including one whose end is before its start, returns `false`. A value that is not a real date returns `false`.
 
 ## Related
 

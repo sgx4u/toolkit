@@ -65,7 +65,7 @@ mergeIntervals({
 
 ## Edge cases
 
-The input array is not reordered. The result is sorted by start. Empty intervals are kept only when they do not fall inside another interval. A value of `intervals` that is not an array returns `undefined`. An invalid interval throws a `RangeError`.
+The input array is not reordered. The result is sorted by start. An empty interval covers nothing, so it is dropped, whether or not it falls inside another interval. A value of `intervals` that is not an array throws `TypeError`. An interval that is not usable returns `undefined`.
 
 ## Related
 

@@ -13,7 +13,7 @@ import { subtractIntervals } from "@sgx4u/date-time";
 ```ts
 function subtractIntervals(
     subtractIntervalsArguments: SubtractIntervalsArgumentsType,
-): IntervalType[];
+): IntervalType[] | undefined;
 ```
 
 ## Parameters
@@ -43,7 +43,8 @@ function subtractIntervals(
 
 ```ts
 subtractIntervals({
-    source: { start: new Date(0), end: new Date(10) },
+    start: new Date(0),
+    end: new Date(10),
     removed: [{ start: new Date(2), end: new Date(4) }],
 });
 // [
@@ -52,13 +53,15 @@ subtractIntervals({
 // ]
 
 subtractIntervals({
-    source: { start: new Date(0), end: new Date(10) },
+    start: new Date(0),
+    end: new Date(10),
     removed: [{ start: new Date(0), end: new Date(10) }],
 });
 // []
 
 subtractIntervals({
-    source: { start: new Date(0), end: new Date(10) },
+    start: new Date(0),
+    end: new Date(10),
     removed: [],
 });
 // [{ start: new Date(0), end: new Date(10) }]
@@ -66,7 +69,7 @@ subtractIntervals({
 
 ## Edge cases
 
-The pieces are sorted and half-open. Empty pieces are omitted. A removed interval that lies outside `source` leaves `source` whole. Overlapping removed intervals are merged before the cut. A value that is not an array throws `TypeError`. An invalid interval throws `RangeError`. Intervals are instants, so the cut follows absolute time across a daylight-saving change.
+The pieces are sorted and half-open. Empty pieces are omitted. A removed interval that lies outside `source` leaves `source` whole, and one that starts after `source` ends cuts nothing. An empty removed interval covers nothing and cuts nothing. Overlapping removed intervals are merged before the cut. A `removed` that is not an array throws `TypeError`. A source or removed interval that is not usable, including one whose end is before its start, returns `undefined`. Intervals are instants, so the cut follows absolute time across a daylight-saving change.
 
 ## Related
 
