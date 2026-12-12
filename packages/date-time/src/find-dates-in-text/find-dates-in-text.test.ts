@@ -4,6 +4,8 @@ import { findDatesInText } from "../natural-language.js";
 
 const now = "2026-11-26T12:00:00Z";
 
+fc.configureGlobal({ seed: 20_261_212 });
+
 describe("findDatesInText", () => {
     it("finds tomorrow and a weekday range from the supplied now", () => {
         const tomorrow = findDatesInText({
@@ -249,5 +251,27 @@ describe("findDatesInText word boundaries and phrase ends", () => {
                 },
             ),
         );
+    });
+});
+
+describe("findDatesInText space before a meridiem", () => {
+    it("does not end a match with the space before a missing meridiem", () => {
+        const found = findDatesInText({
+            text: "next monday 12:00 , ok",
+            now,
+            timeZone: "UTC",
+        });
+
+        expect(found.map((item) => item.text)).toEqual(["next monday 12:00"]);
+    });
+
+    it("keeps the space inside a meridiem", () => {
+        expect(
+            findDatesInText({
+                text: "tomorrow 5:30 pm, ok",
+                now,
+                timeZone: "UTC",
+            })[0]?.text,
+        ).toBe("tomorrow 5:30 pm");
     });
 });
