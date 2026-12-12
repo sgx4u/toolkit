@@ -233,13 +233,31 @@ describe("addBusinessDays against a day-by-day reference", () => {
             }
         }
 
-        return start
-            .withTimeZone(timeZone)
-            .with(
-                { year: day.year, month: day.month, day: day.day },
-                { disambiguation: "compatible" },
-            ).epochMilliseconds;
+        // ZonedDateTime.with() would keep the starting offset for a repeated time.
+        return day
+            .toPlainDateTime(start.toPlainTime())
+            .toZonedDateTime(timeZone, { disambiguation: "compatible" })
+            .epochMilliseconds;
     }
+
+    it("uses the earlier instant of a repeated wall time, like addDuration", () => {
+        // 01:30 happens at 14:30Z and at 15:00Z when Lord Howe falls back.
+        const options = {
+            date: "2026-04-05T15:00:00Z",
+            timeZone: "Australia/Lord_Howe",
+        } as const;
+        const earlierInstant = new Date("2026-04-04T14:30:00Z");
+        expect(
+            addBusinessDays({
+                ...options,
+                amount: -1,
+                workingDays: [1, 2, 3, 4, 5, 6, 7],
+            }),
+        ).toEqual(earlierInstant);
+        expect(addDuration({ ...options, duration: { days: -1 } })).toEqual(
+            earlierInstant,
+        );
+    });
 
     it("matches for random calendars, zones, and amounts", () => {
         fc.assert(
