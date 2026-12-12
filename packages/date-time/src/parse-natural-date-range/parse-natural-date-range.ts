@@ -9,8 +9,9 @@ import type { ParseNaturalDateRangeArgumentsType } from "./parse-natural-date-ra
  * Parses an English date range.
  *
  * Recognized ranges include `from Monday to Wednesday`, `Dec 24-26`,
- * `this weekend`, and `next week`. The result is half-open and includes
- * the last named day.
+ * `this weekend`, `next week`, `last week`, and `last weekend`. A span such
+ * as `Dec 30-2` whose last day is before its first is not a range. The
+ * result is half-open and includes the last named day.
  *
  * @returns The interval, or `undefined` when the phrase is not a range.
  * @throws {@link TypeError} When `text` is not a string.

@@ -323,3 +323,46 @@ describe("parseNaturalDate clock without a period", () => {
         ).toBe("2026-11-27T14:30:00.000Z");
     });
 });
+
+describe("parseNaturalDate edge phrases", () => {
+    const read = (text: string, preferFuture?: boolean) =>
+        parseNaturalDate({
+            text,
+            ...now,
+            ...(preferFuture === undefined ? {} : { preferFuture }),
+        })?.toISOString();
+
+    it("returns undefined for an offset past the Date range", () => {
+        expect(read("in 99999999999 days")).toBeUndefined();
+        expect(read("99999999999 years ago")).toBeUndefined();
+    });
+
+    it("reads at with noon, midnight, and a bare hour", () => {
+        expect(read("tomorrow at noon")).toBe("2026-11-27T12:00:00.000Z");
+        expect(read("tomorrow at midnight")).toBe("2026-11-27T00:00:00.000Z");
+        expect(read("tomorrow at 5")).toBe("2026-11-27T05:00:00.000Z");
+        expect(read("tomorrow at 17:30")).toBe("2026-11-27T17:30:00.000Z");
+    });
+
+    it("reads a leap day in the next or previous leap year", () => {
+        expect(read("feb 29")).toBe("2028-02-29T00:00:00.000Z");
+        expect(read("feb 29", false)).toBe("2024-02-29T00:00:00.000Z");
+        expect(read("29 feb")).toBe("2028-02-29T00:00:00.000Z");
+        expect(read("feb 30")).toBeUndefined();
+        expect(read("feb 29 2027")).toBeUndefined();
+    });
+
+    it("keeps a leap day that is today", () => {
+        expect(
+            parseNaturalDate({
+                text: "feb 29",
+                now: "2028-02-29T12:00:00Z",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2028-02-29T00:00:00.000Z");
+    });
+
+    it("reads a year after a comma", () => {
+        expect(read("Dec 25, 2027")).toBe("2027-12-25T00:00:00.000Z");
+    });
+});

@@ -155,3 +155,52 @@ describe("parseNaturalDateRange system clock and invalid now", () => {
         ).toBeUndefined();
     });
 });
+
+describe("parseNaturalDateRange last week and spans", () => {
+    const read = (
+        text: string,
+        options: {
+            now: string;
+            timeZone: string;
+            preferFuture?: boolean;
+        } = now,
+    ) => {
+        const range = parseNaturalDateRange({ text, ...options });
+
+        return range === undefined
+            ? undefined
+            : [range.start.toISOString(), range.end.toISOString()];
+    };
+
+    it("reads last week and last weekend", () => {
+        expect(read("last week")).toEqual([
+            "2026-11-16T00:00:00.000Z",
+            "2026-11-23T00:00:00.000Z",
+        ]);
+        expect(read("last weekend")).toEqual([
+            "2026-11-21T00:00:00.000Z",
+            "2026-11-23T00:00:00.000Z",
+        ]);
+    });
+
+    it("does not wrap a span whose end day is before its start day", () => {
+        expect(read("dec 30-2")).toBeUndefined();
+        expect(read("dec 30-30")).toEqual([
+            "2026-12-30T00:00:00.000Z",
+            "2026-12-31T00:00:00.000Z",
+        ]);
+    });
+
+    it("puts both ends of a span in the year of its start", () => {
+        expect(
+            read("dec 20-26", { now: "2026-12-25T12:00:00Z", timeZone: "UTC" }),
+        ).toEqual(["2027-12-20T00:00:00.000Z", "2027-12-27T00:00:00.000Z"]);
+        expect(
+            read("dec 20-26", {
+                now: "2026-12-25T12:00:00Z",
+                timeZone: "UTC",
+                preferFuture: false,
+            }),
+        ).toEqual(["2026-12-20T00:00:00.000Z", "2026-12-27T00:00:00.000Z"]);
+    });
+});

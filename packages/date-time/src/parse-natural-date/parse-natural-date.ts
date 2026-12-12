@@ -10,9 +10,11 @@ import type { ParseNaturalDateArgumentsType } from "./parse-natural-date.type.js
  * Recognized phrases include `now`, `today`, `tomorrow`, `yesterday`,
  * `tonight`, `next Friday`, `in 3 days`, `3 weeks ago`, `a month from now`,
  * `Dec 25`, `25 December 2026`, `2026-11-26`, and times such as `5pm`,
- * `17:30`, `noon`, and `midnight`.
+ * `17:30`, `noon`, and `midnight`, with or without `at`. A day that some
+ * years lack, `Feb 29`, resolves to the nearest leap year in the
+ * direction of `preferFuture`.
  *
- * @returns A new `Date`, or `undefined` when the phrase is not recognized.
+ * @returns A new `Date`, or `undefined` when the phrase is not recognized or lands outside the `Date` range.
  * @throws {@link TypeError} When `text` is not a string.
  * @throws {@link RangeError} When `timeZone` is invalid.
  * @example

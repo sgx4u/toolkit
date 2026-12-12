@@ -8,8 +8,11 @@ import type { FindDatesInTextArgumentsType } from "./find-dates-in-text.type.js"
 /**
  * Finds English date phrases in a longer text.
  *
- * Unrecognized text produces an empty array. Each result carries the
- * matched text, its index, and the instant. A range also carries `end`.
+ * Unrecognized text produces an empty array. A phrase must end at a word
+ * boundary, and a clock belongs to it only when it is a time. Each result
+ * carries the matched text, its index, and the instant, and `text` is
+ * exactly `text.slice(index, index + text.length)` of the source. A range
+ * also carries `end`.
  * An unusable `now` also returns `[]`.
  *
  * @throws {@link TypeError} When `text` is not a string.
