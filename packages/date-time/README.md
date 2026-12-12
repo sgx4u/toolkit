@@ -52,7 +52,7 @@ A function that needs one value takes that value directly: `isValidDate(value)`,
 
 Standard abbreviations are written in all capitals inside identifiers: `formatISODate`, `parseISODuration`, `toUTC`, `formatRFC2822Date`, `formatHTTPDate`. File names stay kebab-case.
 
-Invalid data returns `undefined`. An `is*` function returns `false` for invalid input. A parser returns `undefined` when the text does not match. A function throws when `undefined` would hide a programming mistake: an unknown unit, an unusable time zone or locale, an invalid `weekStartsOn`, an invalid enum, an invalid `createDateTime` config, or a call whose `undefined` already means that nothing was found. The functions that throw are listed under Errors. Each guide names the case in `@throws`.
+Invalid data returns `undefined`. An `is*` function returns `false` for invalid input. A parser returns `undefined` when the text does not match. A function throws when `undefined` would hide a programming mistake: an unknown unit, an unusable time zone or locale, an invalid `weekStartsOn`, an invalid enum, or an invalid `createDateTime` config. The functions that throw are listed under Errors. Each guide names the case in `@throws`.
 
 `createDateTime(config)` returns every root function with that config bound in. A field on the call replaces the config for that call. Standalone functions keep working with the built-in defaults. `createRecurrence`, `createCron`, `createNaturalLanguage`, and `createAstronomy` take the same config. The config is checked once and frozen. Instances do not share state, so two callers can keep different zones and holiday lists.
 
@@ -369,7 +369,7 @@ A `timeZone` option accepts an IANA name, `UTC`, or a fixed offset `±HH:mm`, `�
 
 <h2 id="errors">⚠️ Errors</h2>
 
-Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*`, and `matches*` return `false` for invalid input. These functions still throw. The reason is a programming mistake, or `undefined` already means that the search found nothing.
+Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*`, and `matches*` return `false` for invalid input. These functions still throw, because an unusable option or a wrong argument shape is a programming mistake.
 
 - `addBusinessDays` — RangeError When the calendar has no business day within the safety cap, or `workingDays`, `businessHours`, or `timeZone` is invalid.
 - `addBusinessHours` — RangeError When the duration contains a calendar unit, the calendar has no business day within the safety cap, or `workingDays`, `businessHours`, or `timeZone` is invalid.
@@ -377,7 +377,8 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `addDurations` — RangeError When the sum mixes signs.
 - `addToTimeOfDay` — RangeError When the duration contains months or years.
 - `changeTimeZoneKeepingWallTime` — RangeError When a zone is unknown, `disambiguation` is not a known mode, or `"reject"` hits a gap or overlap.
-- `clampDate` — RangeError When `start` is after `end`.
+- `clampDate` — RangeError When `timeZone` is not usable.
+- `compareDates` — RangeError When `timeZone` is not usable.
 - `compareDurations` — RangeError When a calendar unit has no `relativeTo`, or `timeZone` is unusable.
 - `createAstronomy` — TypeError When a config field has the wrong type. RangeError When a zone, locale, weekday, or other setting is unusable.
 - `createCron` — TypeError When a config field has the wrong type. RangeError When a zone, locale, weekday, or other setting is unusable.
@@ -398,8 +399,8 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `durationToMilliseconds` — RangeError When months or years are present without `relativeTo`, or `timeZone` is unusable.
 - `endOfUnit` — TypeError When `unit` is not a string. RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
 - `findAvailableSlots` — RangeError When the step does not move forward or the result would exceed 100000 slots, or `timeZone` is unusable.
-- `findClosestDate` — TypeError When `candidates` is not an array. RangeError When `target` or a candidate is not a real date.
-- `findClosestDateIndex` — TypeError When `candidates` is not an array. RangeError When `target` or a candidate is not a real date.
+- `findClosestDate` — RangeError When `timeZone` is not usable.
+- `findClosestDateIndex` — RangeError When `timeZone` is not usable.
 - `findDatesInText` — TypeError When `text` is not a string. RangeError When `timeZone` is not a usable zone.
 - `formatDate` — TypeError When `pattern` is not a string. RangeError When the zone, the locale, or a token is invalid.
 - `formatDateRange` — TypeError When an option has the wrong type. RangeError When the zone, the locale, a style, the calendar, the numbering system, or the hour cycle is unusable.
@@ -420,7 +421,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getCountdownParts` — RangeError When `largestUnit` is unknown.
 - `getDateParts` — RangeError When `timeZone` is not usable.
 - `getDayOfYear` — RangeError When `timeZone` is not usable.
-- `getEarliestDate` — TypeError When `dates` is not an array, or an entry has the wrong type. RangeError When an entry is not a real date.
+- `getEarliestDate` — RangeError When `timeZone` is not usable.
 - `getEasterSunday` — RangeError When `tradition` is unknown.
 - `getFiscalQuarter` — TypeError When `fiscalYearStartMonth` is missing. RangeError When the start month or `timeZone` is not usable.
 - `getFiscalYear` — TypeError When `fiscalYearStartMonth` is missing. RangeError When the start month or `timeZone` is not usable.
@@ -432,11 +433,11 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getIntervalIntersection` — TypeError When an interval has the wrong shape. RangeError When an interval is invalid.
 - `getISOWeek` — RangeError When `timeZone` is not usable.
 - `getISOWeekYear` — RangeError When `timeZone` is not usable.
-- `getLatestDate` — TypeError When `dates` is not an array, or an entry has the wrong type. RangeError When an entry is not a real date.
+- `getLatestDate` — RangeError When `timeZone` is not usable.
 - `getLocaleDatePattern` — RangeError When `locale` is not a BCP 47 tag. TypeError When `locale` is not a string.
 - `getLocaleHourCycle` — RangeError When `locale` is not a BCP 47 language tag. TypeError When `locale` is not a string.
 - `getLocaleWeekInfo` — RangeError When `locale` is not a BCP 47 language tag. TypeError When `locale` is not a string.
-- `getMillisecondsUntilNextUnit` — RangeError When `unit` is not a time unit or `timeZone` is not usable.
+- `getMillisecondsUntilNextUnit` — RangeError When `unit` is not a time unit, or `weekStartsOn` or `timeZone` is invalid.
 - `getMonthNames` — RangeError When `width`, `context`, or `locale` is not a known value.
 - `getNextAnniversary` — RangeError When `timeZone` or leap-day policy options are invalid.
 - `getNextBusinessDay` — RangeError When 3660 consecutive days have no business day.
@@ -445,14 +446,14 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getNextCronRuns` — RangeError When `count` is not an integer from 1 through 1000.
 - `getNextOpeningTime` — RangeError When `date` is not a real date.
 - `getNextRecurrenceOccurrence` — RangeError When `now` is not a real date.
-- `getNextTimeZoneTransition` — RangeError When the zone is unknown or `date` is not a real date.
+- `getNextTimeZoneTransition` — RangeError When the zone is unknown.
 - `getNextWeekday` — RangeError When `weekday` is outside 1 through 7 or `timeZone` is invalid.
-- `getNthWeekdayOfMonth` — TypeError When a number argument is not a number. RangeError When `month`, `weekday`, or `occurrence` is out of range.
+- `getNthWeekdayOfMonth` — TypeError When a number argument is not a number. RangeError When `month`, `weekday`, or `occurrence` is out of range, or `timeZone` is not usable.
 - `getObservedDate` — RangeError When `policy` is unknown. TypeError When `date` is not a calendar date or `workingDays` is not an array.
 - `getPreviousBusinessDay` — RangeError When 3660 consecutive days have no business day.
 - `getPreviousCronRuns` — RangeError When `count` is not an integer from 1 through 1000.
 - `getPreviousRecurrenceOccurrence` — RangeError When `now` is not a real date.
-- `getPreviousTimeZoneTransition` — RangeError When the zone is unknown or `date` is not a real date.
+- `getPreviousTimeZoneTransition` — RangeError When the zone is unknown.
 - `getPreviousWeekday` — RangeError When `weekday` is outside 1 through 7 or `timeZone` is invalid.
 - `getQuarter` — RangeError When `timeZone` is not usable.
 - `getRelativeTimeParts` — RangeError When `unit` is invalid.
@@ -460,18 +461,23 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getSunTimes` — TypeError When the location is not an object of numbers. RangeError When a coordinate is outside its range or `timeZone` is invalid.
 - `getTimeOfDay` — RangeError When `timeZone` is not usable.
 - `getTimeZoneDifference` — RangeError When a zone is unknown.
-- `getTimeZoneTransitions` — RangeError When the interval is longer than 50 years, the interval is invalid, or the zone is unknown.
+- `getTimeZoneTransitions` — RangeError When the interval is longer than 50 years or the zone is unknown.
 - `getUTCOffset` — RangeError When `timeZone` is not usable.
-- `getWallTimeStatus` — RangeError When the zone is unknown or the calendar day does not exist.
+- `getWallTimeStatus` — RangeError When the zone is unknown.
 - `getWeekdayNames` — RangeError When `width`, `startsOn`, or `locale` is invalid.
 - `getWeekOfMonth` — RangeError When `timeZone` or `weekStartsOn` is invalid.
-- `getWeekOfYear` — RangeError When `minimumDaysInFirstWeek` is outside 1 through 7.
+- `getWeekOfYear` — RangeError When `minimumDaysInFirstWeek` is outside 1 through 7, or `weekStartsOn` or `timeZone` is invalid.
+- `isAfter` — RangeError When `timeZone` is not usable.
+- `isBefore` — RangeError When `timeZone` is not usable.
 - `isBusinessDay` — TypeError When `workingDays` or `businessHours` has the wrong type. RangeError When `timeZone` is not usable.
 - `isDaylightSavingTime` — RangeError When `timeZone` is unknown.
+- `isFuture` — RangeError When `timeZone` is not usable.
 - `isHoliday` — TypeError When `holidays` is not an array. RangeError When `timeZone` is not a usable zone.
 - `isOpenAt` — RangeError When `timeZone` is not usable.
+- `isPast` — RangeError When `timeZone` is not usable.
+- `isSameInstant` — RangeError When `timeZone` is not usable.
 - `isSameUnit` — RangeError When the unit, zone, or `weekStartsOn` is invalid.
-- `isTimeOfDayInRange` — TypeError When a bound cannot be read.
+- `isTimeOfDayInRange` — TypeError When `range` or one of its bounds is not usable.
 - `isToday` — RangeError When `timeZone` is not usable.
 - `isTomorrow` — RangeError When `timeZone` is not usable.
 - `isValidCronExpression` — TypeError When `expression` is not a string. RangeError When `seconds` is not a known mode.
@@ -482,7 +488,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `isWithinNext` — RangeError When `duration` is negative.
 - `isYesterday` — RangeError When `timeZone` is not usable.
 - `listBusinessDaysInInterval` — RangeError When the result would exceed 100000 days.
-- `listDatesInInterval` — RangeError When the result would exceed 100000 dates, `alignToUnit` is unknown, or `weekStartsOn` or `timeZone` is invalid.
+- `listDatesInInterval` — RangeError When `step` does not move time forward, the result would exceed 100000 dates, `alignToUnit` is unknown, or `weekStartsOn` or `timeZone` is invalid.
 - `listRecurrenceOccurrences` — RangeError When more than `limit` occurrences fall in the interval.
 - `matchesDatePattern` — TypeError When `value` or `pattern` is not a string. RangeError When the pattern contains a token that cannot be read, or `locale` is invalid.
 - `mergeIntervals` — RangeError When an interval is invalid.
@@ -502,17 +508,17 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `parseRFC2822Date` — TypeError When `value` is not a string.
 - `parseTimeOfDay` — TypeError When `value` is not a string.
 - `parseUTCOffset` — TypeError When `value` is not a string.
-- `removeDuplicateDates` — RangeError When `unit` or `timeZone` is invalid.
+- `removeDuplicateDates` — RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
 - `roundDuration` — RangeError When a calendar unit has no `relativeTo`, `mode` is unknown, or `smallestUnit` is unknown.
-- `roundToUnit` — RangeError When `increment` does not divide the next clock unit, `unit` is unknown, `mode` is unknown, or `timeZone` is invalid.
+- `roundToUnit` — RangeError When `increment` does not divide the next clock unit, `unit` is unknown, `mode` is unknown, or `weekStartsOn` or `timeZone` is invalid.
 - `setDateParts` — TypeError When `parts` is not an object. RangeError When `overflow` or `disambiguation` is unknown, or `"reject"` hits a missing time.
-- `sortDates` — RangeError When `order` is not a known direction.
+- `sortDates` — RangeError When `order` is not a known direction, or `timeZone` is not usable.
 - `splitInterval` — RangeError When `step` is zero or negative, or the result would exceed 100000 pieces.
 - `startOfUnit` — RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
 - `subtractDuration` — RangeError When `timeZone` is not a usable zone, `disambiguation` or `overflow` is not a known mode, the day does not exist and `overflow` is `"reject"`, or `"reject"` hits a gap or overlap.
 - `subtractIntervals` — TypeError When `removed` is not an array. RangeError When an interval is invalid.
 - `toDate` — RangeError When `timeZone` is not a usable zone.
-- `toExcelSerialDate` — RangeError When the date is before the epoch, `dateSystem` is not 1900 or 1904, or `timeZone` is invalid.
+- `toExcelSerialDate` — RangeError When `dateSystem` is not 1900 or 1904, or `timeZone` is invalid.
 - `toTemporalInstant` — TypeError When `Temporal` is not on the global object.
 
 <br />

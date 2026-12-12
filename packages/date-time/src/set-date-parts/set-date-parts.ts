@@ -1,12 +1,12 @@
-import type { DatePartsInputType } from "../types/time.type.js";
-
 import { setPartsOnInstant } from "../utils/arithmetic.util.js";
-import { readDateInput } from "../utils/date-input.util.js";
-import { rangeError, typeError } from "../utils/error.util.js";
+import { readDateInput, dateFromInstant } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
 import {
     resolveDisambiguation,
+    resolveOverflow,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
+import { arePartsInRange } from "../utils/validated-parts.util.js";
 import type { SetDatePartsArgumentsType } from "./set-date-parts.type.js";
 
 /**
@@ -27,7 +27,7 @@ export function setDateParts({
     parts,
     timeZone,
     disambiguation,
-    overflow = "constrain",
+    overflow,
 }: SetDatePartsArgumentsType): Date | undefined {
     if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
         throw typeError({
@@ -38,115 +38,30 @@ export function setDateParts({
         });
     }
 
-    if (overflow !== "constrain" && overflow !== "reject") {
-        throw rangeError({
-            functionName: "setDateParts",
-            argumentName: "overflow",
-            requirement: `"constrain" or "reject"`,
-            value: overflow,
-        });
-    }
-
     const zone = resolveTimeZone({ functionName: "setDateParts", timeZone });
+    const resolvedDisambiguation = resolveDisambiguation({
+        value: disambiguation,
+        functionName: "setDateParts",
+    });
+    const resolvedOverflow = resolveOverflow({
+        value: overflow,
+        functionName: "setDateParts",
+    });
     const resolved = readDateInput({
         functionName: "setDateParts",
         value: date,
         timeZone: zone,
     });
-    if (resolved === undefined) return undefined;
+    if (resolved === undefined || !arePartsInRange(parts)) return undefined;
 
-    const checked = checkedParts(parts);
-    if (checked === undefined) return undefined;
-
-    return new Date(
+    return dateFromInstant(
         setPartsOnInstant({
             functionName: "setDateParts",
             epochMilliseconds: resolved.getTime(),
-            parts: checked,
+            parts,
             timeZone: zone,
-            disambiguation: resolveDisambiguation({
-                value: disambiguation,
-                functionName: "setDateParts",
-            }),
-            overflow,
+            disambiguation: resolvedDisambiguation,
+            overflow: resolvedOverflow,
         }),
     );
-}
-
-/**
- * @returns Those fields, each checked when it was provided, or `undefined` when a field is invalid.
- */
-function checkedParts(
-    parts: Partial<DatePartsInputType>,
-): Partial<DatePartsInputType> | undefined {
-    const checked: Partial<DatePartsInputType> = {};
-    if (parts.year !== undefined) {
-        if (!Number.isInteger(parts.year)) return undefined;
-
-        checked.year = parts.year;
-    }
-
-    if (parts.month !== undefined) {
-        if (
-            !Number.isInteger(parts.month) ||
-            parts.month < 1 ||
-            parts.month > 12
-        ) {
-            return undefined;
-        }
-        checked.month = parts.month;
-    }
-
-    if (parts.day !== undefined) {
-        if (!Number.isInteger(parts.day) || parts.day < 1 || parts.day > 31) {
-            return undefined;
-        }
-        checked.day = parts.day;
-    }
-
-    if (parts.hour !== undefined) {
-        if (
-            !Number.isInteger(parts.hour) ||
-            parts.hour < 0 ||
-            parts.hour > 23
-        ) {
-            return undefined;
-        }
-        checked.hour = parts.hour;
-    }
-
-    if (parts.minute !== undefined) {
-        if (
-            !Number.isInteger(parts.minute) ||
-            parts.minute < 0 ||
-            parts.minute > 59
-        ) {
-            return undefined;
-        }
-        checked.minute = parts.minute;
-    }
-
-    if (parts.second !== undefined) {
-        if (
-            !Number.isInteger(parts.second) ||
-            parts.second < 0 ||
-            parts.second > 59
-        ) {
-            return undefined;
-        }
-        checked.second = parts.second;
-    }
-
-    if (parts.millisecond !== undefined) {
-        if (
-            !Number.isInteger(parts.millisecond) ||
-            parts.millisecond < 0 ||
-            parts.millisecond > 999
-        ) {
-            return undefined;
-        }
-        checked.millisecond = parts.millisecond;
-    }
-
-    return checked;
 }

@@ -1,6 +1,6 @@
 import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { resolveDateInput } from "../utils/date-input.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
 import { transitionsBetween } from "../utils/transition.util.js";
 import type { GetPreviousTimeZoneTransitionArgumentsType } from "./get-previous-time-zone-transition.type.js";
@@ -10,8 +10,8 @@ const searchWindow = 2 * 365.25 * MILLISECONDS_PER_DAY;
 /**
  * Returns the previous offset change, searching up to two years back.
  *
- * @returns The transition, or `undefined` when none occurs within two years.
- * @throws {@link RangeError} When the zone is unknown or `date` is not a real date.
+ * @returns The transition, or `undefined` when none occurs within two years or `date` is not a real date.
+ * @throws {@link RangeError} When the zone is unknown.
  * @example
  * getPreviousTimeZoneTransition({
  *   date: "2024-03-11T00:00:00Z",
@@ -28,11 +28,14 @@ export function getPreviousTimeZoneTransition({
         timeZone,
         argumentName: "timeZone",
     });
-    const end = resolveDateInput({
+    const instant = readDateInput({
         functionName: "getPreviousTimeZoneTransition",
         value: date,
-        argumentName: "date",
-    }).getTime();
+        timeZone: zone,
+    });
+    if (instant === undefined) return undefined;
+
+    const end = instant.getTime();
     const transitions = transitionsBetween({
         start: end - searchWindow,
         end,

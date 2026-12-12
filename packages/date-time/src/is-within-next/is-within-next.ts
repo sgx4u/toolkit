@@ -26,6 +26,7 @@ export function isWithinNext({
     now,
     timeZone,
 }: IsWithinNextArgumentsType): boolean {
+    const zone = resolveTimeZone({ functionName: "isWithinNext", timeZone });
     const checked = readDuration(duration);
     if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
@@ -37,7 +38,6 @@ export function isWithinNext({
         });
     }
 
-    const zone = resolveTimeZone({ functionName: "isWithinNext", timeZone });
     const instant = readDateInput({
         functionName: "isWithinNext",
         value: date,

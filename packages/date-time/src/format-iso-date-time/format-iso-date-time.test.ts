@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatISODateTime } from "../index.js";
+import { formatISODateTime, parseISODateTime } from "../index.js";
 
 describe("formatISODateTime", () => {
     it("writes milliseconds and uses Z only for UTC", () => {
@@ -132,5 +132,38 @@ describe("formatISODateTime offsets with seconds and expanded years", () => {
                 timeZone: "UTC",
             }),
         ).toBe("-000001-01-01T00:00:00.000Z");
+    });
+});
+
+describe("formatISODateTime at the limits of the Date range", () => {
+    it.each([
+        {
+            timeZone: "Asia/Kolkata",
+            date: 8.64e15,
+            expected: "+275760-09-13T05:30:00.000+05:30",
+        },
+        {
+            timeZone: "Asia/Kolkata",
+            date: -8.64e15,
+            expected: "-271821-04-20T05:53:28.000+05:53:28",
+        },
+        {
+            timeZone: "+05:30",
+            date: 8.64e15,
+            expected: "+275760-09-13T05:30:00.000+05:30",
+        },
+        {
+            timeZone: "+05:30",
+            date: -8.64e15,
+            expected: "-271821-04-20T05:30:00.000+05:30",
+        },
+    ])("writes readable text for $date in $timeZone", (testCase) => {
+        const { date, timeZone, expected } = testCase;
+        const text = formatISODateTime({ date, timeZone });
+
+        expect(text).toBe(expected);
+        expect(parseISODateTime({ value: text as string })?.getTime()).toBe(
+            date,
+        );
     });
 });

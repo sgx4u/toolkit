@@ -1,9 +1,6 @@
 import { typeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import {
-    instantFromWallTimeOrUndefined,
-    parseCalendarText,
-} from "../utils/iso.util.js";
+import { dateFromWallTime, parseCalendarText } from "../utils/iso.util.js";
 import type { ParseISODateArgumentsType } from "./parse-iso-date.type.js";
 
 /**
@@ -40,7 +37,7 @@ export function parseISODate({
     const calendar = parseCalendarText(value);
     if (calendar === undefined) return undefined;
 
-    const instant = instantFromWallTimeOrUndefined({
+    return dateFromWallTime({
         functionName: "parseISODate",
         parts: {
             ...calendar,
@@ -52,5 +49,4 @@ export function parseISODate({
         timeZone: zone,
         disambiguation: "compatible",
     });
-    return instant === undefined ? undefined : new Date(instant);
 }

@@ -15,7 +15,7 @@ import type { GetMillisecondsUntilNextUnitArgumentsType } from "./get-millisecon
  * the next aligned wake-up.
  *
  * @returns Milliseconds until that boundary, or `undefined` when `now` is not usable.
- * @throws {@link RangeError} When `unit` is not a time unit or `timeZone` is not usable.
+ * @throws {@link RangeError} When `unit` is not a time unit, or `weekStartsOn` or `timeZone` is invalid.
  * @example
  * getMillisecondsUntilNextUnit({
  *   unit: "hour",
@@ -33,6 +33,14 @@ export function getMillisecondsUntilNextUnit({
         functionName: "getMillisecondsUntilNextUnit",
         timeZone,
     });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "getMillisecondsUntilNextUnit",
+    });
+    const checkedUnit = assertTimeUnit({
+        functionName: "getMillisecondsUntilNextUnit",
+        value: unit,
+    });
     const reference =
         now === undefined
             ? resolveNow()
@@ -48,15 +56,9 @@ export function getMillisecondsUntilNextUnit({
         endOfInstant({
             functionName: "getMillisecondsUntilNextUnit",
             epochMilliseconds: current,
-            unit: assertTimeUnit({
-                functionName: "getMillisecondsUntilNextUnit",
-                value: unit,
-            }),
+            unit: checkedUnit,
             timeZone: zone,
-            weekStartsOn: resolveWeekStartsOn({
-                weekStartsOn: weekStartsOn,
-                functionName: "getMillisecondsUntilNextUnit",
-            }),
+            weekStartsOn: weekStart,
         }) + 1;
     return nextBoundary - current;
 }

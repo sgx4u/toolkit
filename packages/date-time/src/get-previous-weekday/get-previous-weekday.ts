@@ -19,5 +19,6 @@ export function getPreviousWeekday(
     return stepToWeekday({
         weekdayArguments: getPreviousWeekdayArguments,
         direction: -1,
+        functionName: "getPreviousWeekday",
     });
 }

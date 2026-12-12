@@ -1,13 +1,10 @@
 import type { WeekdayType } from "../types/time.type.js";
 import { assertIntegerInRange } from "../utils/assert.util.js";
-import { readDateInput } from "../utils/date-input.util.js";
+import { readDateInput, dateFromInstant } from "../utils/date-input.util.js";
 import { addGregorianDays } from "../utils/gregorian.util.js";
-import {
-    instantFromWallTime,
-    readDateParts,
-    resolveTimeZone,
-} from "../utils/time-zone.util.js";
+import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import type { GetNextWeekdayArgumentsType } from "./get-next-weekday.type.js";
+import { startOfCivilDay } from "../utils/wall-time.util.js";
 
 /**
  * Returns the start of the next day that falls on `weekday`.
@@ -27,6 +24,7 @@ export function getNextWeekday(
     return stepToWeekday({
         weekdayArguments: getNextWeekdayArguments,
         direction: 1,
+        functionName: "getNextWeekday",
     });
 }
 
@@ -37,23 +35,25 @@ export function getNextWeekday(
 export function stepToWeekday({
     weekdayArguments,
     direction,
+    functionName,
 }: {
+    functionName: string;
     weekdayArguments: GetNextWeekdayArgumentsType;
     direction: 1 | -1;
 }): Date | undefined {
     const checkedWeekday = assertIntegerInRange({
-        functionName: "getNextWeekday",
+        functionName,
         value: weekdayArguments.weekday,
         argumentName: "weekday",
         minimum: 1,
         maximum: 7,
     }) as WeekdayType;
     const timeZone = resolveTimeZone({
-        functionName: "getNextWeekday",
+        functionName,
         timeZone: weekdayArguments.timeZone,
     });
     const instant = readDateInput({
-        functionName: "getNextWeekday",
+        functionName,
         value: weekdayArguments.date,
         timeZone,
     });
@@ -77,20 +77,5 @@ export function stepToWeekday({
         day: parts.day,
         dayCount: direction * distance,
     });
-    return new Date(
-        instantFromWallTime({
-            functionName: "getNextWeekday",
-            parts: {
-                year: target.year,
-                month: target.month,
-                day: target.day,
-                hour: 0,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone,
-            disambiguation: "compatible",
-        }),
-    );
+    return dateFromInstant(startOfCivilDay({ date: target, timeZone }));
 }

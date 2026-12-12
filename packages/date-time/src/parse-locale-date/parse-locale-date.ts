@@ -1,5 +1,5 @@
 import { isRealGregorianDay } from "../utils/gregorian.util.js";
-import { instantFromWallTimeOrUndefined } from "../utils/iso.util.js";
+import { dateFromWallTime } from "../utils/iso.util.js";
 import { typeError } from "../utils/error.util.js";
 import { assertLocale, readNumericDateFormat } from "../utils/locale.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -57,7 +57,7 @@ export function parseLocaleDate({
         return undefined;
     }
 
-    const instant = instantFromWallTimeOrUndefined({
+    return dateFromWallTime({
         functionName: "parseLocaleDate",
         parts: {
             year,
@@ -71,7 +71,6 @@ export function parseLocaleDate({
         timeZone: zone,
         disambiguation: "compatible",
     });
-    return instant === undefined ? undefined : new Date(instant);
 }
 
 const separators = "[\\s/.-]*";

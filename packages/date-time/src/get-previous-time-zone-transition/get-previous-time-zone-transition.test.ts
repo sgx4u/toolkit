@@ -41,7 +41,7 @@ describe("getPreviousTimeZoneTransition", () => {
         ).toBeUndefined();
     });
 
-    it("rejects an unknown zone or a date that is not real", () => {
+    it("rejects an unknown zone and returns undefined for a date that is not real", () => {
         expect(() =>
             getPreviousTimeZoneTransition({
                 date: "2026-01-15T00:00:00Z",
@@ -66,11 +66,11 @@ describe("getPreviousTimeZoneTransition", () => {
                 timeZone: 5 as never,
             }),
         ).toThrow('"timeZone"');
-        expect(() =>
+        expect(
             getPreviousTimeZoneTransition({
                 date: "nope",
                 timeZone: "America/New_York",
             }),
-        ).toThrow('"date"');
+        ).toBeUndefined();
     });
 });

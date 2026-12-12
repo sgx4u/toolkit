@@ -1,13 +1,17 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import type { DisambiguationType } from "../types/options.type.js";
-import type { DatePartsInputType, DatePartsType } from "../types/time.type.js";
-import { readDateInput, resolveNow } from "./date-input.util.js";
+import type { DatePartsType } from "../types/time.type.js";
+import { readNowInput } from "./date-input.util.js";
 import { typeError } from "./error.util.js";
 import type { PatternPieceType } from "./format-pattern.util.js";
 import { readPattern } from "./format-pattern.util.js";
-import { isRealGregorianDay, ISOWeekdayNumber } from "./gregorian.util.js";
+import {
+    isRealGregorianDay,
+    ISOWeekdayNumber,
+    type GregorianPartsType,
+} from "./gregorian.util.js";
 import { assertLocale } from "./locale.util.js";
-import { instantFromWallTimeOrUndefined } from "./iso.util.js";
+import { dateFromWallTime } from "./iso.util.js";
 import {
     readDateParts,
     resolveDisambiguation,
@@ -103,14 +107,11 @@ export function parseWithPattern({
         functionName,
     });
     const pieces = readPattern({ pattern, functionName, forParsing: true });
-    const referenceInstant =
-        referenceDate === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName,
-                  value: referenceDate,
-                  timeZone: zone,
-              });
+    const referenceInstant = readNowInput({
+        functionName,
+        now: referenceDate,
+        timeZone: zone,
+    });
     if (referenceInstant === undefined) return undefined;
 
     const fields = parseNumericPattern({
@@ -125,13 +126,12 @@ export function parseWithPattern({
     });
     if (fields === undefined) return undefined;
 
-    const instant = instantFromWallTimeOrUndefined({
+    return dateFromWallTime({
         functionName,
         parts: fields,
         timeZone: zone,
         disambiguation: resolvedDisambiguation,
     });
-    return instant === undefined ? undefined : new Date(instant);
 }
 
 /**
@@ -164,7 +164,7 @@ function parseNumericPattern({
     reference: DatePartsType;
     dateFieldPresent: boolean;
     locale?: LocaleType;
-}): Required<DatePartsInputType> | undefined {
+}): GregorianPartsType | undefined {
     const found = matchPieces({
         pieces,
         pieceIndex: 0,

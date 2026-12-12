@@ -1,5 +1,5 @@
 import type { FoundDateType } from "../types/natural-language.type.js";
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readNowInput } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { findEnglishDates } from "../utils/natural-language.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -40,14 +40,11 @@ export function findDatesInText({
     }
 
     const zone = resolveTimeZone({ functionName: "findDatesInText", timeZone });
-    const nowInstant =
-        now === undefined
-            ? resolveNow().getTime()
-            : readDateInput({
-                  functionName: "findDatesInText",
-                  value: now,
-                  timeZone: zone,
-              })?.getTime();
+    const nowInstant = readNowInput({
+        functionName: "findDatesInText",
+        now: now,
+        timeZone: zone,
+    })?.getTime();
     if (nowInstant === undefined) return [];
 
     return findEnglishDates({

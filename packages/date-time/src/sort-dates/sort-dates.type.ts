@@ -1,6 +1,7 @@
 import type { DateInputType } from "../types/date-input.type.js";
+import type { TimeZoneOptionsType } from "../types/options.type.js";
 
-export type SortDatesArgumentsType = {
+export type SortDatesArgumentsType = TimeZoneOptionsType & {
     /** The dates to sort. */
     dates: readonly DateInputType[];
     /**

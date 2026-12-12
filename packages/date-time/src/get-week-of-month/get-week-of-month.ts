@@ -23,6 +23,10 @@ export function getWeekOfMonth({
     weekStartsOn,
 }: GetWeekOfMonthArgumentsType): number | undefined {
     const zone = resolveTimeZone({ functionName: "getWeekOfMonth", timeZone });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "getWeekOfMonth",
+    });
     const instant = readDateInput({
         functionName: "getWeekOfMonth",
         value: date,
@@ -38,9 +42,6 @@ export function getWeekOfMonth({
         year: parts.year,
         month: parts.month,
         day: parts.day,
-        weekStartsOn: resolveWeekStartsOn({
-            weekStartsOn: weekStartsOn,
-            functionName: "getWeekOfMonth",
-        }),
+        weekStartsOn: weekStart,
     });
 }

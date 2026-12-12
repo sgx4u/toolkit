@@ -76,7 +76,7 @@ getPreviousWeekday({
 
 ## Edge cases
 
-`weekday` is an ISO number, Monday `1` through Sunday `7`. The current day is skipped unless `includeCurrentDay` is `true`. The result is the start of that day in `timeZone`. An out-of-range weekday throws a `RangeError`.
+`weekday` is an ISO number, Monday `1` through Sunday `7`. The current day is skipped unless `includeCurrentDay` is `true`. The result is the start of that day in `timeZone`. A date that is not a real date returns `undefined`. An out-of-range weekday throws a `RangeError`.
 
 ## Related
 

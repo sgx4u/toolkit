@@ -16,7 +16,7 @@ import type { GetWeekOfYearArgumentsType } from "./get-week-of-year.type.js";
  * the ISO week.
  *
  * @returns The week number, or `undefined` when `date` is not usable.
- * @throws {@link RangeError} When `minimumDaysInFirstWeek` is outside 1 through 7.
+ * @throws {@link RangeError} When `minimumDaysInFirstWeek` is outside 1 through 7, or `weekStartsOn` or `timeZone` is invalid.
  * @example
  * getWeekOfYear({
  *   date: "2026-01-01T00:00:00Z",
@@ -39,6 +39,10 @@ export function getWeekOfYear({
         maximum: 7,
     });
     const zone = resolveTimeZone({ functionName: "getWeekOfYear", timeZone });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "getWeekOfYear",
+    });
     const instant = readDateInput({
         functionName: "getWeekOfYear",
         value: date,
@@ -54,10 +58,7 @@ export function getWeekOfYear({
         year: parts.year,
         month: parts.month,
         day: parts.day,
-        weekStartsOn: resolveWeekStartsOn({
-            weekStartsOn: weekStartsOn,
-            functionName: "getWeekOfYear",
-        }),
+        weekStartsOn: weekStart,
         minimumDaysInFirstWeek: minimumDays,
     }).week;
 }

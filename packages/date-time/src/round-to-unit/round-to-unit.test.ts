@@ -328,3 +328,31 @@ describe("roundToUnit clock and calendar units", () => {
         },
     );
 });
+
+describe("roundToUnit decades and week starts", () => {
+    it("rounds to the start of a decade", () => {
+        const date = "2026-06-15T00:00:00Z";
+        const round = (mode: "down" | "up" | "nearest") =>
+            roundToUnit({
+                date,
+                unit: "decade",
+                mode,
+                timeZone: "UTC",
+            })?.toISOString();
+        expect(round("down")).toBe("2020-01-01T00:00:00.000Z");
+        expect(round("up")).toBe("2030-01-01T00:00:00.000Z");
+        expect(round("nearest")).toBe("2030-01-01T00:00:00.000Z");
+    });
+
+    it("rounds to the week that starts on the given weekday", () => {
+        expect(
+            roundToUnit({
+                date: "2026-12-09T00:00:00Z",
+                unit: "week",
+                mode: "down",
+                weekStartsOn: 7,
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-12-06T00:00:00.000Z");
+    });
+});

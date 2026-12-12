@@ -1,6 +1,4 @@
-import { addDuration } from "../add-duration/add-duration.js";
-import { readDuration, negatedDuration } from "../utils/duration.util.js";
-import { rangeError } from "../utils/error.util.js";
+import { shiftDate } from "../utils/shift-date.util.js";
 import type { SubtractDurationArgumentsType } from "./subtract-duration.type.js";
 
 /**
@@ -14,29 +12,12 @@ import type { SubtractDurationArgumentsType } from "./subtract-duration.type.js"
  * @example
  * subtractDuration({ date: "2026-03-31T00:00:00Z", duration: { months: 1 }, timeZone: "UTC" })?.toISOString(); // "2026-02-28T00:00:00.000Z"
  */
-export function subtractDuration({
-    date,
-    duration,
-    timeZone,
-    disambiguation,
-    overflow = "constrain",
-}: SubtractDurationArgumentsType): Date | undefined {
-    const checked = readDuration(duration);
-    if (checked === undefined) return undefined;
-    if (overflow !== "constrain" && overflow !== "reject") {
-        throw rangeError({
-            functionName: "subtractDuration",
-            argumentName: "overflow",
-            requirement: `"constrain" or "reject"`,
-            value: overflow,
-        });
-    }
-
-    return addDuration({
-        date,
-        duration: negatedDuration(checked),
-        ...(timeZone !== undefined ? { timeZone } : {}),
-        ...(disambiguation !== undefined ? { disambiguation } : {}),
-        overflow,
+export function subtractDuration(
+    subtractDurationArguments: SubtractDurationArgumentsType,
+): Date | undefined {
+    return shiftDate({
+        ...subtractDurationArguments,
+        direction: -1,
+        functionName: "subtractDuration",
     });
 }

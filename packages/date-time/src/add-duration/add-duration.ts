@@ -1,11 +1,4 @@
-import { addDurationToInstant } from "../utils/arithmetic.util.js";
-import { readDateInput } from "../utils/date-input.util.js";
-import { readDuration } from "../utils/duration.util.js";
-import { rangeError } from "../utils/error.util.js";
-import {
-    resolveDisambiguation,
-    resolveTimeZone,
-} from "../utils/time-zone.util.js";
+import { shiftDate } from "../utils/shift-date.util.js";
 import type { AddDurationArgumentsType } from "./add-duration.type.js";
 
 /**
@@ -21,44 +14,12 @@ import type { AddDurationArgumentsType } from "./add-duration.type.js";
  * @example
  * addDuration({ date: "2026-01-31T00:00:00Z", duration: { months: 1 }, timeZone: "UTC" })?.toISOString();
  */
-export function addDuration({
-    date,
-    duration,
-    timeZone,
-    disambiguation,
-    overflow = "constrain",
-}: AddDurationArgumentsType): Date | undefined {
-    const checked = readDuration(duration);
-    if (checked === undefined) return undefined;
-
-    if (overflow !== "constrain" && overflow !== "reject") {
-        throw rangeError({
-            functionName: "addDuration",
-            argumentName: "overflow",
-            requirement: `"constrain" or "reject"`,
-            value: overflow,
-        });
-    }
-
-    const zone = resolveTimeZone({ functionName: "addDuration", timeZone });
-    const resolved = readDateInput({
+export function addDuration(
+    addDurationArguments: AddDurationArgumentsType,
+): Date | undefined {
+    return shiftDate({
+        ...addDurationArguments,
+        direction: 1,
         functionName: "addDuration",
-        value: date,
-        timeZone: zone,
     });
-    if (resolved === undefined) return undefined;
-
-    return new Date(
-        addDurationToInstant({
-            functionName: "addDuration",
-            epochMilliseconds: resolved.getTime(),
-            duration: checked,
-            timeZone: zone,
-            disambiguation: resolveDisambiguation({
-                value: disambiguation,
-                functionName: "addDuration",
-            }),
-            overflow,
-        }),
-    );
 }

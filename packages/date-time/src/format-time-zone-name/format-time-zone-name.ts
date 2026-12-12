@@ -1,4 +1,4 @@
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readNowInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { assertLocale } from "../utils/locale.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
@@ -47,14 +47,11 @@ export function formatTimeZoneName({
     }
 
     assertLocale({ locale, functionName: "formatTimeZoneName" });
-    const instant =
-        at === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName: "formatTimeZoneName",
-                  value: at,
-                  timeZone: zone,
-              });
+    const instant = readNowInput({
+        functionName: "formatTimeZoneName",
+        now: at,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const part = new Intl.DateTimeFormat(locale, {

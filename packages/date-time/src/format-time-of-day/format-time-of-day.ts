@@ -1,4 +1,5 @@
 import { rangeError } from "../utils/error.util.js";
+import { arePartsInRange } from "../utils/validated-parts.util.js";
 import { assertLocale } from "../utils/locale.util.js";
 import type { TimeOfDayType } from "../types/time.type.js";
 import type { FormatTimeOfDayArgumentsType } from "./format-time-of-day.type.js";
@@ -73,22 +74,10 @@ export function formatTimeOfDay({
 function isTimeOfDay(time: unknown): time is TimeOfDayType {
     if (typeof time !== "object" || time === null) return false;
 
-    const { hour, minute, second, millisecond } = time as Record<
-        string,
-        unknown
-    >;
+    const fields = time as Record<string, unknown>;
     return (
-        isIntegerWithin(hour, 23) &&
-        isIntegerWithin(minute, 59) &&
-        isIntegerWithin(second, 59) &&
-        isIntegerWithin(millisecond, 999)
-    );
-}
-
-function isIntegerWithin(value: unknown, maximum: number): boolean {
-    return (
-        Number.isInteger(value) &&
-        (value as number) >= 0 &&
-        (value as number) <= maximum
+        ["hour", "minute", "second", "millisecond"].every(
+            (name) => typeof fields[name] === "number",
+        ) && arePartsInRange(fields)
     );
 }

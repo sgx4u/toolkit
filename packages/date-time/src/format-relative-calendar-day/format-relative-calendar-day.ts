@@ -1,5 +1,5 @@
 import { calendarBoundariesBetween } from "../utils/arithmetic.util.js";
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readDateInput, readNowInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { assertLocale } from "../utils/locale.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -53,14 +53,11 @@ export function formatRelativeCalendarDay({
     });
     if (instant === undefined) return undefined;
 
-    const reference =
-        now === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName: "formatRelativeCalendarDay",
-                  value: now,
-                  timeZone: zone,
-              });
+    const reference = readNowInput({
+        functionName: "formatRelativeCalendarDay",
+        now,
+        timeZone: zone,
+    });
     if (reference === undefined) return undefined;
 
     const dayDifference = calendarBoundariesBetween({

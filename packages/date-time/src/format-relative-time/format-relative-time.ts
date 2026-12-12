@@ -1,4 +1,4 @@
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readDateInput, readNowInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { assertLocale } from "../utils/locale.util.js";
 import { chooseRelativeTime } from "../utils/relative-time.util.js";
@@ -67,14 +67,11 @@ export function formatRelativeTime({
     });
     if (instant === undefined) return undefined;
 
-    const reference =
-        now === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName: "formatRelativeTime",
-                  value: now,
-                  timeZone: zone,
-              });
+    const reference = readNowInput({
+        functionName: "formatRelativeTime",
+        now,
+        timeZone: zone,
+    });
     if (reference === undefined) return undefined;
 
     const parts = chooseRelativeTime({

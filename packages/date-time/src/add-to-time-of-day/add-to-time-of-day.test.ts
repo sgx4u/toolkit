@@ -71,3 +71,22 @@ describe("addToTimeOfDay invalid duration", () => {
         ).toBeUndefined();
     });
 });
+
+describe("addToTimeOfDay fields outside a clock and fractions", () => {
+    const noon = { hour: 12, minute: 0, second: 0, millisecond: 0 };
+
+    it("returns undefined for an hour that no clock shows", () => {
+        expect(
+            addToTimeOfDay({
+                time: { ...noon, hour: 99 },
+                duration: { hours: 1 },
+            }),
+        ).toBeUndefined();
+    });
+
+    it("rounds to a whole millisecond", () => {
+        expect(
+            addToTimeOfDay({ time: noon, duration: { milliseconds: 1.6 } }),
+        ).toEqual({ time: { ...noon, millisecond: 2 }, dayOffset: 0 });
+    });
+});

@@ -1,6 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     instantFromWallTime,
+    offsetMillisecondsAt,
     readDateParts,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
@@ -35,55 +36,29 @@ export function isDaylightSavingTime({
     });
     if (instant === undefined) return false;
 
-    const year = readDateParts({
-        epochMilliseconds: instant.getTime(),
-        timeZone: zone,
-    }).year;
-    const january = new Date(
-        instantFromWallTime({
-            functionName: "isDaylightSavingTime",
-            parts: {
-                year,
-                month: 1,
-                day: 1,
-                hour: 12,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
+    const epochMilliseconds = instant.getTime();
+    const { year } = readDateParts({ epochMilliseconds, timeZone: zone });
+    const offsetOnFirstOf = (month: number) =>
+        offsetMillisecondsAt({
+            epochMilliseconds: instantFromWallTime({
+                functionName: "isDaylightSavingTime",
+                parts: {
+                    year,
+                    month,
+                    day: 1,
+                    hour: 12,
+                    minute: 0,
+                    second: 0,
+                    millisecond: 0,
+                },
+                timeZone: zone,
+                disambiguation: "compatible",
+            }),
             timeZone: zone,
-            disambiguation: "compatible",
-        }),
-    );
-    const july = new Date(
-        instantFromWallTime({
-            functionName: "isDaylightSavingTime",
-            parts: {
-                year,
-                month: 7,
-                day: 1,
-                hour: 12,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone: zone,
-            disambiguation: "compatible",
-        }),
-    );
-    const januaryOffset = readDateParts({
-        epochMilliseconds: january.getTime(),
-        timeZone: zone,
-    }).offsetMinutes;
-    const julyOffset = readDateParts({
-        epochMilliseconds: july.getTime(),
-        timeZone: zone,
-    }).offsetMinutes;
-    const currentOffset = readDateParts({
-        epochMilliseconds: instant.getTime(),
-        timeZone: zone,
-    }).offsetMinutes;
+        });
+    const standard = Math.min(offsetOnFirstOf(1), offsetOnFirstOf(7));
 
-    const standard = Math.min(januaryOffset, julyOffset);
-    return currentOffset > standard;
+    return (
+        offsetMillisecondsAt({ epochMilliseconds, timeZone: zone }) > standard
+    );
 }

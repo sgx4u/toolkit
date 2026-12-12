@@ -13,7 +13,7 @@ import { getTimeZoneTransitions } from "@sgx4u/date-time";
 ```ts
 function getTimeZoneTransitions(
     getTimeZoneTransitionsArguments: GetTimeZoneTransitionsArgumentsType,
-): TimeZoneTransitionType[];
+): TimeZoneTransitionType[] | undefined;
 ```
 
 ## Parameters
@@ -67,7 +67,7 @@ getTimeZoneTransitions({
 
 ## Edge cases
 
-Transitions are oldest first. The interval is half-open. A fixed offset contributes nothing. An interval longer than 50 years throws a `RangeError`, as does an unknown zone.
+Transitions are oldest first. The interval is half-open. A fixed offset contributes nothing. An interval with a bad date, or an end before its start, returns `undefined`. An interval longer than 50 years throws a `RangeError`, as does an unknown zone.
 
 ## Related
 

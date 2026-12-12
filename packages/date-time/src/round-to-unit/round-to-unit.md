@@ -53,6 +53,13 @@ function roundToUnit(
 - **Default:** The system time zone, read on each call.
 - **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
+
 ## Examples
 
 ```ts

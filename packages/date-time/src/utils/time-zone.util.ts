@@ -1,12 +1,11 @@
-import type { DisambiguationType } from "../types/options.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import type {
-    DatePartsType,
-    DatePartsInputType,
-    WeekdayType,
-} from "../types/time.type.js";
+    DisambiguationType,
+    OverflowType,
+} from "../types/options.type.js";
+import type { DatePartsType, WeekdayType } from "../types/time.type.js";
 import { rangeError, typeError } from "./error.util.js";
 import {
-    addGregorianDays,
     ISOWeekdayNumber,
     readUTCParts,
     UTCEpochMilliseconds,
@@ -28,17 +27,22 @@ const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
 const fixedOffsetExpression =
     /^(?<sign>[+-])(?<hours>\d{2})(?::(?<colonMinutes>\d{2})|(?<basicMinutes>\d{2}))?$/;
 
-const millisecondsPerHour = 3_600_000;
 const millisecondsPerMinute = 60_000;
 
+/** The last instant a `Date` can store. The first is its negative. */
+export const maximumEpochMilliseconds = 8_640_000_000_000_000;
+
 /**
- * Hours around a wall time whose offsets are worth reading.
+ * Distances from a wall time, read as UTC, at which the zone's offset is read.
  *
- * A daylight-saving gap or overlap sits within a couple of hours. The wider
- * probes catch a zone that moves by many hours at once.
+ * No zone is more than a day from UTC, so a day on each side reaches past
+ * every clock change that can skip or repeat the wall time. That includes
+ * the changes of a whole day, such as Alaska in 1867 and Samoa in 2011.
  */
-const probeHourOffsets: readonly number[] = [
-    0, 1, -1, 2, -2, 3, -3, 6, -6, 12, -12, 24, -24,
+const probeDistances: readonly number[] = [
+    -MILLISECONDS_PER_DAY,
+    0,
+    MILLISECONDS_PER_DAY,
 ];
 
 /**
@@ -67,6 +71,28 @@ export function resolveTimeZone({
 }
 
 /**
+ * Checks the zone of a function that only needs one for date-only strings.
+ *
+ * The system zone is not read here, so comparing two instants stays cheap.
+ *
+ * @param timeZone - The caller's option.
+ * @returns The same value.
+ * @throws {@link TypeError} When `timeZone` is present and not a string.
+ * @throws {@link RangeError} When `timeZone` is not a known zone or offset.
+ */
+export function assertOptionalTimeZone({
+    functionName,
+    timeZone,
+}: {
+    timeZone: string | undefined;
+    functionName: string;
+}): string | undefined {
+    if (timeZone === undefined) return undefined;
+
+    return assertTimeZoneName({ functionName, timeZone });
+}
+
+/**
  * Wall-clock fields of an instant in a zone.
  *
  * @param timeZone - An IANA name or a fixed offset, already checked.
@@ -78,23 +104,12 @@ export function readDateParts({
     epochMilliseconds: number;
     timeZone: string;
 }): DatePartsType {
-    const wallClock = readWallClock({ epochMilliseconds, timeZone });
+    const offset = offsetMillisecondsAt({ epochMilliseconds, timeZone });
+    const wallClock = readUTCParts(epochMilliseconds + offset);
     return {
-        year: wallClock.year,
-        month: wallClock.month,
-        day: wallClock.day,
-        hour: wallClock.hour,
-        minute: wallClock.minute,
-        second: wallClock.second,
-        millisecond: wallClock.millisecond,
-        weekday: ISOWeekdayNumber({
-            year: wallClock.year,
-            month: wallClock.month,
-            day: wallClock.day,
-        }),
-        offsetMinutes:
-            offsetMillisecondsAt({ epochMilliseconds, timeZone }) /
-            millisecondsPerMinute,
+        ...wallClock,
+        weekday: ISOWeekdayNumber(wallClock),
+        offsetMinutes: offset / millisecondsPerMinute,
     };
 }
 
@@ -106,6 +121,7 @@ export function readDateParts({
  *
  * @param parts - Complete wall-clock fields. The day must exist.
  * @param timeZone - An IANA name or a fixed offset, already checked.
+ * @returns The instant. It can lie outside the range a `Date` can store.
  * @throws {@link RangeError} When `disambiguation` is `"reject"` and the time is skipped or repeated.
  */
 export function instantFromWallTime({
@@ -115,86 +131,93 @@ export function instantFromWallTime({
     functionName,
 }: {
     functionName: string;
-    parts: Required<DatePartsInputType>;
+    parts: GregorianPartsType;
     timeZone: string;
     disambiguation: DisambiguationType;
 }): number {
-    const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
-    const complete = parts as Record<keyof DatePartsInputType, number>;
-    const desiredEpochMilliseconds = UTCEpochMilliseconds({
-        year: complete.year,
-        monthIndex: complete.month - 1,
-        day: complete.day,
-        hour: complete.hour,
-        minute: complete.minute,
-        second: complete.second,
-        millisecond: complete.millisecond,
-    });
-    if (fixedOffsetMinutes !== undefined) {
-        return (
-            desiredEpochMilliseconds -
-            fixedOffsetMinutes * millisecondsPerMinute
-        );
-    }
-
-    const offsetAtDesired = offsetMillisecondsAt({
-        epochMilliseconds: desiredEpochMilliseconds,
-        timeZone,
-    });
-    const firstInstant = desiredEpochMilliseconds - offsetAtDesired;
-    if (wallClockMatches({ instant: firstInstant, parts, timeZone })) {
-        const matches = [firstInstant];
-        for (const hourOffset of [2, -2]) {
-            const otherOffset = offsetMillisecondsAt({
-                epochMilliseconds:
-                    firstInstant + hourOffset * millisecondsPerHour,
-                timeZone,
-            });
-            if (otherOffset === offsetAtDesired) {
-                continue;
-            }
-
-            const otherInstant = desiredEpochMilliseconds - otherOffset;
-            if (
-                otherInstant !== firstInstant &&
-                wallClockMatches({ instant: otherInstant, parts, timeZone })
-            ) {
-                matches.push(otherInstant);
-            }
-        }
-
-        return chooseInstant({
-            functionName: functionName,
-            matches,
-            candidates: matches,
-            disambiguation,
+    const { matches, candidates } = findWallTimeInstants({ parts, timeZone });
+    const isRepeated = matches.length > 1;
+    if (disambiguation === "reject" && matches.length !== 1) {
+        throw ambiguousTimeError({
+            functionName,
             timeZone,
             parts,
+            status: isRepeated ? "repeated" : "skipped",
         });
     }
 
-    const offsets = nearbyOffsets({
-        epochMilliseconds: desiredEpochMilliseconds,
-        timeZone,
+    const instants = matches.length === 0 ? candidates : matches;
+    const usesLater =
+        disambiguation === "later" ||
+        (disambiguation === "compatible" && !isRepeated);
+
+    return instants[usesLater ? instants.length - 1 : 0] as number;
+}
+
+/**
+ * Every instant that shows a wall time in a zone.
+ *
+ * @param parts - Complete wall-clock fields. The day must exist.
+ * @param timeZone - An IANA name or a fixed offset, already checked.
+ * @returns The matches, oldest first: one, two for a repeated time, or none for a skipped time. `candidates` reads the same wall time with each offset in force around it.
+ */
+export function findWallTimeInstants({
+    parts,
+    timeZone,
+}: {
+    parts: GregorianPartsType;
+    timeZone: string;
+}): { matches: number[]; candidates: number[] } {
+    const wallAsUTC = UTCEpochMilliseconds({
+        ...parts,
+        monthIndex: parts.month - 1,
     });
-    const matches: number[] = [];
-    const candidates: number[] = [];
-    for (const offset of offsets) {
-        const instant = desiredEpochMilliseconds - offset;
-        candidates.push(instant);
-        if (wallClockMatches({ instant, parts, timeZone })) {
-            matches.push(instant);
-        }
+    const offsets = new Set(
+        probeDistances.map((distance) =>
+            offsetMillisecondsAt({
+                epochMilliseconds: wallAsUTC + distance,
+                timeZone,
+            }),
+        ),
+    );
+    const candidates = [...offsets]
+        .map((offset) => wallAsUTC - offset)
+        .sort((first, second) => first - second);
+    const matches = candidates.filter(
+        (instant) =>
+            instant +
+                offsetMillisecondsAt({
+                    epochMilliseconds: instant,
+                    timeZone,
+                }) ===
+            wallAsUTC,
+    );
+
+    return { matches, candidates };
+}
+
+/**
+ * @returns `"constrain"` when `value` is omitted.
+ * @throws {@link RangeError} When `value` is not one of the two modes.
+ */
+export function resolveOverflow({
+    value,
+    functionName,
+}: {
+    value: OverflowType | undefined;
+    functionName: string;
+}): OverflowType {
+    if (value === undefined) return "constrain";
+    if (value !== "constrain" && value !== "reject") {
+        throw rangeError({
+            functionName,
+            argumentName: "overflow",
+            requirement: `"constrain" or "reject"`,
+            value,
+        });
     }
 
-    return chooseInstant({
-        functionName: functionName,
-        matches,
-        candidates,
-        disambiguation,
-        timeZone,
-        parts,
-    });
+    return value;
 }
 
 /**
@@ -327,128 +350,16 @@ export function assertTimeZoneName({
     return timeZone;
 }
 
-function wallClockMatches({
-    instant,
-    parts,
-    timeZone,
-}: {
-    instant: number;
-    parts: Required<DatePartsInputType>;
-    timeZone: string;
-}): boolean {
-    const wallClock = readWallClock({ epochMilliseconds: instant, timeZone });
-    return (
-        wallClock.year === parts.year &&
-        wallClock.month === parts.month &&
-        wallClock.day === parts.day &&
-        wallClock.hour === parts.hour &&
-        wallClock.minute === parts.minute &&
-        wallClock.second === parts.second &&
-        wallClock.millisecond === parts.millisecond
-    );
-}
-
 /**
- * @param candidates - Instants computed from the nearby offsets, used for a gap.
- * @param disambiguation - How to choose when there are zero or several matches.
- * @param timeZone - The zone, named in the error.
- * @param parts - The requested wall time, named in the error.
- * @throws {@link RangeError} When `disambiguation` is `"reject"` and the time is skipped or repeated.
- */
-function chooseInstant({
-    matches,
-    candidates,
-    disambiguation,
-    timeZone,
-    parts,
-    functionName,
-}: {
-    functionName: string;
-    matches: readonly number[];
-    candidates: readonly number[];
-    disambiguation: DisambiguationType;
-    timeZone: string;
-    parts: Required<DatePartsInputType>;
-}): number {
-    const orderedMatches = sortedInstants(matches);
-    const onlyMatch = orderedMatches[0];
-    if (orderedMatches.length === 1 && onlyMatch !== undefined) {
-        return onlyMatch;
-    }
-
-    if (orderedMatches.length > 1) {
-        if (disambiguation === "reject") {
-            throw ambiguousTimeError({
-                functionName: functionName,
-                timeZone,
-                parts,
-                status: "repeated",
-            });
-        }
-
-        return (
-            disambiguation === "later"
-                ? orderedMatches[orderedMatches.length - 1]
-                : onlyMatch
-        ) as number;
-    }
-
-    const orderedCandidates = sortedInstants(candidates);
-    const earlier = orderedCandidates[0];
-    const later = orderedCandidates[orderedCandidates.length - 1];
-    if (earlier === undefined || later === undefined || earlier === later) {
-        throw ambiguousTimeError({
-            functionName: functionName,
-            timeZone,
-            parts,
-            status: "skipped",
-        });
-    }
-
-    if (disambiguation === "reject") {
-        throw ambiguousTimeError({
-            functionName: functionName,
-            timeZone,
-            parts,
-            status: "skipped",
-        });
-    }
-
-    if (disambiguation === "earlier") return earlier;
-
-    return later;
-}
-
-/** @param timeZone - An IANA name. */
-function nearbyOffsets({
-    epochMilliseconds,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): number[] {
-    const offsets: number[] = [];
-    const seen = new Set<number>();
-    for (const hourOffset of probeHourOffsets) {
-        const offset = offsetMillisecondsAt({
-            epochMilliseconds:
-                epochMilliseconds + hourOffset * millisecondsPerHour,
-            timeZone,
-        });
-        if (!seen.has(offset)) {
-            seen.add(offset);
-            offsets.push(offset);
-        }
-    }
-
-    return offsets;
-}
-
-/**
+ * The zone's offset from UTC in milliseconds.
+ *
+ * Outside the range a `Date` can store, the offset at the nearest end of the
+ * range is used, so calendar arithmetic can pass the end and come back.
+ *
  * @param timeZone - An IANA name or a fixed offset.
- * @returns The zone's offset from UTC in milliseconds. A fraction of a minute is kept.
+ * @returns The offset. A fraction of a minute is kept.
  */
-function offsetMillisecondsAt({
+export function offsetMillisecondsAt({
     epochMilliseconds,
     timeZone,
 }: {
@@ -460,36 +371,25 @@ function offsetMillisecondsAt({
         return fixedOffsetMinutes * millisecondsPerMinute;
     }
 
-    const wallClock = readWallClock({ epochMilliseconds, timeZone });
-    const wallAsUTC = UTCEpochMilliseconds({
-        year: wallClock.year,
-        monthIndex: wallClock.month - 1,
-        day: wallClock.day,
-        hour: wallClock.hour,
-        minute: wallClock.minute,
-        second: wallClock.second,
-        millisecond: wallClock.millisecond,
+    if (Number.isNaN(epochMilliseconds)) return Number.NaN;
+
+    const instant = Math.trunc(
+        Math.max(
+            -maximumEpochMilliseconds,
+            Math.min(maximumEpochMilliseconds, epochMilliseconds),
+        ),
+    );
+    const wallClock = readIntlWallClock({
+        epochMilliseconds: instant,
+        timeZone,
     });
 
-    return wallAsUTC - epochMilliseconds;
-}
-
-/** @param timeZone - An IANA name or a fixed offset. */
-function readWallClock({
-    epochMilliseconds,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): GregorianPartsType {
-    const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
-    if (fixedOffsetMinutes !== undefined) {
-        return readUTCParts(
-            epochMilliseconds + fixedOffsetMinutes * millisecondsPerMinute,
-        );
-    }
-
-    return readIntlWallClock({ epochMilliseconds, timeZone });
+    return (
+        UTCEpochMilliseconds({
+            ...wallClock,
+            monthIndex: wallClock.month - 1,
+        }) - instant
+    );
 }
 
 /**
@@ -554,34 +454,15 @@ function readIntlWallClock({
         year = 1 - year;
     }
 
-    let month = Number(partValues.get("month"));
-    let day = Number(partValues.get("day"));
-    let hour = Number(partValues.get("hour"));
-    if (hour === 24) {
-        hour = 0;
-        const nextDay = addGregorianDays({ year, month, day, dayCount: 1 });
-        year = nextDay.year;
-        month = nextDay.month;
-        day = nextDay.day;
-    }
-
     return {
         year,
-        month,
-        day,
-        hour,
+        month: Number(partValues.get("month")),
+        day: Number(partValues.get("day")),
+        hour: Number(partValues.get("hour")),
         minute: Number(partValues.get("minute")),
         second: Number(partValues.get("second")),
         millisecond: Number(partValues.get("fractionalSecond")),
     };
-}
-
-/**
- * @param values - Distinct instants.
- * @returns The same instants, oldest first.
- */
-function sortedInstants(values: readonly number[]): number[] {
-    return [...values].sort((first, second) => first - second);
 }
 
 /** @param parts - The wall time that could not be used as written. */
@@ -593,7 +474,7 @@ function ambiguousTimeError({
 }: {
     functionName: string;
     timeZone: string;
-    parts: Required<DatePartsInputType>;
+    parts: GregorianPartsType;
     status: "skipped" | "repeated";
 }): RangeError {
     const wallTime = `${String(parts.year)}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")} ${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
@@ -610,28 +491,19 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
     const cached = dateTimeFormatCache.get(timeZone);
     if (cached !== undefined) return cached;
 
-    try {
-        const formatter = new Intl.DateTimeFormat("en-US", {
-            timeZone,
-            hourCycle: "h23",
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-            hour: "numeric",
-            minute: "numeric",
-            second: "numeric",
-            fractionalSecondDigits: 3,
-            era: "short",
-        });
-        dateTimeFormatCache.set(timeZone, formatter);
+    const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+        fractionalSecondDigits: 3,
+        era: "short",
+    });
+    dateTimeFormatCache.set(timeZone, formatter);
 
-        return formatter;
-    } catch {
-        throw rangeError({
-            functionName: "resolveTimeZone",
-            argumentName: "timeZone",
-            requirement: "an IANA time zone or ±HH:mm offset",
-            value: timeZone,
-        });
-    }
+    return formatter;
 }

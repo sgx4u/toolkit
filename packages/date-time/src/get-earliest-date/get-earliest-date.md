@@ -25,31 +25,35 @@ function getEarliestDate(
 - **Default:**
 - **Meaning:** The dates to search.
 
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset. A date-only string is midnight in this zone.
+
 ## Examples
 
 ```ts
 import { getEarliestDate } from "@sgx4u/date-time";
 
-getEarliestDate([
-    "2024-01-02T00:00:00Z",
-    "2024-01-01T00:00:00Z",
-])?.toISOString();
+getEarliestDate({
+    dates: ["2024-01-02T00:00:00Z", "2024-01-01T00:00:00Z"],
+})?.toISOString();
 // "2024-01-01T00:00:00.000Z"
 
-getEarliestDate([
-    "2024-06-01T00:00:00Z",
-    1_700_000_000_000,
-    "2024-01-01T00:00:00Z",
-])?.toISOString();
+getEarliestDate({
+    dates: ["2024-06-01T00:00:00Z", 1_700_000_000_000, "2024-01-01T00:00:00Z"],
+})?.toISOString();
 // "2023-11-14T22:13:20.000Z"
 
-getEarliestDate([]);
+getEarliestDate({ dates: [] });
 // undefined
 ```
 
 ## Edge cases
 
-An empty list returns `undefined`. A non-array throws. A bad entry throws.
+An empty list, a value that is not an array, and an entry that is not a real date return `undefined`. An unusable `timeZone` throws `RangeError`.
 
 ## Related
 

@@ -1,4 +1,4 @@
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readNowInput } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { parseEnglishDate } from "../utils/natural-language.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -39,14 +39,11 @@ export function parseNaturalDate({
         functionName: "parseNaturalDate",
         timeZone,
     });
-    const now =
-        nowInput === undefined
-            ? resolveNow().getTime()
-            : readDateInput({
-                  functionName: "parseNaturalDate",
-                  value: nowInput,
-                  timeZone: zone,
-              })?.getTime();
+    const now = readNowInput({
+        functionName: "parseNaturalDate",
+        now: nowInput,
+        timeZone: zone,
+    })?.getTime();
     if (now === undefined) return undefined;
 
     return parseEnglishDate({

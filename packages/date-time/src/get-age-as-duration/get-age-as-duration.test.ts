@@ -40,7 +40,7 @@ describe("getAgeAsDuration", () => {
                 now: "2021-02-28T00:00:00Z",
                 timeZone: "UTC",
             }),
-        ).toEqual({ years: 20, months: 12 });
+        ).toEqual({ years: 20, months: 11, days: 30 });
         expect(
             getAgeAsDuration({
                 birthDate: "2000-02-29",
@@ -65,7 +65,7 @@ describe("getAgeAsDuration", () => {
                 now: "2021-02-28T18:29:00Z",
                 timeZone: "Asia/Kolkata",
             }),
-        ).toEqual({ years: 20, months: 12 });
+        ).toEqual({ years: 20, months: 11, days: 30 });
         expect(
             getAgeAsDuration({
                 birthDate: "2000-02-29",
@@ -110,5 +110,24 @@ describe("getAgeAsDuration", () => {
                 now: "2026-01-01T00:00:00Z",
             }),
         ).toBeUndefined();
+    });
+});
+
+describe("getAgeAsDuration at the end of a month", () => {
+    it("counts months from the birth day, not from a clamped one", () => {
+        expect(
+            getAgeAsDuration({
+                birthDate: "2025-01-31",
+                now: "2025-03-30T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toEqual({ months: 1, days: 30 });
+        expect(
+            getAgeAsDuration({
+                birthDate: "2025-01-31",
+                now: "2025-03-31T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toEqual({ months: 2 });
     });
 });

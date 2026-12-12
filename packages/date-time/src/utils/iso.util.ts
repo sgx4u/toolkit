@@ -1,7 +1,11 @@
-import type { DatePartsInputType } from "../types/time.type.js";
 import type { DisambiguationType } from "../types/options.type.js";
+import { dateFromInstant } from "./date-input.util.js";
 import { padTwoDigits as pad } from "./english-names.util.js";
-import { isRealGregorianDay, UTCEpochMilliseconds } from "./gregorian.util.js";
+import {
+    isRealGregorianDay,
+    UTCEpochMilliseconds,
+    type GregorianPartsType,
+} from "./gregorian.util.js";
 import { parseOffsetText } from "./offset-text.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
@@ -134,39 +138,38 @@ export function formatCalendarText({
 }
 
 /**
- * The instant for a wall-clock time, or `undefined` when it cannot be placed.
+ * The date for a wall-clock time, or `undefined` when it cannot be placed.
  *
  * A time that a zone skips or repeats under `"reject"`, and a time outside
  * the `Date` range, have no instant.
  */
-export function instantFromWallTimeOrUndefined({
+export function dateFromWallTime({
     functionName,
     parts,
     timeZone,
     disambiguation,
 }: {
     functionName: string;
-    parts: Required<DatePartsInputType>;
+    parts: GregorianPartsType;
     timeZone: string;
     disambiguation: DisambiguationType;
-}): number | undefined {
+}): Date | undefined {
     try {
-        const instant = instantFromWallTime({
-            functionName,
-            parts,
-            timeZone,
-            disambiguation,
-        });
-        return Number.isFinite(instant) && Math.abs(instant) <= 8.64e15
-            ? instant
-            : undefined;
+        return dateFromInstant(
+            instantFromWallTime({
+                functionName,
+                parts,
+                timeZone,
+                disambiguation,
+            }),
+        );
     } catch {
         return undefined;
     }
 }
 
 /**
- * The instant named by a lenient ISO date-time.
+ * The date named by a lenient ISO date-time.
  *
  * When an offset and a bracketed zone both exist and disagree, the result
  * is `undefined`. A missing offset uses `defaultTimeZone`, which the caller
@@ -175,9 +178,9 @@ export function instantFromWallTimeOrUndefined({
  * @param parsed - Fields from `parseLenientISODateTime`.
  * @param defaultTimeZone - Zone used when the text has no offset.
  * @param disambiguation - How a zone-only time resolves a gap or overlap.
- * @returns The instant, or `undefined` when the text cannot be placed.
+ * @returns The date, or `undefined` when the text cannot be placed.
  */
-export function instantFromLenientISO({
+export function dateFromLenientISO({
     parsed,
     defaultTimeZone,
     disambiguation,
@@ -187,7 +190,7 @@ export function instantFromLenientISO({
     parsed: LenientISODateTimeType;
     defaultTimeZone: string | undefined;
     disambiguation: DisambiguationType;
-}): number | undefined {
+}): Date | undefined {
     const wall = {
         year: parsed.year,
         month: parsed.month,
@@ -209,10 +212,6 @@ export function instantFromLenientISO({
                 millisecond: parsed.millisecond,
             }) -
             parsed.offsetMinutes * 60_000;
-        if (!Number.isFinite(instant) || Math.abs(instant) > 8.64e15) {
-            return undefined;
-        }
-
         if (parsed.timeZoneName !== undefined) {
             try {
                 const zoneOffset = readDateParts({
@@ -227,13 +226,13 @@ export function instantFromLenientISO({
             }
         }
 
-        return instant;
+        return dateFromInstant(instant);
     }
 
     const zone = parsed.timeZoneName ?? defaultTimeZone;
     if (zone === undefined) return undefined;
 
-    return instantFromWallTimeOrUndefined({
+    return dateFromWallTime({
         functionName,
         parts: wall,
         timeZone: zone,

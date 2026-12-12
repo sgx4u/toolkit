@@ -1,5 +1,5 @@
 import type { RelativeTimePartsType } from "../types/relative-time.type.js";
-import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { readDateInput, readNowInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { chooseRelativeTime } from "../utils/relative-time.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
@@ -43,13 +43,11 @@ export function getRelativeTimeParts({
     });
     if (instant === undefined) return undefined;
 
-    const reference =
-        now === undefined
-            ? resolveNow()
-            : readDateInput({
-                  functionName: "getRelativeTimeParts",
-                  value: now,
-              });
+    const reference = readNowInput({
+        functionName: "getRelativeTimeParts",
+        now,
+        timeZone,
+    });
     if (reference === undefined) return undefined;
 
     return chooseRelativeTime({

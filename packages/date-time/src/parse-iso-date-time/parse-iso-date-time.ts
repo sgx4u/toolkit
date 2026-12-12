@@ -1,11 +1,11 @@
 import { typeError } from "../utils/error.util.js";
 import {
-    instantFromLenientISO,
+    dateFromLenientISO,
     parseLenientISODateTime,
 } from "../utils/iso.util.js";
 import {
     resolveDisambiguation,
-    resolveTimeZone,
+    assertTimeZoneName,
 } from "../utils/time-zone.util.js";
 import type { ParseISODateTimeArgumentsType } from "./parse-iso-date-time.type.js";
 
@@ -46,7 +46,7 @@ export function parseISODateTime({
     const zone =
         defaultTimeZone === undefined
             ? undefined
-            : resolveTimeZone({
+            : assertTimeZoneName({
                   functionName: "parseISODateTime",
                   timeZone: defaultTimeZone,
                   argumentName: "defaultTimeZone",
@@ -54,12 +54,10 @@ export function parseISODateTime({
     const parsed = parseLenientISODateTime(value);
     if (parsed === undefined) return undefined;
 
-    const instant = instantFromLenientISO({
+    return dateFromLenientISO({
         functionName: "parseISODateTime",
         parsed,
         defaultTimeZone: zone,
         disambiguation: resolvedDisambiguation,
     });
-
-    return instant === undefined ? undefined : new Date(instant);
 }

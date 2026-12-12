@@ -17,20 +17,27 @@ export type StrictDateStringType = {
     offsetMinutes?: number;
 };
 
-/** A `YYYY-MM-DD` calendar date. The day must exist in that month. */
-const calendarDateExpression = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/;
+/**
+ * A `YYYY-MM-DD` calendar date. The day must exist in that month.
+ *
+ * A year outside 0 through 9999 is written with a sign and six digits, as
+ * `Date.prototype.toISOString` writes it. `-000000` is not a year.
+ */
+const calendarDateExpression =
+    /^(?<year>\d{4}|\+\d{6}|-(?!000000)\d{6})-(?<month>\d{2})-(?<day>\d{2})$/;
 
 /**
  * `YYYY-MM-DDTHH:mm[:ss[.sss]](Z|±HH:mm|±HHmm)`.
  *
+ * An extended offset may carry seconds, which zones used before 1972.
  * `T` and `Z` may be any case. Fractional seconds are one to three digits.
  */
 const dateTimeExpression = new RegExp(
     "^" +
-        "(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})" +
+        "(?<year>\\d{4}|\\+\\d{6}|-(?!000000)\\d{6})-(?<month>\\d{2})-(?<day>\\d{2})" +
         "[Tt](?<hour>\\d{2}):(?<minute>\\d{2})" +
         "(?::(?<second>\\d{2})(?:\\.(?<fraction>\\d{1,3}))?)?" +
-        "(?:[Zz]|(?<offsetSign>[+-])(?:(?<offsetHour>\\d{2}):(?<offsetMinute>\\d{2})|(?<offsetBasic>\\d{4})))" +
+        "(?:[Zz]|(?<offsetSign>[+-])(?:(?<offsetHour>\\d{2}):(?<offsetMinute>\\d{2})(?::(?<offsetSecond>\\d{2}))?|(?<offsetBasic>\\d{4})))" +
         "$",
 );
 
@@ -139,7 +146,8 @@ function readOffsetMinutes(
     const minutes = Number(
         basic === undefined ? groups.offsetMinute : basic.slice(2),
     );
-    if (hours > 23 || minutes > 59) return undefined;
+    const seconds = Number(groups.offsetSecond ?? 0);
+    if (hours > 23 || minutes > 59 || seconds > 59) return undefined;
 
-    return sign * (hours * 60 + minutes);
+    return sign * (hours * 60 + minutes + seconds / 60);
 }

@@ -5,11 +5,10 @@ import type { FindClosestDateArgumentsType } from "./find-closest-date.type.js";
  * Returns the candidate nearest to a target.
  *
  * On a tie the earlier candidate wins. When two candidates are the same
- * instant, the first one in the list wins. An empty list returns
- * `undefined`.
+ * instant, the first one in the list wins.
  *
- * @throws {@link TypeError} When `candidates` is not an array.
- * @throws {@link RangeError} When `target` or a candidate is not a real date.
+ * @returns A new `Date`, or `undefined` when the list is empty or a value is not a real date.
+ * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * findClosestDate({
  *   target: "2024-01-01T12:00:00Z",
@@ -19,7 +18,12 @@ import type { FindClosestDateArgumentsType } from "./find-closest-date.type.js";
 export function findClosestDate({
     target,
     candidates,
+    timeZone,
 }: FindClosestDateArgumentsType): Date | undefined {
-    return closestDate({ functionName: "findClosestDate", target, candidates })
-        ?.date;
+    return closestDate({
+        functionName: "findClosestDate",
+        timeZone,
+        target,
+        candidates,
+    })?.date;
 }

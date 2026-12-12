@@ -1,5 +1,5 @@
 import { startOfInstant } from "../utils/arithmetic.util.js";
-import { readDateInput } from "../utils/date-input.util.js";
+import { readDateInput, dateFromInstant } from "../utils/date-input.util.js";
 import {
     resolveTimeZone,
     resolveWeekStartsOn,
@@ -25,6 +25,14 @@ export function startOfUnit({
     weekStartsOn,
 }: StartOfUnitArgumentsType): Date | undefined {
     const zone = resolveTimeZone({ functionName: "startOfUnit", timeZone });
+    const boundaryUnit = assertBoundaryUnit({
+        functionName: "startOfUnit",
+        value: unit,
+    });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "startOfUnit",
+    });
     const resolved = readDateInput({
         functionName: "startOfUnit",
         value: date,
@@ -32,19 +40,13 @@ export function startOfUnit({
     });
     if (resolved === undefined) return undefined;
 
-    return new Date(
+    return dateFromInstant(
         startOfInstant({
             functionName: "startOfUnit",
             epochMilliseconds: resolved.getTime(),
-            unit: assertBoundaryUnit({
-                functionName: "startOfUnit",
-                value: unit,
-            }),
+            unit: boundaryUnit,
             timeZone: zone,
-            weekStartsOn: resolveWeekStartsOn({
-                weekStartsOn: weekStartsOn,
-                functionName: "startOfUnit",
-            }),
+            weekStartsOn: weekStart,
         }),
     );
 }
