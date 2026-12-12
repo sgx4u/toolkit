@@ -217,7 +217,7 @@ describe("differenceInBusinessHours at its limit", () => {
                 timeZone: "UTC",
             }),
         ).toBe(200_000);
-    }, 30_000);
+    });
 
     it("throws for one working day more", () => {
         expect(() =>

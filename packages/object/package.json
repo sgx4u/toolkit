@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/object",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Immutable object utilities for paths, merge, clone, equality, and safe JSON.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

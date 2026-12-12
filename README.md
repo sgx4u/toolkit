@@ -164,17 +164,17 @@ Changesets start with the first public release. Until then, pull requests do not
 | Branch                       | Role                                                                 | npm dist-tag                                       |
 | ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
 | `develop`                    | Default branch. Stable integration. Pull requests squash-merge here. | Integration only.                                  |
-| `beta`                       | Experimental line. It can move ahead of `develop`.                   | `beta`, snapshots `0.0.0-beta-<timestamp>`.        |
+| `beta`                       | Experimental line. It can move ahead of `develop`.                   | `beta`, snapshots `1.0.0-beta-<ddmmyy>`.           |
 | `production`                 | Stable releases. Promote `develop` with a rebase merge.              | `latest`, after the Version Packages pull request. |
 | `release/<package>/v<major>` | Patch and minor fixes for an older major.                            | `previous`.                                        |
 
 Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release.yml`](./.github/workflows/release.yml).
 
-- `beta` publishes with `changeset version --snapshot beta`. The version is `0.0.0-beta-<timestamp>` and stays uncommitted. The publish-snapshot job has `contents: read`, and `scripts/publish-beta-snapshot.mjs` builds after it writes the snapshot versions, so a package that prints its own version reports the snapshot, then restores the checkout. A committed prerelease could ride a graduation onto `develop`, and the rebase into `production` would publish it as `latest`.
+- `beta` publishes with `changeset version --snapshot beta`, then replaces that version with the committed package version, `beta`, and the UTC date as `ddmmyy`. A package at `1.0.0` on 12 December 2026 is `1.0.0-beta-121226`. The version stays uncommitted. The publish-snapshot job has `contents: read`, and `scripts/publish-beta-snapshot.mjs` builds after it writes the snapshot versions, so a package that prints its own version reports the snapshot, then restores the checkout. A committed prerelease could ride a graduation onto `develop`, and the rebase into `production` would publish it as `latest`.
 - `production` opens a **Version Packages** pull request through the release GitHub App. Merging it publishes `latest` from the `release` environment with npm trusted publishing and provenance, and creates GitHub releases. The workflow then opens `sync/consumed-changesets-*` into `develop`. Squash-merge that pull request before the next promotion. The branch only deletes changeset files `production` already consumed. A pull request whose head is `production` would list commits already on `develop`, because a squash merge is not an ancestor.
 - `release/**` publishes the `previous` dist-tag.
 
-The first `0.1.0` of a library is published once from a laptop, with npm CLI 11.5.1 or newer, so npm can attach a trusted publisher: `npm trust github --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. Later versions come from `release.yml`. Leave `registry-url` unset on `actions/setup-node`, and add no `NPM_TOKEN` secret. Either one writes an empty `_authToken`, and npm then skips the trusted publisher. A release with no libraries exits without publishing.
+The first `1.0.0` of a library is published once from a laptop, with npm CLI 11.5.1 or newer, so npm can attach a trusted publisher: `npm trust github --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. Later versions come from `release.yml`. Leave `registry-url` unset on `actions/setup-node`, and add no `NPM_TOKEN` secret. Either one writes an empty `_authToken`, and npm then skips the trusted publisher. A release with no libraries exits without publishing.
 
 <h3 id="keeping-beta-in-sync">Keeping beta in sync</h3>
 

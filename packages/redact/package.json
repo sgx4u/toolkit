@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/redact",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Finds personal data and secrets in text and replaces them with reversible placeholders or masks, also across stream chunks.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

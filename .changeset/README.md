@@ -2,7 +2,7 @@
 
 Published packages version independently. `baseBranch` is `develop`. `access` is `public`. `updateInternalDependencies` is `minor`, so a minor bump of a workspace dependency also bumps published packages that depend on it.
 
-The presets under `config/` are private workspace tooling. They are not published and do not get a changelog. Each one keeps a fixed `version` of `0.0.0`. `pnpm pack` rewrites a library's `workspace:*` devDependency by reading that version, and a missing version makes publint, attw, and pack review fail. `privatePackages.version` and `privatePackages.tag` are both false, so Changesets does not bump the fixed version. An `ignore` list would repeat those names and would have to be edited for each new preset. The private flag is the publish gate, and it already covers a preset added later.
+The presets under `config/` are private workspace tooling. They are not published and do not get a changelog. Each one keeps a fixed `version` of `1.0.0`. `pnpm pack` rewrites a library's `workspace:*` devDependency by reading that version, and a missing version makes publint, attw, and pack review fail. `privatePackages.version` and `privatePackages.tag` are both false, so Changesets does not bump the fixed version. An `ignore` list would repeat those names and would have to be edited for each new preset. The private flag is the publish gate, and it already covers a preset added later.
 
 ## When a changeset is required
 
@@ -25,7 +25,7 @@ When a diff touches `src` but callers see no change, add the `no-changeset` labe
 
 ## How to write one
 
-`pnpm changeset` creates the file. Set the bump in the frontmatter: `patch`, `minor`, or `major`. While the package is `0.x`, a breaking change uses `minor`. From `1.0.0`, a breaking change uses `major`.
+`pnpm changeset` creates the file. Set the bump in the frontmatter: `patch`, `minor`, or `major`. Packages start at `1.0.0`, so a breaking change uses `major`.
 
 Each entry starts with a category tag. The categories, in changelog order, are `Breaking`, `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, and `Security`. The text starts with the export or option in backticks and says what the caller sees. `Summary:` is one sentence for the version. `Pull request:` is the pull request number when you already know it.
 

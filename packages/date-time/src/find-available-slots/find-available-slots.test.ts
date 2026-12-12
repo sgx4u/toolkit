@@ -382,5 +382,5 @@ describe("findAvailableSlots at the edges", () => {
         ).toThrow(
             'findAvailableSlots: expected "within" to be at most 100000 steps long',
         );
-    }, 30_000);
+    });
 });

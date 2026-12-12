@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/contrast",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Computes WCAG 2.2 contrast ratios between two CSS colors, checks them against the AA and AAA thresholds, and finds the nearest passing color.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

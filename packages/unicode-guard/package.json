@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/unicode-guard",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Finds, reveals, and strips hidden Unicode characters, and detects confusable and mixed-script text.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

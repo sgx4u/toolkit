@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/india",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Validates and parses Indian identifiers and formats.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

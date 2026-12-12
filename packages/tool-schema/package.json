@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/tool-schema",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Turns a Standard JSON Schema or a plain JSON Schema into a provider-correct schema for OpenAI, Anthropic, Gemini, and MCP, and reports every lossy change.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

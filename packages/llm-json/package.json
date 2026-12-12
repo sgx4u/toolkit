@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/llm-json",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Pulls JSON out of LLM output, repairs it, parses truncated JSON, and validates it.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

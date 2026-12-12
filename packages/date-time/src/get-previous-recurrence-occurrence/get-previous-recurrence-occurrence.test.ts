@@ -201,7 +201,7 @@ describe("getPreviousRecurrenceOccurrence far from the start and across long gap
                 "2024-11-03T07:00:00Z",
             ),
         ).toBe("2024-11-03T06:00:00.000Z");
-    }, 30_000);
+    });
 
     it("looks at a RDATE before the rule's own occurrences", () => {
         expect(
@@ -293,7 +293,7 @@ describe("getPreviousRecurrenceOccurrence and getNextRecurrenceOccurrence agree 
                 ).toBe(listed.filter((instant) => instant <= now).at(-1));
             }
         }
-    }, 30_000);
+    });
 
     it("finds an additional date more than 400 years before now", () => {
         const rule = {

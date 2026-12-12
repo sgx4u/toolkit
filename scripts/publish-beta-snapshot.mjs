@@ -5,6 +5,7 @@ import {
     readFileSync,
     statSync,
     unlinkSync,
+    writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -124,6 +125,27 @@ export function packagesWithChangedVersions(versionsBefore, versionsAfter) {
 }
 
 /**
+ * The beta snapshot version for the package version already committed.
+ *
+ * The published version is the committed version, `beta`, and the UTC date
+ * as `ddmmyy`. A package at `1.0.0` on 12 December 2026 is
+ * `1.0.0-beta-121226`. The date is zero-padded and uses UTC so a runner in
+ * another time zone publishes the same version.
+ *
+ * @param {string} packageVersion Committed `version`, such as `1.0.0`.
+ * @param {Date} date Moment the snapshot is published.
+ * @returns {string} `<version>-beta-<ddmmyy>`.
+ * @example
+ * betaSnapshotVersion("1.0.0", new Date("2026-12-12T00:00:00.000Z"))
+ */
+export function betaSnapshotVersion(packageVersion, date) {
+    const day = String(date.getUTCDate()).padStart(2, "0");
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const year = String(date.getUTCFullYear() % 100).padStart(2, "0");
+    return `${packageVersion}-beta-${day}${month}${year}`;
+}
+
+/**
  * The commands that follow `changeset version --snapshot beta`, in order.
  *
  * The build comes first and runs after the versions are written. The build
@@ -135,7 +157,7 @@ export function packagesWithChangedVersions(versionsBefore, versionsAfter) {
  * @param {{ packageName: string, version: string }[]} changed Packages from {@link packagesWithChangedVersions}.
  * @returns {{ args: string[], publish?: { packageName: string, version: string } }[]} The pnpm argument lists to run from the repository root, in order. A publish command also names the package and version it publishes.
  * @example
- * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "0.0.0-beta-1" }])
+ * snapshotPublishCommands([{ packageName: "@sgx4u/date-time", version: "1.0.0-beta-121226" }])
  */
 export function snapshotPublishCommands(changed) {
     return [
@@ -286,21 +308,34 @@ function runPnpmOrThrow(pnpmArguments) {
  * The checkout is restored afterwards even when a step fails. Every side
  * effect comes from `dependencies`, so a test can drive the whole sequence.
  *
+ * Changesets decides which packages have a pending changeset. Their versions
+ * are then replaced with {@link betaSnapshotVersion} before the build, so the
+ * published tarball and any inlined version use `<version>-beta-<ddmmyy>`.
+ *
  * @param {{
  *     branchName: string | undefined,
  *     readVersions: () => Map<string, string>,
  *     runPnpm: (pnpmArguments: string[]) => void,
  *     restoreCheckout: () => void,
  *     log: (message: string) => void,
- * }} dependencies The branch name, how to read versions, run pnpm (throwing on failure), restore the checkout, and log.
+ *     now?: () => Date,
+ *     applyVersions?: (changed: { packageName: string, version: string }[]) => void,
+ * }} dependencies The branch name, how to read versions, run pnpm (throwing on failure), restore the checkout, and log. `now` defaults to the current time. `applyVersions` writes the beta versions into the manifests.
  * @returns {void}
  * @throws {Error} When the branch is not `beta`, or when a pnpm step throws.
  * @example
  * publishBetaSnapshots({ branchName: "beta", readVersions, runPnpm, restoreCheckout, log: console.log })
  */
 export function publishBetaSnapshots(dependencies) {
-    const { branchName, readVersions, runPnpm, restoreCheckout, log } =
-        dependencies;
+    const {
+        branchName,
+        readVersions,
+        runPnpm,
+        restoreCheckout,
+        log,
+        now = () => new Date(),
+        applyVersions,
+    } = dependencies;
     assertBetaSnapshotBranch(branchName);
     const versionsBefore = readVersions();
     if (versionsBefore.size === 0) {
@@ -310,14 +345,20 @@ export function publishBetaSnapshots(dependencies) {
 
     try {
         runPnpm(["exec", "changeset", "version", "--snapshot", "beta"]);
-        const changed = packagesWithChangedVersions(
+        const detected = packagesWithChangedVersions(
             versionsBefore,
             readVersions(),
         );
-        if (changed.length === 0) {
+        if (detected.length === 0) {
             log("No pending changesets. Nothing published to the beta tag.");
             return;
         }
+        const date = now();
+        const changed = detected.map(({ packageName }) => ({
+            packageName,
+            version: betaSnapshotVersion(versionsBefore.get(packageName), date),
+        }));
+        applyVersions?.(changed);
         for (const { args, publish } of snapshotPublishCommands(changed)) {
             if (publish !== undefined) {
                 log(
@@ -331,6 +372,48 @@ export function publishBetaSnapshots(dependencies) {
     }
 }
 
+/**
+ * Writes each beta snapshot version into that library's package.json.
+ *
+ * Only direct children of `packages/` are libraries. A name that is not in
+ * `changed` is left as Changesets wrote it.
+ *
+ * @param {string} rootDirectory
+ * @param {{ packageName: string, version: string }[]} changed
+ */
+function applyBetaSnapshotVersions(rootDirectory, changed) {
+    const versions = new Map(
+        changed.map(({ packageName, version }) => [packageName, version]),
+    );
+    const packagesDirectory = path.join(rootDirectory, "packages");
+    if (
+        !existsSync(packagesDirectory) ||
+        !statSync(packagesDirectory).isDirectory()
+    ) {
+        return;
+    }
+    for (const packageDirectoryName of readdirSync(packagesDirectory)) {
+        const manifestPath = path.join(
+            packagesDirectory,
+            packageDirectoryName,
+            "package.json",
+        );
+        if (!existsSync(manifestPath) || !statSync(manifestPath).isFile()) {
+            continue;
+        }
+        const packageManifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+        const version = versions.get(packageManifest.name);
+        if (version === undefined) {
+            continue;
+        }
+        packageManifest.version = version;
+        writeFileSync(
+            manifestPath,
+            `${JSON.stringify(packageManifest, null, 4)}\n`,
+        );
+    }
+}
+
 function main() {
     publishBetaSnapshots({
         branchName: process.env.GITHUB_REF_NAME,
@@ -338,6 +421,8 @@ function main() {
         runPnpm: runPnpmOrThrow,
         restoreCheckout: () => discardUncommittedSnapshotEdits(repositoryRoot),
         log: (message) => console.log(message),
+        applyVersions: (changed) =>
+            applyBetaSnapshotVersions(repositoryRoot, changed),
     });
 }
 

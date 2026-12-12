@@ -24,7 +24,7 @@ const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 
 const libraryManifest = {
     name: "@sgx4u/example",
-    version: "0.0.0",
+    version: "1.0.0",
     files: ["dist", "src", "!src/**/*.test.ts", "README.md"],
     exports: { ".": "./dist/index.js" },
 };
@@ -242,7 +242,7 @@ test("workspace tooling packages stay private", () => {
             ),
         );
         assert.equal(packageManifest.private, true, entry.name);
-        assert.equal(packageManifest.version, "0.0.0", entry.name);
+        assert.equal(packageManifest.version, "1.0.0", entry.name);
         if (entry.name === "tsconfig") {
             assert.equal(packageManifest.type, undefined, entry.name);
         } else {
@@ -328,7 +328,7 @@ function writeLibrary(rootDirectory) {
         `${JSON.stringify(
             {
                 name: "@sgx4u/example",
-                version: "0.0.0",
+                version: "1.0.0",
                 files: ["dist", "src", "README.md"],
             },
             null,
@@ -358,7 +358,7 @@ function writeTooling(rootDirectory) {
             {
                 name: "@sgx4u/eslint-config",
                 private: true,
-                version: "0.0.0",
+                version: "1.0.0",
                 files: ["index.js"],
             },
             null,

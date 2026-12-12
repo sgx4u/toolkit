@@ -1,4 +1,8 @@
 import { defineConfig, type ViteUserConfig } from "vitest/config";
+import {
+    createFuzzPlugin,
+    readFuzzSettings,
+} from "../fuzz-plugin/fuzz-plugin.js";
 
 /**
  * Returns a Vitest config for package tests run on Node.
@@ -13,7 +17,13 @@ import { defineConfig, type ViteUserConfig } from "vitest/config";
  * the objects are spread. Other top-level fields are copied onto the
  * result. `options` is left unchanged.
  *
+ * The environment variables `FUZZ_RUNS` and `FUZZ_SEED` change the property
+ * tests of one run. `FUZZ_RUNS=100` runs each `fc.assert` 100 times its usual
+ * number of runs, `FUZZ_SEED` replaces every seed, and the test timeout is
+ * then off. Without them the config is the same as before.
+ *
  * @throws {@link TypeError} When `options` is `null`, an array, a function, or a promise. Those values would skip the defaults if they were returned unchanged.
+ * @throws {@link RangeError} When `FUZZ_RUNS` or `FUZZ_SEED` is set to something else than an integer in range.
  * @example
  * definePackageVitestConfig({ test: { include: ["other.test.ts"] } })
  */
@@ -32,13 +42,18 @@ export function definePackageVitestConfig(
     }
 
     const { test: callerTestOptions, ...optionsWithoutTest } = options;
+    const fuzzSettings = readFuzzSettings(process.env);
 
     return defineConfig({
         ...optionsWithoutTest,
+        ...(fuzzSettings && {
+            plugins: [options.plugins, createFuzzPlugin(fuzzSettings)],
+        }),
         test: {
             environment: "node",
             include: ["src/**/*.test.ts"],
             ...callerTestOptions,
+            ...(fuzzSettings && { testTimeout: 0 }),
         },
     });
 }

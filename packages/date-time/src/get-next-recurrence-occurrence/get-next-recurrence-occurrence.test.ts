@@ -174,7 +174,7 @@ describe("getNextRecurrenceOccurrence far from the start and across long gaps", 
                 ),
             ).toBeUndefined();
         }
-    }, 30_000);
+    });
 
     it("counts a COUNT rule from its start and keeps an RDATE after it", () => {
         const rule = {

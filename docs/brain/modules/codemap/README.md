@@ -86,7 +86,7 @@ docs/graph/                     config, facts, notes and view of this repository
 - Pure TypeScript; no Python anywhere (I-1). Runtime `node`, ESM and CommonJS, built with tsdown, tested with Vitest at the package's coverage thresholds.
 - Output is deterministic and identical on Windows and Linux: sorted keys, no timestamps, no absolute paths, `/` in ids and paths, line endings normalised before hashing (I-4). The Owner runs the tasks on Windows, so scripts and tests must not rely on a Unix shell.
 - The tool owns everything structural. Agents own only meaning: `summary`, `inputs`, `outputs` and `rules`. The tool never calls a language model and never writes prose itself ([notes/D-001](./notes/README.md#d-001)).
-- The package follows the toolkit's rules (I-12). Do not publish, tag, add a changeset or edit `release.yml`: changesets start with the first public release, and the Owner publishes `0.1.0` from a laptop.
+- The package follows the toolkit's rules (I-12). Do not publish, tag, add a changeset or edit `release.yml`: changesets start with the first public release, and the Owner publishes `1.0.0` from a laptop.
 - Do not touch other packages. A change outside `packages/codemap`, `docs/` and the files a task lists belongs in its own task.
 - Invariants that apply here: I-1, I-4, I-12 → [product](../../product.md#invariants).
 

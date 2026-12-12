@@ -14,7 +14,8 @@
             "dependsOn": ["^build"]
         },
         "test": {
-            "dependsOn": ["^build"]
+            "dependsOn": ["^build"],
+            "env": ["FUZZ_RUNS", "FUZZ_SEED"]
         },
         "test:zones": {
             "dependsOn": ["^build"],

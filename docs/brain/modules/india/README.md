@@ -20,7 +20,7 @@ updated: 2026-12-10
 <br />
 
 > [!NOTE]
-> **Written from the code, the README and `FUNCTIONS.md` on 2026-12-10.** Published as a library; nothing is released yet (version 0.0.0). The package's own README and `FUNCTIONS.md` list every function; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/india`](../../../project/india/README.md).
+> **Written from the code, the README and `FUNCTIONS.md` on 2026-12-10.** Published as a library; nothing is released yet (version 1.0.0). The package's own README and `FUNCTIONS.md` list every function; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/india`](../../../project/india/README.md).
 
 <br />
 
@@ -93,7 +93,6 @@ None are recorded for this package alone. The decisions that govern it are repo-
 
 Known gaps from the static scan of 2026-12-10:
 
-- coverage threshold is lines 95, branches 90, functions 95, statements 95; it must be 100 on all four
 - 1 `interface` declaration in `src`; see [D-002](../verification/README.md#d-002)
 
 <br />

@@ -51,9 +51,9 @@ test("a generated library exports import and require, each with types", () => {
     assert.match(template, requireCondition);
 });
 
-test("a generated package keeps version 0.0.0, including a private preset", () => {
+test("a generated package keeps version 1.0.0, including a private preset", () => {
     const template = readTemplate("package.json.hbs");
-    const versionIndex = template.indexOf('"version": "0.0.0",');
+    const versionIndex = template.indexOf('"version": "1.0.0",');
     const privateIndex = template.indexOf('"private": true,');
 
     assert.notEqual(versionIndex, -1);
@@ -233,7 +233,7 @@ test("a generated manifest is valid for each kind and runtime", () => {
             }),
         );
         assert.equal(manifest.name, "@sgx4u/example");
-        assert.equal(manifest.version, "0.0.0");
+        assert.equal(manifest.version, "1.0.0");
         assert.equal(manifest.scripts.test, "vitest run --coverage");
         assert.ok(
             manifest.devDependencies["@vitest/coverage-v8"] === "catalog:",

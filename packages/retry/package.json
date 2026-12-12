@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/retry",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Retries async work with backoff, honors Retry-After, and limits call rate.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

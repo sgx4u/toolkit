@@ -29,7 +29,7 @@ updated: 2026-12-10
 
 <h2 id="goal">🎯 Goal</h2>
 
-[codemap Goal](./README.md#goal) 2. Everything short of the publish itself. The first publish of `0.1.0` is done by the Owner from a laptop, as the toolkit's release rules say; this task does not publish and does not add a changeset (changesets start with the first public release).
+[codemap Goal](./README.md#goal) 2. Everything short of the publish itself. The first publish of `1.0.0` is done by the Owner from a laptop, as the toolkit's release rules say; this task does not publish and does not add a changeset (changesets start with the first public release).
 
 <br />
 
@@ -63,7 +63,7 @@ Tick each box only when a test or check proves it.
 - [ ] A new project outside the repository goes from `pnpm add -D` of the tarball to an opened `index.html` by following only the README.
 - [ ] `npm pack --dry-run` shows no source maps of tests, no fixtures and no `docs/`.
 - [ ] The guide summary, JSDoc summary and `FUNCTIONS.md` description are the same sentence for every public function.
-- [ ] `pnpm check` and every full check pass, and the pull request lists the Owner steps for `0.1.0`.
+- [ ] `pnpm check` and every full check pass, and the pull request lists the Owner steps for `1.0.0`.
 - [ ] Full checks pass ([definition](../../../../AGENTS.md#commands)).
 
 <br />

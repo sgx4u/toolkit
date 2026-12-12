@@ -8,13 +8,25 @@
  * earlier one fails, so one run shows everything that is wrong. With no name
  * it checks every package.
  *
+ * A package listed in `scripts/browser-smoke.json` is also loaded in headless
+ * Chrome, when there is one. `--fuzz` runs the tests of a package that uses
+ * fast-check twice more, with every property at 100 times its usual number of
+ * runs: once with the committed seeds and once with a fresh seed, which it
+ * prints.
+ *
  * The coverage thresholds and the size-limit headroom are printed but never
  * fail the run. They show what a verify task has to raise.
  */
 
-import { readdirSync, readFileSync } from "node:fs";
+import { randomInt } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+    findChrome,
+    noChromeMessage,
+    readSmokeCalls,
+    smokePackage,
+} from "./browser-smoke.mjs";
 import {
     compareWithBaseline,
     describeProblems,
@@ -23,21 +35,19 @@ import {
     ruleItems,
 } from "./check-package-rules.mjs";
 import { runPnpmSync } from "./pnpm-process.mjs";
+import {
+    listWorkspacePackages,
+    selectPackages,
+} from "./workspace-packages.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
 
-const packageScope = "@sgx4u/";
-
 // D-004 asks for about 2% between a built entry and its limit.
 const minimumHeadroomPercent = 2;
 
-/**
- * @typedef {object} WorkspacePackage
- * @property {string} name Name from the manifest, such as `@sgx4u/array`.
- * @property {string} directory Absolute package directory.
- * @property {string[]} scripts Names of the package's own scripts.
- */
+// V-8 asks for about 100 times the usual number of runs.
+const fuzzRuns = 100;
 
 /**
  * @typedef {object} CheckResult
@@ -79,66 +89,6 @@ const ruleGroups = {
     "V-5": "names and types",
     "V-9": "size budget file",
 };
-
-/**
- * Lists the packages under `packages/`, sorted by name.
- *
- * @param {string} repositoryDirectory Repository root.
- * @returns {WorkspacePackage[]}
- */
-export function listWorkspacePackages(repositoryDirectory) {
-    const packagesDirectory = path.join(repositoryDirectory, "packages");
-    return readdirSync(packagesDirectory, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => {
-            const directory = path.join(packagesDirectory, entry.name);
-            const manifest = JSON.parse(
-                readFileSync(path.join(directory, "package.json"), "utf8"),
-            );
-            return {
-                name: manifest.name,
-                directory,
-                scripts: Object.keys(manifest.scripts ?? {}),
-            };
-        })
-        .sort((first, second) => first.name.localeCompare(second.name));
-}
-
-/**
- * Picks the packages named on the command line.
- *
- * @param {string[]} commandArguments Package names, with or without `@sgx4u/`. A lone `--` is ignored.
- * @param {WorkspacePackage[]} packages Every package in the workspace.
- * @returns {WorkspacePackage[]} Each package once. Every package when no name is given.
- * @throws {Error} When an argument is an option or does not name a package.
- * @example
- * selectPackages(["array"], packages) // the same as ["@sgx4u/array"]
- */
-export function selectPackages(commandArguments, packages) {
-    const names = commandArguments.filter((argument) => argument !== "--");
-    if (names.length === 0) return packages;
-
-    const selected = names.map((name) => {
-        if (name.startsWith("-")) {
-            throw new Error(`Unknown option ${name}.`);
-        }
-
-        const fullName = name.startsWith(packageScope)
-            ? name
-            : `${packageScope}${name}`;
-        const match = packages.find((entry) => entry.name === fullName);
-        if (match === undefined) {
-            const known = packages
-                .map((entry) => entry.name.slice(packageScope.length))
-                .join(", ");
-            throw new Error(
-                `No package is named ${name}. The packages are: ${known}.`,
-            );
-        }
-        return match;
-    });
-    return [...new Set(selected)];
-}
 
 /**
  * Reads the room left under each size limit.
@@ -240,7 +190,7 @@ export function formatPackageReport(
  *
  * `--force` skips the cache, so the result comes from this Node version.
  *
- * @param {WorkspacePackage} workspacePackage
+ * @param {import("./workspace-packages.mjs").WorkspacePackage} workspacePackage
  * @param {string} task
  * @returns {boolean} Whether the script passed. Its output is printed only when it fails.
  */
@@ -263,18 +213,84 @@ function runCheck(workspacePackage, task) {
     );
     if (result.status === 0) return true;
 
-    console.error(
-        [result.stdout, result.stderr, result.error?.message]
-            .filter(Boolean)
-            .join("\n"),
-    );
+    printOutput(result);
     return false;
+}
+
+/**
+ * @param {import("node:child_process").SpawnSyncReturns<string | Buffer>} result
+ */
+function printOutput({ stdout, stderr, error }) {
+    console.error([stdout, stderr, error?.message].filter(Boolean).join("\n"));
+}
+
+/**
+ * Runs the property tests at 100 times the usual number of runs.
+ *
+ * Coverage stays off, because it only slows this run down.
+ *
+ * @param {import("./workspace-packages.mjs").WorkspacePackage} workspacePackage A package whose dependencies are built.
+ * @param {number} freshSeed
+ * @returns {CheckResult[]} Empty when the package has no property tests.
+ */
+function runFuzz({ name, directory, devDependencies }, freshSeed) {
+    if (!devDependencies.includes("fast-check")) return [];
+
+    return [
+        { label: "fuzz with the committed seeds", seed: "" },
+        { label: `fuzz with seed ${freshSeed}`, seed: String(freshSeed) },
+    ].map(({ label, seed }) => {
+        const result = runPnpmSync(["exec", "vitest", "run"], {
+            cwd: directory,
+            encoding: "utf8",
+            maxBuffer: Number.POSITIVE_INFINITY,
+            env: {
+                ...process.env,
+                FUZZ_RUNS: String(fuzzRuns),
+                FUZZ_SEED: seed,
+            },
+        });
+        const passed = result.status === 0;
+        if (!passed) printOutput(result);
+        console.log(`${name} ${label}: ${passed ? "pass" : "FAIL"}`);
+        return { task: label, items: ["V-8"], passed };
+    });
+}
+
+/**
+ * Loads the built entries in headless Chrome.
+ *
+ * @param {import("./workspace-packages.mjs").WorkspacePackage} workspacePackage A built package.
+ * @returns {Promise<CheckResult[]>} Empty when the package has no listed call or there is no Chrome.
+ */
+async function runBrowserSmoke(workspacePackage) {
+    const { name, directory } = workspacePackage;
+    if (readSmokeCalls()[path.basename(directory)] === undefined) return [];
+
+    const chromePath = findChrome();
+    if (chromePath === undefined) {
+        console.log(`${name}: ${noChromeMessage}`);
+        return [];
+    }
+
+    let problems;
+    try {
+        problems = (await smokePackage(workspacePackage, chromePath))
+            .filter(({ problem }) => problem !== undefined)
+            .map(({ entry, problem }) => `${entry}: ${problem}`);
+    } catch (error) {
+        problems = [String(error)];
+    }
+    for (const problem of problems) console.error(problem);
+    const passed = problems.length === 0;
+    console.log(`${name} browser: ${passed ? "pass" : "FAIL"}`);
+    return [{ task: "browser", items: ["V-11"], passed }];
 }
 
 /**
  * Checks the written rules, one result per checklist item.
  *
- * @param {WorkspacePackage} workspacePackage
+ * @param {import("./workspace-packages.mjs").WorkspacePackage} workspacePackage
  * @returns {CheckResult[]} New findings and fixed baseline entries are printed.
  */
 function checkRules({ directory }) {
@@ -303,7 +319,7 @@ function checkRules({ directory }) {
 /**
  * Reads the coverage thresholds from the package's own Vitest config.
  *
- * @param {WorkspacePackage} workspacePackage A package whose dependencies are built.
+ * @param {import("./workspace-packages.mjs").WorkspacePackage} workspacePackage A package whose dependencies are built.
  * @returns {Promise<Record<string, number> | undefined>} `undefined` when the config sets none or does not load.
  */
 async function readThresholds({ directory }) {
@@ -322,10 +338,11 @@ async function readThresholds({ directory }) {
 /**
  * Checks the written rules and runs every check a package has a script for.
  *
- * @param {WorkspacePackage} workspacePackage
+ * @param {import("./workspace-packages.mjs").WorkspacePackage} workspacePackage
+ * @param {number | undefined} fuzzSeed Fresh seed of the fuzz run. `undefined` leaves the fuzz run out.
  * @returns {Promise<PackageReport>}
  */
-async function verifyPackage(workspacePackage) {
+async function verifyPackage(workspacePackage, fuzzSeed) {
     const { name, directory, scripts } = workspacePackage;
     const results = checkRules(workspacePackage);
     for (const { task, items } of checks) {
@@ -334,6 +351,10 @@ async function verifyPackage(workspacePackage) {
         const passed = runCheck(workspacePackage, task);
         console.log(`${name} ${task}: ${passed ? "pass" : "FAIL"}`);
         results.push({ task, items, passed });
+    }
+    results.push(...(await runBrowserSmoke(workspacePackage)));
+    if (fuzzSeed !== undefined) {
+        results.push(...runFuzz(workspacePackage, fuzzSeed));
     }
 
     const sizes = scripts.includes("check:package")
@@ -362,15 +383,19 @@ async function verifyPackage(workspacePackage) {
 }
 
 async function main() {
+    const commandArguments = process.argv.slice(2);
+    const fuzzSeed = commandArguments.includes("--fuzz")
+        ? randomInt(2 ** 31)
+        : undefined;
     const packages = selectPackages(
-        process.argv.slice(2),
+        commandArguments.filter((argument) => argument !== "--fuzz"),
         listWorkspacePackages(repositoryRoot),
     );
 
     /** @type {PackageReport[]} */
     const reports = [];
     for (const workspacePackage of packages) {
-        reports.push(await verifyPackage(workspacePackage));
+        reports.push(await verifyPackage(workspacePackage, fuzzSeed));
     }
 
     for (const report of reports) {

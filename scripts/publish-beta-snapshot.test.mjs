@@ -12,27 +12,31 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
     assertBetaSnapshotBranch,
+    betaSnapshotVersion,
     packagesWithChangedVersions,
     publishBetaSnapshots,
     readPackageVersions,
     snapshotPublishCommands,
 } from "./publish-beta-snapshot.mjs";
 
+const snapshotDate = new Date("2026-12-12T00:00:00.000Z");
+const snapshotVersion = "1.0.0-beta-121226";
+
 test("snapshot publish only includes packages whose version changed", () => {
     const versionsBefore = new Map([
-        ["@sgx4u/date-time", "0.0.0"],
-        ["@sgx4u/example", "0.0.0"],
+        ["@sgx4u/date-time", "1.0.0"],
+        ["@sgx4u/example", "1.0.0"],
     ]);
     const versionsAfter = new Map([
-        ["@sgx4u/date-time", "0.0.0-beta-1732521600000"],
-        ["@sgx4u/example", "0.0.0"],
+        ["@sgx4u/date-time", snapshotVersion],
+        ["@sgx4u/example", "1.0.0"],
     ]);
     assert.deepEqual(
         packagesWithChangedVersions(versionsBefore, versionsAfter),
         [
             {
                 packageName: "@sgx4u/date-time",
-                version: "0.0.0-beta-1732521600000",
+                version: snapshotVersion,
             },
         ],
     );
@@ -40,8 +44,8 @@ test("snapshot publish only includes packages whose version changed", () => {
 
 test("the build runs after the snapshot versions exist, before any publish", () => {
     const commands = snapshotPublishCommands([
-        { packageName: "@sgx4u/date-time", version: "0.0.0-beta-1" },
-        { packageName: "@sgx4u/codemap", version: "0.0.0-beta-1" },
+        { packageName: "@sgx4u/date-time", version: snapshotVersion },
+        { packageName: "@sgx4u/codemap", version: snapshotVersion },
     ]);
 
     assert.deepEqual(commands[0], {
@@ -83,7 +87,12 @@ test("snapshots run on the beta branch only", () => {
     );
 });
 
-test("snapshot versions stay 0.0.0 prereleases and are not committed by Changesets", () => {
+test("beta snapshots keep the package version and a UTC ddmmyy date", () => {
+    assert.equal(betaSnapshotVersion("1.0.0", snapshotDate), snapshotVersion);
+    assert.equal(
+        betaSnapshotVersion("1.0.0", new Date("2026-01-05T23:30:00.000Z")),
+        "1.0.0-beta-050126",
+    );
     const config = JSON.parse(
         readFileSync(
             new URL("../.changeset/config.json", import.meta.url),
@@ -105,7 +114,7 @@ test("the repository versions can be read without publishing", () => {
         [...expectedPackageNames].sort(),
     );
     for (const [packageName, version] of versions) {
-        assert.equal(version, "0.0.0", packageName);
+        assert.equal(version, "1.0.0", packageName);
     }
     assert.equal(versions.has("@sgx4u/eslint-config"), false);
     assert.equal(versions.has("@sgx4u/tsconfig"), false);
@@ -161,8 +170,8 @@ function runSnapshotWithFakes(options = {}) {
     const events = [];
     let snapshotWritten = false;
     const committed = new Map([
-        ["@sgx4u/date-time", "0.0.0"],
-        ["@sgx4u/codemap", "0.0.0"],
+        ["@sgx4u/date-time", "1.0.0"],
+        ["@sgx4u/codemap", "1.0.0"],
     ]);
     const run = () =>
         publishBetaSnapshots({
@@ -172,7 +181,7 @@ function runSnapshotWithFakes(options = {}) {
                     ? new Map(
                           [...committed.keys()].map((name) => [
                               name,
-                              "0.0.0-beta-1",
+                              snapshotVersion,
                           ]),
                       )
                     : new Map(committed),
@@ -190,6 +199,7 @@ function runSnapshotWithFakes(options = {}) {
             },
             restoreCheckout: () => events.push("restore"),
             log: (message) => events.push(`log ${message}`),
+            now: () => snapshotDate,
         });
     return { events, run };
 }
@@ -203,9 +213,9 @@ test("main runs changeset version, then the build, then each publish with its lo
     assert.deepEqual(events, [
         "pnpm exec changeset version --snapshot beta",
         "pnpm exec turbo run build",
-        "log Publishing @sgx4u/date-time@0.0.0-beta-1 with dist-tag beta.",
+        `log Publishing @sgx4u/date-time@${snapshotVersion} with dist-tag beta.`,
         `pnpm --filter @sgx4u/date-time publish ${publishFlags}`,
-        "log Publishing @sgx4u/codemap@0.0.0-beta-1 with dist-tag beta.",
+        `log Publishing @sgx4u/codemap@${snapshotVersion} with dist-tag beta.`,
         `pnpm --filter @sgx4u/codemap publish ${publishFlags}`,
         "restore",
     ]);

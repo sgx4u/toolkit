@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/codemap",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.",
     "license": "MIT",
     "author": "Subhajit Ghosh",

@@ -19,7 +19,7 @@ updated: 2026-12-10
 <br />
 
 > [!NOTE]
-> **Written from the code, the README and `FUNCTIONS.md` on 2026-12-10.** Published as a library; nothing is released yet (version 0.0.0). The package's own README and `FUNCTIONS.md` list every function; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
+> **Written from the code, the README and `FUNCTIONS.md` on 2026-12-10.** Published as a library; nothing is released yet (version 1.0.0). The package's own README and `FUNCTIONS.md` list every function; this page says what the package is for, where its code is and what an agent must know before editing it. The reader's version is the manual in [`project/date-time`](../../../project/date-time/README.md).
 
 <br />
 
@@ -176,7 +176,7 @@ The repo-wide decisions in [verification](../verification/README.md#decisions) a
 
 Known gaps:
 
-- `pnpm verify:package` and the shared options helper do not exist yet ([verification/T-003](../verification/T-003-behaviour-checks.md)), so the two boxes that need them are open.
+- Two boxes are open: the run of `pnpm verify:package`, and the list of functions for the shared options helper. Both tools exist since [verification/T-003](../verification/T-003-behaviour-checks.md).
 - Most functions take one arguments object and answer a wrong one with `undefined`, or with the engine's own `TypeError` for `null` and `undefined`. Only the `create*` factories reject it with the shared error (V-6).
 
 <br />

@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/number",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "Checks, parses, rounds, formats, and compares numbers, with precise decimal arithmetic, statistics, random values, bases, and Roman numerals.",
     "license": "MIT",
     "author": "Subhajit Ghosh",
