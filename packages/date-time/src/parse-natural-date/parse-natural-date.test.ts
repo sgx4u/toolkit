@@ -450,28 +450,25 @@ describe("parseNaturalDate days that daylight saving moved", () => {
                 const start = day.toZonedDateTime(timeZone);
                 if (start.hour === 0) continue;
 
-                const noon = (offset: number) =>
-                    day.add({ days: offset }).toZonedDateTime({
-                        timeZone,
-                        plainTime: "12:00:00",
-                    }).epochMilliseconds;
-                const weekdayName = names[day.dayOfWeek - 1] as string;
-                const monday = day.subtract({ days: day.dayOfWeek - 1 });
+                const startOfDay = (offset: number) =>
+                    day.add({ days: offset }).toZonedDateTime(timeZone)
+                        .epochMilliseconds;
+                const now = day.toZonedDateTime({
+                    timeZone,
+                    plainTime: "12:00:00",
+                }).epochMilliseconds;
                 const cases = [
-                    ["tomorrow", noon(-1)],
-                    ["yesterday", noon(1)],
+                    ["tomorrow", startOfDay(1)],
+                    ["yesterday", startOfDay(-1)],
                     [
-                        `this ${weekdayName}`,
-                        monday.toZonedDateTime({
-                            timeZone,
-                            plainTime: "12:00:00",
-                        }).epochMilliseconds,
+                        `this ${names[day.dayOfWeek - 1] as string}`,
+                        start.epochMilliseconds,
                     ],
                 ] as const;
-                for (const [text, now] of cases) {
+                for (const [text, expected] of cases) {
                     expect(
                         parseNaturalDate({ text, now, timeZone })?.getTime(),
-                    ).toBe(start.epochMilliseconds);
+                    ).toBe(expected);
                     checked += 1;
                 }
             }

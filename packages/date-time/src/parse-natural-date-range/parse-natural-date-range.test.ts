@@ -224,10 +224,22 @@ describe("parseNaturalDateRange ends on days that daylight saving moved", () => 
             "2022-09-10T04:00:00.000Z",
             "2022-09-12T03:00:00.000Z",
         ]);
+        expect(read("this weekend", "2022-09-11T12:00:00Z")).toEqual([
+            "2022-09-10T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
+        expect(read("last weekend", "2022-09-18T12:00:00Z")).toEqual([
+            "2022-09-10T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
     });
 
     it("ends a week at the start of the next Monday", () => {
         expect(read("this week", "2022-09-08T12:00:00Z")).toEqual([
+            "2022-09-05T04:00:00.000Z",
+            "2022-09-12T03:00:00.000Z",
+        ]);
+        expect(read("last week", "2022-09-18T12:00:00Z")).toEqual([
             "2022-09-05T04:00:00.000Z",
             "2022-09-12T03:00:00.000Z",
         ]);
