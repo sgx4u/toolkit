@@ -312,7 +312,8 @@ export function formatClockText({
 }: {
     duration: DurationType | number;
     alwaysShowHours: boolean;
-    showMilliseconds: boolean;
+    /** `"auto"` shows them only when the length is not a whole number of seconds. */
+    showMilliseconds: boolean | "auto";
 }): string {
     const milliseconds =
         typeof duration === "number"
@@ -329,9 +330,11 @@ export function formatClockText({
             ? `${String(hours).padStart(2, "0")}:`
             : "";
     const body = `${hourText}${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    const fraction = showMilliseconds
-        ? `.${String(remainder).padStart(3, "0")}`
-        : "";
+    const fraction =
+        showMilliseconds === true ||
+        (showMilliseconds === "auto" && remainder !== 0)
+            ? `.${String(remainder).padStart(3, "0")}`
+            : "";
 
     return `${sign}${body}${fraction}`;
 }

@@ -3,7 +3,6 @@ import {
     readDuration,
     type DurationFieldNameType,
 } from "../utils/duration.util.js";
-import { durationToMilliseconds } from "../duration-to-milliseconds/duration-to-milliseconds.js";
 import { assertLocale } from "../utils/locale.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { formatClockText } from "../utils/duration-text.util.js";
@@ -65,10 +64,7 @@ export function formatDuration({
         return formatClockText({
             duration: checked,
             alwaysShowHours: true,
-            showMilliseconds:
-                (durationToMilliseconds({ duration: checked }) as number) %
-                    1_000 !==
-                0,
+            showMilliseconds: "auto",
         });
     }
 
