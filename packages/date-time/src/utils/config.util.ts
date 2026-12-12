@@ -1,5 +1,9 @@
 import type { ConfiguredHolidayType } from "../types/configured-holiday.type.js";
-import type { DateTimeConfigType } from "../types/date-time-config.type.js";
+import type {
+    ArgumentObjectFunctionType,
+    BoundFunctionsType,
+    DateTimeConfigType,
+} from "../types/date-time-config.type.js";
 import type { DateInputType } from "../types/date-input.type.js";
 import type {
     DisambiguationType,
@@ -60,7 +64,19 @@ export function freezeDateTimeConfig({
     config?: DateTimeConfigType | undefined;
     functionName: string;
 }): FrozenDateTimeConfigType {
-    const source = config ?? {};
+    if (
+        config !== undefined &&
+        (typeof config !== "object" || config === null || Array.isArray(config))
+    ) {
+        throw typeError({
+            functionName,
+            argumentName: "config",
+            requirement: "an object",
+            value: config,
+        });
+    }
+
+    const source: DateTimeConfigType = config ?? {};
     const frozen: {
         -readonly [
             Key in keyof FrozenDateTimeConfigType
@@ -224,8 +240,9 @@ export function freezeDateTimeConfig({
  * Fills omitted call fields from a frozen config.
  *
  * A call field set to `undefined` does not erase the config value.
- * `now` from the config is read during this call. `formatPattern` and
- * `relativeTimeStyle` are applied only when `pattern` or `style` is requested.
+ * `now` from the config is read during this call.
+ *
+ * @param extras - More defaults, for a field whose config name differs.
  */
 export function applyDateTimeConfig<CallArguments extends object>({
     config,
@@ -234,103 +251,49 @@ export function applyDateTimeConfig<CallArguments extends object>({
 }: {
     config: FrozenDateTimeConfigType;
     callArguments: CallArguments;
-    extras?: { pattern?: boolean; style?: boolean } | undefined;
+    extras?: Readonly<Record<string, unknown>> | undefined;
 }): CallArguments {
-    const merged: Record<string, unknown> = {};
+    const { now, ...defaults } = config;
+    const merged: Record<string, unknown> = { ...defaults, ...extras };
 
-    copyDefined({ target: merged, key: "timeZone", value: config.timeZone });
-
-    copyDefined({ target: merged, key: "locale", value: config.locale });
-
-    copyDefined({
-        target: merged,
-        key: "weekStartsOn",
-        value: config.weekStartsOn,
-    });
-
-    copyDefined({
-        target: merged,
-        key: "minimumDaysInFirstWeek",
-        value: config.minimumDaysInFirstWeek,
-    });
-
-    copyDefined({
-        target: merged,
-        key: "workingDays",
-        value: config.workingDays,
-    });
-
-    copyDefined({
-        target: merged,
-        key: "businessHours",
-        value: config.businessHours,
-    });
-
-    copyDefined({
-        target: merged,
-        key: "disambiguation",
-        value: config.disambiguation,
-    });
-
-    copyDefined({ target: merged, key: "holidays", value: config.holidays });
-
-    copyDefined({ target: merged, key: "numeric", value: config.numeric });
-
-    copyDefined({ target: merged, key: "overflow", value: config.overflow });
-
-    copyDefined({
-        target: merged,
-        key: "fiscalYearStartMonth",
-        value: config.fiscalYearStartMonth,
-    });
-
-    copyDefined({
-        target: merged,
-        key: "fiscalYearLabel",
-        value: config.fiscalYearLabel,
-    });
-
-    if (extras?.pattern === true) {
-        copyDefined({
-            target: merged,
-            key: "pattern",
-            value: config.formatPattern,
-        });
+    for (const [key, value] of Object.entries(callArguments)) {
+        if (value !== undefined) merged[key] = value;
     }
 
-    if (extras?.style === true) {
-        copyDefined({
-            target: merged,
-            key: "style",
-            value: config.relativeTimeStyle,
-        });
-    }
-
-    const callArgumentRecord = callArguments as Record<string, unknown>;
-    for (const key of Object.keys(callArgumentRecord)) {
-        if (callArgumentRecord[key] !== undefined) {
-            merged[key] = callArgumentRecord[key];
-        }
-    }
-
-    if (callArgumentRecord.now === undefined && config.now !== undefined) {
-        merged.now = config.now();
-    }
+    if (now !== undefined && merged.now === undefined) merged.now = now();
 
     return merged as CallArguments;
 }
 
-/** @param value - The config value. `undefined` is skipped. */
-function copyDefined({
-    target,
-    key,
-    value,
+/**
+ * Wraps each function so that a call fills its omitted fields from the config.
+ *
+ * @param functions - Functions that take one argument object.
+ */
+export function bindDateTimeConfig<
+    const Functions extends Record<string, ArgumentObjectFunctionType>,
+>({
+    config,
+    functions,
+    extras,
 }: {
-    target: Record<string, unknown>;
-    key: string;
-    value: unknown;
-}): void {
-    if (value !== undefined) target[key] = value;
+    config: FrozenDateTimeConfigType;
+    functions: Functions;
+    extras?: Readonly<Record<string, unknown>> | undefined;
+}): BoundFunctionsType<Functions, DateTimeConfigType> {
+    return Object.fromEntries(
+        Object.entries(functions).map(([name, configurable]) => [
+            name,
+            (callArguments: object = {}) =>
+                configurable(
+                    applyDateTimeConfig({
+                        config,
+                        callArguments,
+                        extras,
+                    }) as never,
+                ),
+        ]),
+    ) as BoundFunctionsType<Functions, DateTimeConfigType>;
 }
 
 /**

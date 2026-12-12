@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDateTime } from "./create-date-time.js";
+import * as dateTimeFunctions from "../index.js";
 import { isBusinessDay, isHoliday, isWeekend } from "../index.js";
 
 describe("createDateTime", () => {
@@ -351,6 +352,78 @@ describe("createDateTime config handling", () => {
     ])("throws for $scenario", ({ holidays, error }) => {
         expect(() => createDateTime({ holidays: holidays as never })).toThrow(
             error,
+        );
+    });
+});
+
+describe("createDateTime defaults on every function", () => {
+    // Kiritimati is UTC+14, so this instant is already 1 April there.
+    const date = "2026-03-31T12:00:00Z";
+    const timeZone = "Pacific/Kiritimati";
+    const dateTime = createDateTime({
+        timeZone,
+        locale: "fr",
+        weekStartsOn: 7,
+        fiscalYearStartMonth: 4,
+        fiscalYearLabel: "start-year",
+        now: () => new Date(date),
+    });
+
+    it("gives the configured zone to the weekday functions", () => {
+        expect(dateTime.getNextWeekday({ date, weekday: 1 })).toEqual(
+            new Date("2026-04-05T10:00:00Z"),
+        );
+        expect(dateTime.getPreviousWeekday({ date, weekday: 1 })).toEqual(
+            new Date("2026-03-29T10:00:00Z"),
+        );
+    });
+
+    it("gives the fiscal settings and the zone to the fiscal functions", () => {
+        expect(dateTime.getFiscalYear({ date })).toBe(2026);
+        expect(dateTime.getFiscalQuarter({ date })).toBe(1);
+        expect(dateTime.getFiscalYearInterval({ fiscalYear: 2026 })).toEqual({
+            start: new Date("2026-03-31T10:00:00Z"),
+            end: new Date("2027-03-31T10:00:00Z"),
+        });
+    });
+
+    it("gives the clock and the zone to getAgeAsDuration", () => {
+        expect(dateTime.getAgeAsDuration({ birthDate: "2025-04-01" })).toEqual({
+            years: 1,
+        });
+    });
+
+    it("gives the locale and the week start to the name lists", () => {
+        expect(dateTime.getMonthNames()[0]).toBe("janvier");
+        expect(dateTime.getWeekdayNames()[0]).toBe("dimanche");
+        expect(dateTime.getWeekdayNames({ weekStartsOn: 1 })[0]).toBe("lundi");
+    });
+
+    it("reads the first tag of a locale list", () => {
+        const { getLocaleHourCycle, getLocaleWeekInfo } = createDateTime({
+            locale: ["en-US", "de"],
+        });
+        expect(getLocaleHourCycle()).toBe("h12");
+        expect(getLocaleHourCycle("de")).toBe("h23");
+        expect(getLocaleWeekInfo()).toEqual(
+            dateTimeFunctions.getLocaleWeekInfo("en-US"),
+        );
+    });
+
+    it("has every root function except the factory itself", () => {
+        const names = Object.entries(dateTimeFunctions)
+            .filter(([, value]) => typeof value === "function")
+            .map(([name]) => name)
+            .filter((name) => name !== "createDateTime");
+
+        expect(Object.keys(dateTime).sort()).toEqual(names.sort());
+    });
+});
+
+describe("createDateTime config shape", () => {
+    it.each([null, [], "UTC", 5, true])("throws for %j", (config) => {
+        expect(() => createDateTime(config as never)).toThrow(
+            'createDateTime: expected "config" to be an object',
         );
     });
 });

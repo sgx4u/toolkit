@@ -1,6 +1,6 @@
 # `getWeekdayNames`
 
-Returns the 7 weekday names, starting on `startsOn`.
+Returns the 7 weekday names, starting on `weekStartsOn`.
 
 ## Import
 
@@ -25,7 +25,7 @@ function getWeekdayNames(
 - **Default:** `"long"`
 - **Meaning:** The name length.
 
-### `startsOn`
+### `weekStartsOn`
 
 - **Type:** `WeekdayType`
 - **Required:** no
@@ -50,13 +50,13 @@ getWeekdayNames({ locale: "en-US" })[0];
 getWeekdayNames({ locale: "en-US", width: "short" })[0];
 // "Mon"
 
-getWeekdayNames({ locale: "en-US", startsOn: 7 })[0];
+getWeekdayNames({ locale: "en-US", weekStartsOn: 7 })[0];
 // "Sunday"
 ```
 
 ## Edge cases
 
-The names come from the runtime for a fixed UTC week, so the result does not depend on the system zone. Monday 3 January 2000 is the reference Monday. An invalid `width`, `startsOn`, or `locale` throws a `RangeError`.
+The names come from the runtime for a fixed UTC week, so the result does not depend on the system zone. Monday 3 January 2000 is the reference Monday. An invalid `width`, `weekStartsOn`, or `locale` throws a `RangeError`.
 
 ## Related
 

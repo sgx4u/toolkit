@@ -1,15 +1,13 @@
 import { describeRecurrenceRule } from "../describe-recurrence-rule/describe-recurrence-rule.js";
 import { formatRecurrenceRule } from "../format-recurrence-rule/format-recurrence-rule.js";
-import type { GetNextRecurrenceOccurrenceArgumentsType } from "../get-next-recurrence-occurrence/get-next-recurrence-occurrence.type.js";
 import { getNextRecurrenceOccurrence } from "../get-next-recurrence-occurrence/get-next-recurrence-occurrence.js";
 import { getPreviousRecurrenceOccurrence } from "../get-previous-recurrence-occurrence/get-previous-recurrence-occurrence.js";
 import { isValidRecurrenceRule } from "../is-valid-recurrence-rule/is-valid-recurrence-rule.js";
-import type { ListRecurrenceOccurrencesArgumentsType } from "../list-recurrence-occurrences/list-recurrence-occurrences.type.js";
 import { listRecurrenceOccurrences } from "../list-recurrence-occurrences/list-recurrence-occurrences.js";
 import { parseRecurrenceRule } from "../parse-recurrence-rule/parse-recurrence-rule.js";
 import type { DateTimeConfigType } from "../types/date-time-config.type.js";
 import {
-    applyDateTimeConfig,
+    bindDateTimeConfig,
     freezeDateTimeConfig,
 } from "../utils/config.util.js";
 import type { RecurrenceInstanceType } from "./create-recurrence.type.js";
@@ -35,31 +33,13 @@ export function createRecurrence<
         formatRecurrenceRule,
         isValidRecurrenceRule,
         parseRecurrenceRule,
-        getNextRecurrenceOccurrence(getNextRecurrenceOccurrenceArguments) {
-            return getNextRecurrenceOccurrence(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: getNextRecurrenceOccurrenceArguments,
-                }) as GetNextRecurrenceOccurrenceArgumentsType,
-            );
-        },
-        getPreviousRecurrenceOccurrence(
-            getPreviousRecurrenceOccurrenceArguments,
-        ) {
-            return getPreviousRecurrenceOccurrence(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: getPreviousRecurrenceOccurrenceArguments,
-                }) as GetNextRecurrenceOccurrenceArgumentsType,
-            );
-        },
-        listRecurrenceOccurrences(listRecurrenceOccurrencesArguments) {
-            return listRecurrenceOccurrences(
-                applyDateTimeConfig({
-                    config: frozen,
-                    callArguments: listRecurrenceOccurrencesArguments,
-                }) as ListRecurrenceOccurrencesArgumentsType,
-            );
-        },
-    };
+        ...bindDateTimeConfig({
+            config: frozen,
+            functions: {
+                getNextRecurrenceOccurrence,
+                getPreviousRecurrenceOccurrence,
+                listRecurrenceOccurrences,
+            },
+        }),
+    } as RecurrenceInstanceType<Config>;
 }

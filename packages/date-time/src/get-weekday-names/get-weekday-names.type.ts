@@ -10,7 +10,7 @@ export type WeekdayNameOptionsType = LocaleOptionsType & {
      *
      * @defaultValue `1`
      */
-    startsOn?: WeekdayType;
+    weekStartsOn?: WeekdayType;
 };
 
 export type GetWeekdayNamesArgumentsType = WeekdayNameOptionsType;

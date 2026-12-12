@@ -234,7 +234,7 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 - [`getTimeZoneTransitions`](./src/get-time-zone-transitions/get-time-zone-transitions.md) Returns every offset change inside an interval.
 - [`getUTCOffset`](./src/get-utc-offset/get-utc-offset.md) Returns the offset from UTC, in minutes, for an instant in a zone.
 - [`getWallTimeStatus`](./src/get-wall-time-status/get-wall-time-status.md) Reports whether a wall time exists once, never, or twice.
-- [`getWeekdayNames`](./src/get-weekday-names/get-weekday-names.md) Returns the 7 weekday names, starting on `startsOn`.
+- [`getWeekdayNames`](./src/get-weekday-names/get-weekday-names.md) Returns the 7 weekday names, starting on `weekStartsOn`.
 - [`getWeekOfMonth`](./src/get-week-of-month/get-week-of-month.md) Returns the week of the month, from 1 through 6.
 - [`getWeekOfYear`](./src/get-week-of-year/get-week-of-year.md) Returns a locale-style week number.
 - [`isAfter`](./src/is-after/is-after.md) Reports whether `date` is strictly later than `reference`.
@@ -465,7 +465,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `getTimeZoneTransitions` — RangeError When the interval is longer than 50 years or the zone is unknown.
 - `getUTCOffset` — RangeError When `timeZone` is not usable.
 - `getWallTimeStatus` — TypeError When `parts` is not an object. RangeError When the zone is unknown.
-- `getWeekdayNames` — RangeError When `width`, `startsOn`, or `locale` is invalid.
+- `getWeekdayNames` — RangeError When `width`, `weekStartsOn`, or `locale` is invalid.
 - `getWeekOfMonth` — RangeError When `timeZone` or `weekStartsOn` is invalid.
 - `getWeekOfYear` — RangeError When `minimumDaysInFirstWeek` is outside 1 through 7, or `weekStartsOn` or `timeZone` is invalid.
 - `isAfter` — RangeError When `timeZone` is not usable.
