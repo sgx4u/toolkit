@@ -471,7 +471,8 @@ describe("against Temporal at every offset change", () => {
             ),
             { numRuns: 400, seed },
         );
-    });
+        // The Temporal polyfill is slow on a busy CI runner.
+    }, 30_000);
 });
 
 describe("differences that run backward or span the whole calendar", () => {

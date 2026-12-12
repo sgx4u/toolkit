@@ -192,11 +192,6 @@ describe("formatRelativeCalendarDay joins the day and the time in the locale", (
             expected: "Demain à 17:00",
         },
         {
-            locale: "es",
-            date: "2026-12-11T17:00:00Z",
-            expected: "Ayer a las 17:00",
-        },
-        {
             locale: "de",
             date: "2026-12-09T17:00:00Z",
             expected: "Mittwoch um 17:00",
@@ -210,6 +205,17 @@ describe("formatRelativeCalendarDay joins the day and the time in the locale", (
         expect(formatRelativeCalendarDay({ date, locale, ...options })).toBe(
             expected,
         );
+    });
+
+    it("joins a Spanish day and time with the words of the Intl data", () => {
+        // Older Intl data writes "Ayer, 17:00".
+        expect(
+            formatRelativeCalendarDay({
+                date: "2026-12-11T17:00:00Z",
+                locale: "es",
+                ...options,
+            }),
+        ).toMatch(/^Ayer(?: a las|,) 17:00$/u);
     });
 
     it("keeps the English words", () => {
