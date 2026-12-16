@@ -16,9 +16,8 @@
 sgx4u
 dependabot[bot]
 # The release GitHub App opens the "Version Packages" pull request and the
-# changeset cleanup pull request (release.yml, RELEASE_APP_ID). Its bot login
-# (<app-slug>[bot]) is not recorded in this repository yet. Add it here, for
-# example "my-release-app[bot]", once a pull request it opened shows it.
+# changeset cleanup pull request (release.yml, RELEASE_APP_ID).
+sgx4u-release-bot[bot]
 
 [protected]
 # Root build and workspace setup
