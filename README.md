@@ -159,6 +159,8 @@ Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release
 - `production` opens a **Version Packages** pull request through the release GitHub App. Merging it publishes `latest` from the `release` environment with npm trusted publishing and provenance, and creates GitHub releases. The workflow then opens `sync/consumed-changesets-*` into `develop`. Squash-merge that pull request before the next promotion. The branch only deletes changeset files `production` already consumed. A pull request whose head is `production` would list commits already on `develop`, because a squash merge is not an ancestor.
 - `release/**` publishes the `previous` dist-tag.
 
+Every publish job, stable or beta snapshot, runs in the `release` GitHub environment. Only `production`, `beta`, and `release/**` may deploy to it. Each publish waits until the owner approves the run on its workflow page, and administrators cannot skip that approval. The environment holds no secrets, because npm trusted publishing needs no token.
+
 The first `1.0.0` of a library is published once from a laptop, with npm CLI 11.5.1 or newer, so npm can attach a trusted publisher: `npm trust github --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. Later versions come from `release.yml`. Leave `registry-url` unset on `actions/setup-node`, and add no `NPM_TOKEN` secret. Either one writes an empty `_authToken`, and npm then skips the trusted publisher. A release with no libraries exits without publishing.
 
 <h3 id="keeping-beta-in-sync">Keeping beta in sync</h3>
