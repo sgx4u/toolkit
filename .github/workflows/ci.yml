@@ -1,0 +1,289 @@
+# Runs once per pull request into develop, beta, production, or a release
+# branch. A push to those branches does not rerun it: only the owner merges,
+# and the pull request run already checked the same commits. pull_request keeps
+# fork code away from secrets. Publishing lives in release.yml, which keeps npm
+# trusted publishing and the release environment away from pull requests.
+#
+# Jobs are named by what they run, and each job id equals its name, so the
+# checks list reads ci / <job>.
+# Required checks (set in the rulesets by job name): lint-and-typecheck, test,
+# build-and-check-packages. Renaming one of them blocks every pull request
+# until the ruleset is updated.
+# Optional: test-node-22, test-node-22-12, review-dependencies, preview-packages.
+#
+# Pull request jobs that use turbo --affected set TURBO_SCM_BASE to the pull
+# request base SHA when the base is develop. A pull request into beta,
+# production or a release branch leaves it unset, so Turborepo treats every
+# file as changed and checks every package before a publish.
+name: ci
+
+on:
+    pull_request:
+        branches:
+            - develop
+            - beta
+            - production
+            - "release/**"
+
+# Each job adds only the permissions it needs. The default is none.
+permissions: {}
+
+# A newer commit on a pull request replaces its in-progress run.
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    lint-and-typecheck:
+        name: lint-and-typecheck
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            - name: Fetch the pull request base and point Turborepo at it
+              if: github.base_ref == 'develop'
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              env:
+                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
+                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+            - name: Lint affected packages
+              run: pnpm exec turbo run lint --affected
+
+            - name: Lint root files, check formatting, boundaries, workspace consistency and links
+              if: ${{ !cancelled() }}
+              run: pnpm lint:repo
+
+            - name: Typecheck affected packages
+              if: ${{ !cancelled() }}
+              run: pnpm exec turbo run typecheck --affected
+
+            - name: Typecheck the package generator
+              if: ${{ !cancelled() }}
+              run: pnpm exec tsc --noEmit
+
+    test:
+        name: test
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              env:
+                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
+                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+            - name: Test packages and repository guards
+              run: pnpm test
+
+    # The only job that downloads a browser.
+    test-node-22:
+        name: test-node-22
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            - name: Fetch the pull request base and point Turborepo at it
+              if: github.base_ref == 'develop'
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
+
+            # Published packages declare node >=22.12. The workspace engines range
+            # includes the current Node 22 release, so this job installs with
+            # engineStrict left on.
+            - name: Set up Node.js 22
+              uses: ./.github/actions/setup
+              with:
+                  node-version: "22"
+              env:
+                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
+                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+            - name: Test affected packages on Node.js 22
+              run: pnpm exec turbo run test --affected
+
+    # The setup action pins Node.js 24, and pnpm 11 needs Node.js 22.13 or
+    # newer, so this job installs and builds on Node.js 24 and then runs the
+    # tests of the built packages on Node.js 22.12.0, the oldest version that
+    # published packages declare (node >=22.12). Only vitest runs on 22.12.0,
+    # so the workspace engineStrict setting never sees that version. Only the
+    # libraries under packages/ run here; the presets under config/ are
+    # workspace tooling and are not published. The newer 22.x test is
+    # test-node-22.
+    test-node-22-12:
+        name: test-node-22-12
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              env:
+                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
+                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+            - name: Build packages
+              run: pnpm exec turbo run build
+
+            - name: Install Node.js 22.12.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: "22.12.0"
+                  package-manager-cache: false
+
+            - name: Test the built packages on Node.js 22.12.0
+              run: |
+                  test "$(node --version)" = "v22.12.0"
+                  failed=0
+                  for package_directory in packages/*/; do
+                    echo "::group::${package_directory}"
+                    (cd "${package_directory}" && ./node_modules/.bin/vitest run) || failed=1
+                    echo "::endgroup::"
+                  done
+                  exit "${failed}"
+
+    build-and-check-packages:
+        name: build-and-check-packages
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            - name: Fetch the pull request base and point Turborepo at it
+              if: github.base_ref == 'develop'
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              env:
+                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
+                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+            # check:package depends on build, so this task builds first. A pull
+            # request into develop checks the packages it affects, against the
+            # base commit that the step above gave Turborepo. A pull request into
+            # beta, production or a release branch has no base set, so every
+            # package is checked before it publishes.
+            - name: Build, then run publint, attw, and size limits on affected packages
+              run: pnpm exec turbo run check:package --affected
+
+            - name: Review packed files
+              if: ${{ !cancelled() }}
+              run: node scripts/check-pack.mjs
+
+            # Changesets start with the first public release. Restore the
+            # condition to `github.event_name == 'pull_request'` to require
+            # a changeset again. Keep scripts/check-changeset.mjs and its tests.
+            - name: Require a changeset when published behavior changes
+              if: false
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+              run: node scripts/check-changeset.mjs --base "origin/${BASE_REF}" --labels "${PR_LABELS}"
+
+    review-dependencies:
+        name: review-dependencies
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Review dependency changes
+              uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+    preview-packages:
+        name: preview-packages
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+            pull-requests: write
+            id-token: write
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+
+            - name: Build packages
+              run: pnpm exec turbo run build
+
+            # Library directories only. The presets under config/ are workspace tooling.
+            # An empty list is a successful preview: there is nothing to publish.
+            - name: Publish preview packages
+              run: |
+                  mapfile -t package_directories < <(find packages -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
+                  if [ "${#package_directories[@]}" -eq 0 ]; then
+                    echo "No library packages to preview."
+                    exit 0
+                  fi
+                  pnpm exec pkg-pr-new publish --pnpm --packageManager=pnpm "${package_directories[@]}"

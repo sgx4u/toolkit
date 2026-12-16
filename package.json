@@ -1,0 +1,55 @@
+{
+    "name": "@sgx4u/toolkit",
+    "private": true,
+    "type": "module",
+    "description": "Shared TypeScript libraries published from the @sgx4u toolkit.",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/sgx4u/toolkit.git"
+    },
+    "author": "Subhajit Ghosh",
+    "engines": {
+        "node": "^22.22.1 || ^24.11.0 || >=26",
+        "pnpm": ">=11"
+    },
+    "packageManager": "pnpm@11.25.0",
+    "scripts": {
+        "build": "turbo run build",
+        "dev": "turbo run dev",
+        "lint": "turbo run lint && pnpm lint:repo",
+        "lint:repo": "eslint . --max-warnings 0 && prettier --check . && turbo boundaries && sherif && node scripts/check-links.mjs && node scripts/check-package-rules.mjs && node scripts/task-board.mjs --check && node scripts/function-catalogue.mjs --check",
+        "typecheck": "turbo run typecheck && tsc --noEmit",
+        "test": "turbo run test && node --test \"scripts/*.test.mjs\"",
+        "format": "prettier --write .",
+        "check": "pnpm lint && pnpm typecheck && pnpm test && turbo run check:package && node scripts/check-pack.mjs",
+        "verify:package": "node scripts/verify-package.mjs",
+        "tasks": "node scripts/task-board.mjs && node scripts/function-catalogue.mjs",
+        "size:fit": "turbo run build --filter=./packages/* --output-logs=errors-only && node scripts/check-size-budget.mjs --write",
+        "browser:smoke": "node scripts/browser-smoke.mjs",
+        "prepare": "node scripts/install-git-hooks.mjs"
+    },
+    "devDependencies": {
+        "@changesets/cli": "catalog:",
+        "@commitlint/cli": "catalog:",
+        "@commitlint/config-conventional": "catalog:",
+        "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/prettier-config": "workspace:*",
+        "@sgx4u/tsconfig": "workspace:*",
+        "@turbo/gen": "catalog:",
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "lefthook": "catalog:",
+        "lint-staged": "catalog:",
+        "pkg-pr-new": "catalog:",
+        "prettier": "catalog:",
+        "sherif": "catalog:",
+        "turbo": "catalog:",
+        "typescript": "catalog:"
+    },
+    "prettier": "@sgx4u/prettier-config",
+    "lint-staged": {
+        "*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml,css}": "prettier --write",
+        "*.{js,mjs,cjs,ts,tsx}": "eslint --fix --max-warnings 0 --no-warn-ignored"
+    }
+}

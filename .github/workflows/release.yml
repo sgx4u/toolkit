@@ -1,0 +1,273 @@
+# production publishes stable versions (dist-tag latest) after a Version Packages pull request.
+# beta publishes Changesets snapshots to dist-tag beta and does not commit those versions.
+#   Versions look like 1.0.0-beta-<timestamp>. Snapshot mode forces commit off, the job
+#   has contents: read, and scripts/publish-beta-snapshot.mjs restores the checkout.
+#   That script also builds, after it writes the snapshot versions and before it publishes.
+#   Pre mode is the wrong tool: changeset pre enter commits .changeset/pre.json and
+#   prerelease versions on beta. A graduation pull request, or a mistaken merge of beta
+#   into develop, would carry that file into develop and then into production, and
+#   production would publish prereleases as latest.
+# develop does not publish. It is the stable integration branch and is promoted to production.
+# release/** publishes older majors with dist-tag previous.
+# Only libraries under packages/<name> are published. Presets under config/<name> are not.
+# Do not rename this file: trusted publishers are bound to release.yml.
+# This workflow stays separate from ci.yml. Pull requests must not receive
+# id-token: write or the release environment, and a publish must not be
+# cancelled when a later push starts.
+# The publish-packages job is one sequence: checkout, install, build, pack review, publish.
+# Version and publish stay separate jobs so the GitHub App token and the npm
+# OIDC token are not in the same job. The check-snapshot job stays its own job so an
+# empty beta push does not wait on the release environment.
+name: release
+
+on:
+    push:
+        branches:
+            - beta
+            - production
+            - "release/**"
+
+# Each job adds only the permissions it needs. The default is none.
+permissions: {}
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    select-mode:
+        name: select-mode
+        if: github.repository == 'sgx4u/toolkit' && (github.ref == 'refs/heads/production' || startsWith(github.ref, 'refs/heads/release/'))
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        outputs:
+            mode: ${{ steps.select-mode.outputs.mode }}
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              with:
+                  cache: "false"
+
+            - name: Select Changesets mode
+              id: select-mode
+              uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+
+    version-packages:
+        name: version-packages
+        needs: select-mode
+        if: github.repository == 'sgx4u/toolkit' && needs.select-mode.outputs.mode == 'version'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              with:
+                  cache: "false"
+
+            - name: Create a release app token
+              id: app-token
+              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+              with:
+                  app-id: ${{ vars.RELEASE_APP_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-pull-requests: write
+
+            - name: Open or update the version pull request
+              uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+              with:
+                  github-token: ${{ steps.app-token.outputs.token }}
+                  script: node scripts/version-packages.mjs
+                  commit-message: "chore: version packages"
+                  pr-title: "Version Packages"
+              env:
+                  LEFTHOOK: "0"
+
+    publish-packages:
+        name: publish-packages
+        needs: select-mode
+        if: github.repository == 'sgx4u/toolkit' && needs.select-mode.outputs.mode == 'publish'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        environment: release
+        permissions:
+            contents: write
+            id-token: write
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              with:
+                  cache: "false"
+
+            - name: Build packages
+              run: pnpm exec turbo run build
+
+            - name: Review packed files
+              run: node scripts/check-pack.mjs
+
+            # production -> latest, release/** -> previous, inside the publish script.
+            # beta does not use this job. It publishes uncommitted snapshots from the publish-snapshot job.
+            # develop is not a trigger. It does not publish.
+            # No NPM_TOKEN and no registry-url: setup-node writes an empty auth token
+            # when registry-url is set, and that token skips trusted publishing.
+            # Libraries under packages/<name> are published. Presets under config/<name> are not.
+            # Zero libraries is a successful run: the script logs and exits 0.
+            - name: Publish to npm
+              uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+              with:
+                  script: node scripts/publish-packages.mjs
+                  create-github-releases: true
+                  push-git-tags: true
+              env:
+                  LEFTHOOK: "0"
+
+    sync-develop:
+        name: sync-develop
+        needs: publish-packages
+        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/production' && needs.publish-packages.result == 'success'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            - name: Create a release app token
+              id: app-token
+              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+              with:
+                  app-id: ${{ vars.RELEASE_APP_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-pull-requests: write
+
+            # Do not open this pull request with production as the head.
+            # develop only squash-merges, so that merge would not record production's
+            # commits as ancestors. The next publish would open the same pairing again,
+            # GitHub would list the already applied commits, and the pull request would conflict.
+            # A new branch from develop, containing only the deletion of consumed changesets,
+            # squash-merges cleanly and can be repeated after every release.
+            - name: Open a pull request that drops consumed changesets from develop
+              env:
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
+              run: |
+                  git fetch origin develop:refs/remotes/origin/develop
+                  git fetch origin production:refs/remotes/origin/production
+                  production_sha="$(git rev-parse origin/production)"
+                  sync_branch="sync/consumed-changesets-${production_sha}"
+                  # Three-dot diff: only files production deleted since it diverged from develop.
+                  # A two-dot tree diff also matches changesets added on develop after promotion.
+                  mapfile -t changed_files < <(git diff --name-only --diff-filter=D origin/develop...origin/production -- .changeset)
+                  consumed_files=()
+                  for file in "${changed_files[@]}"; do
+                    case "${file}" in
+                      .changeset/README.md) ;;
+                      .changeset/*.md)
+                        if git cat-file -e "origin/develop:${file}" 2>/dev/null; then
+                          consumed_files+=("${file}")
+                        fi
+                        ;;
+                    esac
+                  done
+                  if [ "${#consumed_files[@]}" -eq 0 ]; then
+                    echo "develop has no changeset files that production already released."
+                    exit 0
+                  fi
+                  open_count="$(gh pr list --repo "${GITHUB_REPOSITORY}" --base develop --head "${sync_branch}" --state open --json number --jq 'length')"
+                  if [ "${open_count}" != "0" ]; then
+                    echo "A sync pull request for ${sync_branch} is already open."
+                    exit 0
+                  fi
+                  git config user.name "sgx4u-release"
+                  git config user.email "55203602+sgx4u@users.noreply.github.com"
+                  git checkout -B "${sync_branch}" origin/develop
+                  git rm -- "${consumed_files[@]}"
+                  git commit -m "chore: drop changesets already released from production"
+                  git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${sync_branch}"
+                  gh pr create \
+                    --repo "${GITHUB_REPOSITORY}" \
+                    --base develop \
+                    --head "${sync_branch}" \
+                    --title "chore: drop changesets already released from production" \
+                    --body "Squash-merge this into develop before the next promotion. It deletes only changeset files that production removed since the two branches diverged. Changesets added on develop after that split stay. The head is a new branch, not production, because develop squash-merges and does not record production as an ancestor."
+
+    check-snapshot:
+        name: check-snapshot
+        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/beta'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            has_changesets: ${{ steps.changesets.outputs.has_changesets }}
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Look for pending changesets
+              id: changesets
+              run: |
+                  changeset_count="$(find .changeset -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')"
+                  if [ "${changeset_count}" -gt 0 ]; then
+                    echo "has_changesets=true" >> "${GITHUB_OUTPUT}"
+                  else
+                    echo "has_changesets=false" >> "${GITHUB_OUTPUT}"
+                  fi
+
+    publish-snapshot:
+        name: publish-snapshot
+        needs: check-snapshot
+        if: github.repository == 'sgx4u/toolkit' && needs.check-snapshot.outputs.has_changesets == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        environment: release
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              with:
+                  cache: "false"
+
+            # contents: read on this job, plus the script restoring the worktree,
+            # keeps 1.0.0-beta-<timestamp> versions from being committed.
+            # The script builds after it writes the snapshot versions. A build here,
+            # before the script, would inline the pre-snapshot version into dist.
+            - name: Build and publish beta snapshots
+              run: node scripts/publish-beta-snapshot.mjs
+              env:
+                  LEFTHOOK: "0"

@@ -1,0 +1,36 @@
+{
+    "name": "@sgx4u/eslint-config",
+    "version": "1.0.0",
+    "private": true,
+    "description": "ESLint flat config for @sgx4u packages, including runtime import rules.",
+    "type": "module",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./types.d.ts",
+                "default": "./index.js"
+            }
+        }
+    },
+    "scripts": {
+        "lint": "eslint . --max-warnings 0",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test index.test.js"
+    },
+    "dependencies": {
+        "@eslint/js": "catalog:",
+        "eslint-config-prettier": "catalog:",
+        "eslint-plugin-turbo": "catalog:",
+        "globals": "catalog:",
+        "typescript-eslint": "catalog:"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "eslint": "catalog:",
+        "typescript": "catalog:"
+    },
+    "peerDependencies": {
+        "eslint": "^10.0.0",
+        "typescript": ">=6"
+    }
+}

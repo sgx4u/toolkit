@@ -1,0 +1,45 @@
+version: 2
+updates:
+    - package-ecosystem: github-actions
+      directory: /
+      # develop only. beta receives these updates when develop is merged into beta.
+      target-branch: develop
+      schedule:
+          interval: weekly
+      # A new action release waits 7 days before Dependabot proposes it, so a
+      # compromised tag is likely pulled before it reaches a pin here.
+      cooldown:
+          default-days: 7
+      commit-message:
+          prefix: ci
+      labels:
+          - dependencies
+      open-pull-requests-limit: 5
+
+    # npm covers the pnpm workspace: the root package.json, every workspace
+    # package, and pnpm-lock.yaml.
+    - package-ecosystem: npm
+      directory: /
+      target-branch: develop
+      schedule:
+          interval: weekly
+          day: monday
+          time: "05:00"
+          timezone: Asia/Kolkata
+      # A new release waits 3 days before Dependabot proposes it, so a
+      # compromised or broken publish is likely pulled first.
+      cooldown:
+          default-days: 3
+      # One pull request for every minor and patch update. Major updates stay
+      # on their own pull requests.
+      groups:
+          non-major-dependencies:
+              update-types:
+                  - minor
+                  - patch
+      commit-message:
+          prefix: chore
+          include: scope
+      labels:
+          - dependencies
+      open-pull-requests-limit: 5

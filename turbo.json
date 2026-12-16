@@ -1,0 +1,77 @@
+{
+    "$schema": "https://turborepo.dev/schema.json",
+    "ui": "stream",
+    "remoteCache": {
+        "signature": true
+    },
+    "globalPassThroughEnv": ["CI"],
+    "tasks": {
+        "build": {
+            "dependsOn": ["^build"],
+            "outputs": ["dist/**"]
+        },
+        "typecheck": {
+            "dependsOn": ["^build"]
+        },
+        "test": {
+            "dependsOn": ["^build"],
+            "env": ["FUZZ_RUNS", "FUZZ_SEED"]
+        },
+        "test:zones": {
+            "dependsOn": ["^build"],
+            "cache": false
+        },
+        "lint": {},
+        "dev": {
+            "cache": false,
+            "persistent": true
+        },
+        "check:package": {
+            "dependsOn": ["build"],
+            "inputs": [
+                "$TURBO_DEFAULT$",
+                "$TURBO_ROOT$/scripts/check-size-budget.mjs",
+                "$TURBO_ROOT$/scripts/pnpm-process.mjs",
+                "$TURBO_ROOT$/scripts/workspace-packages.mjs"
+            ]
+        }
+    },
+    "boundaries": {
+        "tags": {
+            "layout:config": {
+                "dependencies": {
+                    "deny": ["layout:package"]
+                }
+            },
+            "layout:package": {
+                "dependencies": {
+                    "allow": ["layout:package", "layout:config"]
+                }
+            },
+            "runtime:universal": {
+                "dependencies": {
+                    "allow": ["runtime:universal", "layout:config"]
+                }
+            },
+            "runtime:edge": {
+                "dependencies": {
+                    "allow": [
+                        "runtime:universal",
+                        "runtime:edge",
+                        "layout:config"
+                    ]
+                }
+            },
+            "runtime:node": {
+                "dependencies": {
+                    "allow": [
+                        "runtime:universal",
+                        "runtime:edge",
+                        "runtime:node",
+                        "layout:config"
+                    ]
+                }
+            }
+        }
+    }
+}

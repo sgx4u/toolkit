@@ -1,0 +1,88 @@
+{
+    "name": "@sgx4u/{{packageName}}",
+    "version": "1.0.0",
+{{#if (eq packageKind "config")}}
+    "private": true,
+{{/if}}
+    "description": "TODO: one sentence describing @sgx4u/{{packageName}}.",
+{{#unless (eq packageKind "config")}}
+    "license": "MIT",
+    "author": "Subhajit Ghosh",
+{{/unless}}
+    "type": "module",
+{{#unless (eq packageKind "config")}}
+    "sideEffects": false,
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.cts",
+{{/unless}}
+    "exports": {
+        ".": {
+            "@sgx4u/source": "./src/index.ts",
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            }{{#unless (eq packageKind "config")}},
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }{{/unless}}
+        }{{#unless (eq packageKind "config")}},
+        "./package.json": "./package.json"{{/unless}}
+    },
+{{#unless (eq packageKind "config")}}
+    "files": [
+        "dist",
+        "src",
+        "!src/**/*.test.ts",
+        "!src/**/*.md",
+        "README.md",
+        "FUNCTIONS.md"
+    ],
+{{/unless}}
+    "scripts": {
+        "build": "tsdown",
+        "dev": "tsdown --watch",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --coverage",
+        "lint": "eslint . --max-warnings 0"{{#unless (eq packageKind "config")}},
+        "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"{{/unless}}
+    },
+    "devDependencies": {
+{{#unless (eq packageKind "config")}}
+        "@arethetypeswrong/cli": "catalog:",
+{{/unless}}
+        "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/tsconfig": "workspace:*",
+        "@sgx4u/tsdown-config": "workspace:*",
+        "@sgx4u/vitest-config": "workspace:*",
+{{#unless (eq packageKind "config")}}
+        "@size-limit/preset-small-lib": "catalog:",
+{{/unless}}
+{{#if (eq runtimeName "node")}}
+        "@types/node": "catalog:",
+{{/if}}
+        "@vitest/coverage-v8": "catalog:",
+        "eslint": "catalog:",
+{{#unless (eq packageKind "config")}}
+        "publint": "catalog:",
+        "size-limit": "catalog:",
+{{/unless}}
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }{{#unless (eq packageKind "config")}},
+    "publishConfig": {
+        "access": "public"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/sgx4u/toolkit.git",
+        "directory": "{{packageDirectory}}"
+    },
+    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/{{packageDirectory}}",
+    "bugs": "https://github.com/sgx4u/toolkit/issues",
+    "engines": {
+        "node": ">=22.12"
+    }{{/unless}}
+}

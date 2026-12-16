@@ -1,0 +1,9 @@
+dist
+coverage
+.turbo
+node_modules
+pnpm-lock.yaml
+*.tgz
+turbo/generators/templates
+# Generated schema files that a package test compares byte for byte.
+packages/*/schema
