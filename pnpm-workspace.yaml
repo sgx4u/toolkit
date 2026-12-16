@@ -10,7 +10,7 @@ packages:
 # pnpm rewrites catalog: to a real range when a package is packed or published.
 catalog:
     "@arethetypeswrong/cli": ^0.18.5
-    "@changesets/cli": ^3.1.0
+    "@changesets/cli": ^3.2.0
     "@commitlint/cli": ^21.3.0
     "@commitlint/config-conventional": ^21.3.0
     "@eslint/js": ^10.0.1
@@ -25,7 +25,7 @@ catalog:
     # Exact on purpose: another version can change committed generated output.
     cytoscape: 3.35.1
     cytoscape-fcose: 2.2.0
-    eslint: ^10.16.0
+    eslint: ^10.17.0
     eslint-config-prettier: ^10.2.0
     eslint-plugin-turbo: ^2.11.14
     fast-check: ^4.11.0
