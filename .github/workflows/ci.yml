@@ -182,6 +182,8 @@ jobs:
               run: |
                   test "$(node --version)" = "v22.12.0"
                   failed=0
+                  # No packages means no iterations, not a literal packages/*/.
+                  shopt -s nullglob
                   for package_directory in packages/*/; do
                     echo "::group::${package_directory}"
                     (cd "${package_directory}" && ./node_modules/.bin/vitest run) || failed=1
