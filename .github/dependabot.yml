@@ -18,8 +18,6 @@ updates:
                   - github/codeql-action*
       commit-message:
           prefix: ci
-      labels:
-          - dependencies
       open-pull-requests-limit: 5
 
     # npm covers the pnpm workspace: the root package.json, every workspace
@@ -46,6 +44,4 @@ updates:
       commit-message:
           prefix: chore
           include: scope
-      labels:
-          - dependencies
       open-pull-requests-limit: 5
