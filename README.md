@@ -161,7 +161,19 @@ Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release
 
 Every publish job, stable or beta snapshot, runs in the `release` GitHub environment. Only `production`, `beta`, and `release/**` may deploy to it. Each publish waits until the owner approves the run on its workflow page, and administrators cannot skip that approval. The environment holds no secrets, because npm trusted publishing needs no token.
 
-The first `1.0.0` of a library is published once from a laptop, with npm CLI 11.5.1 or newer, so npm can attach a trusted publisher: `npm trust github --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. Later versions come from `release.yml`. Leave `registry-url` unset on `actions/setup-node`, and add no `NPM_TOKEN` secret. Either one writes an empty `_authToken`, and npm then skips the trusted publisher. A release with no libraries exits without publishing.
+The first `1.0.0` of a library is published once from a laptop, so npm can attach a trusted publisher. Later versions come from `release.yml`. Leave `registry-url` unset on `actions/setup-node`, and add no `NPM_TOKEN` secret. Either one writes an empty `_authToken`, and npm then skips the trusted publisher. A release with no libraries exits without publishing.
+
+<h3 id="first-release-of-a-library">First release of a library</h3>
+
+Only the owner publishes. An AI agent prepares the library and stops at its pull request, then points the owner to these steps. Run them once per library, after its pull request is merged into `develop`, with npm CLI 11.5.1 or newer and `npm login` done.
+
+1. Start from a clean checkout of `develop` and install: `git switch develop`, `git pull`, then `pnpm install --frozen-lockfile`.
+2. Build the library: `pnpm exec turbo run build --filter=@sgx4u/<name>`.
+3. Publish `1.0.0`: `pnpm --filter @sgx4u/<name> publish --no-git-checks`. Use pnpm, not npm: pnpm replaces the `workspace:` and `catalog:` ranges with real versions. `--no-git-checks` is needed because pnpm only publishes from `main` or `master` by default.
+4. Make `release.yml` its trusted publisher: `npm trust github @sgx4u/<name> --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. The `--env release` value must match the GitHub environment name.
+5. Confirm it: `npm trust list @sgx4u/<name>` shows the GitHub repository, `release.yml`, and the `release` environment.
+
+From then on the library is released through Changesets and `release.yml`, and each publish waits for the owner's approval in the `release` environment.
 
 <h3 id="keeping-beta-in-sync">Keeping beta in sync</h3>
 
