@@ -101,13 +101,18 @@ test("a folder pattern does not match a sibling with the same prefix", () => {
     );
 });
 
-test("the owner and Dependabot are exempt authors", () => {
+test("the owner, Dependabot and the release app are exempt authors", () => {
     assert.deepEqual(
         rules.exemptAuthors.map((author) => author.toLowerCase()),
-        ["sgx4u", "dependabot[bot]"],
+        ["sgx4u", "dependabot[bot]", "sgx4u-release-bot[bot]"],
     );
 
-    for (const author of ["sgx4u", "SGX4U", "dependabot[bot]"]) {
+    for (const author of [
+        "sgx4u",
+        "SGX4U",
+        "dependabot[bot]",
+        "sgx4u-release-bot[bot]",
+    ]) {
         const result = evaluatePullRequest({
             author,
             files: [{ filename: "turbo.json" }],
