@@ -1,53 +1,35 @@
 /**
  * Plop generator for a new `@sgx4u` package.
  *
- * Run it with `pnpm exec turbo gen package`. Turbo loads this file as the
- * root generator. The prompts ask for a kebab-case name, a package kind, a
- * runtime, and a GitHub handle. Every prompt is unconditional, so a script can
- * answer all four in order:
+ * Run it with `pnpm exec turbo gen package`. The prompts ask for a kebab-case
+ * name, a package kind, a runtime and a GitHub handle, so a script can answer
+ * all four in order:
  * `pnpm exec turbo gen package --args <name> <kind> <runtime> <owner>`.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import type { PlopTypes } from "@turbo/gen";
 
 /** Runtime a generated package lints and typechecks as. */
-type RuntimeName = "universal" | "edge" | "node";
+type RuntimeName = "universal" | "node";
 
-/**
- * Answers collected from the prompts, before derived fields are added.
- *
- * A config preset forces `runtimeName` to `"node"` and sets
- * `packageDirectory` to `config/<name>`. A regular package sets
- * `packageDirectory` to `packages/<name>` and keeps the chosen runtime.
- */
-interface PackagePromptAnswers {
+/** Answers the prompts collect, plus the fields the actions derive. */
+type PackageAnswers = {
     /** Kebab-case name, without the `@sgx4u/` scope. */
     packageName: string;
     /** `"config"` for a private preset, `"regular"` for a published library. */
     packageKind: "config" | "regular";
-    /** Runtime written into the ESLint config and the boundary tag. */
+    /** A config preset is always `"node"`; the chosen runtime is ignored. */
     runtimeName: RuntimeName;
     /** GitHub handle without `@`, used in the README owner line. */
     ownerHandle: string;
-    /** Repository-relative directory the templates are written to. */
+    /** Repository-relative folder: `config/<name>` or `packages/<name>`. */
     packageDirectory: string;
-}
-
-/**
- * Prompt answers plus the JSON `extends` text the tsconfig template inserts.
- */
-interface PackageAnswers extends PackagePromptAnswers {
-    /**
-     * JSON text for `tsconfig.json` `extends`. A string literal for one
-     * preset, or a JSON array when a library extends two presets.
-     */
+    /** JSON text the tsconfig template inserts as `extends`. */
     tsconfigExtends: string;
-}
-
-// Catch-all names hide the one job a package does, so the prompt rejects them.
-const reservedPackageNames = new Set(["utils", "common", "shared"]);
+};
 
 /**
  * Prompt validator for the package name.
@@ -59,55 +41,27 @@ function assertPackageName(value: string): true | string {
     if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(value)) {
         return "Use lowercase kebab-case, starting with a letter.";
     }
-    if (value === "config") {
-        return "config is the tooling folder. Name the preset itself, such as eslint-config.";
-    }
+    // @sgx4u/toolkit is the root workspace package.
     if (value === "toolkit") {
-        return "toolkit is the workspace package @sgx4u/toolkit. It is private and is not published.";
-    }
-    if (reservedPackageNames.has(value)) {
-        return "utils, common, and shared are not package names. Name the one job the package does.";
+        return "toolkit is the name of the root workspace package.";
     }
 
     return true;
 }
 
-function isPackagePromptAnswers(value: object): value is PackagePromptAnswers {
-    const candidate = value as Record<string, unknown>;
-    return (
-        typeof candidate.packageName === "string" &&
-        (candidate.packageKind === "config" ||
-            candidate.packageKind === "regular") &&
-        (candidate.runtimeName === "universal" ||
-            candidate.runtimeName === "edge" ||
-            candidate.runtimeName === "node") &&
-        typeof candidate.ownerHandle === "string" &&
-        typeof candidate.packageDirectory === "string"
-    );
-}
-
 /**
  * JSON text for a generated package's `tsconfig.json` `extends` field.
  *
- * The template inserts the return value raw, so this is already a JSON
- * string or a JSON array, not a JavaScript value. Call it when rendering
- * `tsconfig.json.hbs`, or from a test that checks that render.
+ * A config preset extends the node preset. A universal library extends the
+ * library preset. A node library extends the library preset, then the node
+ * preset. The template inserts the result raw.
  *
- * A config preset extends `@sgx4u/tsconfig/node.json` only. A universal
- * library extends `@sgx4u/tsconfig/library.json` only: it adds no runtime
- * `lib` or `types` beyond the baseline that preset extends. An edge or Node
- * library extends `library.json` and then the runtime preset, so declaration
- * settings and the runtime `lib` or `types` both apply. `runtimeName` is
- * ignored for a config preset.
- *
- * @param packageKind - `"config"` for a private preset, `"regular"` for a published library.
- * @param runtimeName - `"universal"`, `"edge"`, or `"node"`.
+ * @param packageKind - `"config"` or `"regular"`.
+ * @param runtimeName - Ignored for a config preset.
  * @returns A JSON string literal, or a JSON array of two string literals.
- * @example
- * tsconfigExtendsFor("regular", "edge")
  */
 export function tsconfigExtendsFor(
-    packageKind: PackagePromptAnswers["packageKind"],
+    packageKind: PackageAnswers["packageKind"],
     runtimeName: RuntimeName,
 ): string {
     if (packageKind === "config") {
@@ -117,77 +71,72 @@ export function tsconfigExtendsFor(
         return JSON.stringify("@sgx4u/tsconfig/library.json");
     }
 
-    return `[${JSON.stringify("@sgx4u/tsconfig/library.json")}, ${JSON.stringify(`@sgx4u/tsconfig/${runtimeName}.json`)}]`;
+    return JSON.stringify([
+        "@sgx4u/tsconfig/library.json",
+        "@sgx4u/tsconfig/node.json",
+    ]);
 }
 
 /**
- * Fills derived answers and copies them back onto the object Plop renders.
+ * Fills the derived answers in place, so the templates can read them, and
+ * fails when a package with that name already exists.
  *
- * @param value - The answers object Plop passes to an action. It is mutated.
- * @returns The completed answers, including `tsconfigExtends`.
- * @throws {Error} When a required answer is missing, or a config preset is not on the Node runtime.
+ * @param answers - The answers object Plop renders the templates from.
+ * @returns The message Plop prints for this step.
+ * @throws {Error} When `config/<name>` or `packages/<name>` already exists.
  */
-function preparePackageAnswers(value: unknown): PackageAnswers {
-    if (typeof value !== "object" || value === null) {
-        throw new Error("Package generator answers were incomplete.");
-    }
-    const candidate = value as Record<string, unknown>;
-    if (typeof candidate.packageName !== "string") {
-        throw new Error("Package generator answers were incomplete.");
-    }
-    if (candidate.packageKind === "config") {
-        candidate.runtimeName = "node";
-        candidate.packageDirectory = `config/${candidate.packageName}`;
-    } else if (candidate.packageKind === "regular") {
-        candidate.packageDirectory = `packages/${candidate.packageName}`;
-    }
-    if (!isPackagePromptAnswers(candidate)) {
-        throw new Error("Package generator answers were incomplete.");
-    }
-    if (
-        candidate.packageKind === "config" &&
-        candidate.runtimeName !== "node"
-    ) {
-        throw new Error("Config packages use the node runtime.");
+function prepareAnswers(answers: PackageAnswers): string {
+    const root = process.cwd();
+    for (const folder of ["config", "packages"]) {
+        const existing = path.join(root, folder, answers.packageName);
+        if (existsSync(existing)) {
+            throw new Error(`Package already exists: ${existing}`);
+        }
     }
 
-    const packageAnswers: PackageAnswers = {
-        ...candidate,
-        tsconfigExtends: tsconfigExtendsFor(
-            candidate.packageKind,
-            candidate.runtimeName,
-        ),
-    };
-    // Plop renders templates from the original answers object. Copy the
-    // derived fields back onto it so the templates can see them.
-    Object.assign(value, packageAnswers);
-    return packageAnswers;
+    if (answers.packageKind === "config") {
+        answers.runtimeName = "node";
+    }
+    answers.packageDirectory = `${answers.packageKind === "config" ? "config" : "packages"}/${answers.packageName}`;
+    answers.tsconfigExtends = tsconfigExtendsFor(
+        answers.packageKind,
+        answers.runtimeName,
+    );
+
+    return "Package name is available";
 }
 
 /**
- * Repository root the generator writes into.
+ * Formats the generated Markdown with Prettier. A table's column widths
+ * depend on the length of the package name, so a template cannot be formatted
+ * in advance. Prettier runs as a child process because the generator loader
+ * cannot import it.
  *
- * @returns The current working directory. Turbo runs a root generator there.
+ * @param answers - The answers object, with `packageDirectory` filled.
+ * @returns The message Plop prints for this step.
  */
-function repositoryRoot(): string {
-    return process.cwd();
+function formatMarkdown(answers: PackageAnswers): string {
+    const root = process.cwd();
+    execFileSync(
+        process.execPath,
+        [
+            path.join(root, "node_modules/prettier/bin/prettier.cjs"),
+            "--write",
+            `${answers.packageDirectory}/**/*.md`,
+        ],
+        { cwd: root },
+    );
+
+    return "Formatted the Markdown files";
 }
 
 /**
  * Registers the `package` generator on the Plop instance Turbo provides.
  *
- * A config preset is written under `config/<name>`, forced to the
- * Node runtime, and left private with no changeset. A regular package is
- * written under `packages/<name>`. Writing `.changeset/<name>-initial.md`
- * is paused until the first public release; the write stays in this file
- * behind `writeInitialChangeset`. The directory action runs before any
- * file is written.
+ * A config preset is written under `config/<name>` and has no size budget. A
+ * library is written under `packages/<name>` with `size-limit.config.js`.
  *
  * @param plop - The Plop API Turbo passes to a generator module.
- * @returns Nothing. The generator is registered on `plop`.
- * @throws {Error} The directory action throws when that folder already exists. When initial changesets are enabled, the changeset action throws when `<name>-initial.md` already exists, or when the prompt answers are incomplete.
- * @example
- * // pnpm exec turbo gen package
  */
 export default function generator(plop: PlopTypes.NodePlopAPI): void {
     // Templates branch on packageKind and runtimeName with `{{#if (eq ...)}}`.
@@ -222,10 +171,9 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                 type: "list",
                 name: "runtimeName",
                 // Always asked, so every answer can be passed on the command
-                // line. Plop refuses to bypass a prompt with a `when`. A config
-                // preset ignores the answer and uses node.
+                // line. A config preset ignores it and uses node.
                 message: "Runtime (a config package always uses node)",
-                choices: ["universal", "edge", "node"],
+                choices: ["universal", "node"],
             },
             {
                 type: "input",
@@ -238,19 +186,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
             },
         ],
         actions: [
-            (answers: unknown) => {
-                const packageAnswers = preparePackageAnswers(answers);
-                const destination = path.join(
-                    repositoryRoot(),
-                    packageAnswers.packageDirectory,
-                );
-                if (existsSync(destination)) {
-                    throw new Error(
-                        `Package directory already exists: ${destination}`,
-                    );
-                }
-                return "Package directory is available";
-            },
+            (answers) => prepareAnswers(answers as PackageAnswers),
             {
                 type: "addMany",
                 destination: "{{ turbo.paths.root }}/{{ packageDirectory }}",
@@ -262,54 +198,12 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                 type: "add",
                 path: "{{ turbo.paths.root }}/{{ packageDirectory }}/size-limit.config.js",
                 templateFile: "templates/library/size-limit.config.js.hbs",
-                skip: (answers: unknown) => {
-                    const packageAnswers = preparePackageAnswers(answers);
-                    return packageAnswers.packageKind === "config"
+                skip: (answers: unknown) =>
+                    (answers as PackageAnswers).packageKind === "config"
                         ? "Config packages are private tooling and have no size budget."
-                        : false;
-                },
+                        : false,
             },
-            (answers: unknown) => {
-                const packageAnswers = preparePackageAnswers(answers);
-                if (packageAnswers.packageKind === "config") {
-                    return "Config packages are private workspace tooling. They stay in the repository and do not get a changeset.";
-                }
-                // Changesets start with the first public release. Set this
-                // back to true to restore the initial changeset file.
-                const writeInitialChangeset = false;
-                if (!writeInitialChangeset) {
-                    return "Skipped the initial changeset; changesets start with the first public release.";
-                }
-                const changesetDirectory = path.join(
-                    repositoryRoot(),
-                    ".changeset",
-                );
-                mkdirSync(changesetDirectory, { recursive: true });
-                const changesetPath = path.join(
-                    changesetDirectory,
-                    `${packageAnswers.packageName}-initial.md`,
-                );
-                if (existsSync(changesetPath)) {
-                    throw new Error(
-                        `Changeset already exists: ${changesetPath}`,
-                    );
-                }
-                const packageName = `@sgx4u/${packageAnswers.packageName}`;
-                writeFileSync(
-                    changesetPath,
-                    [
-                        "---",
-                        `"${packageName}": minor`,
-                        "---",
-                        "",
-                        `Summary: First release of ${packageName}.`,
-                        "",
-                        `Added: \`packageIdentifier\` returns the public package name \`${packageName}\`.`,
-                        "",
-                    ].join("\n"),
-                );
-                return `Added ${path.relative(repositoryRoot(), changesetPath)}`;
-            },
+            (answers) => formatMarkdown(answers as PackageAnswers),
         ],
     });
 }

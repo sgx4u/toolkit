@@ -1,10 +1,6 @@
 name: Setup toolkit
 description: Install pnpm and Node.js, then install the workspace with a frozen lockfile.
 inputs:
-    node-version:
-        description: Node.js version to install
-        required: false
-        default: "24"
     cache:
         description: Use the pnpm store cache. release.yml passes false so publishing jobs install from the registry, not from a restored cache.
         required: false
@@ -18,7 +14,7 @@ runs:
         - name: Install Node.js
           uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
           with:
-              node-version: ${{ inputs.node-version }}
+              node-version-file: .nvmrc
               cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
 
         - name: Install dependencies

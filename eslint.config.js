@@ -4,25 +4,17 @@ export default [
     ...defineRootConfig({
         rootDir: import.meta.dirname,
     }),
+    // Local reference copies, gitignored and never linted.
+    { ignores: ["temp/**"] },
     {
-        files: [
-            "scripts/publish-packages.mjs",
-            "scripts/publish-beta-snapshot.mjs",
-            "scripts/pnpm-process.mjs",
-        ],
+        files: ["scripts/pnpm-process.mjs"],
         rules: {
-            // These scripts are `node scripts/...` from release.yml. They are
-            // not turbo tasks, so their variables stay out of
-            // globalPassThroughEnv. Putting them there would hand the values
-            // to every task without affecting the cache.
+            // pnpm sets npm_execpath for the scripts it runs. It is not a
+            // turbo task input, so it stays out of globalPassThroughEnv.
             "turbo/no-undeclared-env-vars": [
                 "error",
                 {
-                    allowList: [
-                        "^GITHUB_REF_NAME$",
-                        "^CHANGESETS_OUTPUT$",
-                        "^npm_execpath$",
-                    ],
+                    allowList: ["^npm_execpath$"],
                 },
             ],
         },

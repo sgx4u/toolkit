@@ -18,15 +18,13 @@
         "build": "turbo run build",
         "dev": "turbo run dev",
         "lint": "turbo run lint && pnpm lint:repo",
-        "lint:repo": "eslint . --max-warnings 0 && prettier --check . && turbo boundaries && sherif && node scripts/check-links.mjs && node scripts/check-package-rules.mjs && node scripts/task-board.mjs --check && node scripts/function-catalogue.mjs --check",
+        "lint:repo": "eslint . --max-warnings 0 && prettier --check . && turbo boundaries && sherif && node scripts/check-package-rules.mjs && node scripts/task-board.mjs --check",
         "typecheck": "turbo run typecheck && tsc --noEmit",
         "test": "turbo run test && node --test \"scripts/*.test.mjs\"",
         "format": "prettier --write .",
         "check": "pnpm lint && pnpm typecheck && pnpm test && turbo run check:package && node scripts/check-pack.mjs",
-        "verify:package": "node scripts/verify-package.mjs",
-        "tasks": "node scripts/task-board.mjs && node scripts/function-catalogue.mjs",
+        "tasks": "node scripts/task-board.mjs",
         "size:fit": "turbo run build --filter=./packages/* --output-logs=errors-only && node scripts/check-size-budget.mjs --write",
-        "browser:smoke": "node scripts/browser-smoke.mjs",
         "prepare": "node scripts/install-git-hooks.mjs"
     },
     "devDependencies": {

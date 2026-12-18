@@ -6,8 +6,7 @@
     "exports": {
         "./base.json": "./base.json",
         "./library.json": "./library.json",
-        "./node.json": "./node.json",
-        "./edge.json": "./edge.json"
+        "./node.json": "./node.json"
     },
     "scripts": {
         "lint": "eslint . --max-warnings 0",

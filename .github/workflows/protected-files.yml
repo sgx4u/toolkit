@@ -1,9 +1,7 @@
 # Fails when a pull request from an outside contributor changes a protected
-# core file, and lists those files in the job summary. The owner and
-# Dependabot are exempt. The release GitHub App, which opens the "Version
-# Packages" pull request, is not exempt yet because its bot login is not
-# recorded in this repository. The list and the exempt authors are in
-# .github/protected-files.txt.
+# core file, and lists those files in the job summary. The owner, Dependabot
+# and the release GitHub App are exempt. The list and the exempt authors are
+# in .github/protected-files.txt.
 #
 # pull_request_target runs this workflow, and checks out, from the base
 # repository's default branch (develop), never from the pull request. This

@@ -7,5 +7,7 @@ node_modules
 # Build and test outputs
 dist
 coverage
-test-results
 *.tgz
+
+# Local reference copies, never committed
+/temp/

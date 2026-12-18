@@ -1,19 +1,11 @@
 {
     "$schema": "https://unpkg.com/@changesets/config@3.0.3/schema.json",
-    "changelog": [
-        "../scripts/changelog-format.mjs",
-        { "repository": "sgx4u/toolkit" }
-    ],
-    "commit": false,
-    "fixed": [],
-    "linked": [],
+    "changelog": "@changesets/cli/changelog",
     "access": "public",
     "baseBranch": "develop",
     "updateInternalDependencies": "minor",
-    "ignore": [],
-    "format": false,
     "snapshot": {
-        "useCalculatedVersion": false,
+        "useCalculatedVersion": true,
         "prereleaseTemplate": "{tag}-{timestamp}"
     },
     "privatePackages": {

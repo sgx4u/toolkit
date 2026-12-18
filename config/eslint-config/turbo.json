@@ -1,9 +1,4 @@
 {
     "extends": ["//"],
-    "tags": ["layout:config"],
-    "tasks": {
-        "test": {
-            "cache": false
-        }
-    }
+    "tags": ["layout:config"]
 }

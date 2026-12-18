@@ -2,232 +2,138 @@
  * Writes the task board of the docs: the **Next up** list in
  * `docs/brain/README.md` and the task table of every module README.
  *
- * Both sit between `<!-- BEGIN GENERATED next-up … -->` and
- * `<!-- END GENERATED next-up -->` (or `tasks`) markers and are made from the
+ * Each sits between `<!-- BEGIN GENERATED next-up … -->` and
+ * `<!-- END GENERATED next-up -->` (or `tasks`) markers and is made from the
  * frontmatter of the task files, `docs/brain/modules/<module>/T-nnn-<slug>.md`.
- * Modules are ordered by the links in the brain's **Modules** section and in
- * each module's **Sub-modules** section; a module no list names comes last,
- * by path. The next task is the first `todo` task, in that order, whose
- * `depends_on` tasks are all `done`.
+ * Modules are searched in the order the links of the brain's **Modules**
+ * section name them; a module it does not link comes last, by path. The next
+ * task is the first `todo` task in that order whose `depends_on` tasks are all
+ * `done`.
  *
  * `pnpm tasks` runs `node scripts/task-board.mjs`, which rewrites the blocks.
- * `pnpm check` runs it with `--check`, which writes nothing and exits with 1
- * when a block is stale or a task file is wrong: a missing title, a status
- * other than `todo`, `done` or `cancelled`, an id that does not match its
- * path, or a `depends_on` id with no task.
+ * `--check` writes nothing and exits with 1 when a block is stale or a task
+ * file is wrong. Blocks are formatted with Prettier, so `prettier --check`
+ * accepts what is written.
  */
 
-import {
-    existsSync,
-    readdirSync,
-    readFileSync,
-    statSync,
-    writeFileSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
+import { format, resolveConfig } from "prettier";
 
-const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
-const repositoryRoot = path.resolve(scriptDirectory, "..");
-
-const statuses = new Set(["todo", "done", "cancelled"]);
+const statuses = ["todo", "done", "cancelled"];
+const statusLabels = {
+    todo: "⬜ todo",
+    done: "✅ done",
+    cancelled: "⛔️ cancelled",
+};
 const warning =
     "> 🤖 Generated from the task files by `pnpm tasks`. Do not edit by hand.";
 
 /**
  * @typedef {object} Task
- * @property {string} id Module path and number, such as `codemap/cli/T-001`.
- * @property {string} path Page path from `docs/`, such as `brain/modules/x/T-001-y.md`.
- * @property {string} modulePath Module path, such as `codemap/cli`.
+ * @property {string} id Module path and number, such as `array/T-001`.
+ * @property {string} fileName File name, such as `T-001-verify-array.md`.
+ * @property {string} modulePath Module path, such as `array`.
  * @property {string} title Task title.
  * @property {string} status `todo`, `done` or `cancelled`.
  * @property {string[]} dependsOn Ids of the tasks this one waits for.
  */
 
 /**
- * @typedef {object} Page
- * @property {string} path Page path from `docs/`.
- * @property {string} filePath Absolute file path.
- * @property {"brain" | "module"} kind The brain entry or a module README.
- * @property {string} modulePath Module path; empty for the brain.
- * @property {string} text Page text.
- */
-
-/**
- * Reads the docs, renders every block and writes the pages that changed,
- * or, with `check`, only reports them.
- *
- * @param {object} options
- * @param {string} options.docsDirectory The `docs` folder.
- * @param {boolean} options.check True to write nothing.
- * @returns {{ problems: string[], stale: string[] }} Task file problems, and the pages whose blocks changed or are stale.
- */
-export function updateTaskBoard({ docsDirectory, check }) {
-    const { pages, tasks } = readDocs(docsDirectory);
-    const problems = validateTasks(tasks);
-    const ordered = orderModules(pages).flatMap((modulePath) =>
-        tasks.filter((task) => task.modulePath === modulePath),
-    );
-    const readyTasks = findReadyTasks(ordered);
-    const readyIds = new Set(readyTasks.map(({ id }) => id));
-
-    const stale = [];
-    for (const page of pages) {
-        const name = page.kind === "brain" ? "next-up" : "tasks";
-        const content =
-            page.kind === "brain"
-                ? renderNextUp(ordered, readyTasks)
-                : renderTaskTable(
-                      ordered.filter(
-                          (task) => task.modulePath === page.modulePath,
-                      ),
-                      readyIds,
-                  );
-        const text = replaceBlock(page.text, name, content);
-        if (text === undefined) {
-            problems.push(
-                `${page.path}: there must be one <!-- BEGIN GENERATED ${name} … --> marker and one <!-- END GENERATED ${name} --> after it`,
-            );
-        } else if (text !== page.text) {
-            stale.push(page.path);
-            if (!check && problems.length === 0) {
-                writeFileSync(page.filePath, text);
-            }
-        }
-    }
-    return { problems, stale };
-}
-
-/**
- * Lists the brain entry, every module README and every task file.
- * A folder whose name starts with `_`, such as `_template`, is skipped.
+ * Renders every block and writes the pages that changed, or, with `check`,
+ * only reports them.
  *
  * @param {string} docsDirectory The `docs` folder.
- * @returns {{ pages: Page[], tasks: Task[] }} Pages with blocks, and the tasks.
+ * @param {boolean} check True to write nothing.
+ * @returns {Promise<{ problems: string[], stale: string[] }>} What is wrong in the task files and markers, and the pages whose block is stale.
  */
-export function readDocs(docsDirectory) {
-    const brainPath = path.join(docsDirectory, "brain", "README.md");
-    /** @type {Page[]} */
+export async function updateTaskBoard(docsDirectory, check) {
+    const modulesDirectory = path.join(docsDirectory, "brain", "modules");
+    const brainFile = path.join(docsDirectory, "brain", "README.md");
+    const found = { modulePaths: [], tasks: [] };
+    readModules(modulesDirectory, "", found);
+    const { tasks } = found;
+    const problems = validateTasks(tasks);
+    const modulePaths = orderModules(
+        found.modulePaths,
+        readFileSync(brainFile, "utf8"),
+    );
+    const ordered = modulePaths.flatMap((modulePath) =>
+        tasks.filter((task) => task.modulePath === modulePath),
+    );
+    const readyIds = findReadyIds(ordered);
+
     const pages = [
         {
-            path: "brain/README.md",
-            filePath: brainPath,
-            kind: "brain",
-            modulePath: "",
-            text: readFileSync(brainPath, "utf8"),
+            file: brainFile,
+            name: "next-up",
+            content: renderNextUp(ordered, readyIds),
         },
+        ...modulePaths.map((modulePath) => ({
+            file: path.join(modulesDirectory, modulePath, "README.md"),
+            name: "tasks",
+            content: renderTaskTable(
+                ordered.filter((task) => task.modulePath === modulePath),
+                readyIds,
+            ),
+        })),
     ];
-    /** @type {Task[]} */
-    const tasks = [];
-
-    const walk = (modulePath) => {
-        const directory = path.join(
-            docsDirectory,
-            "brain",
-            "modules",
-            ...modulePath.split("/"),
-        );
-        for (const name of readdirSync(directory).sort()) {
-            const filePath = path.join(directory, name);
-            const pagePath = `brain/modules/${modulePath}/${name}`;
-            if (statSync(filePath).isDirectory()) {
-                if (!name.startsWith("_")) {
-                    walk(`${modulePath}/${name}`);
-                }
-            } else if (name === "README.md") {
-                pages.push({
-                    path: pagePath,
-                    filePath,
-                    kind: "module",
-                    modulePath,
-                    text: readFileSync(filePath, "utf8"),
-                });
-            } else {
-                const number = /^T-(\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u.exec(
-                    name,
-                )?.[1];
-                if (number !== undefined) {
-                    tasks.push(
-                        readTask({
-                            text: readFileSync(filePath, "utf8"),
-                            path: pagePath,
-                            modulePath,
-                            number,
-                        }),
-                    );
-                }
-            }
-        }
-    };
-    const modulesDirectory = path.join(docsDirectory, "brain", "modules");
-    for (const name of readdirSync(modulesDirectory).sort()) {
-        if (
-            !name.startsWith("_") &&
-            statSync(path.join(modulesDirectory, name)).isDirectory()
-        ) {
-            walk(name);
+    const updates = [];
+    for (const { file, name, content } of pages) {
+        const text = readFileSync(file, "utf8");
+        const block = await formatMarkdown(content, file);
+        const updated = replaceBlock(text, name, block);
+        const page = path.relative(docsDirectory, file).replaceAll("\\", "/");
+        if (updated === undefined) {
+            problems.push(
+                `${page}: needs one <!-- BEGIN GENERATED ${name} … --> marker, then one <!-- END GENERATED ${name} -->`,
+            );
+        } else if (updated !== text) {
+            updates.push({ file, page, updated });
         }
     }
-    return { pages, tasks };
+    if (!check && problems.length === 0) {
+        for (const { file, updated } of updates) {
+            writeFileSync(file, updated);
+        }
+    }
+    return { problems, stale: updates.map(({ page }) => page) };
 }
 
-/**
- * Reads the frontmatter keys a block needs from one task file.
- *
- * @param {object} options
- * @param {string} options.text Page text.
- * @param {string} options.path Page path from `docs/`.
- * @param {string} options.modulePath Module path.
- * @param {string} options.number Task number, three digits.
- * @returns {Task & { declaredId: string | undefined }} The task, with the `id` the file declares.
- */
-export function readTask({ text, path: pagePath, modulePath, number }) {
-    const frontmatter =
-        /^---[ \t]*\r?\n([\s\S]*?)^---[ \t]*\r?$/mu.exec(text)?.[1] ?? "";
-    const lines = frontmatter.split(/\r?\n/u);
-    const value = (key) => {
-        const line = lines.find((entry) => entry.startsWith(`${key}:`));
-        return line === undefined
-            ? undefined
-            : unquote(line.slice(key.length + 1).trim());
-    };
-
-    const dependsOn = [];
-    const start = lines.findIndex((line) => line.startsWith("depends_on:"));
-    if (start !== -1) {
-        // Prettier may wrap a long `[a, b]` list over the next lines.
-        let inline = lines[start].slice("depends_on:".length).trim();
-        if (inline === "" && /^\s+\[/u.test(lines[start + 1] ?? "")) {
-            for (const line of lines.slice(start + 1)) {
-                inline += line.trim();
-                if (line.includes("]")) {
-                    break;
-                }
-            }
-        }
-        if (inline.startsWith("[")) {
-            dependsOn.push(
-                ...inline
-                    .slice(1, inline.indexOf("]"))
-                    .split(",")
-                    .map((entry) => unquote(entry.trim()))
-                    .filter((entry) => entry !== ""),
-            );
-        } else {
-            for (const line of lines.slice(start + 1)) {
-                const item = /^\s+-\s+(.+)$/u.exec(line)?.[1];
-                if (item === undefined) {
-                    break;
-                }
-                dependsOn.push(unquote(item.trim()));
-            }
+// Folders that start with `_`, such as `_template`, hold examples, not modules.
+function readModules(directory, modulePath, found) {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        const childPath =
+            modulePath === "" ? entry.name : `${modulePath}/${entry.name}`;
+        const match = /^T-(\d{3})-.+\.md$/u.exec(entry.name);
+        if (entry.isDirectory() && !entry.name.startsWith("_")) {
+            readModules(path.join(directory, entry.name), childPath, found);
+        } else if (entry.name === "README.md" && modulePath !== "") {
+            found.modulePaths.push(modulePath);
+        } else if (match !== null) {
+            const text = readFileSync(path.join(directory, entry.name), "utf8");
+            found.tasks.push(readTask(text, entry.name, modulePath, match[1]));
         }
     }
+}
 
+// The frontmatter is flat `key: value` lines. `depends_on` is `[a, b]` or an
+// indented `- a` list; the ids are found in the lines under the key.
+function readTask(text, fileName, modulePath, number) {
+    const frontmatter = /^---\n([\s\S]*?)\n---/u.exec(text)?.[1] ?? "";
+    const value = (key) =>
+        new RegExp(`^${key}:[ \\t]*(.*)$`, "mu")
+            .exec(frontmatter)?.[1]
+            .replace(/^"(.*)"$/u, "$1");
+    const dependsOn =
+        /^depends_on:(.*(?:\n[ \t].*)*)/mu
+            .exec(frontmatter)?.[1]
+            .match(/[\w-]+(?:\/[\w-]+)*\/T-\d{3}/gu) ?? [];
     return {
         id: `${modulePath}/T-${number}`,
         declaredId: value("id"),
-        path: pagePath,
+        fileName,
         modulePath,
         title: value("title") ?? "",
         status: value("status") ?? "",
@@ -235,28 +141,17 @@ export function readTask({ text, path: pagePath, modulePath, number }) {
     };
 }
 
-function unquote(text) {
-    const quoted = /^"(.*)"$|^'(.*)'$/u.exec(text);
-    if (quoted === null) {
-        return text;
-    }
-    return quoted[1] !== undefined
-        ? quoted[1].replaceAll('\\"', '"').replaceAll("\\\\", "\\")
-        : quoted[2].replaceAll("''", "'");
-}
-
-/**
- * Lists what is wrong in the task files.
- *
- * @param {(Task & { declaredId?: string })[]} tasks Every task.
- * @returns {string[]} One `path: message` line per problem.
- */
-export function validateTasks(tasks) {
-    const ids = new Set(tasks.map(({ id }) => id));
+function validateTasks(tasks) {
     const problems = [];
+    const seen = new Set();
     for (const task of tasks) {
-        const report = (message) => problems.push(`${task.path}: ${message}`);
-        if (task.declaredId !== undefined && task.declaredId !== task.id) {
+        const report = (message) =>
+            problems.push(`${task.modulePath}/${task.fileName}: ${message}`);
+        if (seen.has(task.id)) {
+            report(`a second file with the number of ${task.id}`);
+        }
+        seen.add(task.id);
+        if (task.declaredId !== task.id) {
             report(
                 `"id" is ${task.declaredId}, but the path makes it ${task.id}`,
             );
@@ -264,222 +159,111 @@ export function validateTasks(tasks) {
         if (task.title === "") {
             report('"title" is missing');
         }
-        if (!statuses.has(task.status)) {
+        if (!statuses.includes(task.status)) {
             report(
-                `"status" must be todo, done or cancelled, not "${task.status}"`,
+                `"status" must be ${statuses.join(", ")}, not "${task.status}"`,
             );
         }
-        for (const id of task.dependsOn) {
-            if (!ids.has(id)) {
-                report(`"depends_on" names ${id}, which is no task`);
-            }
+    }
+    for (const task of tasks) {
+        for (const id of task.dependsOn.filter((id) => !seen.has(id))) {
+            problems.push(
+                `${task.modulePath}/${task.fileName}: "depends_on" names ${id}, which is no task`,
+            );
         }
     }
     return problems;
 }
 
-/**
- * Orders the module paths: the brain's **Modules** list first, then each
- * module's own **Sub-modules** list, depth first.
- *
- * @param {Page[]} pages The brain entry and the module READMEs.
- * @returns {string[]} Module paths in search order.
- */
-export function orderModules(pages) {
-    const modules = pages.filter(({ kind }) => kind === "module");
-    const brain = pages.find(({ kind }) => kind === "brain");
-    const childrenOf = (parent) => {
-        const list =
-            parent === ""
-                ? listLinkedModules(brain, "modules")
-                : listLinkedModules(
-                      modules.find(({ modulePath }) => modulePath === parent),
-                      "sub-modules",
-                  );
-        const place = (modulePath) => {
-            const index = list.indexOf(modulePath);
-            return index === -1 ? list.length : index;
-        };
-        return modules
-            .map(({ modulePath }) => modulePath)
-            .filter(
-                (modulePath) =>
-                    modulePath.split("/").slice(0, -1).join("/") === parent,
-            )
-            .sort(
-                (left, right) =>
-                    place(left) - place(right) ||
-                    (left < right ? -1 : left > right ? 1 : 0),
-            );
-    };
-    const walk = (parent) =>
-        childrenOf(parent).flatMap((child) => [child, ...walk(child)]);
-    return walk("");
-}
-
-function listLinkedModules(page, sectionId) {
-    if (page === undefined) {
-        return [];
-    }
-    const heading = new RegExp(
-        `<h2\\b[^>]*\\bid="${sectionId}"[^>]*>`,
-        "u",
-    ).exec(page.text);
-    if (heading === null) {
-        return [];
-    }
-    const next = page.text.indexOf("<h2", heading.index + 3);
-    const section = page.text.slice(
-        heading.index,
-        next === -1 ? page.text.length : next,
+// The links in the brain's **Modules** section, in order; the rest by path.
+function orderModules(modulePaths, brainText) {
+    const section = /id="modules"[\s\S]*?(?=<h2|$)/u.exec(brainText)?.[0] ?? "";
+    const linked = [
+        ...section.matchAll(/\]\(\.\/modules\/([^)#]+)\/README\.md\)/gu),
+    ].map((match) => match[1]);
+    const place = (modulePath) =>
+        linked.includes(modulePath)
+            ? linked.indexOf(modulePath)
+            : linked.length;
+    return modulePaths.sort(
+        (left, right) =>
+            place(left) - place(right) ||
+            (left < right ? -1 : left > right ? 1 : 0),
     );
-    const prefix = "brain/modules/";
-    const targets = [...section.matchAll(/\]\(([^)\s#]+)(?:#[^)\s]*)?\)/gu)]
-        .map(([, target]) =>
-            path.posix.join(path.posix.dirname(page.path), target),
-        )
-        .filter(
-            (target) =>
-                target.startsWith(prefix) &&
-                target.endsWith("/README.md") &&
-                target !== page.path,
-        )
-        .map((target) => target.slice(prefix.length, -"/README.md".length));
-    return [...new Set(targets)];
 }
 
-/**
- * The `todo` tasks whose `depends_on` tasks are all `done`, in order.
- *
- * @param {Task[]} tasks Every task, in search order.
- * @returns {Task[]} The ready tasks.
- */
-export function findReadyTasks(tasks) {
+function findReadyIds(tasks) {
     const done = new Set(
         tasks.filter(({ status }) => status === "done").map(({ id }) => id),
     );
-    return tasks.filter(
-        ({ status, dependsOn }) =>
-            status === "todo" && dependsOn.every((id) => done.has(id)),
+    return new Set(
+        tasks
+            .filter(
+                ({ status, dependsOn }) =>
+                    status === "todo" && dependsOn.every((id) => done.has(id)),
+            )
+            .map(({ id }) => id),
     );
 }
 
-/**
- * Renders the **Next up** block: the counts, then the ready tasks.
- *
- * @param {Task[]} tasks Every task, in search order.
- * @param {Task[]} readyTasks The ready tasks.
- * @returns {string} Block content.
- */
-export function renderNextUp(tasks, readyTasks) {
+function renderNextUp(tasks, readyIds) {
     const count = (status) =>
         tasks.filter((task) => task.status === status).length;
-    const todo = count("todo");
-    const counts = `\`done ${count("done")} · todo ${todo} · cancelled ${count("cancelled")} · ready ${readyTasks.length}\``;
-    if (readyTasks.length === 0) {
+    const ready = tasks.filter((task) => readyIds.has(task.id));
+    const counts = `\`done ${count("done")} · todo ${count("todo")} · cancelled ${count("cancelled")} · ready ${ready.length}\``;
+    if (ready.length === 0) {
         const reason =
-            todo === 0
+            count("todo") === 0
                 ? "there is no task left to do"
                 : "every `todo` task depends on one that is not `done`";
         return `${counts}\n\nNothing is ready: ${reason}.`;
     }
-    const table = renderTable([
-        ["Order", "Task", "Title", "Depends on", "Status"],
-        ...readyTasks.map((task, index) => [
-            String(index + 1),
-            `[${task.id}](${task.path.replace(/^brain\//u, "./")})`,
-            task.title,
-            formatDependencies(task),
-            index === 0 ? "🟢 ready · **next**" : "🟢 ready",
-        ]),
+    const rows = ready.map((task, index) => [
+        String(index + 1),
+        `[${task.id}](./modules/${task.modulePath}/${task.fileName})`,
+        task.title,
+        formatDependencies(task),
+        index === 0 ? "🟢 ready · **next**" : "🟢 ready",
     ]);
-    return `${counts}\n\n${table}`;
+    return `${counts}\n\n${renderTable(["Order", "Task", "Title", "Depends on", "Status"], rows)}`;
 }
 
-/**
- * Renders one module's task table.
- *
- * @param {Task[]} tasks The module's own tasks, by number.
- * @param {Set<string>} readyIds Ids of the ready tasks.
- * @returns {string} Block content.
- */
-export function renderTaskTable(tasks, readyIds) {
+function renderTaskTable(tasks, readyIds) {
     if (tasks.length === 0) {
         return "No tasks yet.";
     }
-    return renderTable([
+    return renderTable(
         ["ID", "Task", "Depends on", "Status"],
-        ...tasks.map((task) => [
-            `[${task.id}](./${path.posix.basename(task.path)})`,
+        tasks.map((task) => [
+            `[${task.id}](./${task.fileName})`,
             task.title,
             formatDependencies(task),
-            formatStatus(task, readyIds),
+            readyIds.has(task.id)
+                ? "🟢 ready"
+                : (statusLabels[task.status] ?? task.status),
         ]),
-    ]);
+    );
 }
 
 function formatDependencies(task) {
     return task.dependsOn.length === 0 ? "—" : task.dependsOn.join(", ");
 }
 
-function formatStatus(task, readyIds) {
-    switch (task.status) {
-        case "todo":
-            return readyIds.has(task.id) ? "🟢 ready" : "⬜ todo";
-        case "cancelled":
-            return "⛔️ cancelled";
-        default:
-            return "✅ done";
-    }
-}
-
-/**
- * Renders a Markdown table padded to Prettier's column widths.
- *
- * @param {string[][]} rows Header row, then the body rows.
- * @returns {string} The table.
- */
-export function renderTable(rows) {
-    const cells = rows.map((row) =>
-        row.map((text) =>
-            text.replaceAll(/\s+/gu, " ").trim().replaceAll("|", "\\|"),
-        ),
-    );
-    const widths = cells[0].map((_, column) =>
-        Math.max(3, ...cells.map((row) => textWidth(row[column] ?? ""))),
-    );
-    const formatRow = (row) =>
-        `| ${row.map((cell, column) => cell + " ".repeat(widths[column] - textWidth(cell))).join(" | ")} |`;
-    const [header, ...body] = cells;
+// Plain rows; Prettier aligns the columns afterwards.
+function renderTable(header, rows) {
+    const line = (cells) => `| ${cells.join(" | ")} |`;
     return [
-        formatRow(header),
-        `| ${widths.map((width) => "-".repeat(width)).join(" | ")} |`,
-        ...body.map(formatRow),
+        line(header),
+        line(header.map(() => "---")),
+        ...rows.map((cells) =>
+            line(cells.map((cell) => cell.replaceAll("|", "\\|"))),
+        ),
     ].join("\n");
 }
 
-const emoji =
-    /[#*0-9]️?⃣|\p{Regional_Indicator}{2}|(?:(?![#*0-9])\p{Emoji})(?:\p{Emoji_Modifier}|️)?(?:‍\p{Emoji}(?:\p{Emoji_Modifier}|️)?)*/gu;
-const textPictograph = /^(?!\p{Emoji_Modifier_Base})\P{Emoji_Presentation}$/u;
-const zeroWidth = /[\p{Mn}\p{Me}\p{Cc}]/gu;
-const wide =
-    /[ᄀ-ᅟ⺀-〾ぁ-꓏ꥠ-ꥼ가-힣豈-﫿︐-︙︰-﹫！-｠￠-￦\u{20000}-\u{3FFFD}]/gu;
-
-/**
- * The width Prettier gives a table cell: an emoji or a wide character counts two.
- *
- * @param {string} text Cell text.
- * @returns {number} Width in columns.
- */
-export function textWidth(text) {
-    return [
-        ...text
-            .replaceAll(emoji, (match) =>
-                textPictograph.test(match) ? " " : "  ",
-            )
-            .replaceAll(zeroWidth, "")
-            .replaceAll(wide, "  "),
-    ].length;
+async function formatMarkdown(markdown, file) {
+    const config = await resolveConfig(file);
+    return (await format(markdown, { ...config, parser: "markdown" })).trim();
 }
 
 /**
@@ -493,45 +277,31 @@ export function textWidth(text) {
 export function replaceBlock(text, name, content) {
     const begins = [
         ...text.matchAll(
-            new RegExp(`<!-- BEGIN GENERATED ${name}(?=[:\\s])[^>]*-->`, "gu"),
+            new RegExp(`<!-- BEGIN GENERATED ${name}\\b.*?-->`, "gu"),
         ),
     ];
-    const ends = [
-        ...text.matchAll(new RegExp(`<!-- END GENERATED ${name} -->`, "gu")),
-    ];
+    const end = `<!-- END GENERATED ${name} -->`;
+    const endIndex = text.indexOf(end);
     if (
         begins.length !== 1 ||
-        ends.length !== 1 ||
-        ends[0].index < begins[0].index
+        endIndex === -1 ||
+        endIndex !== text.lastIndexOf(end) ||
+        endIndex < begins[0].index
     ) {
         return undefined;
     }
     const start = begins[0].index + begins[0][0].length;
-    const end = ends[0].index;
-    const block = `\n\n${warning}\n\n${content}\n\n`;
-    if (text.slice(start, end).replaceAll("\r\n", "\n") === block) {
-        return text;
-    }
-    const first = text.indexOf("\n");
-    const windows = first > 0 && text[first - 1] === "\r";
-    return (
-        text.slice(0, start) +
-        (windows ? block.replaceAll("\n", "\r\n") : block) +
-        text.slice(end)
-    );
+    return `${text.slice(0, start)}\n\n${warning}\n\n${content}\n\n${text.slice(endIndex)}`;
 }
 
-function main() {
+async function main() {
     const check = process.argv.includes("--check");
-    const docsDirectory = path.join(repositoryRoot, "docs");
+    const docsDirectory = path.resolve("docs");
     if (!existsSync(path.join(docsDirectory, "brain", "README.md"))) {
         console.log("task-board: no docs/brain/README.md, nothing to do.");
         return;
     }
-    const { problems, stale } = updateTaskBoard({
-        docsDirectory,
-        check,
-    });
+    const { problems, stale } = await updateTaskBoard(docsDirectory, check);
     for (const problem of problems) {
         console.error(`task-board: docs/${problem}`);
     }
@@ -540,20 +310,14 @@ function main() {
         process.exitCode = 1;
         return;
     }
-    if (check) {
-        for (const page of stale) {
-            console.error(`task-board: docs/${page} is stale; run pnpm tasks.`);
-        }
-        console.log(`task-board: ${stale.length} stale block(s).`);
-        process.exitCode = stale.length > 0 ? 1 : 0;
-        return;
-    }
-    console.log(`task-board: ${stale.length} block(s) updated.`);
     for (const page of stale) {
-        console.log(`    docs/${page}`);
+        console.log(
+            `task-board: docs/${page} ${check ? "is stale; run pnpm tasks." : "updated."}`,
+        );
     }
+    process.exitCode = check && stale.length > 0 ? 1 : 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-    main();
+    await main();
 }
