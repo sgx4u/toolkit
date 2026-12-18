@@ -9,7 +9,11 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { tsconfigExtendsFor } from "../turbo/generators/config.ts";
 
-/** @param {string} fileName */
+/**
+ * Reads a generator template file.
+ *
+ * @param {string} fileName Path below `turbo/generators/templates`.
+ */
 function readTemplate(fileName) {
     return readFileSync(
         fileURLToPath(
@@ -43,6 +47,8 @@ function render(template, answers) {
 }
 
 /**
+ * Renders the tsconfig template and returns its `extends` field.
+ *
  * @param {"config" | "regular"} packageKind
  * @param {"universal" | "node"} runtimeName
  */
@@ -55,6 +61,8 @@ function renderedTsconfigExtends(packageKind, runtimeName) {
 }
 
 /**
+ * Renders the package.json template and parses it.
+ *
  * @param {"config" | "regular"} packageKind
  * @param {"universal" | "node"} runtimeName
  */
@@ -106,7 +114,6 @@ for (const runtimeName of ["universal", "node"]) {
             "dist",
             "src",
             "!src/**/*.test.ts",
-            "!src/**/*.md",
             "README.md",
             "FUNCTIONS.md",
         ]);
@@ -177,4 +184,30 @@ test("the size budget template is a valid config for the sample function", async
         config.default.map((entry) => entry.name),
         ["packageIdentifier", "root"],
     );
+});
+
+test("the package template has no guide file and lists the function by its source", () => {
+    assert.throws(() =>
+        readTemplate(
+            "package/src/package-identifier/package-identifier.md.hbs",
+        ),
+    );
+    const answers = {
+        packageName: "multi-word-name",
+        ownerHandle: "someone",
+        runtimeName: "universal",
+        packageKind: "regular",
+    };
+    // The README template branches on single-quoted `eq`, which render() does
+    // not handle, so take the library branch by hand.
+    const readme = render(
+        readTemplate("package/README.md.hbs").split("{{else}}")[1],
+        answers,
+    );
+
+    assert.match(
+        readme,
+        /^- \[`packageIdentifier`\]\(\.\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name`\.$/m,
+    );
+    assert.doesNotMatch(readme, /src\/[^)]*\.md\)|guide/);
 });

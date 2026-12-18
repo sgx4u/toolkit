@@ -17,12 +17,18 @@ const repositoryRoot = path.resolve(
     "..",
 );
 
-// Windows runs the `.cmd` shim, and spawn needs a shell to launch it. The
-// path is quoted because the shell splits a checkout path with a space in it.
+// The repository's own Lefthook is run by path, so the result does not depend
+// on what `PATH` holds. Windows runs the `.cmd` shim, and spawn needs a shell
+// to launch it; the path is quoted because the shell splits a checkout path
+// with a space in it.
+const lefthookPath = path.join(
+    repositoryRoot,
+    "node_modules",
+    ".bin",
+    "lefthook",
+);
 const lefthookExecutable =
-    process.platform === "win32"
-        ? `"${path.join(repositoryRoot, "node_modules", ".bin", "lefthook.cmd")}"`
-        : "lefthook";
+    process.platform === "win32" ? `"${lefthookPath}.cmd"` : lefthookPath;
 
 const lefthook = spawnSync(lefthookExecutable, ["install"], {
     stdio: "inherit",

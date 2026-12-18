@@ -28,9 +28,9 @@ const protectedSection = "protected";
 /**
  * Parses the rules file into exempt authors and protected patterns.
  *
- * Lines that start with `#` are comments, and blank lines are ignored. An entry before any
- * section header, or under an unknown header, is an error, so a typo in a
- * header cannot silently drop a protected pattern.
+ * Lines that start with `#` are comments, and blank lines are ignored. An
+ * entry before any section header, or under an unknown header, is an error, so
+ * a typo in a header cannot silently drop a protected pattern.
  *
  * @param {string} text Contents of the rules file.
  * @returns {{ exemptAuthors: string[], protectedPatterns: string[] }}
@@ -221,7 +221,7 @@ export function formatSummary(result, author) {
         "| -------------- | --------------- |",
         ...rows,
         "",
-        "Contributors can change package source, package READMEs, and function guides freely. The protected list is in `.github/protected-files.txt`.",
+        "Contributors can change package source, package READMEs, and function docs freely. The protected list is in `.github/protected-files.txt`.",
         "",
     ].join("\n");
 }
@@ -246,12 +246,19 @@ export function parseFilesJson(text) {
     return parsed.flat();
 }
 
+/**
+ * Reads the value after a command-line flag.
+ *
+ * @param {string} name Flag such as `--rules`.
+ * @returns {string | undefined} Undefined when the flag is absent.
+ */
 function readArgument(name) {
     const index = process.argv.indexOf(name);
 
     return index === -1 ? undefined : process.argv[index + 1];
 }
 
+/** Evaluates the pull request, writes the summary and sets exit code 1 when a protected file changed. */
 function main() {
     const rulesPath = readArgument("--rules") ?? ".github/protected-files.txt";
     const filesPath = readArgument("--files");

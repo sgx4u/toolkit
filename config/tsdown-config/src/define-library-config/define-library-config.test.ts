@@ -11,6 +11,7 @@ test("applies the preset fields", () => {
     assert.equal(config.platform, "neutral");
     assert.equal(config.fixedExtension, false);
     assert.equal(config.sourcemap, false);
+    assert.equal(config.clean, true);
     assert.deepEqual(config.dts, { sourcemap: false });
 });
 

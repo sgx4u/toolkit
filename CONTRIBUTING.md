@@ -37,6 +37,9 @@ Every pull request that changes published behavior includes:
 
 - tests for the behavior you changed
 - a README update when the public API changes
+- an update to the chapter in [`docs/project`](./docs/project/README.md) that describes what you changed, when a reader of it would now be misled
+
+Everything under `docs/` follows [`docs/GUIDE.md`](./docs/GUIDE.md) and is public: it holds no secrets, keys or private details ([Public-safe docs](./docs/GUIDE.md#public-safe-docs)). The task files and decisions under [`docs/brain`](./docs/brain/README.md) are how the owner plans work; a contributor's pull request does not need a task file.
 
 Changesets start with the first public release. Do not add one on a pull request until then. The format remains in [.changeset/README.md](./.changeset/README.md).
 
@@ -46,28 +49,21 @@ A security fix follows [SECURITY.md](./SECURITY.md).
 
 Pull requests into `develop`, `beta`, `production`, and `release/**` run [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
-| Check                           | What it runs                                                                                                                                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci / lint-and-typecheck`       | Affected package lint, then `pnpm lint:repo` (root ESLint, Prettier, `turbo boundaries`, sherif, `scripts/check-package-rules.mjs`), then affected package typecheck, then `tsc --noEmit` for the generator. |
-| `ci / test`                     | `pnpm test`.                                                                                                                                                                                                 |
-| `ci / build-and-check-packages` | Affected `check:package` (the task depends on `build`; publint and attw) and `scripts/check-pack.mjs`.                                                                                                       |
+| Check                           | What it runs                                                                                                                                                                                                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci / lint-and-typecheck`       | Affected package lint, then `pnpm lint:repo` (root ESLint, Prettier, `turbo boundaries`, sherif, `scripts/check-package-rules.mjs`, the function-list check and the task-board check), then affected package typecheck, then `tsc --noEmit` for the generator. |
+| `ci / test`                     | `pnpm test`.                                                                                                                                                                                                                                                   |
+| `ci / build-and-check-packages` | Affected `check:package` (the task depends on `build`; publint, attw and the fitted size limits) and `scripts/check-pack.mjs`.                                                                                                                                 |
 
 Keep package names and imports on the public `@sgx4u` scope.
 
-`scripts/check-package-rules.mjs` checks four things in every package: each function folder has its source, test and type file, entry files only re-export, and every exported function has a guide and a `FUNCTIONS.md` row.
+`scripts/check-package-rules.mjs` checks four things in every library under `packages/`: the function folder layout (a source file, a test file, and `<name>.type.ts` when the source file itself declares a public type; a type file that is imported and missing fails the type check), that entry files only re-export, that every exported function has a JSDoc block with a summary and an example, where any `@see` link names a real export and no guide file sits beside the function, and that every exported function has a row in the package's `FUNCTIONS.md`. It does not read the presets under `config/` (the two that export a function, `tsdown-config` and `vitest-config`, keep a `FUNCTIONS.md` written by hand), and it does not check the JSDoc of internal functions; a reviewer reads those. See [Function documentation](#function-documentation).
 
 ### Protected core files
 
-Pull requests into `develop` and `production` also run [`protected-files`](./.github/workflows/protected-files.yml). You can freely change package source (`packages/<name>/src/`), package `README.md` files, and `FUNCTIONS.md` to fix bugs or add features. The files that hold the system together are protected, and a pull request from an outside contributor that changes one of them fails this check until the owner reviews it. The protected files are:
+Pull requests into `develop` and `production` also run [`protected-files`](./.github/workflows/protected-files.yml). You can freely change package source (`packages/<name>/src/`), package `README.md` files, and `FUNCTIONS.md` to fix bugs or add features. The files that hold the system together are protected, and a pull request from an outside contributor that changes one of them fails this check until the owner reviews it. They are the root build and workspace setup, automation and releases, hooks and commit rules, the agent files and `docs/brain/product.md`, the legal files, `scripts/`, the presets in `config/`, and each package's own config files.
 
-- root build and workspace setup: `turbo.json`, `tsconfig.json`, `pnpm-workspace.yaml`, `package.json`, `eslint.config.js`, `turbo/`, and `.vscode/`
-- automation, dependencies, and releases: `.github/`, `pnpm-lock.yaml`, `.npmrc`, `.nvmrc`, and `.changeset/config.json`
-- hooks, commit rules, and formatting: `lefthook.yml`, `commitlint.config.js`, `.editorconfig`, `.prettierignore`, `.gitattributes`, and `scripts/`
-- agent rules and the product's invariants: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `docs/brain/product.md`
-- legal files: `LICENSE` and `SECURITY.md`
-- the shared config presets in `config/`, and in every package its `package.json`, `tsconfig.json`, `tsdown.config.ts`, `turbo.json`, `eslint.config.js`, and `vitest.config.ts`
-
-The full list, with the exempt authors, is in [`.github/protected-files.txt`](./.github/protected-files.txt). If your change needs one of these files, say why in the pull request description.
+The exact list, with the exempt authors, is in [`.github/protected-files.txt`](./.github/protected-files.txt). If your change needs one of these files, say why in the pull request description.
 
 Optional checks, once the repository requires them: `ci / review-dependencies`, `ci / preview-packages`, `security / codeql`, `security / secrets-scan`. The `security` workflow is CodeQL and gitleaks, including a weekly run.
 
@@ -92,7 +88,38 @@ A runtime dependency on another toolkit package uses `workspace:^`. Presets and 
 
 Pick the runtime from [Runtimes](./README.md#runtimes).
 
-Libraries keep `src/index.ts` as a re-export list of each function and its public types. There is no per-function `index.ts`. Each function is a kebab-case folder under `src` with `<name>.ts`, `<name>.type.ts` when a public type exists, `<name>.test.ts`, and `<name>.md`. The generator writes that folder for `packageIdentifier`, plus `FUNCTIONS.md`. The guide headings, in order, are Import, Signature, Parameters, Examples, and Edge cases. The guide's first sentence, the JSDoc summary, and the `FUNCTIONS.md` description say the same thing. Shared code lives in `src/constants`, `src/data`, or `src/utils` only when more than one function uses it. Functions have explicit return types. tsdown writes ESM and CommonJS into `dist` (`index.js` with `index.d.ts`, and `index.cjs` with `index.d.cts`). The `files` field publishes `dist`, `src`, `README.md`, and `FUNCTIONS.md`, and excludes tests and the function guides. The export map lists `@sgx4u/source`, then `import` and `require` with `types` before the runtime file, and sets `main`, `module`, and `types`. `"sideEffects"` is false. The Vitest config fails below 90 percent lines or 84 percent branches. A published library's `check:package` script runs publint, attw, and `scripts/check-size-budget.mjs`. Its size budget lives in `size-limit.config.js` in the package root, and it budgets the scaffold import. The script measures each entry with `size-limit --config ./size-limit.config.js` and fails unless every limit is its fitted limit: the smallest 0.01 kB step with at least 2% headroom. Run `pnpm size:fit <name>` from the root to rewrite the limits after a change in size, and commit them.
+Libraries keep `src/index.ts` as a re-export list of each function and its public types; there is no per-function `index.ts`. Each function is a kebab-case folder under `src` with `<name>.ts`, `<name>.type.ts` when a public type exists, and `<name>.test.ts`. Shared code lives in `src/constants`, `src/data`, or `src/utils` only when more than one function uses it. Functions have explicit return types. `pnpm functions` writes `FUNCTIONS.md` from the JSDoc summaries and keeps the function lines of the package README in step.
+
+tsdown writes ESM and CommonJS into `dist`, and the `files` field publishes `dist`, `src`, `README.md`, and `FUNCTIONS.md` without tests. The Vitest config fails below 90 percent lines or 84 percent branches. A published library's `check:package` script runs publint, attw, and `scripts/check-size-budget.mjs`: every limit in `size-limit.config.js` must be its fitted limit, the smallest 0.01 kB step with at least 2% headroom. Run `pnpm size:fit <name>` from the root after a change in size, and commit the limits.
+
+## Function documentation
+
+A function's JSDoc is its only documentation. Write it to this standard.
+
+- Every function has a JSDoc block, exported or internal. An exported function's block follows the parts below. An internal function's block is one sentence on what it does, plus only what its name and types do not show.
+- The block sits on the function. With overloads, it sits on the first overload only and covers every form, because editors show it for all overloads.
+- The parts, in order: a summary, a body, `@returns`, `@throws`, `@decision`, `@example` and `@see`.
+- The summary is the first paragraph, written as one sentence. The generated function lists read it.
+- The body says what a caller can observe for the whole call: order, ties, empty input, what is copied, and the natural result for a value the function cannot use.
+- Add `@returns` only when the result has a shape worth describing. Add `@throws` whenever the function can throw. Add at least one `@example` always. Add `@see {@link otherFunction}` for related functions.
+- Each field of the arguments type has a description of its meaning and allowed values, and `@defaultValue` when it is optional with a default. Everything about one argument lives on its field and is not repeated on the function.
+- Do not use `@param`, `@typeParam`, `@remarks` or `@since`.
+- There is no length limit. Every sentence states something a caller can observe, and nothing repeats what the types say.
+- Comments inside a function body explain why the code is written that way, for whoever edits it. They do not reach callers and are never the contract.
+- Rules that span functions, such as a size limit, go in the package README.
+- The built package keeps the JSDoc in its `.d.ts` files, so editors show it on hover.
+
+A `@decision` line records a deliberate choice that a careful reviewer would otherwise question: a case the function does not handle on purpose, a check it has or lacks on purpose, a difference from a sibling function, a limit and what it counts, an algorithm kept for a stated reason, or a natural result left as it is. It sits in the JSDoc block of the function it is about, exported or internal, after `@throws` and before `@example`. It is one sentence that states the choice as behaviour in the present tense, plus a short reason only when the reason is not obvious:
+
+```ts
+/**
+ * @decision The limit counts the combinations, not the items they hold together.
+ */
+```
+
+A `@decision` line is true of the code as it is. It is not history, so it never says "no longer" or "was removed", and it never mentions a review, an agent or a finding. Most functions have none. A choice that covers the whole package, such as no runtime type checks on typed arguments, is written once as a Rule in the module README and is not repeated on functions. A `@decision` line and a module Rule are decided: only the Owner changes or removes one, and anyone who edits the code keeps both and the behaviour they state. Each one gives its reason, so a reviewer can weigh it. Code that does not do what the line says is a finding, and so is a reason that does not hold for a caller in ordinary use, shown with the input.
+
+`pnpm functions` writes the `FUNCTIONS.md` of each library under `packages/` from the summaries; it does not read the presets under `config/`. `scripts/check-package-rules.mjs` checks that every exported function has a summary and an example, that each `@see {@link name}` names an export, and that no guide file sits beside a function.
 
 ## Code conventions
 

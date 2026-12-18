@@ -5,11 +5,15 @@
  * - layout: a function folder holds `<name>.ts` and `<name>.test.ts`, and
  *   `<name>.type.ts` when `<name>.ts` exports a type.
  * - barrel: `index.ts` files and package entries only re-export, as a flat
- *   list of `export { a } from "./area/name/name.js"` lines. `export *` and a
+ *   list of `export { a } from "./name/name.js"` lines. `export *` and a
  *   default export are not followed, so they are reported.
- * - guide: each function the entry exports has `<name>.md` next to its source.
+ * - jsdoc: each function the entry exports has a JSDoc block above its first
+ *   declaration, with a summary and an `@example`, and each
+ *   `@see {@link name}` in it names an export of the same entry. The JSDoc is
+ *   the function's only documentation, so there is no `<name>.md` beside it.
  * - functions-row: each function the entry exports has a row (or a heading)
- *   in the package's `FUNCTIONS.md`.
+ *   in the package's `FUNCTIONS.md`, which `scripts/function-index.mjs`
+ *   writes.
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -21,7 +25,7 @@ const exportLinePattern =
 
 /**
  * @typedef {object} Finding
- * @property {"layout" | "barrel" | "guide" | "functions-row"} rule
+ * @property {"layout" | "barrel" | "jsdoc" | "functions-row"} rule
  * @property {string} file Path from the repository root, with `/`.
  * @property {string} message
  */
@@ -42,7 +46,9 @@ export function findRuleViolations(root) {
 }
 
 /**
- * @param {string} root
+ * Checks the layout, barrels and entry exports of one package.
+ *
+ * @param {string} root Repository root, so findings use paths relative to it.
  * @param {string} packageDirectory
  * @returns {Finding[]}
  */
@@ -50,7 +56,20 @@ function checkPackage(root, packageDirectory) {
     const manifest = JSON.parse(
         readFileSync(path.join(packageDirectory, "package.json"), "utf8"),
     );
-    const files = listSourceFiles(path.join(packageDirectory, "src"));
+    const sourceDirectory = path.join(packageDirectory, "src");
+    if (!existsSync(sourceDirectory)) {
+        return [
+            {
+                rule: "layout",
+                file: path
+                    .relative(root, sourceDirectory)
+                    .split(path.sep)
+                    .join("/"),
+                message: "the package has no src folder",
+            },
+        ];
+    }
+    const files = listSourceFiles(sourceDirectory);
     const entries = listEntryFiles(packageDirectory, manifest);
     const barrels = new Set([
         ...files.filter((file) => path.basename(file) === "index.ts"),
@@ -58,9 +77,21 @@ function checkPackage(root, packageDirectory) {
     ]);
 
     return [
+        ...Object.entries(manifest.exports ?? {})
+            .filter(
+                ([subpath, target]) =>
+                    subpath !== "./package.json" &&
+                    typeof target !== "string" &&
+                    typeof target["@sgx4u/source"] !== "string",
+            )
+            .map(([subpath]) => ({
+                rule: /** @type {const} */ ("layout"),
+                file: path.join(packageDirectory, "package.json"),
+                message: `exports["${subpath}"] has no "@sgx4u/source" condition, so its source cannot be checked`,
+            })),
         ...checkLayout(files),
         ...[...barrels].flatMap(checkBarrel),
-        // A private package is not published, so it needs no guides.
+        // A private package is not published, so its functions need no docs.
         ...(manifest.private
             ? []
             : checkEntryExports(packageDirectory, entries)),
@@ -71,8 +102,10 @@ function checkPackage(root, packageDirectory) {
 }
 
 /**
+ * Lists the `.ts` files below a directory.
+ *
  * @param {string} directory
- * @returns {string[]} Absolute paths of the `.ts` files below it, sorted.
+ * @returns {string[]} Absolute paths, sorted.
  */
 function listSourceFiles(directory) {
     return readdirSync(directory, { recursive: true, withFileTypes: true })
@@ -82,24 +115,26 @@ function listSourceFiles(directory) {
 }
 
 /**
+ * Finds the source file behind each public export of a package.
+ *
  * @param {string} packageDirectory
  * @param {{ private?: boolean, exports?: Record<string, string | Record<string, any>> }} manifest
- * @returns {string[]} Absolute source file of each public entry.
+ * @returns {string[]} Absolute source file of each public entry. An entry without a `@sgx4u/source` condition has none and is left out.
  */
-function listEntryFiles(packageDirectory, manifest) {
+export function listEntryFiles(packageDirectory, manifest) {
     return Object.entries(manifest.exports ?? {})
         .filter(([subpath]) => subpath !== "./package.json")
         .map(([, target]) =>
-            path.join(
-                packageDirectory,
-                typeof target === "string" ? target : target["@sgx4u/source"],
-            ),
-        );
+            typeof target === "string" ? target : target["@sgx4u/source"],
+        )
+        .filter((source) => typeof source === "string")
+        .map((source) => path.join(packageDirectory, source));
 }
 
 /**
- * A folder with no file of its own name, such as `utils`, groups other files
- * and is not a function folder.
+ * Finds the missing files of each function folder. A folder with no file of
+ * its own name, such as `utils`, groups other files and is not a function
+ * folder.
  *
  * @param {string[]} files
  * @returns {Finding[]}
@@ -132,6 +167,8 @@ function checkLayout(files) {
 }
 
 /**
+ * Reports anything in a barrel file besides flat re-exports.
+ *
  * @param {string} file
  * @returns {Finding[]}
  */
@@ -150,8 +187,8 @@ function checkBarrel(file) {
 }
 
 /**
- * Checks the guide and the `FUNCTIONS.md` row of each function an entry
- * exports. A type has neither.
+ * Checks the JSDoc and the `FUNCTIONS.md` row of each function an entry
+ * exports. A type needs neither.
  *
  * @param {string} packageDirectory
  * @param {string[]} entries
@@ -169,17 +206,17 @@ function checkEntryExports(packageDirectory, entries) {
           )
         : new Set();
 
-    return entries.flatMap((entry) =>
-        listFunctionExports(entry).flatMap(({ name, source }) => {
+    return entries.flatMap((entry) => {
+        const exportNames = listExportNames(entry);
+        return listFunctionExports(entry).flatMap(({ name, source }) => {
             /** @type {Finding[]} */
-            const findings = [];
-            if (!existsSync(source.replace(/\.ts$/, ".md"))) {
-                findings.push({
-                    rule: "guide",
+            const findings = checkFunctionDoc(name, source, exportNames).map(
+                (message) => ({
+                    rule: /** @type {const} */ ("jsdoc"),
                     file: source,
-                    message: `${name} has no guide next to its file`,
-                });
-            }
+                    message,
+                }),
+            );
             if (!rowNames.has(name)) {
                 findings.push({
                     rule: "functions-row",
@@ -188,15 +225,92 @@ function checkEntryExports(packageDirectory, entries) {
                 });
             }
             return findings;
-        }),
+        });
+    });
+}
+
+/**
+ * Checks the JSDoc block of one exported function.
+ *
+ * @param {string} name
+ * @param {string} source
+ * @param {Set<string>} exportNames Every name the entry exports.
+ * @returns {string[]} What is wrong with the JSDoc, if anything.
+ */
+function checkFunctionDoc(name, source, exportNames) {
+    if (existsSync(source.replace(/\.ts$/, ".md"))) {
+        return [`${name} has a guide file; its JSDoc is its documentation`];
+    }
+    const doc = readFunctionDoc(source, name);
+    if (doc === undefined) return [`${name} has no JSDoc above it`];
+
+    const problems = [];
+    if (doc.summary === "") problems.push(`${name} has no JSDoc summary`);
+    if (!/^@example\b/m.test(doc.text)) {
+        problems.push(`${name} has no @example`);
+    }
+    for (const [, target] of doc.text.matchAll(/^@see\s+\{@link\s+(\w+)/gm)) {
+        if (!exportNames.has(target)) {
+            problems.push(
+                `${name} has a @see to ${target}, which the entry does not export`,
+            );
+        }
+    }
+    return problems;
+}
+
+/**
+ * Reads the JSDoc block above the first declaration of an exported function.
+ *
+ * @param {string} source Absolute path of the function's file.
+ * @param {string} name
+ * @returns {{ summary: string, text: string } | undefined} `text` is the block without its comment marks; `summary` is its first paragraph on one line. `undefined` when the function has no block.
+ */
+export function readFunctionDoc(source, name) {
+    if (!existsSync(source)) return undefined;
+    const match = new RegExp(
+        String.raw`/\*\*((?:(?!\*/)[\s\S])*)\*/\s*export\s+(?:async\s+)?function\s+${name}\b`,
+    ).exec(readFileSync(source, "utf8"));
+    if (match === null) return undefined;
+
+    const text = match[1]
+        .split("\n")
+        .map((line) => line.replace(/^\s*\*\s?/, "").trimEnd())
+        .join("\n")
+        .trim();
+    const summary = text
+        .split(/\n\s*\n|\n(?=@)/)[0]
+        .replace(/\s+/g, " ")
+        .trim();
+    return { summary: summary.startsWith("@") ? "" : summary, text };
+}
+
+/**
+ * Lists what a flat entry exports.
+ *
+ * @param {string} entry
+ * @returns {Set<string>} Every name, values and types.
+ */
+function listExportNames(entry) {
+    const text = stripComments(readFileSync(entry, "utf8"));
+    return new Set(
+        [...text.matchAll(exportLinePattern)].flatMap(([, , names]) =>
+            names
+                .split(",")
+                .map((item) => item.trim().replace(/^type\s+/, ""))
+                .filter((item) => item !== "")
+                .map((item) => item.split(/\s+as\s+/).pop() ?? item),
+        ),
     );
 }
 
 /**
+ * Lists the value exports of a flat entry.
+ *
  * @param {string} entry
  * @returns {{ name: string, source: string }[]} The value exports of a flat entry, with the source file of each.
  */
-function listFunctionExports(entry) {
+export function listFunctionExports(entry) {
     const text = stripComments(readFileSync(entry, "utf8"));
     return [...text.matchAll(exportLinePattern)]
         .filter(([, isTypeExport]) => isTypeExport === undefined)
@@ -217,12 +331,16 @@ function listFunctionExports(entry) {
 }
 
 /**
+ * Removes block comments and whole-line `//` comments.
+ *
  * @param {string} text
+ * @returns {string}
  */
 function stripComments(text) {
     return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 }
 
+/** Prints every rule violation and sets exit code 1, or says the rules hold. */
 function main() {
     const root = path.resolve(
         path.dirname(fileURLToPath(import.meta.url)),

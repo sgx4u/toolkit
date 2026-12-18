@@ -32,10 +32,9 @@ type PackageAnswers = {
 };
 
 /**
- * Prompt validator for the package name.
+ * Prompt validator for the package name, typed without the `@sgx4u/` scope.
  *
- * @param value - Text the user typed, without the `@sgx4u/` scope.
- * @returns `true` when the name can be used, or a message Plop shows.
+ * @returns `true` when the name can be used, or the message Plop shows.
  */
 function assertPackageName(value: string): true | string {
     if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(value)) {
@@ -54,10 +53,9 @@ function assertPackageName(value: string): true | string {
  *
  * A config preset extends the node preset. A universal library extends the
  * library preset. A node library extends the library preset, then the node
- * preset. The template inserts the result raw.
+ * preset. The template inserts the result raw. `runtimeName` is ignored for a
+ * config preset.
  *
- * @param packageKind - `"config"` or `"regular"`.
- * @param runtimeName - Ignored for a config preset.
  * @returns A JSON string literal, or a JSON array of two string literals.
  */
 export function tsconfigExtendsFor(
@@ -81,7 +79,6 @@ export function tsconfigExtendsFor(
  * Fills the derived answers in place, so the templates can read them, and
  * fails when a package with that name already exists.
  *
- * @param answers - The answers object Plop renders the templates from.
  * @returns The message Plop prints for this step.
  * @throws {Error} When `config/<name>` or `packages/<name>` already exists.
  */
@@ -112,7 +109,6 @@ function prepareAnswers(answers: PackageAnswers): string {
  * in advance. Prettier runs as a child process because the generator loader
  * cannot import it.
  *
- * @param answers - The answers object, with `packageDirectory` filled.
  * @returns The message Plop prints for this step.
  */
 function formatMarkdown(answers: PackageAnswers): string {
@@ -135,8 +131,6 @@ function formatMarkdown(answers: PackageAnswers): string {
  *
  * A config preset is written under `config/<name>` and has no size budget. A
  * library is written under `packages/<name>` with `size-limit.config.js`.
- *
- * @param plop - The Plop API Turbo passes to a generator module.
  */
 export default function generator(plop: PlopTypes.NodePlopAPI): void {
     // Templates branch on packageKind and runtimeName with `{{#if (eq ...)}}`.

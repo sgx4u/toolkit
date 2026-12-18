@@ -39,7 +39,7 @@ test("private packages and folders without a manifest are skipped", () => {
     }
 });
 
-test("a pack with tests, guides or source maps is rejected", () => {
+test("a pack with tests, Markdown under src or source maps is rejected", () => {
     const files = [
         "LICENSE",
         "README.md",
@@ -49,15 +49,14 @@ test("a pack with tests, guides or source maps is rejected", () => {
         "src/a/a.test.ts",
         "src/a/a.md",
     ];
-    assert.deepEqual(findPackProblems(files, 10), [
+    assert.deepEqual(findPackProblems(files), [
         "includes dist/index.js.map, which is not publishable.",
         "includes src/a/a.test.ts, which is not publishable.",
         "includes src/a/a.md, which is not publishable.",
     ]);
 });
 
-test("a pack without LICENSE or over the cap is rejected", () => {
-    assert.equal(findPackProblems(["dist/index.js"], 10).length, 1);
-    assert.equal(findPackProblems(["LICENSE"], 2_000_000).length, 1);
-    assert.deepEqual(findPackProblems(["LICENSE", "dist/index.js"], 10), []);
+test("a pack without LICENSE is rejected", () => {
+    assert.equal(findPackProblems(["dist/index.js"]).length, 1);
+    assert.deepEqual(findPackProblems(["LICENSE", "dist/index.js"]), []);
 });
