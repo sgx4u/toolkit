@@ -14,12 +14,7 @@
             "dependsOn": ["^build"]
         },
         "test": {
-            "dependsOn": ["^build"],
-            "env": ["FUZZ_RUNS", "FUZZ_SEED"]
-        },
-        "test:zones": {
-            "dependsOn": ["^build"],
-            "cache": false
+            "dependsOn": ["^build"]
         },
         "lint": {},
         "dev": {
@@ -31,8 +26,7 @@
             "inputs": [
                 "$TURBO_DEFAULT$",
                 "$TURBO_ROOT$/scripts/check-size-budget.mjs",
-                "$TURBO_ROOT$/scripts/pnpm-process.mjs",
-                "$TURBO_ROOT$/scripts/workspace-packages.mjs"
+                "$TURBO_ROOT$/scripts/pnpm-process.mjs"
             ]
         }
     },
@@ -53,20 +47,10 @@
                     "allow": ["runtime:universal", "layout:config"]
                 }
             },
-            "runtime:edge": {
-                "dependencies": {
-                    "allow": [
-                        "runtime:universal",
-                        "runtime:edge",
-                        "layout:config"
-                    ]
-                }
-            },
             "runtime:node": {
                 "dependencies": {
                     "allow": [
                         "runtime:universal",
-                        "runtime:edge",
                         "runtime:node",
                         "layout:config"
                     ]

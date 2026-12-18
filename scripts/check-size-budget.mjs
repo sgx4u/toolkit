@@ -18,14 +18,10 @@
  * `size-limit.config.js` to its fitted limit.
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runPnpmSync } from "./pnpm-process.mjs";
-import {
-    listWorkspacePackages,
-    selectPackages,
-} from "./workspace-packages.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -221,16 +217,26 @@ function checkPackage(directory) {
 /**
  * Rewrites the limits of each selected package.
  *
- * @param {string[]} names Package names. Every package with a size budget when empty.
+ * @param {string[]} names Folder names under `packages/`, with or without `@sgx4u/`. Every package with a size budget when empty.
+ * @throws {Error} When a name has no size budget under `packages/`.
  */
 function writePackages(names) {
-    const packages = selectPackages(
-        names,
-        listWorkspacePackages(repositoryRoot),
-    ).filter(({ directory }) =>
-        existsSync(path.join(directory, sizeConfigName)),
-    );
-    for (const { name, directory } of packages) {
+    const packagesDirectory = path.join(repositoryRoot, "packages");
+    const budgeted = existsSync(packagesDirectory)
+        ? readdirSync(packagesDirectory).filter((name) =>
+              existsSync(path.join(packagesDirectory, name, sizeConfigName)),
+          )
+        : [];
+    const selected = names.map((name) => name.replace(/^@sgx4u\//, ""));
+    const unknown = selected.filter((name) => !budgeted.includes(name));
+    if (unknown.length > 0) {
+        throw new Error(
+            `No package with a size budget is named ${unknown.join(", ")}. The packages are: ${budgeted.join(", ")}.`,
+        );
+    }
+
+    for (const name of selected.length === 0 ? budgeted : selected) {
+        const directory = path.join(packagesDirectory, name);
         const configPath = path.join(directory, sizeConfigName);
         const budgets = measure(directory);
         const before = readFileSync(configPath, "utf8");
@@ -245,7 +251,9 @@ function main() {
     const commandArguments = process.argv.slice(2);
     if (commandArguments.includes("--write")) {
         writePackages(
-            commandArguments.filter((argument) => argument !== "--write"),
+            commandArguments.filter(
+                (argument) => argument !== "--write" && argument !== "--",
+            ),
         );
         return;
     }

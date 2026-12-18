@@ -1,6 +1,6 @@
 # @sgx4u/tsdown-config
 
-tsdown preset for published `@sgx4u` libraries: ESM and CommonJS, declarations, source maps, and dependencies left external.
+tsdown preset for published `@sgx4u` libraries: ESM and CommonJS, declarations, no source maps, and dependencies left external.
 
 [`defineLibraryConfig`](./src/define-library-config/define-library-config.md) is the only export. The parameter list is in [FUNCTIONS.md](./FUNCTIONS.md).
 
@@ -18,7 +18,7 @@ import { defineLibraryConfig } from "@sgx4u/tsdown-config";
 export default defineLibraryConfig();
 ```
 
-Universal and edge packages use that call. The preset sets `platform` to `"neutral"`, a platform-agnostic target. Node packages pass `{ platform: "node" }`.
+Universal packages use that call. The preset sets `platform` to `"neutral"`, a platform-agnostic target. Node packages pass `{ platform: "node" }`.
 
 ```ts
 import { defineLibraryConfig } from "@sgx4u/tsdown-config";
@@ -38,16 +38,16 @@ function defineLibraryConfig(options?: UserConfig): UserConfig;
 
 `options` defaults to an empty object, which keeps every preset field.
 
-| Preset field     | Value              |
-| ---------------- | ------------------ |
-| `entry`          | `["src/index.ts"]` |
-| `format`         | `["esm", "cjs"]`   |
-| `dts`            | `true`             |
-| `sourcemap`      | `true`             |
-| `clean`          | `true`             |
-| `platform`       | `"neutral"`        |
-| `fixedExtension` | `false`            |
+| Preset field     | Value                  |
+| ---------------- | ---------------------- |
+| `entry`          | `["src/index.ts"]`     |
+| `format`         | `["esm", "cjs"]`       |
+| `dts`            | `{ sourcemap: false }` |
+| `sourcemap`      | `false`                |
+| `clean`          | `true`                 |
+| `platform`       | `"neutral"`            |
+| `fixedExtension` | `false`                |
 
-The preset leaves `deps` unset, so tsdown leaves `dependencies`, `peerDependencies`, and `optionalDependencies` external. It writes a new config object and leaves `options` unchanged. It writes the build config, and the caller writes the package `exports` map.
+No source map is written, for the JavaScript or the declarations. `dts.sourcemap` is set as well as `sourcemap`, because a declaration map makes tsdown write the ESM source maps too, and `@sgx4u/tsconfig` turns `declarationMap` on. `scripts/check-pack.mjs` fails a tarball that holds a `.map` file.
 
-Pass a plain object. Each field replaces that preset field. Arrays and nested objects are replaced as a whole. `fixedExtension` stays false unless the caller sets it, including when the caller sets `platform`. A function, a promise, an array, `null`, or a primitive such as a string or a number throws `TypeError`. The message names `options` and the received value. Spreading those values would drop the caller's overrides and return the preset alone.
+The preset leaves `deps` unset, so tsdown keeps `dependencies`, `peerDependencies`, and `optionalDependencies` external. Each field in `options` replaces that preset field as a whole.

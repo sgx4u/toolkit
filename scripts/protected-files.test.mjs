@@ -40,34 +40,40 @@ const protectedPaths = [
     ".prettierignore",
     ".gitattributes",
     "scripts/protected-files.mjs",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "docs/brain/product.md",
     "LICENSE",
     "SECURITY.md",
     "config/eslint-config/index.js",
     "config/tsconfig/base.json",
-    "packages/array/package.json",
-    "packages/array/tsconfig.json",
-    "packages/array/tsdown.config.ts",
-    "packages/array/turbo.json",
-    "packages/array/eslint.config.js",
-    "packages/array/vitest.config.ts",
+    "packages/example/package.json",
+    "packages/example/tsconfig.json",
+    "packages/example/tsdown.config.ts",
+    "packages/example/turbo.json",
+    "packages/example/eslint.config.js",
+    "packages/example/vitest.config.ts",
 ];
 
 const openPaths = [
-    "packages/array/src/index.ts",
-    "packages/array/src/chunk/chunk.ts",
-    "packages/array/src/chunk/chunk.test.ts",
-    "packages/array/README.md",
-    "packages/array/FUNCTIONS.md",
-    "packages/array/CHANGELOG.md",
+    "packages/example/src/index.ts",
+    "packages/example/src/split/split.ts",
+    "packages/example/src/split/split.test.ts",
+    "packages/example/README.md",
+    "packages/example/FUNCTIONS.md",
+    "packages/example/CHANGELOG.md",
     "README.md",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     ".changeset/brave-lions-dance.md",
     ".changeset/README.md",
     "LICENSE.bak",
+    "docs/brain/product.md.bak",
+    "docs/brain/README.md",
     "turbo.json.md",
-    "packages/array/nested/package.json",
-    "packages/array/src/package.json",
+    "packages/example/nested/package.json",
+    "packages/example/src/package.json",
 ];
 
 test("every listed protected path matches a pattern", () => {
@@ -127,9 +133,9 @@ test("an outside pull request that changes a protected file fails", () => {
     const result = evaluatePullRequest({
         author: "outside-contributor",
         files: [
-            { filename: "packages/array/src/chunk/chunk.ts" },
+            { filename: "packages/example/src/split/split.ts" },
             { filename: ".github/workflows/release.yml" },
-            { filename: "packages/string/package.json" },
+            { filename: "packages/other/package.json" },
         ],
         rules,
     });
@@ -137,7 +143,7 @@ test("an outside pull request that changes a protected file fails", () => {
     assert.equal(result.status, "failed");
     assert.deepEqual(
         result.touched.map((entry) => entry.path),
-        [".github/workflows/release.yml", "packages/string/package.json"],
+        [".github/workflows/release.yml", "packages/other/package.json"],
     );
 });
 
@@ -145,9 +151,9 @@ test("an outside pull request that changes only package source passes", () => {
     const result = evaluatePullRequest({
         author: "outside-contributor",
         files: [
-            { filename: "packages/array/src/chunk/chunk.ts" },
-            { filename: "packages/array/README.md" },
-            { filename: "packages/array/FUNCTIONS.md" },
+            { filename: "packages/example/src/split/split.ts" },
+            { filename: "packages/example/README.md" },
+            { filename: "packages/example/FUNCTIONS.md" },
         ],
         rules,
     });

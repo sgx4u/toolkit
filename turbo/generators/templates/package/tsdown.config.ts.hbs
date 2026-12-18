@@ -5,8 +5,8 @@ import type { UserConfig } from "tsdown";
  * tsdown config for this package.
  *
  * The binding is annotated so `isolatedDeclarations` can type the default
- * export. Universal and edge libraries keep the neutral platform. A Node
- * library sets `platform` to `"node"`.
+ * export. A universal library keeps the neutral platform. A Node library
+ * sets `platform` to `"node"`.
  */
 {{#if (eq runtimeName "node")}}
 const libraryConfig: UserConfig = defineLibraryConfig({

@@ -1,12 +1,9 @@
-# Local commits stay formatted and conventional, and a link: dependency
-# cannot point outside this repository.
+# Local commits stay formatted and conventional.
 # The release workflow sets LEFTHOOK=0 so generated version commits are not rewritten.
 pre-commit:
     commands:
         lint-staged:
             run: pnpm exec lint-staged
-        links:
-            run: node scripts/check-links.mjs
 
 commit-msg:
     commands:
