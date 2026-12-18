@@ -19,15 +19,14 @@ const manifest = {
 const validFiles = {
     "packages/fixture/package.json": JSON.stringify(manifest),
     "packages/fixture/FUNCTIONS.md":
-        "| Function | Use |\n| --- | --- |\n| [`parseJson`](./src/parse-json/parse-json.md) | Parses |\n",
+        "| Function | Use |\n| --- | --- |\n| [`parseJson`](./src/parse-json/parse-json.ts) | Parses |\n",
     "packages/fixture/src/index.ts":
         '// Re-exports only.\nexport { parseJson } from "./parse-json/parse-json.js";\nexport type { ParseJsonOptions } from "./parse-json/parse-json.type.js";\n',
     "packages/fixture/src/parse-json/parse-json.ts":
-        'import type { ParseJsonOptions } from "./parse-json.type.js";\n\nexport function parseJson(options: ParseJsonOptions): string {\n    return options.text;\n}\n',
+        'import type { ParseJsonOptions } from "./parse-json.type.js";\n\n/**\n * Returns the text.\n *\n * @example\n * parseJson({ text: "1" }) // "1"\n * @see {@link ParseJsonOptions} for the options.\n */\nexport function parseJson(options: ParseJsonOptions): string {\n    return options.text;\n}\n',
     "packages/fixture/src/parse-json/parse-json.type.ts":
         "export type ParseJsonOptions = { text: string };\n",
     "packages/fixture/src/parse-json/parse-json.test.ts": "export {};\n",
-    "packages/fixture/src/parse-json/parse-json.md": "# parseJson\n",
 };
 
 /**
@@ -85,7 +84,7 @@ test("a function that exports a type needs its type file", () => {
     const findings = check({
         [`${functionFolder}.type.ts`]: undefined,
         [`${functionFolder}.ts`]:
-            "export type ParseJsonOptions = { text: string };\nexport function parseJson(options: ParseJsonOptions): string {\n    return options.text;\n}\n",
+            'export type ParseJsonOptions = { text: string };\n/**\n * Returns the text.\n *\n * @example\n * parseJson({ text: "1" })\n */\nexport function parseJson(options: ParseJsonOptions): string {\n    return options.text;\n}\n',
     });
     assert.deepEqual(
         findings.map(({ rule, file }) => [rule, file]),
@@ -93,11 +92,52 @@ test("a function that exports a type needs its type file", () => {
     );
 });
 
-test("a function without a guide is a guide finding", () => {
-    const findings = check({ [`${functionFolder}.md`]: undefined });
+const source =
+    "export function parseJson(options: { text: string }): string {\n    return options.text;\n}\n";
+
+/**
+ * Checks a fixture function with the given JSDoc block above it.
+ *
+ * @param {string} doc The JSDoc block to put above the fixture function.
+ * @returns {string[]} The messages of the jsdoc findings.
+ */
+function checkDoc(doc) {
+    return check({ [`${functionFolder}.ts`]: `${doc}${source}` })
+        .filter(({ rule }) => rule === "jsdoc")
+        .map(({ message }) => message);
+}
+
+test("a function without a JSDoc block is a jsdoc finding", () => {
+    assert.deepEqual(checkDoc(""), ["parseJson has no JSDoc above it"]);
+});
+
+test("a JSDoc block needs a summary and an example", () => {
+    assert.deepEqual(checkDoc("/**\n * @returns The text.\n */\n"), [
+        "parseJson has no JSDoc summary",
+        "parseJson has no @example",
+    ]);
+});
+
+test("a @see must name an export of the entry", () => {
     assert.deepEqual(
-        findings.map(({ rule, file }) => [rule, file]),
-        [["guide", `${functionFolder}.ts`]],
+        checkDoc(
+            '/**\n * Returns the text.\n *\n * @example\n * parseJson({ text: "1" })\n * @see {@link formatJson} for the reverse.\n */\n',
+        ),
+        ["parseJson has a @see to formatJson, which the entry does not export"],
+    );
+});
+
+test("a guide file beside the function is a jsdoc finding", () => {
+    assert.deepEqual(
+        check({ [`${functionFolder}.md`]: "# parseJson\n" }).map(
+            ({ rule, message }) => [rule, message],
+        ),
+        [
+            [
+                "jsdoc",
+                "parseJson has a guide file; its JSDoc is its documentation",
+            ],
+        ],
     );
 });
 
@@ -139,6 +179,41 @@ test("export * and a default export are barrel findings", () => {
         [
             ["barrel", "packages/fixture/src/area/index.ts"],
             ["barrel", "packages/fixture/src/index.ts"],
+        ],
+    );
+});
+
+test("a package without a src folder is a layout finding", () => {
+    const withoutSource = Object.fromEntries(
+        Object.keys(validFiles)
+            .filter((name) => name.includes("/src/"))
+            .map((name) => [name, undefined]),
+    );
+    assert.deepEqual(
+        check(withoutSource).map(({ rule, file, message }) => [
+            rule,
+            file,
+            message,
+        ]),
+        [["layout", "packages/fixture/src", "the package has no src folder"]],
+    );
+});
+
+test("an export without a source condition is a layout finding", () => {
+    const findings = check({
+        "packages/fixture/package.json": JSON.stringify({
+            name: "@sgx4u/fixture",
+            exports: { ".": { import: "./dist/index.js" } },
+        }),
+    });
+    assert.deepEqual(
+        findings.map(({ rule, file, message }) => [rule, file, message]),
+        [
+            [
+                "layout",
+                "packages/fixture/package.json",
+                'exports["."] has no "@sgx4u/source" condition, so its source cannot be checked',
+            ],
         ],
     );
 });

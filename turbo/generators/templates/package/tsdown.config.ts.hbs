@@ -6,9 +6,16 @@ import type { UserConfig } from "tsdown";
  *
  * The binding is annotated so `isolatedDeclarations` can type the default
  * export. A universal library keeps the neutral platform. A Node library
- * sets `platform` to `"node"`.
+ * sets `platform` to `"node"`. A config preset is loaded only through
+ * `import` by the repository's own tools, so it builds ESM for Node and
+ * leaves CommonJS out.
  */
-{{#if (eq runtimeName "node")}}
+{{#if (eq packageKind "config")}}
+const libraryConfig: UserConfig = defineLibraryConfig({
+    platform: "node",
+    format: ["esm"],
+});
+{{else if (eq runtimeName "node")}}
 const libraryConfig: UserConfig = defineLibraryConfig({
     platform: "node",
 });

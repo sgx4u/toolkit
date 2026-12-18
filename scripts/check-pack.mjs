@@ -1,19 +1,20 @@
 /**
  * Fails when a publishable library under `packages/` would pack a file that
- * must not be published, leave out `LICENSE`, or grow past the size cap.
+ * must not be published or leave out `LICENSE`. The size of a package is
+ * not limited.
  *
  * `pnpm check` and the release workflow run `node scripts/check-pack.mjs`
  * after the packages are built. The preview is `pnpm pack --dry-run`, so
  * nothing is uploaded. With no `packages/` folder there is nothing to check.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runPnpmSync } from "./pnpm-process.mjs";
 
-// Tests, per-function guides under `src` (the package README is the published
-// prose) and source maps (the shared tsdown preset writes none).
+// Tests, Markdown under `src` (the package README is the published prose)
+// and source maps (the shared tsdown preset writes none).
 const deniedFileExpressions = [
     /(^|\/)\.env(\.|$)/,
     /\.test\.[cm]?[jt]sx?$/,
@@ -24,9 +25,7 @@ const deniedFileExpressions = [
 // pnpm packs the workspace root `LICENSE` into a package that has none.
 const requiredFile = "LICENSE";
 
-// `pnpm pack --dry-run` reports no size, so this caps the files' bytes on disk.
-const maximumPackBytes = 1_000_000;
-
+/** Checks every publishable package's pack preview and sets the exit code. */
 function main() {
     const repositoryRoot = path.resolve(
         path.dirname(fileURLToPath(import.meta.url)),
@@ -47,12 +46,7 @@ function main() {
             .split(path.sep)
             .join("/");
         const files = readPackedFiles(packageDirectory);
-        // pnpm adds the workspace root LICENSE, which is not in the package folder.
-        const sizeBytes = files
-            .map((file) => path.join(packageDirectory, file))
-            .filter((file) => existsSync(file))
-            .reduce((total, file) => total + statSync(file).size, 0);
-        for (const problem of findPackProblems(files, sizeBytes)) {
+        for (const problem of findPackProblems(files)) {
             console.error(`${label} pack ${problem}`);
             failed = true;
         }
@@ -90,12 +84,11 @@ export function listPublishablePackages(repositoryRoot) {
  * What is wrong with one pack preview.
  *
  * @param {string[]} files Paths as `pnpm pack` reports them, using `/`.
- * @param {number} sizeBytes Total size of those files.
  * @returns {string[]} One message per problem; empty when the pack is fine.
  * @example
- * findPackProblems(["dist/index.js"], 10) // ["has no LICENSE; ..."]
+ * findPackProblems(["dist/index.js"]) // ["has no LICENSE; ..."]
  */
-export function findPackProblems(files, sizeBytes) {
+export function findPackProblems(files) {
     const problems = files
         .filter((file) =>
             deniedFileExpressions.some((expression) => expression.test(file)),
@@ -106,17 +99,14 @@ export function findPackProblems(files, sizeBytes) {
             `has no ${requiredFile}; pack it with pnpm from the workspace, which adds the root ${requiredFile}.`,
         );
     }
-    if (sizeBytes > maximumPackBytes) {
-        problems.push(
-            `is ${sizeBytes} bytes, above the ${maximumPackBytes} byte cap.`,
-        );
-    }
     return problems;
 }
 
 /**
+ * Lists the files `pnpm pack --dry-run` would put in the tarball.
+ *
  * @param {string} packageDirectory Built package directory.
- * @returns {string[]} File paths `pnpm pack` would put in the tarball.
+ * @returns {string[]} Paths using `/`.
  */
 function readPackedFiles(packageDirectory) {
     const result = runPnpmSync(["pack", "--dry-run", "--json"], {

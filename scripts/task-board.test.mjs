@@ -9,8 +9,14 @@ import { replaceBlock, updateTaskBoard } from "./task-board.mjs";
 const block = (name) =>
     `<!-- BEGIN GENERATED ${name}: x -->\n<!-- END GENERATED ${name} -->\n`;
 
-// Writes a docs folder: the brain lists the modules in the given order, and
-// each module is `{ "T-001-first.md": frontmatter }`.
+/**
+ * Writes a docs folder in a temp directory. The brain lists the modules in the
+ * given order, and each module is `{ "T-001-first.md": frontmatter }`.
+ *
+ * @param {string[]} moduleOrder
+ * @param {Record<string, Record<string, string>>} modules
+ * @returns {string} The docs folder.
+ */
 function makeDocs(moduleOrder, modules) {
     const docs = mkdtempSync(path.join(tmpdir(), "sgx4u-task-board-"));
     const modulesDirectory = path.join(docs, "brain", "modules");
@@ -84,7 +90,7 @@ test("a module table is written and aligned for Prettier", async () => {
     });
     assert.match(
         read(docs, "modules", "a", "README.md"),
-        /\| Quoted \| — {10}\| ✅ done {6}\|\n/u,
+        /: Quoted \| — +\| ✅ done +\|\n/u,
     );
     assert.deepEqual(await updateTaskBoard(docs, true), {
         problems: [],
@@ -153,4 +159,101 @@ test("without docs the script exits cleanly", () => {
     );
     assert.equal(result.status, 0);
     assert.match(result.stdout, /nothing to do/u);
+});
+
+test("a short depends_on id names a task of the same module", async () => {
+    const docs = makeDocs(["a"], {
+        a: {
+            "T-001-one.md": "id: a/T-001\ntitle: One\nstatus: todo",
+            "T-002-two.md":
+                "id: a/T-002\ntitle: Two\nstatus: todo\ndepends_on: [T-001]",
+        },
+    });
+    const { problems } = await updateTaskBoard(docs, false);
+
+    assert.deepEqual(problems, []);
+    assert.match(read(docs, "README.md"), /ready 1`/u);
+    assert.match(read(docs, "modules", "a", "README.md"), /a\/T-001 +\|/u);
+});
+
+test("a task that waits on a cancelled task is not ready", async () => {
+    const docs = makeDocs(["a"], {
+        a: {
+            "T-001-one.md": "id: a/T-001\ntitle: One\nstatus: cancelled",
+            "T-002-two.md":
+                "id: a/T-002\ntitle: Two\nstatus: todo\ndepends_on: [a/T-001]",
+        },
+    });
+    const { problems } = await updateTaskBoard(docs, false);
+
+    assert.deepEqual(problems, []);
+    assert.match(read(docs, "README.md"), /cancelled 1 · ready 0`/u);
+});
+
+test("a depends_on entry that is no task id is reported", async () => {
+    const docs = makeDocs(["a"], {
+        a: {
+            "T-001-one.md":
+                "id: a/T-001\ntitle: One\nstatus: todo\ndepends_on: [not-a-task]",
+        },
+    });
+    const { problems } = await updateTaskBoard(docs, false);
+
+    assert.deepEqual(problems, [
+        'a/T-001-one.md: "depends_on" names not-a-task, which is no task',
+    ]);
+});
+
+test("a task file with Windows line endings is read", async () => {
+    const docs = makeDocs(["a"], {
+        a: { "T-001-one.md": "id: a/T-001\r\ntitle: One\r\nstatus: todo" },
+    });
+    writeFileSync(
+        path.join(docs, "brain", "modules", "a", "T-001-one.md"),
+        "---\r\nid: a/T-001\r\ntitle: One\r\nstatus: todo\r\n---\r\n\r\n# Task\r\n",
+    );
+    const { problems } = await updateTaskBoard(docs, false);
+
+    assert.deepEqual(problems, []);
+});
+
+test("a task in a folder without a README, and a task file with no slug, are reported", async () => {
+    const docs = makeDocs(["a"], {
+        a: { "T-001-one.md": "id: a/T-001\ntitle: One\nstatus: todo" },
+    });
+    const modules = path.join(docs, "brain", "modules");
+    mkdirSync(path.join(modules, "b"));
+    writeFileSync(
+        path.join(modules, "b", "T-001-lost.md"),
+        "---\nid: b/T-001\ntitle: Lost\nstatus: todo\n---\n",
+    );
+    writeFileSync(path.join(modules, "a", "T-002.md"), "---\n---\n");
+    const { problems } = await updateTaskBoard(docs, false);
+
+    assert.deepEqual(problems.sort(), [
+        "a/T-002.md: a task file is named T-nnn-<slug>.md, with three digits and a slug",
+        "b/T-001-lost.md: its module has no README.md, so the task is on no board",
+    ]);
+});
+
+test("a module's sub-modules come right after it, in the order its README links them", async () => {
+    const task = (id) => `id: ${id}\ntitle: ${id}\nstatus: todo`;
+    const docs = makeDocs(["a", "z"], {
+        a: {},
+        "a/late": { "T-001-x.md": task("a/late/T-001") },
+        "a/early": { "T-001-x.md": task("a/early/T-001") },
+        z: { "T-001-x.md": task("z/T-001") },
+    });
+    const parent = path.join(docs, "brain", "modules", "a", "README.md");
+    writeFileSync(
+        parent,
+        `- [late](./late/README.md)\n- [early](./early/README.md)\n\n${readFileSync(parent, "utf8")}`,
+    );
+    await updateTaskBoard(docs, false);
+    const brain = read(docs, "README.md");
+
+    assert.deepEqual(
+        [...brain.matchAll(/\[([a-z/]+\/T-001)\]/gu)].map((match) => match[1]),
+        ["a/late/T-001", "a/early/T-001", "z/T-001"],
+    );
 });

@@ -1,0 +1,221 @@
+/**
+ * Writes each package's function lists from the JSDoc summaries, so a
+ * summary is written once. `pnpm functions` runs it; `--check` writes nothing
+ * and fails when a list is stale, and `pnpm lint:repo` runs that.
+ *
+ * - `FUNCTIONS.md`: one row per function the entry exports, in name order,
+ *   linked to its source file.
+ * - `README.md`: under `<h2 id="functions">`, each list line that starts with
+ *   a function name gets its link and summary. The grouping is written by
+ *   hand; a missing section, a function that is missing from the list, or a
+ *   name that is not an export, is an error.
+ *
+ * A private package and a package without a `FUNCTIONS.md` are skipped.
+ */
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { format, resolveConfig } from "prettier";
+import {
+    listEntryFiles,
+    listFunctionExports,
+    readFunctionDoc,
+} from "./check-package-rules.mjs";
+
+const readmeLinePattern = /^- \[`(\w+)`\]\([^)]*\).*$/;
+
+/**
+ * Builds the lists of every package under `<root>/packages`.
+ *
+ * @param {string} root Repository root.
+ * @returns {Promise<{ files: Record<string, string>, problems: string[] }>} The wanted content of each file by absolute path, and what could not be built.
+ */
+export async function buildFunctionIndexes(root) {
+    /** @type {Record<string, string>} */
+    const files = {};
+    /** @type {string[]} */
+    const problems = [];
+    const packagesDirectory = path.join(root, "packages");
+    if (!existsSync(packagesDirectory)) return { files, problems };
+
+    for (const entry of readdirSync(packagesDirectory, {
+        withFileTypes: true,
+    })) {
+        const directory = path.join(packagesDirectory, entry.name);
+        const manifestPath = path.join(directory, "package.json");
+        const functionsPath = path.join(directory, "FUNCTIONS.md");
+        if (!existsSync(manifestPath) || !existsSync(functionsPath)) continue;
+        const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+        if (manifest.private) continue;
+
+        const functions = listEntryFiles(directory, manifest)
+            .flatMap(listFunctionExports)
+            .map(({ name, source }) => ({
+                name,
+                link: `./${path.relative(directory, source).split(path.sep).join("/")}`,
+                summary: readFunctionDoc(source, name)?.summary ?? "",
+            }))
+            .sort((a, b) => (a.name < b.name ? -1 : 1));
+
+        files[functionsPath] = await formatMarkdown(
+            functionsPath,
+            renderFunctionsFile(manifest.name, functions),
+        );
+
+        const readmePath = path.join(directory, "README.md");
+        if (existsSync(readmePath)) {
+            const readme = renderReadme(
+                readFileSync(readmePath, "utf8"),
+                functions,
+            );
+            files[readmePath] = await formatMarkdown(readmePath, readme.text);
+            problems.push(
+                ...readme.problems.map(
+                    (problem) => `${manifest.name} README.md: ${problem}`,
+                ),
+            );
+        }
+    }
+    return { files, problems };
+}
+
+/**
+ * @typedef {{ name: string, link: string, summary: string }} FunctionEntry
+ */
+
+/**
+ * Renders the `FUNCTIONS.md` table.
+ *
+ * @param {string} packageName
+ * @param {FunctionEntry[]} functions
+ * @returns {string}
+ */
+function renderFunctionsFile(packageName, functions) {
+    const rows = functions.map(
+        ({ name, link, summary }) =>
+            `| [\`${name}\`](${link}) | ${summary.replaceAll("|", String.raw`\|`)} |`,
+    );
+    return [
+        "# Function reference",
+        "",
+        `Every function \`${packageName}\` exports. \`pnpm functions\` writes this file from the summary of each function's JSDoc; do not edit it by hand. Each name links to its source: the comment above the function gives its behaviour, errors and examples, and the type file beside it documents each argument.`,
+        "",
+        "| Function | What it does |",
+        "| --- | --- |",
+        ...rows,
+        "",
+    ].join("\n");
+}
+
+/**
+ * Rewrites each function line of the README's function list from its JSDoc.
+ *
+ * @param {string} text The README as it is.
+ * @param {FunctionEntry[]} functions
+ * @returns {{ text: string, problems: string[] }}
+ */
+function renderReadme(text, functions) {
+    const lines = text.split(/\r?\n/);
+    const start = lines.findIndex((line) =>
+        line.includes('<h2 id="functions">'),
+    );
+    if (start === -1) {
+        return {
+            text,
+            problems: ['there is no <h2 id="functions"> section'],
+        };
+    }
+    const next = lines.findIndex(
+        (line, index) => index > start && line.startsWith("<h2 "),
+    );
+    const end = next === -1 ? lines.length : next;
+
+    const byName = new Map(functions.map((entry) => [entry.name, entry]));
+    /** @type {string[]} */
+    const seen = [];
+    /** @type {string[]} */
+    const problems = [];
+    for (let index = start; index < end; index += 1) {
+        const name = readmeLinePattern.exec(lines[index])?.[1];
+        if (name === undefined) continue;
+        const entry = byName.get(name);
+        if (entry === undefined) {
+            problems.push(`${name} is listed but is not an export`);
+            continue;
+        }
+        if (seen.includes(name)) problems.push(`${name} is listed twice`);
+        seen.push(name);
+        lines[index] = `- [\`${name}\`](${entry.link}) — ${entry.summary}`;
+    }
+    for (const { name } of functions) {
+        if (!seen.includes(name)) {
+            problems.push(`${name} is not in the list of functions`);
+        }
+    }
+    return { text: lines.join("\n"), problems };
+}
+
+/**
+ * Formats Markdown with the Prettier config that applies to `file`.
+ *
+ * @param {string} file
+ * @param {string} text
+ * @returns {Promise<string>}
+ */
+async function formatMarkdown(file, text) {
+    return format(text, { ...(await resolveConfig(file)), filepath: file });
+}
+
+/** Writes the function lists, or with `--check` fails when one is stale. */
+async function main() {
+    const root = path.resolve(
+        path.dirname(fileURLToPath(import.meta.url)),
+        "..",
+    );
+    const checkOnly = process.argv.includes("--check");
+    const { files, problems } = await buildFunctionIndexes(root);
+
+    const stale = Object.entries(files).filter(
+        ([file, text]) => normalise(readFileSync(file, "utf8")) !== text,
+    );
+    if (!checkOnly) {
+        for (const [file, text] of stale) writeFileSync(file, text);
+    }
+    const messages = [
+        ...problems,
+        ...(checkOnly
+            ? stale.map(
+                  ([file]) =>
+                      `${path.relative(root, file).split(path.sep).join("/")} is stale: run \`pnpm functions\``,
+              )
+            : []),
+    ];
+    if (messages.length > 0) {
+        console.error(messages.join("\n"));
+        process.exitCode = 1;
+        return;
+    }
+    console.log(
+        checkOnly
+            ? "The function lists are up to date."
+            : `Wrote ${stale.length} function list file(s).`,
+    );
+}
+
+/**
+ * Turns CRLF line endings into LF.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function normalise(text) {
+    return text.replaceAll("\r\n", "\n");
+}
+
+if (
+    process.argv[1] &&
+    path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+    await main();
+}

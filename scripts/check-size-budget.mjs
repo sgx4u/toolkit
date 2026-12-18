@@ -1,5 +1,6 @@
 /**
- * Checks that every size limit of a package keeps exactly 2% headroom.
+ * Checks that every size limit of a package is fitted: the smallest step that
+ * keeps at least 2% headroom.
  *
  * Each limit is fitted to its entry: the limit
  * is the smallest step of 10 bytes (0.01 kB) that leaves at least 2% between
@@ -247,6 +248,7 @@ function writePackages(names) {
     }
 }
 
+/** Runs `--write` over the named packages, or checks the package in the current directory. */
 function main() {
     const commandArguments = process.argv.slice(2);
     if (commandArguments.includes("--write")) {

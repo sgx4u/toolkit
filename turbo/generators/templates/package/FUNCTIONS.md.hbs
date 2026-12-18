@@ -1,7 +1,11 @@
 # Function reference
 
-Every export of `@sgx4u/{{packageName}}`. A function that takes one value takes that value directly. A function that takes several takes one flat object. Optional fields show their default in the parameters column.
+{{#if (eq packageKind 'config')}}
+Every export of `@sgx4u/{{packageName}}`. The package is workspace tooling. It is not published, so this list is written by hand.
+{{else}}
+Every function `@sgx4u/{{packageName}}` exports. `pnpm functions` writes this file from the summary of each function's JSDoc; do not edit it by hand. Each name links to its source: the comment above the function gives its behaviour, errors and examples, and the type file beside it documents each argument.
+{{/if}}
 
-| Function                                                                      | Parameters | Returns             | Description                                                |
-| ----------------------------------------------------------------------------- | ---------- | ------------------- | ---------------------------------------------------------- |
-| [`packageIdentifier`](./src/package-identifier/package-identifier.md)         | none       | `PackageIdentifier` | Returns the public package name `@sgx4u/{{packageName}}`. |
+| Function | What it does |
+| --- | --- |
+| [`packageIdentifier`](./src/package-identifier/package-identifier.ts) | Returns the public package name `@sgx4u/{{packageName}}`. |

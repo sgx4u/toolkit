@@ -2,11 +2,9 @@
 
 ## Supported lines
 
-| Line     | npm dist-tag | Branch                       | Receives                                                                     |
-| -------- | ------------ | ---------------------------- | ---------------------------------------------------------------------------- |
-| Beta     | `beta`       | `beta`                       | Snapshot releases of the experimental branch. It can run ahead of `develop`. |
-| Latest   | `latest`     | `production`                 | Features, fixes, and security fixes promoted from `develop`.                 |
-| Previous | `previous`   | `release/<package>/v<major>` | Patch and minor bug fixes and security fixes.                                |
+- **Beta** (npm dist-tag `beta`, branch `beta`): snapshot releases of the experimental branch. It can run ahead of `develop`.
+- **Latest** (npm dist-tag `latest`, branch `production`): features, fixes, and security fixes promoted from `develop`.
+- **Previous** (npm dist-tag `previous`, branch `release/<package>/v<major>`): patch and minor bug fixes and security fixes.
 
 `develop` is the stable integration branch. Promoting it to `production` is what ships `latest`.
 

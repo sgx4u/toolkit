@@ -112,6 +112,9 @@ export function defineRootConfig({ rootDir }) {
 }
 
 /**
+ * Builds the `no-restricted-imports` rule: deep imports are banned for every
+ * runtime, Node built-ins also for `universal`.
+ *
  * @param {import("./types.d.ts").PackageRuntimeType} runtime
  * @returns {import("eslint").Linter.RuleEntry}
  */

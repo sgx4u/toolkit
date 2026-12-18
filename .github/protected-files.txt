@@ -64,3 +64,4 @@ packages/*/tsdown.config.ts
 packages/*/turbo.json
 packages/*/eslint.config.js
 packages/*/vitest.config.ts
+packages/*/size-limit.config.js

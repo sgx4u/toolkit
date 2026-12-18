@@ -54,6 +54,7 @@ const protectedPaths = [
     "packages/example/turbo.json",
     "packages/example/eslint.config.js",
     "packages/example/vitest.config.ts",
+    "packages/example/size-limit.config.js",
 ];
 
 const openPaths = [

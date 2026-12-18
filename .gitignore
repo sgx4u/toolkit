@@ -11,3 +11,8 @@ coverage
 
 # Local reference copies, never committed
 /temp/
+
+# Local environment files
+.env
+.env.*
+!.env.example

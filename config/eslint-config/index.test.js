@@ -8,6 +8,8 @@ import { definePackageConfig, defineRootConfig } from "./index.js";
 const packageDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 /**
+ * Lints source text with a config and returns the messages.
+ *
  * @param {import("typescript-eslint").ConfigArray} config
  * @param {string} fileName Path inside the package that the text stands for.
  * @param {string} sourceText
@@ -28,6 +30,8 @@ async function lintMessages(config, fileName, sourceText) {
 }
 
 /**
+ * Lints source text with the package config of a runtime.
+ *
  * @param {import("./types.d.ts").PackageRuntimeType} runtime
  * @param {string} sourceText
  * @param {string} [fileName]
