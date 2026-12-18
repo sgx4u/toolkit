@@ -9,7 +9,6 @@
 - [ ] README updated when the public API changed
 - [ ] Targets `develop` for stable work, or `beta` for an experiment. A breaking change uses the `Breaking` category and a migration snippet. A patch or minor fix for an older major targets `release/**`
 - [ ] Package names and imports use the public `@sgx4u` scope
-- [ ] Every `link:` or `file:` dependency resolves inside this repository
 
 ## Breaking changes
 
