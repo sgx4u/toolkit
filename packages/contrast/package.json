@@ -1,0 +1,90 @@
+{
+    "name": "@sgx4u/contrast",
+    "version": "1.0.0",
+    "description": "Reads CSS colors, measures the WCAG 2.2 contrast of two colors, checks it against the AA and AAA thresholds, and finds the nearest color that passes.",
+    "keywords": [
+        "contrast",
+        "wcag",
+        "accessibility",
+        "a11y",
+        "color",
+        "oklch",
+        "luminance",
+        "typescript"
+    ],
+    "license": "MIT",
+    "author": "Subhajit Ghosh",
+    "type": "module",
+    "sideEffects": false,
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.cts",
+    "exports": {
+        ".": {
+            "@sgx4u/source": "./src/index.ts",
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "src",
+        "!src/**/*.test.ts",
+        "README.md",
+        "FUNCTIONS.md",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "build": "tsdown",
+        "dev": "tsdown --watch",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --coverage",
+        "lint": "eslint . --max-warnings 0",
+        "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs"
+    },
+    "devDependencies": {
+        "@arethetypeswrong/cli": "catalog:",
+        "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/tsconfig": "workspace:*",
+        "@sgx4u/tsdown-config": "workspace:*",
+        "@sgx4u/vitest-config": "workspace:*",
+        "@size-limit/preset-small-lib": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "eslint": "catalog:",
+        "publint": "catalog:",
+        "size-limit": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/sgx4u/toolkit.git",
+        "directory": "packages/contrast"
+    },
+    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/contrast",
+    "bugs": "https://github.com/sgx4u/toolkit/issues",
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/sgx4u"
+        },
+        {
+            "type": "individual",
+            "url": "https://razorpay.me/@sgx4u"
+        }
+    ],
+    "engines": {
+        "node": ">=22.12"
+    }
+}

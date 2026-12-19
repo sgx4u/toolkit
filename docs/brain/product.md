@@ -47,7 +47,7 @@ The human version of this story is the [manual](../project/README.md). The words
 name        sgx4u toolkit: typed TypeScript packages for npm, a pnpm workspace
 stack       Node · TypeScript strict, ESM · pnpm + Turborepo · Vitest · tsdown · Prettier · ESLint · lefthook
 layout      libraries under packages/<pkg>, private tooling presets under config/<name>, one docs/ for the repo
-modules     array · boolean · chunk · verification → README.md#modules
+modules     array · boolean · chunk · contrast · verification → README.md#modules
 branches    develop (default, PR only) → beta and production · work on task/<module path with - for />-T-nnn
 commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in AGENTS.md
 ```
