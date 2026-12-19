@@ -41,7 +41,7 @@ Every pull request that changes published behavior includes:
 
 Everything under `docs/` follows [`docs/GUIDE.md`](./docs/GUIDE.md) and is public: it holds no secrets, keys or private details ([Public-safe docs](./docs/GUIDE.md#public-safe-docs)). The task files and decisions under [`docs/brain`](./docs/brain/README.md) are how the owner plans work; a contributor's pull request does not need a task file.
 
-Changesets start with the first public release. Do not add one on a pull request until then. The format remains in [.changeset/README.md](./.changeset/README.md).
+A pull request that changes what a caller of a released library can notice adds a changeset with `pnpm changeset`. A library before its first release gets none. When one is needed and how to write it are in [.changeset/README.md](./.changeset/README.md).
 
 A security fix follows [SECURITY.md](./SECURITY.md).
 

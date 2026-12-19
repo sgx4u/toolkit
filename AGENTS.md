@@ -155,7 +155,7 @@ All markdown follows [`docs/GUIDE.md`](./docs/GUIDE.md): the centred header with
 - A `@decision` line on a function and a Rule in a module README are decided. Keep them and the behaviour they state; never change or remove one without the Owner. If you think one is wrong, say so to the Owner in one line and change nothing. Add a `@decision` line only when the Owner decides something about a function in the conversation, in the same change as the code. See [Function documentation](CONTRIBUTING.md#function-documentation).
 - A runtime dependency on another toolkit package is `workspace:^`, a dev tool is `workspace:*`, a third-party version is `catalog:`, added with a reason in the pull request. `turbo boundaries` must pass.
 - The Owner works on Windows: scripts and tests never rely on a Unix shell, and output that is compared or committed uses `/` in paths and normalised line endings.
-- **Do not publish, tag, add a changeset or edit `release.yml`.** Changesets start with the first public release, and the Owner publishes `1.0.0` from a laptop.
+- **Do not publish, tag, bump a version or edit `release.yml`.** The Owner publishes the first `1.0.0` of a library from a laptop, and every later version goes through `release.yml`. A change that a caller of a released library can notice carries a changeset ([`.changeset/README.md`](.changeset/README.md)); a library before its first release gets none.
 - Do not touch other packages. A change outside the task's package, `docs/` and the files the task lists belongs in its own task.
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md` for every pull request, and write the commit bodies and the description in prose, as the repository's merged pull requests do.
 

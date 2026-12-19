@@ -139,7 +139,7 @@ pnpm check
 | `pnpm tasks`     | Writes the **Next up** list and every module's task table in `docs/brain/` from the task files.                                                                                                                                                                          |
 | `pnpm format`    | Prettier write. `pnpm lint` runs the Prettier check.                                                                                                                                                                                                                     |
 
-Changesets start with the first public release. Until then, pull requests do not add a release note. The format remains in [.changeset/README.md](./.changeset/README.md).
+A pull request that changes what a caller of a released library can notice adds a changeset with `pnpm changeset`. A library before its first release gets none. The format is in [.changeset/README.md](./.changeset/README.md).
 
 <br />
 

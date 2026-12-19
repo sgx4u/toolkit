@@ -4,7 +4,7 @@ Published packages version independently, with plain [Changesets](https://github
 
 The presets under `config/` are private workspace tooling. They are not published, get no changelog, and keep a fixed `version` of `1.0.0`. `privatePackages.version` and `privatePackages.tag` are both false, so Changesets leaves them alone.
 
-Changesets start with the first public release. Until then, pull requests do not add one.
+A library gets changesets from its first release on. Before that release, pull requests to it add none: its `1.0.0` is published by hand and its changelog starts with that entry.
 
 ## When a changeset is required
 

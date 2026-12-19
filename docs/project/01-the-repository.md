@@ -80,7 +80,7 @@ Squash merges bypass these hooks, so CI runs the same Prettier check again insid
 - A library has no `LICENSE` of its own: `pnpm pack` and `pnpm publish` put the root `LICENSE` in its tarball, and `scripts/check-pack.mjs` fails a tarball without one ([D-001](../brain/product.md#d-001)).
 - A library's `publishConfig` holds `access: public` and no `provenance` (see [How a release publishes](./03-branches-and-releases.md#publishing)).
 - After the first build, run `pnpm size:fit <name>` so each size limit is fitted: the smallest 0.01 kB step that leaves at least 2% headroom ([verification D-005](../brain/modules/verification/README.md#d-005)).
-- The generator writes no changeset; changesets start with the first public release.
+- The generator writes no changeset; a library gets changesets from its first release on.
 
 <br />
 
