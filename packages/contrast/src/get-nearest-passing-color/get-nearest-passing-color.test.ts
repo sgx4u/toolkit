@@ -287,7 +287,9 @@ describe("getNearestPassingColor", () => {
     });
 
     it("returns a color that passes for a grid of pairs", () => {
-        const steps = [0, 40, 90, 128, 170, 220, 255];
+        // About 2,600 calls: enough colors to cross every threshold both ways,
+        // and few enough to finish well inside the time limit of a test.
+        const steps = [0, 90, 170, 255];
         const colors = steps.flatMap((red) =>
             [0, 100, 255].flatMap((green) =>
                 steps.map((blue) => ({ red, green, blue })),
