@@ -16,6 +16,20 @@ describe("parseMarkdownBlocks", () => {
         expect(listKinds(indent("\t"))).toEqual(["text"]);
     });
 
+    it("reads a separator row indented by four spaces as text", () => {
+        expect(listKinds("a | b\n    - | -\n")).toEqual(["text"]);
+        expect(listKinds("a | b\n   - | -\n")).toEqual(["table"]);
+    });
+
+    it("reads a heading and a separator row with a long run of tabs in linear time", () => {
+        const tabs = "\t".repeat(50_000);
+        const started = performance.now();
+
+        expect(listKinds(`# a${tabs}b\n`)).toEqual(["heading"]);
+        expect(listKinds(`a | b\n-${tabs}|${tabs}x\n`)).toEqual(["text"]);
+        expect(performance.now() - started).toBeLessThan(1000);
+    });
+
     it("ends a table at a row indented by four spaces", () => {
         expect(
             listKinds("| a | b |\n| --- | --- |\n| 1 | 2 |\n    | 3 | 4 |"),

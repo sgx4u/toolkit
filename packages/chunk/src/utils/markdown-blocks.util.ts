@@ -36,10 +36,11 @@ type LineType = RangeType & {
 /** A line of text that starts at the left margin: at most three spaces in. */
 const marginPattern = /^ {0,3}\S/;
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/;
-const headingPattern = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+/** The `#` marks that open a heading, followed by a space, a tab or the end of the line. */
+const headingPattern = /^ {0,3}(#{1,6})(?=[ \t]|$)/;
 const underlinePattern = /^ {0,3}(=+|-+)[ \t]*$/;
-const separatorPattern =
-    /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
+/** One cell of a table's separator row, such as `---` or `:-:`. */
+const separatorCellPattern = /^:?-+:?$/;
 
 /**
  * Reads the top-level blocks of a Markdown document.
@@ -58,7 +59,7 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
         const line = lines[index]!;
         const next = lines[index + 1];
         const fence = fencePattern.exec(line.text)?.[1];
-        const heading = headingPattern.exec(line.text);
+        const heading = readHeading(line.text);
         let lastIndex = index;
 
         if (isBlank(line)) {
@@ -78,13 +79,12 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
                     : lines[lastIndex]!.end,
                 closing: fence,
             });
-        } else if (heading !== null) {
+        } else if (heading !== undefined) {
             blocks.push({
                 kind: "heading",
                 start: line.start,
                 end: line.end,
-                level: heading[1]!.length,
-                title: heading[2] ?? "",
+                ...heading,
             });
         } else if (next !== undefined && isTableStart(line, next)) {
             lastIndex = index + 1;
@@ -143,6 +143,30 @@ function listLines(text: string): LineType[] {
     return lines;
 }
 
+/** Reads a `#` heading line: its level and its title, or `undefined` when the line is no heading. */
+function readHeading(
+    text: string,
+): Pick<MarkdownBlockType, "level" | "title"> | undefined {
+    const opening = headingPattern.exec(text);
+    if (opening === null) return undefined;
+
+    return {
+        level: opening[1]!.length,
+        title: readHeadingTitle(text.slice(opening[0].length).trim()),
+    };
+}
+
+/** Drops the closing `#` marks of a heading: a run at the end with a space or a tab before it. */
+function readHeadingTitle(content: string): string {
+    let end = content.length;
+    while (end > 0 && content[end - 1] === "#") end -= 1;
+    if (end === 0) return "";
+
+    return content[end - 1] === " " || content[end - 1] === "\t"
+        ? content.slice(0, end).trimEnd()
+        : content;
+}
+
 /** Whether a line holds only whitespace. */
 function isBlank(line: LineType): boolean {
     return line.text.trim() === "";
@@ -175,10 +199,21 @@ function closesFence(line: LineType, fence: string): boolean {
 /** Whether two lines start a table: a row, then a separator row, both at the left margin. */
 function isTableStart(line: LineType, next: LineType): boolean {
     return (
-        isTableRow(line) &&
-        next.text.includes("|") &&
-        separatorPattern.test(next.text)
+        isTableRow(line) && next.text.includes("|") && isSeparatorRow(next.text)
     );
+}
+
+/** Whether a line is the separator row of a table: cells of dashes between `|` marks, at the left margin. */
+function isSeparatorRow(text: string): boolean {
+    if (!marginPattern.test(text)) return false;
+
+    let row = text.trim();
+    if (row.startsWith("|")) row = row.slice(1);
+    if (row.endsWith("|")) row = row.slice(0, -1);
+
+    return row
+        .split("|")
+        .every((cell) => separatorCellPattern.test(cell.trim()));
 }
 
 /** Whether a line can be a row of a table: it starts at the left margin and holds a `|`. */
@@ -199,7 +234,7 @@ function continuesText(lines: readonly LineType[], index: number): boolean {
         line !== undefined &&
         !isBlank(line) &&
         !fencePattern.test(line.text) &&
-        !headingPattern.test(line.text) &&
+        readHeading(line.text) === undefined &&
         !(next !== undefined && isTableStart(line, next))
     );
 }
