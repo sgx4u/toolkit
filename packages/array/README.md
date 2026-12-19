@@ -6,7 +6,7 @@
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
-    <a href="./package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/develop/packages/array/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
 
@@ -89,179 +89,179 @@ await mapAsync({
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](./FUNCTIONS.md) lists all 112 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/develop/packages/array/FUNCTIONS.md) lists all 112 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="check-and-convert">Check and convert</h3>
 
 Test a value, or turn it into an array.
 
-- [`ensureArray`](./src/ensure-array/ensure-array.ts) — Returns `value` as a new array.
-- [`isArrayLike`](./src/is-array-like/is-array-like.ts) — Reports whether `value` is a string or an object with a safe non-negative integer `length`.
-- [`isNonEmptyArray`](./src/is-non-empty-array/is-non-empty-array.ts) — Reports whether `value` is an array with at least one item.
-- [`isTypedArray`](./src/is-typed-array/is-typed-array.ts) — Reports whether `value` is a typed array.
-- [`compact`](./src/compact/compact.ts) — Returns a new array without the falsy items.
-- [`compactNullish`](./src/compact-nullish/compact-nullish.ts) — Returns a new array without `null` and `undefined`.
+- [`ensureArray`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/ensure-array/ensure-array.ts) — Returns `value` as a new array.
+- [`isArrayLike`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-array-like/is-array-like.ts) — Reports whether `value` is a string or an object with a safe non-negative integer `length`.
+- [`isNonEmptyArray`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-non-empty-array/is-non-empty-array.ts) — Reports whether `value` is an array with at least one item.
+- [`isTypedArray`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-typed-array/is-typed-array.ts) — Reports whether `value` is a typed array.
+- [`compact`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/compact/compact.ts) — Returns a new array without the falsy items.
+- [`compactNullish`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/compact-nullish/compact-nullish.ts) — Returns a new array without `null` and `undefined`.
 
 <h3 id="take-drop-and-split">Take, drop and split</h3>
 
 Cut an array into the part you want.
 
-- [`takeWhile`](./src/take-while/take-while.ts) — Returns the leading run of items that satisfy `predicate`.
-- [`takeLastWhile`](./src/take-last-while/take-last-while.ts) — Returns the trailing run of items that satisfy `predicate`.
-- [`dropWhile`](./src/drop-while/drop-while.ts) — Drops the leading run of items that satisfy `predicate` and returns the rest.
-- [`dropLastWhile`](./src/drop-last-while/drop-last-while.ts) — Drops the trailing run of items that satisfy `predicate` and returns the rest.
-- [`splitAt`](./src/split-at/split-at.ts) — Splits an array into the items before `index` and the items from `index` on.
-- [`splitWhen`](./src/split-when/split-when.ts) — Splits an array at the first item that satisfies `predicate`.
-- [`getItemsAt`](./src/get-items-at/get-items-at.ts) — Returns the items at `indexes`, in the order of `indexes`.
-- [`getPageItems`](./src/get-page-items/get-page-items.ts) — Returns the items on one page and nothing else.
-- [`paginate`](./src/paginate/paginate.ts) — Returns one page of items plus the metadata for a pager.
+- [`takeWhile`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/take-while/take-while.ts) — Returns the leading run of items that satisfy `predicate`.
+- [`takeLastWhile`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/take-last-while/take-last-while.ts) — Returns the trailing run of items that satisfy `predicate`.
+- [`dropWhile`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/drop-while/drop-while.ts) — Drops the leading run of items that satisfy `predicate` and returns the rest.
+- [`dropLastWhile`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/drop-last-while/drop-last-while.ts) — Drops the trailing run of items that satisfy `predicate` and returns the rest.
+- [`splitAt`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/split-at/split-at.ts) — Splits an array into the items before `index` and the items from `index` on.
+- [`splitWhen`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/split-when/split-when.ts) — Splits an array at the first item that satisfies `predicate`.
+- [`getItemsAt`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-items-at/get-items-at.ts) — Returns the items at `indexes`, in the order of `indexes`.
+- [`getPageItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-page-items/get-page-items.ts) — Returns the items on one page and nothing else.
+- [`paginate`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/paginate/paginate.ts) — Returns one page of items plus the metadata for a pager.
 
 <h3 id="chunk-group-and-partition">Chunk, group and partition</h3>
 
 Break an array into groups or windows.
 
-- [`chunk`](./src/chunk/chunk.ts) — Splits an array into consecutive groups of `size` items.
-- [`chunkBy`](./src/chunk-by/chunk-by.ts) — Splits an array into groups of consecutive items that share a key.
-- [`groupBy`](./src/group-by/group-by.ts) — Groups items by a key.
-- [`groupByKeys`](./src/group-by-keys/group-by-keys.ts) — Groups items once for each key, nesting one record per key.
-- [`indexBy`](./src/index-by/index-by.ts) — Keeps one item for each key.
-- [`countBy`](./src/count-by/count-by.ts) — Counts items by a key.
-- [`partition`](./src/partition/partition.ts) — Splits an array into the items that satisfy `predicate` and the items that do not.
-- [`partitionBy`](./src/partition-by/partition-by.ts) — Places each item in the array of the first predicate that accepts it.
-- [`createWindows`](./src/create-windows/create-windows.ts) — Copies windows of `size` items that start at `0`, `step`, `2 * step`, and so on.
-- [`getWindowAggregates`](./src/get-window-aggregates/get-window-aggregates.ts) — Computes a value for each sliding window of an array.
+- [`chunk`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/chunk/chunk.ts) — Splits an array into consecutive groups of `size` items.
+- [`chunkBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/chunk-by/chunk-by.ts) — Splits an array into groups of consecutive items that share a key.
+- [`groupBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/group-by/group-by.ts) — Groups items by a key.
+- [`groupByKeys`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/group-by-keys/group-by-keys.ts) — Groups items once for each key, nesting one record per key.
+- [`indexBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/index-by/index-by.ts) — Keeps one item for each key.
+- [`countBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/count-by/count-by.ts) — Counts items by a key.
+- [`partition`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/partition/partition.ts) — Splits an array into the items that satisfy `predicate` and the items that do not.
+- [`partitionBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/partition-by/partition-by.ts) — Places each item in the array of the first predicate that accepts it.
+- [`createWindows`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/create-windows/create-windows.ts) — Copies windows of `size` items that start at `0`, `step`, `2 * step`, and so on.
+- [`getWindowAggregates`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-window-aggregates/get-window-aggregates.ts) — Computes a value for each sliding window of an array.
 
 <h3 id="unique-count-and-sets">Unique, count and sets</h3>
 
 Find duplicates, count items and compare arrays as sets.
 
-- [`getUniqueItems`](./src/get-unique-items/get-unique-items.ts) — Drops duplicate items, keeping the first or last occurrence.
-- [`getUniqueItemsBy`](./src/get-unique-items-by/get-unique-items-by.ts) — Drops items whose `by` result was already seen, keeping the first or last.
-- [`getUniqueSorted`](./src/get-unique-sorted/get-unique-sorted.ts) — Drops items that match the item just before them in an already sorted array.
-- [`findDuplicateItems`](./src/find-duplicate-items/find-duplicate-items.ts) — Returns the first occurrence of each value that appears more than once.
-- [`findDuplicateIndexes`](./src/find-duplicate-indexes/find-duplicate-indexes.ts) — Returns every index of each value that appears more than once.
-- [`findIndexes`](./src/find-indexes/find-indexes.ts) — Returns every index whose item satisfies `predicate`, in ascending order.
-- [`countOccurrences`](./src/count-occurrences/count-occurrences.ts) — Counts the items equal to `value`.
-- [`getFrequencies`](./src/get-frequencies/get-frequencies.ts) — Returns how often each distinct value appears, in first-seen order.
-- [`getMode`](./src/get-mode/get-mode.ts) — Returns the most frequent items, in first-seen order.
-- [`getUnion`](./src/get-union/get-union.ts) — Keeps the first-seen item from every array.
-- [`getIntersection`](./src/get-intersection/get-intersection.ts) — Keeps the unique items of the first array that appear in every other array.
-- [`getDifference`](./src/get-difference/get-difference.ts) — Keeps the unique items of `array` that appear in none of `others`.
-- [`getSymmetricDifference`](./src/get-symmetric-difference/get-symmetric-difference.ts) — Keeps the items that occur in an odd number of the arrays.
-- [`isDisjoint`](./src/is-disjoint/is-disjoint.ts) — Reports whether two arrays share no item.
-- [`isSubset`](./src/is-subset/is-subset.ts) — Reports whether every item of `array` appears in `of`.
-- [`isSuperset`](./src/is-superset/is-superset.ts) — Reports whether `array` contains every item of `of`.
-- [`isUnique`](./src/is-unique/is-unique.ts) — Reports whether no two items are equal.
-- [`isEqualArray`](./src/is-equal-array/is-equal-array.ts) — Reports whether two arrays have the same length and equal items in the same order.
-- [`isPermutationOf`](./src/is-permutation-of/is-permutation-of.ts) — Reports whether two arrays hold the same items the same number of times.
+- [`getUniqueItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-unique-items/get-unique-items.ts) — Drops duplicate items, keeping the first or last occurrence.
+- [`getUniqueItemsBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-unique-items-by/get-unique-items-by.ts) — Drops items whose `by` result was already seen, keeping the first or last.
+- [`getUniqueSorted`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-unique-sorted/get-unique-sorted.ts) — Drops items that match the item just before them in an already sorted array.
+- [`findDuplicateItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/find-duplicate-items/find-duplicate-items.ts) — Returns the first occurrence of each value that appears more than once.
+- [`findDuplicateIndexes`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/find-duplicate-indexes/find-duplicate-indexes.ts) — Returns every index of each value that appears more than once.
+- [`findIndexes`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/find-indexes/find-indexes.ts) — Returns every index whose item satisfies `predicate`, in ascending order.
+- [`countOccurrences`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/count-occurrences/count-occurrences.ts) — Counts the items equal to `value`.
+- [`getFrequencies`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-frequencies/get-frequencies.ts) — Returns how often each distinct value appears, in first-seen order.
+- [`getMode`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-mode/get-mode.ts) — Returns the most frequent items, in first-seen order.
+- [`getUnion`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-union/get-union.ts) — Keeps the first-seen item from every array.
+- [`getIntersection`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-intersection/get-intersection.ts) — Keeps the unique items of the first array that appear in every other array.
+- [`getDifference`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-difference/get-difference.ts) — Keeps the unique items of `array` that appear in none of `others`.
+- [`getSymmetricDifference`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-symmetric-difference/get-symmetric-difference.ts) — Keeps the items that occur in an odd number of the arrays.
+- [`isDisjoint`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-disjoint/is-disjoint.ts) — Reports whether two arrays share no item.
+- [`isSubset`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-subset/is-subset.ts) — Reports whether every item of `array` appears in `of`.
+- [`isSuperset`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-superset/is-superset.ts) — Reports whether `array` contains every item of `of`.
+- [`isUnique`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-unique/is-unique.ts) — Reports whether no two items are equal.
+- [`isEqualArray`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-equal-array/is-equal-array.ts) — Reports whether two arrays have the same length and equal items in the same order.
+- [`isPermutationOf`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-permutation-of/is-permutation-of.ts) — Reports whether two arrays hold the same items the same number of times.
 
 <h3 id="sort-and-search">Sort and search</h3>
 
 Sort by one or more keys, and search or merge sorted arrays.
 
-- [`sortBy`](./src/sort-by/sort-by.ts) — Sorts a copy of `array` by one or more keys.
-- [`sortNatural`](./src/sort-natural/sort-natural.ts) — Sorts a copy of `array` so that number-like parts of text compare as numbers: `"item2"` comes before `"item10"`.
-- [`createComparator`](./src/create-comparator/create-comparator.ts) — Builds a comparator for `Array.prototype.sort` from the same keys and options `sortBy` takes.
-- [`isSorted`](./src/is-sorted/is-sorted.ts) — Reports whether `array` is already in the order `sortBy` would give it.
-- [`binarySearch`](./src/binary-search/binary-search.ts) — Returns the lowest index of an item whose key ties with the key of `value` in a sorted array, or `undefined` when there is none.
-- [`getSortedInsertIndex`](./src/get-sorted-insert-index/get-sorted-insert-index.ts) — Returns the lowest index at which `value` can be inserted into a sorted array and keep it sorted.
-- [`getSortedLastInsertIndex`](./src/get-sorted-last-insert-index/get-sorted-last-insert-index.ts) — Returns the highest index at which `value` can be inserted into a sorted array and keep it sorted.
-- [`insertSorted`](./src/insert-sorted/insert-sorted.ts) — Returns a copy of a sorted array with `value` inserted in its place.
-- [`mergeSorted`](./src/merge-sorted/merge-sorted.ts) — Merges two sorted arrays into one sorted array.
+- [`sortBy`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/sort-by/sort-by.ts) — Sorts a copy of `array` by one or more keys.
+- [`sortNatural`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/sort-natural/sort-natural.ts) — Sorts a copy of `array` so that number-like parts of text compare as numbers: `"item2"` comes before `"item10"`.
+- [`createComparator`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/create-comparator/create-comparator.ts) — Builds a comparator for `Array.prototype.sort` from the same keys and options `sortBy` takes.
+- [`isSorted`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/is-sorted/is-sorted.ts) — Reports whether `array` is already in the order `sortBy` would give it.
+- [`binarySearch`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/binary-search/binary-search.ts) — Returns the lowest index of an item whose key ties with the key of `value` in a sorted array, or `undefined` when there is none.
+- [`getSortedInsertIndex`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-sorted-insert-index/get-sorted-insert-index.ts) — Returns the lowest index at which `value` can be inserted into a sorted array and keep it sorted.
+- [`getSortedLastInsertIndex`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-sorted-last-insert-index/get-sorted-last-insert-index.ts) — Returns the highest index at which `value` can be inserted into a sorted array and keep it sorted.
+- [`insertSorted`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/insert-sorted/insert-sorted.ts) — Returns a copy of a sorted array with `value` inserted in its place.
+- [`mergeSorted`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/merge-sorted/merge-sorted.ts) — Merges two sorted arrays into one sorted array.
 
 <h3 id="update-without-mutating">Update without mutating</h3>
 
 Return a changed copy.
 
-- [`updateAt`](./src/update-at/update-at.ts) — Replaces the item at an index.
-- [`updateWhere`](./src/update-where/update-where.ts) — Updates the first matching item, or every match.
-- [`replaceItem`](./src/replace-item/replace-item.ts) — Replaces the first item equal to `item`, or every equal item.
-- [`toggleItem`](./src/toggle-item/toggle-item.ts) — Removes every item equal to `item`, or inserts `item` when none is equal.
-- [`removeAtIndexes`](./src/remove-at-indexes/remove-at-indexes.ts) — Removes the items at the listed indexes.
-- [`removeItems`](./src/remove-items/remove-items.ts) — Removes the items that match a predicate or equal one of `values`.
-- [`moveItem`](./src/move-item/move-item.ts) — Moves the item at `from` so that it has the index `to` in the result.
-- [`swapItems`](./src/swap-items/swap-items.ts) — Swaps the items at two indexes.
-- [`rotateItems`](./src/rotate-items/rotate-items.ts) — Rotates the items of an array by `steps` and returns a new array.
-- [`padArrayStart`](./src/pad-array-start/pad-array-start.ts) — Pads the start of an array with `value` up to `length` and returns a new array.
-- [`padArrayEnd`](./src/pad-array-end/pad-array-end.ts) — Pads the end of an array with `value` up to `length` and returns a new array.
-- [`repeatArray`](./src/repeat-array/repeat-array.ts) — Joins `times` copies of an array end to end and returns a new array.
-- [`cycleItems`](./src/cycle-items/cycle-items.ts) — Takes `count` items from an array, starting over after the last one.
-- [`intersperse`](./src/intersperse/intersperse.ts) — Places a separator between the items of an array and returns a new array.
-- [`joinItems`](./src/join-items/join-items.ts) — Joins the formatted items into one string.
+- [`updateAt`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/update-at/update-at.ts) — Replaces the item at an index.
+- [`updateWhere`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/update-where/update-where.ts) — Updates the first matching item, or every match.
+- [`replaceItem`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/replace-item/replace-item.ts) — Replaces the first item equal to `item`, or every equal item.
+- [`toggleItem`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/toggle-item/toggle-item.ts) — Removes every item equal to `item`, or inserts `item` when none is equal.
+- [`removeAtIndexes`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/remove-at-indexes/remove-at-indexes.ts) — Removes the items at the listed indexes.
+- [`removeItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/remove-items/remove-items.ts) — Removes the items that match a predicate or equal one of `values`.
+- [`moveItem`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/move-item/move-item.ts) — Moves the item at `from` so that it has the index `to` in the result.
+- [`swapItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/swap-items/swap-items.ts) — Swaps the items at two indexes.
+- [`rotateItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/rotate-items/rotate-items.ts) — Rotates the items of an array by `steps` and returns a new array.
+- [`padArrayStart`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/pad-array-start/pad-array-start.ts) — Pads the start of an array with `value` up to `length` and returns a new array.
+- [`padArrayEnd`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/pad-array-end/pad-array-end.ts) — Pads the end of an array with `value` up to `length` and returns a new array.
+- [`repeatArray`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/repeat-array/repeat-array.ts) — Joins `times` copies of an array end to end and returns a new array.
+- [`cycleItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/cycle-items/cycle-items.ts) — Takes `count` items from an array, starting over after the last one.
+- [`intersperse`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/intersperse/intersperse.ts) — Places a separator between the items of an array and returns a new array.
+- [`joinItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/join-items/join-items.ts) — Joins the formatted items into one string.
 
 <h3 id="zip-interleave-and-flatten">Zip, interleave and flatten</h3>
 
 Combine arrays, or reshape rows and trees.
 
-- [`zip`](./src/zip/zip.ts) — Builds tuples from the items at the same index in each array.
-- [`zipWith`](./src/zip-with/zip-with.ts) — Combines the items at the same index of each array with `combine`.
-- [`unzip`](./src/unzip/unzip.ts) — Turns an array of rows into columns.
-- [`unzipWith`](./src/unzip-with/unzip-with.ts) — Turns rows into columns and combines each column with `combine`.
-- [`interleave`](./src/interleave/interleave.ts) — Reads arrays in round-robin order and returns a new array.
-- [`flattenTree`](./src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
+- [`zip`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/zip/zip.ts) — Builds tuples from the items at the same index in each array.
+- [`zipWith`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/zip-with/zip-with.ts) — Combines the items at the same index of each array with `combine`.
+- [`unzip`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/unzip/unzip.ts) — Turns an array of rows into columns.
+- [`unzipWith`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/unzip-with/unzip-with.ts) — Turns rows into columns and combines each column with `combine`.
+- [`interleave`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/interleave/interleave.ts) — Reads arrays in round-robin order and returns a new array.
+- [`flattenTree`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/flatten-tree/flatten-tree.ts) — Lists every node of a forest in depth-first pre-order.
 
 <h3 id="numbers-and-statistics">Numbers and statistics</h3>
 
 Aggregate numbers, bin them and build ranges.
 
-- [`getSum`](./src/get-sum/get-sum.ts) — Adds up the numbers in an array.
-- [`getProduct`](./src/get-product/get-product.ts) — Multiplies the numbers in an array.
-- [`getMean`](./src/get-mean/get-mean.ts) — Returns the arithmetic mean of the numbers in an array.
-- [`getMedian`](./src/get-median/get-median.ts) — Returns the median of the numbers in an array.
-- [`getPercentile`](./src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
-- [`getVariance`](./src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
-- [`getStandardDeviation`](./src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
-- [`getRunningTotals`](./src/get-running-totals/get-running-totals.ts) — Returns the running total after each number in an array.
-- [`getMin`](./src/get-min/get-min.ts) — Returns the first smallest item of an array.
-- [`getMax`](./src/get-max/get-max.ts) — Returns the first largest item of an array.
-- [`getExtent`](./src/get-extent/get-extent.ts) — Returns the first smallest and the first largest item of an array.
-- [`binItems`](./src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
-- [`createRange`](./src/create-range/create-range.ts) — Builds a range of numbers from `start` by `step`.
+- [`getSum`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-sum/get-sum.ts) — Adds up the numbers in an array.
+- [`getProduct`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-product/get-product.ts) — Multiplies the numbers in an array.
+- [`getMean`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-mean/get-mean.ts) — Returns the arithmetic mean of the numbers in an array.
+- [`getMedian`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-median/get-median.ts) — Returns the median of the numbers in an array.
+- [`getPercentile`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-percentile/get-percentile.ts) — Returns a percentile of the numbers in an array.
+- [`getVariance`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-variance/get-variance.ts) — Returns the variance of the numbers in an array.
+- [`getStandardDeviation`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-standard-deviation/get-standard-deviation.ts) — Returns the standard deviation of the numbers in an array.
+- [`getRunningTotals`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-running-totals/get-running-totals.ts) — Returns the running total after each number in an array.
+- [`getMin`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-min/get-min.ts) — Returns the first smallest item of an array.
+- [`getMax`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-max/get-max.ts) — Returns the first largest item of an array.
+- [`getExtent`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-extent/get-extent.ts) — Returns the first smallest and the first largest item of an array.
+- [`binItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/bin-items/bin-items.ts) — Builds a histogram of the numbers in an array.
+- [`createRange`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/create-range/create-range.ts) — Builds a range of numbers from `start` by `step`.
 
 <h3 id="random">Random</h3>
 
 Shuffle and sample, repeatably with a `seed`.
 
-- [`shuffleItems`](./src/shuffle-items/shuffle-items.ts) — Returns a new array with the same items in a random order.
-- [`sampleItem`](./src/sample-item/sample-item.ts) — Returns one item chosen uniformly from the array.
-- [`sampleItems`](./src/sample-items/sample-items.ts) — Returns up to `count` distinct items in random order, without replacement.
-- [`sampleWeighted`](./src/sample-weighted/sample-weighted.ts) — Draws items with probability proportional to their weight.
+- [`shuffleItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/shuffle-items/shuffle-items.ts) — Returns a new array with the same items in a random order.
+- [`sampleItem`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/sample-item/sample-item.ts) — Returns one item chosen uniformly from the array.
+- [`sampleItems`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/sample-items/sample-items.ts) — Returns up to `count` distinct items in random order, without replacement.
+- [`sampleWeighted`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/sample-weighted/sample-weighted.ts) — Draws items with probability proportional to their weight.
 
 <h3 id="diff-and-patch">Diff and patch</h3>
 
 Compare two arrays and apply the difference.
 
-- [`diffArrays`](./src/diff-arrays/diff-arrays.ts) — Returns the items added to and removed from `first` to reach `second`.
-- [`diffArraysByKey`](./src/diff-arrays-by-key/diff-arrays-by-key.ts) — Compares two arrays by key.
-- [`diffArraySequence`](./src/diff-array-sequence/diff-array-sequence.ts) — Returns a patch that turns `first` into `second`.
-- [`applyArrayPatch`](./src/apply-array-patch/apply-array-patch.ts) — Applies a patch to an array and returns the new array.
-- [`getLongestCommonPrefix`](./src/get-longest-common-prefix/get-longest-common-prefix.ts) — Returns the leading items that two arrays share.
-- [`getLongestCommonSuffix`](./src/get-longest-common-suffix/get-longest-common-suffix.ts) — Returns the trailing items that two arrays share.
-- [`getLongestCommonSubsequence`](./src/get-longest-common-subsequence/get-longest-common-subsequence.ts) — Returns one longest common subsequence of two arrays.
+- [`diffArrays`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/diff-arrays/diff-arrays.ts) — Returns the items added to and removed from `first` to reach `second`.
+- [`diffArraysByKey`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/diff-arrays-by-key/diff-arrays-by-key.ts) — Compares two arrays by key.
+- [`diffArraySequence`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/diff-array-sequence/diff-array-sequence.ts) — Returns a patch that turns `first` into `second`.
+- [`applyArrayPatch`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/apply-array-patch/apply-array-patch.ts) — Applies a patch to an array and returns the new array.
+- [`getLongestCommonPrefix`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-longest-common-prefix/get-longest-common-prefix.ts) — Returns the leading items that two arrays share.
+- [`getLongestCommonSuffix`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-longest-common-suffix/get-longest-common-suffix.ts) — Returns the trailing items that two arrays share.
+- [`getLongestCommonSubsequence`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-longest-common-subsequence/get-longest-common-subsequence.ts) — Returns one longest common subsequence of two arrays.
 
 <h3 id="combinatorics">Combinatorics</h3>
 
 Build every combination, permutation or pair.
 
-- [`getCombinations`](./src/get-combinations/get-combinations.ts) — Returns every combination of `size` items, in lexicographic index order.
-- [`getPermutations`](./src/get-permutations/get-permutations.ts) — Returns every ordered arrangement of `size` items, in lexicographic index order.
-- [`getPowerSet`](./src/get-power-set/get-power-set.ts) — Returns every subset, from the empty subset through the full array.
-- [`getPairs`](./src/get-pairs/get-pairs.ts) — Returns every unordered pair of items, in lexicographic index order.
-- [`getCartesianProduct`](./src/get-cartesian-product/get-cartesian-product.ts) — Returns every tuple that takes one item from each array.
+- [`getCombinations`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-combinations/get-combinations.ts) — Returns every combination of `size` items, in lexicographic index order.
+- [`getPermutations`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-permutations/get-permutations.ts) — Returns every ordered arrangement of `size` items, in lexicographic index order.
+- [`getPowerSet`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-power-set/get-power-set.ts) — Returns every subset, from the empty subset through the full array.
+- [`getPairs`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-pairs/get-pairs.ts) — Returns every unordered pair of items, in lexicographic index order.
+- [`getCartesianProduct`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/get-cartesian-product/get-cartesian-product.ts) — Returns every tuple that takes one item from each array.
 
 <h3 id="async">Async</h3>
 
 Run a callback over every item with a concurrency limit.
 
-- [`mapAsync`](./src/map-async/map-async.ts) — Maps every item, running at most `concurrency` mapper calls at once.
-- [`mapAsyncSettled`](./src/map-async-settled/map-async-settled.ts) — Maps every item and returns a settled entry for each one, in input order.
-- [`filterAsync`](./src/filter-async/filter-async.ts) — Keeps the items whose predicate returns a truthy value, in input order.
-- [`findAsync`](./src/find-async/find-async.ts) — Returns the first item, in input order, whose predicate returns a truthy value.
-- [`someAsync`](./src/some-async/some-async.ts) — Reports whether any item's predicate returns a truthy value.
-- [`everyAsync`](./src/every-async/every-async.ts) — Reports whether every item's predicate returns a truthy value.
-- [`flatMapAsync`](./src/flat-map-async/flat-map-async.ts) — Maps every item and flattens the results one level, in input order.
-- [`forEachAsync`](./src/for-each-async/for-each-async.ts) — Visits every item, running at most `concurrency` visitor calls at once.
-- [`reduceAsync`](./src/reduce-async/reduce-async.ts) — Reduces the array from left to right, waiting for each step.
+- [`mapAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/map-async/map-async.ts) — Maps every item, running at most `concurrency` mapper calls at once.
+- [`mapAsyncSettled`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/map-async-settled/map-async-settled.ts) — Maps every item and returns a settled entry for each one, in input order.
+- [`filterAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/filter-async/filter-async.ts) — Keeps the items whose predicate returns a truthy value, in input order.
+- [`findAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/find-async/find-async.ts) — Returns the first item, in input order, whose predicate returns a truthy value.
+- [`someAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/some-async/some-async.ts) — Reports whether any item's predicate returns a truthy value.
+- [`everyAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/every-async/every-async.ts) — Reports whether every item's predicate returns a truthy value.
+- [`flatMapAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/flat-map-async/flat-map-async.ts) — Maps every item and flattens the results one level, in input order.
+- [`forEachAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/for-each-async/for-each-async.ts) — Visits every item, running at most `concurrency` visitor calls at once.
+- [`reduceAsync`](https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/reduce-async/reduce-async.ts) — Reduces the array from left to right, waiting for each step.
 
 <br />
 

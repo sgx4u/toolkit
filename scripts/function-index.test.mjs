@@ -10,11 +10,12 @@ import path from "node:path";
 import test from "node:test";
 import { buildFunctionIndexes } from "./function-index.mjs";
 
+const manifest = {
+    name: "@sgx4u/fixture",
+    exports: { ".": { "@sgx4u/source": "./src/index.ts" } },
+};
+
 const files = {
-    "packages/fixture/package.json": JSON.stringify({
-        name: "@sgx4u/fixture",
-        exports: { ".": { "@sgx4u/source": "./src/index.ts" } },
-    }),
     "packages/fixture/FUNCTIONS.md": "",
     "packages/fixture/src/index.ts":
         'export { takeTwo } from "./take-two/take-two.js";\nexport { addOne } from "./add-one/add-one.js";\n',
@@ -28,13 +29,18 @@ const files = {
  * Builds the function lists of a fixture package.
  *
  * @param {string} [readme] The fixture package's README, when it has one.
+ * @param {string} [homepage] The `homepage` of the fixture package's manifest, when it has one.
  * @returns {Promise<{ functions: string, readme: string | undefined, problems: string[] }>}
  */
-async function build(readme) {
+async function build(readme, homepage) {
     const root = mkdtempSync(path.join(tmpdir(), "function-index-"));
     try {
         for (const [name, content] of Object.entries({
             ...files,
+            "packages/fixture/package.json": JSON.stringify({
+                ...manifest,
+                ...(homepage === undefined ? {} : { homepage }),
+            }),
             ...(readme === undefined
                 ? {}
                 : { "packages/fixture/README.md": readme }),
@@ -84,6 +90,19 @@ test("the README function lines get their link and summary", async () => {
     );
     assert.match(readme ?? "", /\(\.\/kept\.md\) — outside the section/);
     assert.deepEqual(problems, []);
+});
+
+test("the README function lines link to GitHub when the manifest has a homepage", async () => {
+    const { functions, readme } = await build(
+        '<h2 id="functions">Functions</h2>\n\n- [`addOne`](./old.md) — old text\n- [`takeTwo`](./old.md)\n',
+        "https://github.com/sgx4u/toolkit/tree/develop/packages/fixture",
+    );
+
+    assert.match(
+        readme ?? "",
+        /- \[`addOne`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/develop\/packages\/fixture\/src\/add-one\/add-one\.ts\) — Adds one to a number\.\n/,
+    );
+    assert.match(functions, /\(\.\/src\/add-one\/add-one\.ts\)/);
 });
 
 test("a function missing from the README list, an unknown name and a repeat are problems", async () => {

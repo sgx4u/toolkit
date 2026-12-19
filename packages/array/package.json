@@ -39,7 +39,8 @@
         "src",
         "!src/**/*.test.ts",
         "README.md",
-        "FUNCTIONS.md"
+        "FUNCTIONS.md",
+        "CHANGELOG.md"
     ],
     "scripts": {
         "build": "tsdown",
@@ -74,6 +75,16 @@
     },
     "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/array",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/sgx4u"
+        },
+        {
+            "type": "individual",
+            "url": "https://razorpay.me/@sgx4u"
+        }
+    ],
     "engines": {
         "node": ">=22.12"
     }

@@ -6,9 +6,11 @@
  * - `FUNCTIONS.md`: one row per function the entry exports, in name order,
  *   linked to its source file.
  * - `README.md`: under `<h2 id="functions">`, each list line that starts with
- *   a function name gets its link and summary. The grouping is written by
- *   hand; a missing section, a function that is missing from the list, or a
- *   name that is not an export, is an error.
+ *   a function name gets its link and summary. The link is a full GitHub
+ *   address, because npm shows the README away from the repository, where a
+ *   relative link leads nowhere. The grouping is written by hand; a missing
+ *   section, a function that is missing from the list, or a name that is not
+ *   an export, is an error.
  *
  * A private package and a package without a `FUNCTIONS.md` are skipped.
  */
@@ -67,7 +69,10 @@ export async function buildFunctionIndexes(root) {
         if (existsSync(readmePath)) {
             const readme = renderReadme(
                 readFileSync(readmePath, "utf8"),
-                functions,
+                functions.map((entry) => ({
+                    ...entry,
+                    link: toRepositoryLink(manifest.homepage, entry.link),
+                })),
             );
             files[readmePath] = await formatMarkdown(readmePath, readme.text);
             problems.push(
@@ -83,6 +88,23 @@ export async function buildFunctionIndexes(root) {
 /**
  * @typedef {{ name: string, link: string, summary: string }} FunctionEntry
  */
+
+/**
+ * Turns a link relative to the package folder into its GitHub address.
+ *
+ * @param {unknown} homepage The manifest's `homepage`: the package folder on GitHub, as `https://github.com/<owner>/<repo>/tree/<branch>/<folder>`.
+ * @param {string} link A link that starts with `./`.
+ * @returns {string} The file's address on GitHub, or `link` when `homepage` is not such a folder address.
+ * @example
+ * toRepositoryLink("https://github.com/sgx4u/toolkit/tree/develop/packages/array", "./src/chunk/chunk.ts")
+ * // "https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/chunk/chunk.ts"
+ */
+function toRepositoryLink(homepage, link) {
+    if (typeof homepage !== "string" || !homepage.includes("/tree/")) {
+        return link;
+    }
+    return `${homepage.replace("/tree/", "/blob/")}/${link.slice(2)}`;
+}
 
 /**
  * Renders the `FUNCTIONS.md` table.

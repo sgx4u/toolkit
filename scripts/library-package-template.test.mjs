@@ -116,6 +116,7 @@ for (const runtimeName of ["universal", "node"]) {
             "!src/**/*.test.ts",
             "README.md",
             "FUNCTIONS.md",
+            "CHANGELOG.md",
         ]);
         assert.equal(manifest.scripts.test, "vitest run --coverage");
         assert.equal(
@@ -194,6 +195,7 @@ test("the package template has no guide file and lists the function by its sourc
     );
     const answers = {
         packageName: "multi-word-name",
+        packageDirectory: "packages/multi-word-name",
         ownerHandle: "someone",
         runtimeName: "universal",
         packageKind: "regular",
@@ -207,7 +209,7 @@ test("the package template has no guide file and lists the function by its sourc
 
     assert.match(
         readme,
-        /^- \[`packageIdentifier`\]\(\.\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name`\.$/m,
+        /^- \[`packageIdentifier`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/develop\/packages\/multi-word-name\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name`\.$/m,
     );
     assert.doesNotMatch(readme, /src\/[^)]*\.md\)|guide/);
 });
