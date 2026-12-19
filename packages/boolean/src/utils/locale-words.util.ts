@@ -1,0 +1,20 @@
+import {
+    localeWordsByLanguage,
+    type LocaleWordsType,
+} from "../data/locale-words.data.js";
+
+/**
+ * Finds the yes and no words of a locale by its language: `fr-CA` reads `fr`,
+ * in any letter case.
+ *
+ * @example
+ * readLocaleWords("fr-CA")?.truthy // ["oui"]
+ * readLocaleWords("xx") // undefined
+ */
+export function readLocaleWords(
+    locale: string | undefined,
+): LocaleWordsType | undefined {
+    if (locale === undefined) return undefined;
+
+    return localeWordsByLanguage[locale.split("-")[0]!.toLowerCase()];
+}
