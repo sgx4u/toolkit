@@ -152,7 +152,7 @@ Repo-wide in effect, kept here because they define what verified means. Each is 
 
 <h3 id="d-004">⚖️ D-004 · CI checks the packages, with size headroom</h3>
 
-<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-18, accepted by the Owner: "Set ~2% headroom on tight size limits"
+<img src="https://img.shields.io/badge/STATUS_-_SUPERSEDED-7c3aed?style=for-the-badge&labelColor=353535" alt="Status: superseded" /> decided 2026-12-18, accepted by the Owner: "Set ~2% headroom on tight size limits" · superseded by [D-006](#d-006)
 
 **Source.** The Owner chose "Set ~2% headroom on tight size limits".
 
@@ -191,6 +191,29 @@ Repo-wide in effect, kept here because they define what verified means. Each is 
 - A change that makes an entry bigger or smaller fails `check:package` until `pnpm size:fit` is run and the new limits are committed, so every size change shows in the diff.
 - `size-limit --json` floors the parsed limit (a written 2.01 kB can read as 2009), so the script rounds it to the 10-byte step before comparing; the fit is the smallest multiple of 10 B with `98 * limit >= 100 * size`.
 - A new package from the generator runs `pnpm size:fit <name>` after its first build.
+
+<h3 id="d-006">⚖️ D-006 · CI runs on every pull request, and on every push to a branch that publishes</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-19, accepted by the Owner: "do the checks on merging with production and release branches as well" · supersedes [D-004](#d-004)
+
+**Source.** The Owner wrote: "do the checks on merging with production and release branches as well".
+
+**Context.** A change to a package must be checked before it merges, and a check that only the author runs is not a check. A release publishes from `production` and from a `release/**` branch, and the `ci` badge of a README reads the status of a branch, which only a run on that branch gives.
+
+**Decision.** `.github/workflows/ci.yml` runs on every pull request into `develop`, `beta`, `production` or a `release/**` branch, and on every push to `production` and to a `release/**` branch. The required jobs are `lint-and-typecheck`, `test` and `build-and-check-packages`. The last one builds, then runs publint, attw and the size limits per package, and the pack check. A pull request into `develop` checks the affected packages; one into `beta`, `production` or a release branch, and every push, checks every package. The optional jobs `review-dependencies` and `preview-packages` run on pull requests only.
+
+**Options.**
+
+- **Pull requests, and pushes to the branches that publish** — chosen.
+- **Pull requests only** — rejected: the commit that publishes has no results of its own, and the badge has no status to show.
+- **Pushes to `develop` too** — rejected: nothing publishes from it, and its pull request already ran the checks.
+- **Checks only on a laptop** — rejected: nothing stops a red change from merging.
+
+**Consequences.**
+
+- A push to `develop` or `beta` does not rerun CI.
+- Two pull requests that each fit a size limit can overflow it together on `develop`; the next full run catches it.
+- [D-005](#d-005) fits the size limits exactly.
 
 <br />
 

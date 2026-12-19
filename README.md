@@ -8,7 +8,7 @@
 <h3 align="center">Public Turborepo of shared <a href="https://www.npmjs.com/search?q=%40sgx4u"><code>@sgx4u</code></a> packages.</h3>
 
 <p align="center">
-    <a href="./.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="./.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="./package.json"><img src="https://img.shields.io/badge/node-22.22%20%7C%2024.11%20%7C%2026-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node 22.22, 24.11, or 26" /></a>
 </p>
@@ -145,12 +145,12 @@ A pull request that changes what a caller of a released library can notice adds 
 
 <h2 id="releases">🚀 Releases</h2>
 
-| Branch                       | Role                                                                 | npm dist-tag                                       |
-| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
-| `develop`                    | Default branch. Stable integration. Pull requests squash-merge here. | Integration only.                                  |
-| `beta`                       | Experimental line. It can move ahead of `develop`.                   | `beta`, snapshots `1.1.0-beta-<timestamp>`.        |
-| `production`                 | Stable releases. Promote `develop` with a rebase merge.              | `latest`, after the Version Packages pull request. |
-| `release/<package>/v<major>` | Patch and minor fixes for an older major.                            | `previous`.                                        |
+| Branch                       | Role                                                                                                 | npm dist-tag                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `develop`                    | Default branch. Stable integration. Pull requests squash-merge here.                                 | Integration only.                                  |
+| `beta`                       | Experimental line. It can move ahead of `develop`.                                                   | `beta`, snapshots `1.1.0-beta-<timestamp>`.        |
+| `production`                 | Stable releases. Promote `develop` with a rebase merge.                                              | `latest`, after the Version Packages pull request. |
+| `release/<package>/v<major>` | One major of one library. Follows `production` while that major is the newest, then takes its fixes. | `latest-v<major>`, for fixes to an older major.    |
 
 Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release.yml`](./.github/workflows/release.yml). How a release publishes, and the settings it relies on, are in [Branches and releases](./docs/project/03-branches-and-releases.md). Every publish waits until the owner approves the run in the `release` GitHub environment.
 
@@ -163,8 +163,10 @@ Only the owner publishes. An AI agent prepares the library and stops at its pull
 3. Publish `1.0.0`: `pnpm --filter @sgx4u/<name> publish --no-git-checks`. Use pnpm, not npm: pnpm replaces the `workspace:` and `catalog:` ranges with real versions. `--no-git-checks` is needed because pnpm only publishes from `main` or `master` by default.
 4. Make `release.yml` its trusted publisher: `npm trust github @sgx4u/<name> --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. The `--env release` value must match the GitHub environment name.
 5. Confirm it: `npm trust list @sgx4u/<name>` shows the GitHub repository, `release.yml`, and the `release` environment.
+6. Tag the published commit: `git tag -a "@sgx4u/<name>@1.0.0" -m "@sgx4u/<name>@1.0.0"`, then `git push origin "@sgx4u/<name>@1.0.0"`.
+7. Create the library's release branch at the same commit: `git push origin "@sgx4u/<name>@1.0.0^{}:refs/heads/release/<name>/v1"`. The links in the package README point at it.
 
-From then on the library is released through Changesets and `release.yml`, and each publish waits for the owner's approval in the `release` environment.
+From then on the library is released through Changesets and `release.yml`, each publish waits for the owner's approval in the `release` environment, and the workflow moves the release branch to each new release.
 
 <h3 id="keeping-beta-in-sync">Keeping beta in sync</h3>
 

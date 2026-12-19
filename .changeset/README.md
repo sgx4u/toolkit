@@ -28,4 +28,4 @@ For a breaking change, add the migration below the first line.
 
 ## Release branches
 
-`beta` publishes a snapshot and leaves the changeset in git. `production` and `release/**` consume the changeset when they version the package. After `production` publishes, squash-merge the `sync/consumed-changesets-*` pull request into `develop` before the next promotion, so the same changeset is released once. The steps are in [Releases](../README.md#releases).
+`beta` publishes a snapshot and leaves the changeset in git. `production` and the `release/**` branch of an older major consume the changeset when they version the package. The release branch of the newest major follows `production` and takes no changeset. After `production` publishes, squash-merge the `sync/consumed-changesets-*` pull request into `develop` before the next promotion, so the same changeset is released once. The steps are in [Releases](../README.md#releases).
