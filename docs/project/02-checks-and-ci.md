@@ -31,7 +31,7 @@ Run them from the repository root; they work in PowerShell, cmd and bash. **`pnp
 
 <h2 id="ci">☁️ CI on pull requests</h2>
 
-`.github/workflows/ci.yml` runs once per pull request into `develop`, `beta`, `production` or `release/**`. A push to those branches does not rerun it, because only the Owner merges and the pull request run already checked the same commits.
+`.github/workflows/ci.yml` runs once per pull request into `develop`, `beta`, `production` or `release/**`, and again on every push to `production` and to a `release/**` branch. Those are the branches a release publishes from, so the commit that publishes carries its own results, and the `ci` badge of a README shows the status of `production`. A push checks every package and skips the two optional jobs, which need a pull request. A push to `develop` or `beta` does not rerun CI, because the pull request run already checked the same commits.
 
 | Job                        | Required | What it does                                                                          |
 | -------------------------- | -------- | ------------------------------------------------------------------------------------- |

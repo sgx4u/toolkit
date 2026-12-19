@@ -209,7 +209,7 @@ test("the package template has no guide file and lists the function by its sourc
 
     assert.match(
         readme,
-        /^- \[`packageIdentifier`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/develop\/packages\/multi-word-name\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name`\.$/m,
+        /^- \[`packageIdentifier`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/release\/multi-word-name\/v1\/packages\/multi-word-name\/src\/package-identifier\/package-identifier\.ts\) — Returns the public package name `@sgx4u\/multi-word-name`\.$/m,
     );
     assert.doesNotMatch(readme, /src\/[^)]*\.md\)|guide/);
 });

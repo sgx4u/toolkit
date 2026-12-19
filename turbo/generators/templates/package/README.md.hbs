@@ -37,9 +37,9 @@ Owner: `@{{ownerHandle}}`
 <h3 align="center">Replace this sentence with what <code>@sgx4u/{{packageName}}</code> does before the first release.</h3>
 
 <p align="center">
-    <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/{{packageDirectory}}/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/release/{{packageName}}/v1/{{packageDirectory}}/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
 
@@ -50,7 +50,7 @@ Owner: `@{{ownerHandle}}`
 
 <h2 id="about">💫 About</h2>
 
-`packageIdentifier` returns `@sgx4u/{{packageName}}`. Replace the stub, and the sentence in the header, before the first release. See [`packageIdentifier`](https://github.com/sgx4u/toolkit/blob/develop/{{packageDirectory}}/src/package-identifier/package-identifier.ts).
+`packageIdentifier` returns `@sgx4u/{{packageName}}`. Replace the stub, and the sentence in the header, before the first release. See [`packageIdentifier`](https://github.com/sgx4u/toolkit/blob/release/{{packageName}}/v1/{{packageDirectory}}/src/package-identifier/package-identifier.ts).
 
 Each function lives in its own kebab-case folder: `<name>.ts`,
 `<name>.type.ts` when the function has a public type, and `<name>.test.ts`.
@@ -89,7 +89,7 @@ packageIdentifier(); // "@sgx4u/{{packageName}}"
 
 <h2 id="functions">📘 Functions</h2>
 
-- [`packageIdentifier`](https://github.com/sgx4u/toolkit/blob/develop/{{packageDirectory}}/src/package-identifier/package-identifier.ts) — Returns the public package name `@sgx4u/{{packageName}}`.
+- [`packageIdentifier`](https://github.com/sgx4u/toolkit/blob/release/{{packageName}}/v1/{{packageDirectory}}/src/package-identifier/package-identifier.ts) — Returns the public package name `@sgx4u/{{packageName}}`.
 
 <br />
 

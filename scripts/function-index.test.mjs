@@ -29,17 +29,17 @@ const files = {
  * Builds the function lists of a fixture package.
  *
  * @param {string} [readme] The fixture package's README, when it has one.
- * @param {string} [homepage] The `homepage` of the fixture package's manifest, when it has one.
+ * @param {Record<string, unknown>} [fields] More fields of the fixture package's manifest.
  * @returns {Promise<{ functions: string, readme: string | undefined, problems: string[] }>}
  */
-async function build(readme, homepage) {
+async function build(readme, fields) {
     const root = mkdtempSync(path.join(tmpdir(), "function-index-"));
     try {
         for (const [name, content] of Object.entries({
             ...files,
             "packages/fixture/package.json": JSON.stringify({
                 ...manifest,
-                ...(homepage === undefined ? {} : { homepage }),
+                ...fields,
             }),
             ...(readme === undefined
                 ? {}
@@ -92,15 +92,54 @@ test("the README function lines get their link and summary", async () => {
     assert.deepEqual(problems, []);
 });
 
-test("the README function lines link to GitHub when the manifest has a homepage", async () => {
+test("the README links to the release branch when the manifest names the repository", async () => {
     const { functions, readme } = await build(
-        '<h2 id="functions">Functions</h2>\n\n- [`addOne`](./old.md) — old text\n- [`takeTwo`](./old.md)\n',
-        "https://github.com/sgx4u/toolkit/tree/develop/packages/fixture",
+        [
+            "[the list](https://github.com/sgx4u/toolkit/blob/develop/packages/fixture/FUNCTIONS.md)",
+            "[an older major](https://github.com/sgx4u/toolkit/blob/release/fixture/v2/packages/fixture/package.json)",
+            "[the folder](https://github.com/sgx4u/toolkit/tree/develop/packages/fixture)",
+            "[a root file](https://github.com/sgx4u/toolkit/blob/develop/LICENSE)",
+            "[another library](https://github.com/sgx4u/toolkit/blob/develop/packages/fixture-two/README.md)",
+            "",
+            '<h2 id="functions">Functions</h2>',
+            "",
+            "- [`addOne`](./old.md) — old text",
+            "- [`takeTwo`](./old.md)",
+            "",
+        ].join("\n"),
+        {
+            version: "3.1.0",
+            repository: {
+                type: "git",
+                url: "git+https://github.com/sgx4u/toolkit.git",
+                directory: "packages/fixture",
+            },
+        },
     );
+    const release =
+        "https://github.com/sgx4u/toolkit/blob/release/fixture/v3/packages/fixture";
 
-    assert.match(
-        readme ?? "",
-        /- \[`addOne`\]\(https:\/\/github\.com\/sgx4u\/toolkit\/blob\/develop\/packages\/fixture\/src\/add-one\/add-one\.ts\) — Adds one to a number\.\n/,
+    assert.ok(
+        readme?.includes(
+            `- [\`addOne\`](${release}/src/add-one/add-one.ts) — Adds one to a number.\n`,
+        ),
+    );
+    assert.ok(readme?.includes(`[the list](${release}/FUNCTIONS.md)`));
+    assert.ok(readme?.includes(`[an older major](${release}/package.json)`));
+    assert.ok(
+        readme?.includes(
+            "[the folder](https://github.com/sgx4u/toolkit/tree/release/fixture/v3/packages/fixture)",
+        ),
+    );
+    assert.ok(
+        readme?.includes(
+            "[a root file](https://github.com/sgx4u/toolkit/blob/develop/LICENSE)",
+        ),
+    );
+    assert.ok(
+        readme?.includes(
+            "[another library](https://github.com/sgx4u/toolkit/blob/develop/packages/fixture-two/README.md)",
+        ),
     );
     assert.match(functions, /\(\.\/src\/add-one\/add-one\.ts\)/);
 });

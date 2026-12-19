@@ -35,9 +35,10 @@
     - Publishes the `beta` dist-tag, as uncommitted snapshots.
 - **`production`** — stable releases, promoted from `develop` with a rebase merge.
     - Publishes `latest`.
-- **`release/<package>/v<major>`** — patch and minor fixes for an older major.
-    - Pull requests are squash-merged.
-    - Publishes `previous`.
+- **`release/<package>/v<major>`** — the release branch of one major of one library, such as `release/array/v1`.
+    - While that major is the newest, the branch follows `production`: it holds the newest release of the major and takes no pull request.
+    - Once a newer major is out, it takes patch and minor fixes for its own major. Pull requests are squash-merged.
+    - Publishes `latest-v<major>`, such as `latest-v1`.
 
 - **Linear history** is required on `develop`, `production` and `release/**`, and left off `beta` so a sync merge commit can land.
 - **Keeping `beta` in sync:** merge `develop` into `beta` with a merge commit after a security fix and on a regular cadence. A squash would drop `develop` from `beta`'s ancestry, and the next sync would replay the same commits. On a conflict, keep the `develop` side. The commands are in the [README](../../README.md#keeping-beta-in-sync).
@@ -65,15 +66,20 @@ Pushes to `beta`, `production` and `release/**` run `.github/workflows/release.y
 
 1. **`production`:** the release GitHub App opens a **Version Packages** pull request (`changeset version`). Merging it runs `changeset publish`, which publishes `latest` from the `release` environment with npm trusted publishing (OIDC) and provenance, and creates GitHub releases and tags.
 2. Then the workflow opens `sync/consumed-changesets-<sha>` into `develop`, which only deletes the changesets `production` consumed. Squash-merge it before the next promotion, so a changeset is released once. Its head is a new branch, not `production`, because `develop` squash-merges and never records `production` as an ancestor.
-3. **`release/**`** publishes `previous`; **`beta`** publishes snapshots from its own job with `contents: read`.
+3. Then the `sync-release-branches` job moves the release branch of every published library to the published commit, with a fast-forward push by the release GitHub App. A library's first version of a new major creates `release/<package>/v<major>`, and the branch of the major before it stays at that major's last release.
+4. **`release/<package>/v<major>`** of an older major works like `production`: a pull request with a changeset lands, the Version Packages pull request follows, and merging it publishes with the dist-tag `latest-v<major>`. npm allows any unused version at any time, so `1.x` and `2.x` fixes can ship after `3.0.0`. A dist-tag cannot be a version range, and `v1` is one, which is why the tag is `latest-v1`.
+5. **`beta`** publishes snapshots from its own job with `contents: read`.
+
+`scripts/release-line.mjs` holds the branch and dist-tag names. The package README links to the library's files on its release branch, so the npm page of a version shows the code of that major; `pnpm functions` writes those links, and the Version Packages pull request rewrites them when the major changes (`pnpm version-packages`).
 
 Rules that keep this safe:
 
 - **No `NPM_TOKEN` and no `registry-url`.** Either writes an empty `_authToken`, and npm then skips the trusted publisher.
 - **No `provenance` in a library's `publishConfig`.** npm refuses `--provenance` outside a supported CI provider, which would break the first publish from a laptop; the workflow gets provenance through trusted publishing.
 - **Never rename `release.yml`**; the npm trusted publisher is bound to that file name and the `release` environment.
+- **A release branch that follows `production` never versions or publishes, and takes no changeset.** A changeset there would publish the newest major from the wrong branch and split the two, and the next sync would be refused. On such a branch the `select-mode` job selects nothing, and it fails a push that brings a changeset ([D-002](../brain/product.md#d-002)).
 - Versioning and publishing are separate jobs, so the App token and the npm OIDC token never share a job. Release jobs cannot be cancelled by a later push.
-- **The first `1.0.0`** of each library is published from a laptop with npm 11.5.1 or newer, then `npm trust github` attaches the trusted publisher for later versions. The steps are in the [README](../../README.md#first-release-of-a-library).
+- **The first `1.0.0`** of each library is published from a laptop with npm 11.5.1 or newer, then `npm trust github` attaches the trusted publisher for later versions, and the Owner pushes its tag and its `release/<package>/v1` branch. The steps are in the [README](../../README.md#first-release-of-a-library).
 
 <br />
 
@@ -82,7 +88,7 @@ Rules that keep this safe:
 These settings live in GitHub, not in git, and the workflows depend on them:
 
 - **Repository name** `sgx4u/toolkit`: every release job checks it, and the npm trusted publishers name it.
-- **Rulesets** on `develop`, `production`, `beta` and `release/**`, requiring `ci / lint-and-typecheck`, `ci / test` and `ci / build-and-check-packages`, with linear history on all but `beta`; squash merge for pull requests and rebase for the promotion.
+- **Rulesets** on `develop`, `production`, `beta` and `release/**`, requiring `ci / lint-and-typecheck`, `ci / test` and `ci / build-and-check-packages`, with linear history on all but `beta`; squash merge for pull requests and rebase for the promotion. On `production` and `release/**` the checks are not required on the commit a branch is created at. On `release/**` the release GitHub App is a bypass actor, so the sync can push without a pull request. The App has the Contents, Pull requests and Workflows permissions; the last one lets the sync move a release branch to a commit that changes a workflow file.
 - **Environment** `release`, the release GitHub App (variable `RELEASE_APP_ID`, secret `RELEASE_APP_PRIVATE_KEY`), and for the optional Turborepo remote cache the secrets `TURBO_TOKEN` and `TURBO_REMOTE_CACHE_SIGNATURE_KEY` and the variable `TURBO_TEAM` (CI runs without it).
 - **Code scanning** (CodeQL default setup off, the workflow on) and Dependabot.
 

@@ -25,6 +25,7 @@
         "check": "pnpm lint && pnpm typecheck && pnpm test && turbo run check:package && node scripts/check-pack.mjs",
         "functions": "node scripts/function-index.mjs",
         "tasks": "node scripts/task-board.mjs",
+        "version-packages": "changeset version && node scripts/function-index.mjs",
         "size:fit": "turbo run build --filter=./packages/* --output-logs=errors-only && node scripts/check-size-budget.mjs --write",
         "prepare": "node scripts/install-git-hooks.mjs"
     },

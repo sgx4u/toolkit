@@ -11,4 +11,4 @@ Public toolkit maintained by Subhajit Ghosh.
 | Vulnerability           | Private advisory, see [SECURITY.md](./SECURITY.md)                                        |
 | Pull request            | [CONTRIBUTING.md](./CONTRIBUTING.md)                                                      |
 
-Supported lines are `beta`, `latest`, and `previous`. See [SECURITY.md](./SECURITY.md).
+Supported lines are `beta`, `latest`, and `latest-v<major>` for an older major. See [SECURITY.md](./SECURITY.md).

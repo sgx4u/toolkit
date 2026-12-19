@@ -1,7 +1,7 @@
 ---
 id: product
 type: product
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 <div align="center">
@@ -62,6 +62,7 @@ Rules no change may break. Each links the decision or module that owns it.
 - **I-2** The package follows the toolkit's rules: `turbo boundaries` passes, only the Owner publishes, a change a caller of a released library can notice carries a changeset, and ranges are `workspace:` and `catalog:`. → [CONTRIBUTING](../../CONTRIBUTING.md)
 - **I-3** No doc holds a secret or anything sensitive; every doc is safe to make public. → [Public-safe docs](../GUIDE.md#public-safe-docs)
 - **I-4** Every published tarball carries the root `LICENSE`, packed by pnpm; no package keeps its own copy. → [D-001](#d-001)
+- **I-5** The release branch of a library's newest major follows `production`: it takes no pull request and no changeset. → [D-002](#d-002)
 
 <br />
 
@@ -99,6 +100,30 @@ Repo-wide decisions. A decision only one module cares about lives in that module
 
 - A package must be packed with pnpm from the workspace; `npm pack` inside a package folder would leave the licence out, and the pack check would fail.
 - Package READMEs link to the root `LICENSE` by its GitHub URL, `https://github.com/sgx4u/toolkit/blob/develop/LICENSE`, because a `../../` link leaves the package folder and has nothing to point at in an unpacked tarball.
+
+<h3 id="d-002">⚖️ D-002 · Each major of a library has a release branch that follows production</h3>
+
+<img src="https://img.shields.io/badge/STATUS_-_ACCEPTED-16a34a?style=for-the-badge&labelColor=353535" alt="Status: accepted" /> decided 2026-12-19, accepted by the Owner: "Is it possible to have a script or some automation that will auto sync production with the latest release branch" and, on a dist-tag per major, "Yes"
+
+**Source.** The Owner asked for the release branch to exist from the first release and to follow `production` by itself, for the README links to point at it, and agreed to one dist-tag per older major.
+
+**Context.** npm takes any unused version at any time, so an older major can still get fixes after a newer one is out. Those fixes need a branch that starts at the last release of that major. The package README is also shown on npm, away from the repository, so its links need a branch name that keeps holding the released code of that major.
+
+**Decision.** Every library has one branch per major, `release/<package>/v<major>`. While that major is the newest, `production` publishes it, and after each publish `release.yml` moves the branch of every published library to the published commit; a first version of a new major creates its branch. Once a newer major is out, the branch stops following and takes fixes for its own major, published with the dist-tag `latest-v<major>`. The package README links to the library's files on its release branch. `scripts/release-line.mjs` holds the names.
+
+**Options.**
+
+- **A release branch from the first release, synced by the workflow** — chosen. The links never move, and the branch is at the right commit the day an older major needs a fix.
+- **Create the release branch by hand when a newer major ships** — rejected: the links would have to point at `production` first and move later.
+- **A second, locked branch per major beside the release branch** — rejected: two branches per major for one job.
+- **One `previous` dist-tag for every older major** — rejected: two older majors would share one tag.
+
+**Consequences.**
+
+- A release branch that follows `production` takes no changeset; the `select-mode` job of `release.yml` fails such a push ([I-5](#invariants)).
+- The release GitHub App is a bypass actor of the `protect-releases` ruleset, so the sync can push without a pull request.
+- A function added on `develop` has a README link that leads nowhere until it is released.
+- The first release branch of a library is pushed by the Owner with its `1.0.0` tag.
 
 <br />
 

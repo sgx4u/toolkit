@@ -4,7 +4,7 @@
 
 - **Beta** (npm dist-tag `beta`, branch `beta`): snapshot releases of the experimental branch. It can run ahead of `develop`.
 - **Latest** (npm dist-tag `latest`, branch `production`): features, fixes, and security fixes promoted from `develop`.
-- **Previous** (npm dist-tag `previous`, branch `release/<package>/v<major>`): patch and minor bug fixes and security fixes.
+- **An older major** (npm dist-tag `latest-v<major>`, such as `latest-v1`, branch `release/<package>/v<major>`): patch and minor bug fixes and security fixes.
 
 `develop` is the stable integration branch. Promoting it to `production` is what ships `latest`.
 
@@ -14,7 +14,7 @@ Older majors are deprecated on npm.
 
 1. Land the fix on `develop` through a pull request.
 2. Promote `develop` to `production` so `latest` publishes it.
-3. Cherry-pick a patch or minor fix onto each supported `release/**` branch.
+3. Cherry-pick a patch or minor fix onto the `release/**` branch of each supported older major. The branch of the newest major follows `production` and takes no pull request.
 4. Merge `develop` into `beta` with a merge commit so the `beta` dist-tag publishes the fix. Commands are in [Keeping beta in sync](./README.md#keeping-beta-in-sync).
 
 A breaking security fix ships on `develop` and `production`. `release/**` takes patch and minor fixes.

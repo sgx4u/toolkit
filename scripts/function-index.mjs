@@ -8,7 +8,10 @@
  * - `README.md`: under `<h2 id="functions">`, each list line that starts with
  *   a function name gets its link and summary. The link is a full GitHub
  *   address, because npm shows the README away from the repository, where a
- *   relative link leads nowhere. The grouping is written by hand; a missing
+ *   relative link leads nowhere. It points at the library's release branch,
+ *   `release/<folder>/v<major>`, which holds the newest release of that
+ *   major, and every other link in the README to a file of the library is
+ *   moved to the same branch. The grouping is written by hand; a missing
  *   section, a function that is missing from the list, or a name that is not
  *   an export, is an error.
  *
@@ -19,6 +22,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
+import { toReleaseBranch } from "./release-line.mjs";
 import {
     listEntryFiles,
     listFunctionExports,
@@ -67,14 +71,18 @@ export async function buildFunctionIndexes(root) {
 
         const readmePath = path.join(directory, "README.md");
         if (existsSync(readmePath)) {
+            const release = readReleaseAddress(manifest);
             const readme = renderReadme(
                 readFileSync(readmePath, "utf8"),
                 functions.map((entry) => ({
                     ...entry,
-                    link: toRepositoryLink(manifest.homepage, entry.link),
+                    link: toReleaseLink(release, entry.link),
                 })),
             );
-            files[readmePath] = await formatMarkdown(readmePath, readme.text);
+            files[readmePath] = await formatMarkdown(
+                readmePath,
+                moveLinksToRelease(readme.text, release),
+            );
             problems.push(
                 ...readme.problems.map(
                     (problem) => `${manifest.name} README.md: ${problem}`,
@@ -90,20 +98,90 @@ export async function buildFunctionIndexes(root) {
  */
 
 /**
- * Turns a link relative to the package folder into its GitHub address.
- *
- * @param {unknown} homepage The manifest's `homepage`: the package folder on GitHub, as `https://github.com/<owner>/<repo>/tree/<branch>/<folder>`.
- * @param {string} link A link that starts with `./`.
- * @returns {string} The file's address on GitHub, or `link` when `homepage` is not such a folder address.
- * @example
- * toRepositoryLink("https://github.com/sgx4u/toolkit/tree/develop/packages/array", "./src/chunk/chunk.ts")
- * // "https://github.com/sgx4u/toolkit/blob/develop/packages/array/src/chunk/chunk.ts"
+ * @typedef {{ repository: string, branch: string, directory: string }} ReleaseAddress
  */
-function toRepositoryLink(homepage, link) {
-    if (typeof homepage !== "string" || !homepage.includes("/tree/")) {
-        return link;
+
+/**
+ * Reads where a library's release branch is on GitHub.
+ *
+ * @param {{ name?: unknown, version?: unknown, repository?: unknown }} manifest The library's `package.json`.
+ * @returns {ReleaseAddress | undefined} The repository address, the release branch and the library folder in the repository. `undefined` when the manifest names no GitHub repository with a `directory`, or has no version.
+ * @example
+ * readReleaseAddress({ name: "@sgx4u/array", version: "1.4.2", repository: { url: "git+https://github.com/sgx4u/toolkit.git", directory: "packages/array" } })
+ * // { repository: "https://github.com/sgx4u/toolkit", branch: "release/array/v1", directory: "packages/array" }
+ */
+function readReleaseAddress(manifest) {
+    const { name, version, repository } = manifest;
+    if (
+        typeof name !== "string" ||
+        typeof version !== "string" ||
+        typeof repository !== "object" ||
+        repository === null
+    ) {
+        return undefined;
     }
-    return `${homepage.replace("/tree/", "/blob/")}/${link.slice(2)}`;
+    const { url, directory } = /** @type {Record<string, unknown>} */ (
+        repository
+    );
+    const address =
+        typeof url === "string"
+            ? /^(?:git\+)?(https:\/\/github\.com\/[^/]+\/[^/]+?)(?:\.git)?$/.exec(
+                  url,
+              )?.[1]
+            : undefined;
+    if (address === undefined || typeof directory !== "string") {
+        return undefined;
+    }
+    return {
+        repository: address,
+        branch: toReleaseBranch({ name, version }),
+        directory,
+    };
+}
+
+/**
+ * Turns a link relative to the library folder into its address on the
+ * release branch.
+ *
+ * @param {ReleaseAddress | undefined} release
+ * @param {string} link A link that starts with `./`.
+ * @returns {string} The file's address on GitHub, or `link` when there is no release address.
+ * @example
+ * toReleaseLink(release, "./src/chunk/chunk.ts")
+ * // "https://github.com/sgx4u/toolkit/blob/release/array/v1/packages/array/src/chunk/chunk.ts"
+ */
+function toReleaseLink(release, link) {
+    if (release === undefined) return link;
+    return `${release.repository}/blob/${release.branch}/${release.directory}/${link.slice(2)}`;
+}
+
+/**
+ * Moves every GitHub link to a file of the library onto the release branch,
+ * whichever branch it named.
+ *
+ * @param {string} text The README.
+ * @param {ReleaseAddress | undefined} release
+ * @returns {string}
+ * @example
+ * moveLinksToRelease("(https://github.com/sgx4u/toolkit/blob/develop/packages/array/FUNCTIONS.md)", release)
+ * // "(https://github.com/sgx4u/toolkit/blob/release/array/v1/packages/array/FUNCTIONS.md)"
+ */
+function moveLinksToRelease(text, release) {
+    if (release === undefined) return text;
+    const { repository, branch, directory } = release;
+    return text
+        .split(`${repository}/`)
+        .map((part, index) =>
+            index === 0
+                ? part
+                : part.replace(
+                      new RegExp(
+                          `^(blob|tree)/[\\w./-]+?/${directory}(?=[/)"#\\s]|$)`,
+                      ),
+                      `$1/${branch}/${directory}`,
+                  ),
+        )
+        .join(`${repository}/`);
 }
 
 /**

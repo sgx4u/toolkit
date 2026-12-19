@@ -7,7 +7,16 @@
 #   into develop, would carry that file into develop and then into production, and
 #   production would publish prereleases as latest.
 # develop does not publish. It is the stable integration branch and is promoted to production.
-# release/** publishes older majors with dist-tag previous.
+# release/<folder>/v<major> is the release branch of one major of one library.
+#   While that major is the newest, the branch follows production: after each
+#   publish, the sync-release-branches job moves the branch of every published
+#   library to the published commit, and creates the branch of a new major.
+#   Once a newer major is out, the branch takes fixes for its own major and
+#   publishes them with dist-tag latest-v<major>. A dist-tag cannot be a
+#   version range, and v1 is one. On a release branch that still follows
+#   production the select-mode job selects nothing, so the branch never
+#   versions or publishes, and it fails when such a branch holds a changeset.
+#   scripts/release-line.mjs holds the names and that rule.
 # Only libraries under packages/<name> are published. Presets under config/<name> are not.
 # Do not rename this file: trusted publishers are bound to release.yml.
 # This workflow stays separate from ci.yml. Pull requests must not receive
@@ -54,8 +63,24 @@ jobs:
               with:
                   cache: "false"
 
+            - name: Fetch production to read the newest major from
+              if: startsWith(github.ref, 'refs/heads/release/')
+              run: git fetch --depth=1 origin production:refs/remotes/origin/production
+
+            # Prints follows or fixes, and fails when a branch that follows
+            # production holds a changeset.
+            - name: Read whether this release branch follows production
+              id: release-line
+              if: startsWith(github.ref, 'refs/heads/release/')
+              run: |
+                  release_line="$(node scripts/release-line.mjs guard "${GITHUB_REF_NAME}")"
+                  echo "line=${release_line}" >> "${GITHUB_OUTPUT}"
+
+            # Skipped on a release branch that follows production. The mode is
+            # then empty, so the version and publish jobs do not run.
             - name: Select Changesets mode
               id: select-mode
+              if: steps.release-line.outputs.line != 'follows'
               uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
 
     version-packages:
@@ -88,11 +113,13 @@ jobs:
                   permission-contents: write
                   permission-pull-requests: write
 
+            # version-packages also rewrites the README links of a library whose
+            # major changed, so they point at the release branch of the new major.
             - name: Open or update the version pull request
               uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
               with:
                   github-token: ${{ steps.app-token.outputs.token }}
-                  script: pnpm exec changeset version
+                  script: pnpm version-packages
                   commit-message: "chore: version packages"
                   pr-title: "Version Packages"
               env:
@@ -105,6 +132,9 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 20
         environment: release
+        outputs:
+            published: ${{ steps.publish.outputs.published }}
+            published-packages: ${{ steps.publish.outputs.published-packages }}
         permissions:
             contents: write
             id-token: write
@@ -125,7 +155,13 @@ jobs:
             - name: Review packed files
               run: node scripts/check-pack.mjs
 
-            # production -> latest, release/** -> previous.
+            - name: Pick the npm dist-tag
+              id: dist-tag
+              run: |
+                  dist_tag="$(node scripts/release-line.mjs dist-tag "${GITHUB_REF_NAME}")"
+                  echo "tag=${dist_tag}" >> "${GITHUB_OUTPUT}"
+
+            # production -> latest, release/<folder>/v<major> -> latest-v<major>.
             # beta does not use this job. It publishes uncommitted snapshots from the publish-snapshot job.
             # develop is not a trigger. It does not publish.
             # No NPM_TOKEN and no registry-url: setup-node writes an empty auth token
@@ -133,13 +169,65 @@ jobs:
             # Changesets publishes every public package whose version is not on npm yet.
             # The presets under config/<name> are private, so they are skipped.
             - name: Publish to npm
+              id: publish
               uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
               with:
-                  script: pnpm exec changeset publish --tag ${{ github.ref == 'refs/heads/production' && 'latest' || 'previous' }}
+                  script: pnpm exec changeset publish --tag ${{ steps.dist-tag.outputs.tag }}
                   create-github-releases: true
                   push-git-tags: true
               env:
                   LEFTHOOK: "0"
+
+    sync-release-branches:
+        name: sync-release-branches
+        needs: publish-packages
+        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/production' && needs.publish-packages.outputs.published == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            - name: Create a release app token
+              id: app-token
+              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+              with:
+                  app-id: ${{ vars.RELEASE_APP_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-workflows: write
+
+            # The protect-releases ruleset lets only the release GitHub App push
+            # to a release branch without a pull request. The push is a plain
+            # fast-forward: production has linear history, so the published
+            # commit descends from the branch. A release branch that took a
+            # commit of its own is refused, and this job fails.
+            # The push starts release.yml on the release branch. That run
+            # publishes nothing: the select-mode job selects no mode on a
+            # branch that follows production.
+            # The token asks for the Workflows permission because the published
+            # commit can change a workflow file on the release branch, and
+            # GitHub refuses that from an app without it.
+            - name: Move the release branch of each published library to this commit
+              env:
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
+                  PUBLISHED_PACKAGES: ${{ needs.publish-packages.outputs.published-packages }}
+              run: |
+                  release_branches="$(node scripts/release-line.mjs branches "${PUBLISHED_PACKAGES}")"
+                  if [ -z "${release_branches}" ]; then
+                    echo "No library was published."
+                    exit 0
+                  fi
+                  while IFS= read -r release_branch; do
+                    git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}:refs/heads/${release_branch}"
+                    echo "${release_branch} is at ${GITHUB_SHA}."
+                  done <<< "${release_branches}"
 
     sync-develop:
         name: sync-develop
