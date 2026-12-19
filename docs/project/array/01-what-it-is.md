@@ -47,7 +47,7 @@ Each area has its own list in the [Functions section of the package README](../.
 
 <h2 id="where-it-stands">📍 Where it stands</h2>
 
-The package is version 1.0.0 and has not been released yet.
+Version 1.0.0 is on npm as [`@sgx4u/array`](https://www.npmjs.com/package/@sgx4u/array). What each version changed is in the package's [changelog](../../../packages/array/CHANGELOG.md).
 
 <br />
 

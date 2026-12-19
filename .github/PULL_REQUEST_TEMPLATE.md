@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- Changesets start with the first public release. Do not add or update a changeset on this pull request.
+- [ ] A changeset is added when a caller of a released library can notice the change (`pnpm changeset`). A library before its first release gets none
 - [ ] Tests cover the behavior
 - [ ] README updated when the public API changed
 - [ ] `docs/` updated when a chapter or a module page would now mislead its reader, with nothing secret or private in it

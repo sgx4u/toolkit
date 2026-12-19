@@ -59,7 +59,7 @@ commands    pnpm check (what CI runs) · pnpm tasks (task board) · full list in
 Rules no change may break. Each links the decision or module that owns it.
 
 - **I-1** Only the Owner accepts a decision, answers a question or cancels a task. An agent writes a new decision `proposed`, or `accepted` only when the Owner already agreed to it in the conversation, with the date and a short quote of the Owner's words. → [Brain rules](./README.md#who-decides)
-- **I-2** The package follows the toolkit's rules: `turbo boundaries` passes, no publish and no changeset until the Owner says, and `workspace:` and `catalog:` ranges. → [CONTRIBUTING](../../CONTRIBUTING.md)
+- **I-2** The package follows the toolkit's rules: `turbo boundaries` passes, only the Owner publishes, a change a caller of a released library can notice carries a changeset, and ranges are `workspace:` and `catalog:`. → [CONTRIBUTING](../../CONTRIBUTING.md)
 - **I-3** No doc holds a secret or anything sensitive; every doc is safe to make public. → [Public-safe docs](../GUIDE.md#public-safe-docs)
 - **I-4** Every published tarball carries the root `LICENSE`, packed by pnpm; no package keeps its own copy. → [D-001](#d-001)
 

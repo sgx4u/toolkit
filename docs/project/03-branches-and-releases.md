@@ -12,7 +12,7 @@
 <br />
 
 > [!IMPORTANT]
-> **Nothing is published yet.** Changesets are paused, and the first `1.0.0` of each library is published by the Owner from a laptop. Agents never publish, tag, add a changeset or edit `release.yml`.
+> **`@sgx4u/array` is published.** The first `1.0.0` of each library is published by the Owner from a laptop, and every later version goes through `release.yml`. Agents never publish, tag, bump a version or edit `release.yml`.
 
 <br />
 
@@ -55,7 +55,7 @@
 
 <h2 id="changesets">📝 Changesets</h2>
 
-Paused until the first public release; pull requests add none until then. The format is in [`.changeset/README.md`](../../.changeset/README.md). The generator writes no changeset for a new package.
+A pull request that changes what a caller of a released library can notice adds a changeset with `pnpm changeset`. A library before its first release gets none, and the generator writes none for a new package. The format is in [`.changeset/README.md`](../../.changeset/README.md).
 
 <br />
 
