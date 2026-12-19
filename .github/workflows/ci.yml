@@ -1,7 +1,10 @@
 # Runs once per pull request into develop, beta, production, or a release
-# branch. A push to those branches does not rerun it: only the owner merges,
-# and the pull request run already checked the same commits. pull_request keeps
-# fork code away from secrets. Publishing lives in release.yml, which keeps npm
+# branch, and again on every push to production and to a release branch.
+# Those are the branches a release publishes from, so the commit that
+# publishes carries its own check results, and the ci badge of a README reads
+# the status of production. A push to develop or beta does not rerun it: the
+# pull request run already checked the same commits. pull_request keeps fork
+# code away from secrets. Publishing lives in release.yml, which keeps npm
 # trusted publishing and the release environment away from pull requests.
 #
 # Jobs are named by what they run, and each job id equals its name, so the
@@ -9,12 +12,14 @@
 # Required checks (set in the rulesets by job name): lint-and-typecheck, test,
 # build-and-check-packages. Renaming one of them blocks every pull request
 # until the ruleset is updated.
-# Optional: review-dependencies, preview-packages.
+# Optional: review-dependencies, preview-packages. Both need a pull request,
+# so a push skips them.
 #
 # Pull request jobs that use turbo --affected set TURBO_SCM_BASE to the pull
 # request base SHA when the base is develop. A pull request into beta,
 # production or a release branch leaves it unset, so Turborepo treats every
-# file as changed and checks every package before a publish.
+# file as changed and checks every package before a publish. A push runs the
+# tasks without --affected, so it checks every package too.
 name: ci
 
 on:
@@ -24,11 +29,15 @@ on:
             - beta
             - production
             - "release/**"
+    push:
+        branches:
+            - production
+            - "release/**"
 
 # Each job adds only the permissions it needs. The default is none.
 permissions: {}
 
-# A newer commit on a pull request replaces its in-progress run.
+# A newer commit on a pull request or a branch replaces its in-progress run.
 concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
@@ -66,7 +75,9 @@ jobs:
                   TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
 
             - name: Lint affected packages
-              run: pnpm exec turbo run lint --affected
+              env:
+                  AFFECTED_FLAG: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+              run: pnpm exec turbo run lint ${AFFECTED_FLAG}
 
             - name: Lint root files, check formatting, boundaries and workspace consistency
               if: ${{ !cancelled() }}
@@ -74,7 +85,9 @@ jobs:
 
             - name: Typecheck affected packages
               if: ${{ !cancelled() }}
-              run: pnpm exec turbo run typecheck --affected
+              env:
+                  AFFECTED_FLAG: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+              run: pnpm exec turbo run typecheck ${AFFECTED_FLAG}
 
             - name: Typecheck the package generator
               if: ${{ !cancelled() }}
@@ -139,7 +152,9 @@ jobs:
             # beta, production or a release branch has no base set, so every
             # package is checked before it publishes.
             - name: Build, then run publint, attw, and size limits on affected packages
-              run: pnpm exec turbo run check:package --affected
+              env:
+                  AFFECTED_FLAG: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+              run: pnpm exec turbo run check:package ${AFFECTED_FLAG}
 
             - name: Review packed files
               if: ${{ !cancelled() }}
@@ -147,6 +162,7 @@ jobs:
 
     review-dependencies:
         name: review-dependencies
+        if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -162,6 +178,7 @@ jobs:
 
     preview-packages:
         name: preview-packages
+        if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
