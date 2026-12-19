@@ -92,7 +92,8 @@ the human story                           ../project/
 In the order the next-task rule searches them. A module's own tasks come before its sub-modules, which its README lists in order. Each library under `packages/` is a top-level module. If the Owner names a module, search only that one.
 
 1. [`array`](./modules/array/README.md) — the `@sgx4u/array` package. Its manual is [`../project/array/README.md`](../project/array/README.md).
-2. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
+2. [`boolean`](./modules/boolean/README.md) — the `@sgx4u/boolean` package. Its manual is [`../project/boolean/README.md`](../project/boolean/README.md).
+3. [`verification`](./modules/verification/README.md) — what "verified" means for a package, and the scripts that check it.
 
 A new package joins this list when its module is added.
 

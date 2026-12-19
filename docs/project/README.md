@@ -5,7 +5,7 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/START_HERE-2563eb?style=for-the-badge&labelColor=353535" alt="Start here" />
-    <img src="https://img.shields.io/badge/1_PACKAGE_MANUAL-16a34a?style=for-the-badge&labelColor=353535" alt="1 package manual" />
+    <img src="https://img.shields.io/badge/2_PACKAGE_MANUALS-16a34a?style=for-the-badge&labelColor=353535" alt="2 package manuals" />
 </p>
 </div>
 
@@ -35,6 +35,7 @@ Read these first if you will change or release anything; they cover what no sing
 <h2 id="package-manuals">📦 Package manuals</h2>
 
 - [`@sgx4u/array`](./array/README.md) — Immutable array helpers for everyday data work.
+- [`@sgx4u/boolean`](./boolean/README.md) — Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.
 
 <br />
 
