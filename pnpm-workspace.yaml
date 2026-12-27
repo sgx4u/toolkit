@@ -1,0 +1,63 @@
+# Public toolkit only.
+# Libraries live at packages/<name>. Tooling presets live at config/<name>.
+# Every folder each glob matches is a package.
+packages:
+    - "packages/*"
+    - "config/*"
+
+# Add a catalog entry only when a package needs it.
+# Packages opt in with "catalog:".
+# pnpm rewrites catalog: to a real range when a package is packed or published.
+catalog:
+    "@arethetypeswrong/cli": ^0.18.5
+    "@changesets/cli": ^3.2.0
+    "@commitlint/cli": ^21.3.0
+    "@commitlint/config-conventional": ^21.3.0
+    "@eslint/js": ^10.0.1
+    "@playwright/test": ^1.66.1
+    "@size-limit/preset-small-lib": ^14.3.0
+    "@turbo/gen": ^2.11.17
+    "@types/cytoscape-fcose": ^2.2.5
+    "@types/node": ^26.6.12
+    "@types/react": ^19.3.4
+    "@vitest/coverage-v8": ^5.1.2
+    "@xterm/headless": ^6.0.0
+    cytoscape: 3.35.1
+    cytoscape-fcose: 2.2.0
+    eslint: ^10.17.0
+    eslint-config-prettier: ^10.2.0
+    eslint-plugin-turbo: ^2.11.17
+    globals: ^17.15.0
+    happy-dom: ^21.0.4
+    lefthook: ^2.3.3
+    lint-staged: ^17.7.0
+    pkg-pr-new: ^0.0.96
+    prettier: 3.10.3
+    publint: ^0.3.25
+    sherif: ^1.13.0
+    size-limit: ^14.3.0
+    ts-morph: 28.0.0
+    tsdown: ^0.23.11
+    turbo: ^2.11.17
+    typescript: ~6.0.3
+    typescript-eslint: ^8.76.0
+    vitest: ^5.1.2
+    yaml: ^2.9.1
+    zod: ^4.6.7
+
+# pnpm 11 reads only auth and registry settings from .npmrc. These used to
+# live there, so install ignored them. engineStrict rejects a Node version
+# outside the root engines range. The workspace protocol is still what
+# packages commit; linking and preferring workspace packages covers a plain
+# range that matches one.
+engineStrict: true
+autoInstallPeers: true
+strictPeerDependencies: true
+preferWorkspacePackages: true
+linkWorkspacePackages: true
+
+# pnpm 11 runs dependency lifecycle scripts only when allowBuilds says so.
+# esbuild installs its binary; lefthook installs its hook binary.
+allowBuilds:
+    esbuild: true
+    lefthook: true

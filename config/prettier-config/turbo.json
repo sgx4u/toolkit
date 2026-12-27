@@ -1,0 +1,9 @@
+{
+    "extends": ["//"],
+    "tags": ["layout:config"],
+    "tasks": {
+        "test": {
+            "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.editorconfig"]
+        }
+    }
+}

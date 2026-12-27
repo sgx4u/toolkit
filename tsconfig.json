@@ -1,0 +1,8 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "extends": "@sgx4u/tsconfig/node.json",
+    "compilerOptions": {
+        "noEmit": true
+    },
+    "include": ["turbo/generators/**/*.ts"]
+}

@@ -1,0 +1,16 @@
+import type { PackageIdentifier } from "./package-identifier.type.js";
+
+/**
+ * Returns the public package name `@sgx4u/{{packageName}}`.
+ *
+ * The stub takes no input and never throws. It keeps the new package
+ * typechecking, tested, and packable; replace the function, its type, and
+ * its test before the first release.
+ *
+ * @example
+ * packageIdentifier();
+ * // "@sgx4u/{{packageName}}"
+ */
+export function packageIdentifier(): PackageIdentifier {
+    return "@sgx4u/{{packageName}}";
+}

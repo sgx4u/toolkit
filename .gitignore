@@ -1,0 +1,27 @@
+# Build
+dist
+coverage
+test-results
+*.tgz
+
+# Dependencies
+node_modules
+
+# ENV
+.env
+.env.*
+
+# Lock files
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
+
+# Miscellaneous
+.DS_Store
+
+# Temporary
+temp
+
+# TurboRepo
+.turbo
