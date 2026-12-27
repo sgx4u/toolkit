@@ -15,6 +15,8 @@ describe("resolvePointer", () => {
         ["#/anyOf/0", 4],
         ["#/$defs/missing", undefined],
         ["#/$defs/%", undefined],
+        ["#/$defs/__proto__", undefined],
+        ["#/$defs/to%53tring", undefined],
         ["#/anyOf/0/x", undefined],
         ["#name", undefined],
         ["other.json#/a", undefined],

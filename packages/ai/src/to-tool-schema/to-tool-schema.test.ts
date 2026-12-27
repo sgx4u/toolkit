@@ -1713,3 +1713,45 @@ describe("toToolSchema with a tuple that has more items", () => {
         });
     });
 });
+
+describe("toToolSchema with the names of built-in properties", () => {
+    it("keeps a recursive definition named __proto__", () => {
+        const { schema } = toToolSchema({
+            schema: JSON.parse(`{
+                "$ref": "#/$defs/__proto__",
+                "$defs": {
+                    "__proto__": {
+                        "type": "object",
+                        "properties": { "next": { "$ref": "#/$defs/__proto__" } }
+                    }
+                }
+            }`) as Record<string, unknown>,
+            provider: "gemini",
+        });
+        expect(Object.keys(schema?.["$defs"] as object)).toEqual(["__proto__"]);
+        expect(schema).toHaveProperty("properties.next", {
+            $ref: "#/$defs/__proto__",
+        });
+    });
+
+    it.each(["__proto__", "constructor", "toString"])(
+        "says that a $ref to %s names no schema",
+        (name) => {
+            const { schema, warnings } = toToolSchema({
+                schema: {
+                    $ref: `#/$defs/${name}`,
+                    $defs: { undefined: { type: "string" } },
+                },
+                provider: "openai",
+            });
+            expect(schema).toHaveProperty("$ref", `#/$defs/${name}`);
+            expect(schema).toHaveProperty("$defs.undefined");
+            expect(warnings).toContainEqual({
+                path: "/$ref",
+                keyword: "$ref",
+                action: "warned",
+                message: "This $ref names no schema.",
+            });
+        },
+    );
+});

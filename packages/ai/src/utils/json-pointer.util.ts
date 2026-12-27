@@ -10,10 +10,10 @@ export function resolvePointer(reference: string, root: unknown): unknown {
     for (const segment of reference.split("/").slice(1)) {
         if (typeof value !== "object" || value === null) return undefined;
         const node = value as Record<string, unknown>;
-        const name = unescapeSegment(segment);
-        value = Object.hasOwn(node, name)
-            ? node[name]
-            : node[unescapeSegment(decodePercent(segment))];
+        const names = [segment, decodePercent(segment)].map(unescapeSegment);
+        // Own names only: `__proto__` would give the prototype of every object.
+        const name = names.find((one) => Object.hasOwn(node, one));
+        value = name === undefined ? undefined : node[name];
     }
 
     return value;
