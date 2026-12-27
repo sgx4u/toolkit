@@ -606,7 +606,7 @@ const addressSource = await read(
 const addressRules = new Map(
     [
         ...addressSource.matchAll(
-            /map\.put\(\s*"([A-Z]{2})",\s*((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+)\)/g,
+            /map\.put\(\s*"([A-Z]{2})",\s*((?:"(?:[^"\\]|\\.)*"[\s+]*)+)\)/g,
         ),
     ]
         .filter(([, code]) => countryCodes.has(code))
