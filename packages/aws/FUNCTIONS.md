@@ -1,0 +1,15 @@
+# Function reference
+
+Every function `@sgx4u/aws` exports. `pnpm functions` writes this file from the summary of each function's JSDoc; do not edit it by hand. Each name links to its source: the comment above the function gives its behaviour, errors and examples, and the type file beside it documents each argument.
+
+| Function                                                                                               | What it does                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`createAwsEventStreamParser`](./src/create-aws-event-stream-parser/create-aws-event-stream-parser.ts) | Makes a parser for the binary `application/vnd.amazon.eventstream` format, in which Amazon Bedrock streams a model reply.                        |
+| [`createCloudFrontCookies`](./src/create-cloud-front-cookies/create-cloud-front-cookies.ts)            | Gives the names and values of CloudFront signed cookies, which open every file that matches a URL pattern until they expire.                     |
+| [`decodeDynamoDbItem`](./src/decode-dynamo-db-item/decode-dynamo-db-item.ts)                           | Reads a DynamoDB item in typed JSON as a plain object.                                                                                           |
+| [`encodeDynamoDbItem`](./src/encode-dynamo-db-item/encode-dynamo-db-item.ts)                           | Writes a plain object as a DynamoDB item in typed JSON, such as `{ price: { N: "12" } }`, for `PutItem`, a key or expression values.             |
+| [`formatS3ObjectUrl`](./src/format-s3-object-url/format-s3-object-url.ts)                              | Writes the URL of an object, or of a bucket, in Amazon S3 or an S3-compatible service, with its key correctly encoded.                           |
+| [`presignAwsUrl`](./src/presign-aws-url/presign-aws-url.ts)                                            | Writes a URL that carries its own Signature Version 4, so that it works without credentials until it expires, such as a download or upload link. |
+| [`presignCloudFrontUrl`](./src/presign-cloud-front-url/presign-cloud-front-url.ts)                     | Writes a CloudFront signed URL, which gives access to a private file until it expires.                                                           |
+| [`presignS3Post`](./src/presign-s3-post/presign-s3-post.ts)                                            | Makes the fields of a form that lets a browser upload one file to Amazon S3 without credentials, limited in key, size and field values.          |
+| [`signAwsRequest`](./src/sign-aws-request/sign-aws-request.ts)                                         | Signs a request to AWS or an S3-compatible service with Signature Version 4 and gives the method, URL and headers to send.                       |
