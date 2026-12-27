@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { isBitcoinAddress } from "./is-bitcoin-address.js";
+
+describe("isBitcoinAddress", () => {
+    it("accepts published mainnet base58check addresses", () => {
+        expect(isBitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")).toBe(
+            true,
+        );
+        expect(isBitcoinAddress("3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy")).toBe(
+            true,
+        );
+    });
+
+    it("accepts BIP 173 and BIP 350 mainnet vectors", () => {
+        expect(
+            isBitcoinAddress("BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"),
+        ).toBe(true);
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"),
+        ).toBe(true);
+        expect(
+            isBitcoinAddress(
+                "bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kt5nd6y",
+            ),
+        ).toBe(true);
+        expect(
+            isBitcoinAddress(
+                "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0",
+            ),
+        ).toBe(true);
+        expect(isBitcoinAddress("BC1SW50QGDZ25J")).toBe(true);
+        expect(isBitcoinAddress("bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs")).toBe(
+            true,
+        );
+    });
+
+    it("rejects testnet, mixed case, a bad checksum and empty text", () => {
+        expect(
+            isBitcoinAddress(
+                "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sl5k7",
+            ),
+        ).toBe(false);
+        expect(
+            isBitcoinAddress(
+                "tb1pqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesf3hn0c",
+            ),
+        ).toBe(false);
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3T4"),
+        ).toBe(false);
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"),
+        ).toBe(false);
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kemeawh"),
+        ).toBe(false);
+        expect(
+            isBitcoinAddress(
+                "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd",
+            ),
+        ).toBe(false);
+        expect(isBitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb")).toBe(
+            false,
+        );
+        expect(isBitcoinAddress("")).toBe(false);
+        expect(isBitcoinAddress("BC1QR508D6QEJXTDG4Y5R3ZARVARYV98GJ9P")).toBe(
+            false,
+        );
+        expect(isBitcoinAddress("bc1zw508d6qejxtdg4y5r3zarvaryvqyzf3du")).toBe(
+            false,
+        );
+        expect(isBitcoinAddress("BC1SW50QA3JX3S")).toBe(false);
+        expect(isBitcoinAddress("bc1zw508d6qejxtdg4y5r3zarvaryvqyzf3d")).toBe(
+            false,
+        );
+        expect(isBitcoinAddress("0A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")).toBe(
+            false,
+        );
+        expect(isBitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfN0")).toBe(
+            false,
+        );
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"),
+        ).toBe(true);
+        expect(
+            isBitcoinAddress(
+                "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v07qwwzcrf",
+            ),
+        ).toBe(false);
+        expect(isBitcoinAddress("bc1gmk9yu")).toBe(false);
+        expect(
+            isBitcoinAddress(
+                "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7v8n0nx0muaewav253zgeav",
+            ),
+        ).toBe(false);
+        expect(isBitcoinAddress("bc1pw5dgrnzv")).toBe(false);
+        expect(isBitcoinAddress("bc1")).toBe(false);
+        expect(isBitcoinAddress(`bc1${"q".repeat(90)}`)).toBe(false);
+        expect(
+            isBitcoinAddress("BC13W508D6QEJXTDG4Y5R3ZARVARY0C5XW7KN40WF2"),
+        ).toBe(false);
+        expect(isBitcoinAddress("bc1rw5uspcuh")).toBe(false);
+        expect(isBitcoinAddress("mfcGAzvis9JQAb6avB6WBGiGrgWzLxuGaC")).toBe(
+            false,
+        );
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tb"),
+        ).toBe(false);
+        expect(
+            isBitcoinAddress(
+                "bc10w508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5rljs90",
+            ),
+        ).toBe(false);
+        expect(isBitcoinAddress("11111111111111111111111111")).toBe(false);
+        expect(isBitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfN0")).toBe(
+            false,
+        );
+    });
+
+    it("rejects mixed case", () => {
+        expect(
+            isBitcoinAddress("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3T4"),
+        ).toBe(false);
+    });
+});
