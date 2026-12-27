@@ -1,0 +1,56 @@
+# Agent-written notes for src/bookmarks/bookmarks.controller.ts
+# Example content: Shelf is an invented demo project.
+# Edit summary, inputs, outputs and rules only. Types come from facts/; never type them here.
+# `reviewed` is stamped by `pnpm codemap:ack`, never by hand. Max 140 characters per sentence, no code.
+schema: 1
+file:
+    summary: The HTTP door for Bookmarks; checks nothing itself and hands every request to the bookmarks service.
+    rules:
+        - Every route here needs an API key, so the caller's Account is always known.
+    reviewed: { file: 3f9a0c21d7b4 }
+nodes:
+    "src/bookmarks/bookmarks.controller.ts#BookmarksController":
+        summary: Groups the five Bookmark routes under the bookmarks path.
+        reviewed: { body: e21c09a4f7b3, facts: b7d1e04a92c6 }
+    "src/bookmarks/bookmarks.controller.ts#BookmarksController.create":
+        summary: Saves a new Bookmark for the calling Account.
+        inputs:
+            account: The Account that owns the API key on the request.
+            body: The URL to save, with an optional Note and Tags.
+        outputs: The stored Bookmark with its id, Canonical URL and an empty Preview.
+        rules:
+            - If the Account already saved the same Canonical URL, the answer is a conflict with the existing Bookmark id.
+            - If the body fails validation, the answer lists every problem and nothing is stored.
+            - A Preview fetch is queued after saving and never delays the answer.
+        reviewed: { body: 5a0e7c3d19f2, facts: 4c8b2f61a0d9 }
+    "src/bookmarks/bookmarks.controller.ts#BookmarksController.list":
+        summary: Lists the calling Account's Bookmarks, newest first, one page at a time.
+        inputs:
+            account: The Account that owns the API key on the request.
+            query: An optional page size and the cursor from the previous page.
+        outputs: One page of Bookmarks and the cursor for the next page, if there is one.
+        rules:
+            - The page size defaults to 20 and is capped at 100.
+            - Only the caller's own Bookmarks are ever returned.
+        reviewed: { body: 91f3b6e0c4a7, facts: 0e6d4a9c27b1 }
+    "src/bookmarks/bookmarks.controller.ts#BookmarksController.remove":
+        summary: Deletes one of the calling Account's Bookmarks for good.
+        inputs:
+            account: The Account that owns the API key on the request.
+            id: The Bookmark to delete.
+        outputs: Nothing; success is an empty answer.
+        rules:
+            - If the Bookmark belongs to another Account or does not exist, the answer is not found.
+        reviewed: { body: 2b7e05f8a3c1, facts: d903a6e1b47f }
+    "src/bookmarks/bookmarks.controller.ts#BookmarksController.update":
+        summary: Changes the Note or Tags of one of the calling Account's Bookmarks.
+        inputs:
+            account: The Account that owns the API key on the request.
+            id: The Bookmark to change.
+            body: The new Note, the new Tags, or both.
+        outputs: The Bookmark as stored after the change.
+        rules:
+            - The URL cannot be changed; a different URL means deleting and saving again.
+            - Tags are normalised before they replace the old ones.
+            - If the Bookmark belongs to another Account or does not exist, the answer is not found.
+        reviewed: { body: c48a1d72e905, facts: 7f2c90b3d61e }

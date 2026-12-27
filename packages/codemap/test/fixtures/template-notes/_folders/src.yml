@@ -1,0 +1,6 @@
+# Agent-written note for folder src (id dir:src).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: All application code, one folder per feature plus shared platform pieces.
+rules:
+    - Each feature folder has a module, a controller, a service and a repository.

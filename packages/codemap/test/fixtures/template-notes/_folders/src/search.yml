@@ -1,0 +1,6 @@
+# Agent-written note for folder src/search (id dir:src/search).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: Finds an Account's Bookmarks by words and Tags; reads only, never writes.
+rules:
+    - When several Tags are given, a Bookmark must have all of them.

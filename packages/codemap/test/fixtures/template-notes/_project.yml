@@ -1,0 +1,24 @@
+# Agent-written note for the top layer (id project:root).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: Shelf is a small HTTP API where each Account saves, tags, searches and previews its own links.
+rules:
+    - Every request except creating an Account and the health check must carry an API key.
+    - An Account never sees another Account's data; such requests answer not found.
+    - Saving stays fast because page previews are fetched afterwards in the background.
+packages:
+    - id: pkg:shelf
+      summary: The whole API; this repo has a single package, so the graph opens straight on its folders.
+layers:
+    - { id: accounts, name: Accounts and keys, nodes: ["dir:src/accounts"] }
+    - {
+          id: bookmarks,
+          name: Bookmarks and Tags,
+          nodes: ["dir:src/bookmarks", "dir:src/search"],
+      }
+    - { id: previews, name: Previews, nodes: ["dir:src/previews"] }
+    - {
+          id: platform,
+          name: Platform,
+          nodes: ["dir:src/config", "dir:src/common", "dir:src/health"],
+      }

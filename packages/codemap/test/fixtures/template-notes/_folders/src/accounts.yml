@@ -1,0 +1,7 @@
+# Agent-written note for folder src/accounts (id dir:src/accounts).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: Creates Accounts and API keys, and works out which Account is calling on every request.
+rules:
+    - A plain API key is shown once and only its hash is stored.
+    - A revoked key stops working on the very next request.

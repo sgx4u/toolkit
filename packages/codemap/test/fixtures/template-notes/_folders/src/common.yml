@@ -1,0 +1,7 @@
+# Agent-written note for folder src/common (id dir:src/common).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: Shared pieces every feature uses, such as the error shape, request ids and logging.
+rules:
+    - Every error answer carries the request id so it can be found in the logs.
+    - API keys and Notes are removed from every log line.

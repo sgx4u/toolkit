@@ -1,0 +1,111 @@
+{
+    "name": "@sgx4u/codemap",
+    "version": "1.1.0",
+    "description": "Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.",
+    "license": "MIT",
+    "author": "Subhajit Ghosh",
+    "type": "module",
+    "sideEffects": false,
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.cts",
+    "bin": {
+        "codemap": "./dist/cli.js"
+    },
+    "exports": {
+        ".": {
+            "@sgx4u/source": "./src/index.ts",
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist",
+        "schema",
+        "src",
+        "!src/**/*.test.ts",
+        "README.md",
+        "FUNCTIONS.md",
+        "THIRD-PARTY-LICENSES.md",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "build": "tsdown && tsdown --config tsdown.viewer.config.ts && node scripts/build-schema.mjs",
+        "dev": "tsdown --watch",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p test/fixtures/shelf",
+        "test": "vitest run --coverage",
+        "test:e2e": "pnpm build && playwright test",
+        "lint": "eslint . --max-warnings 0",
+        "check:package": "publint && attw --pack . && node ../../scripts/check-size-budget.mjs && node scripts/smoke-pack.mjs"
+    },
+    "dependencies": {
+        "@sgx4u/array": "workspace:^",
+        "@sgx4u/code": "workspace:^",
+        "@sgx4u/markdown": "workspace:^",
+        "@sgx4u/object": "workspace:^",
+        "@sgx4u/string": "workspace:^",
+        "cytoscape": "catalog:",
+        "cytoscape-fcose": "catalog:",
+        "ts-morph": "catalog:",
+        "yaml": "catalog:",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@arethetypeswrong/cli": "catalog:",
+        "@playwright/test": "catalog:",
+        "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/prettier-config": "workspace:*",
+        "@sgx4u/tsconfig": "workspace:*",
+        "@sgx4u/tsdown-config": "workspace:*",
+        "@sgx4u/vitest-config": "workspace:*",
+        "@size-limit/preset-small-lib": "catalog:",
+        "@types/cytoscape-fcose": "catalog:",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:",
+        "@vitest/coverage-v8": "catalog:",
+        "eslint": "catalog:",
+        "happy-dom": "catalog:",
+        "prettier": "catalog:",
+        "publint": "catalog:",
+        "size-limit": "catalog:",
+        "tsdown": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/sgx4u/toolkit.git",
+        "directory": "packages/codemap"
+    },
+    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/codemap",
+    "bugs": "https://github.com/sgx4u/toolkit/issues",
+    "engines": {
+        "node": ">=22.12"
+    },
+    "keywords": [
+        "codemap",
+        "helpers",
+        "typescript",
+        "utility"
+    ],
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/sgx4u"
+        },
+        {
+            "type": "individual",
+            "url": "https://razorpay.me/@sgx4u"
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+# Agent-written note for folder src/bookmarks (id dir:src/bookmarks).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: Saves, lists, edits and deletes an Account's Bookmarks, and keeps their URLs and Tags clean.
+rules:
+    - One Account can save a Canonical URL only once.
+    - Tags are cleaned into one spelling, at most ten per Bookmark.
+    - Only the repository file in this folder talks to the database.

@@ -1,0 +1,9 @@
+{
+    "extends": ["@sgx4u/tsconfig/library.json", "@sgx4u/tsconfig/node.json"],
+    "compilerOptions": {
+        "lib": ["ES2024", "DOM", "DOM.Iterable"],
+        "outDir": "dist",
+        "noEmit": true
+    },
+    "include": ["src/**/*.ts", "test/*.ts", "e2e/*.ts", "*.config.ts"]
+}

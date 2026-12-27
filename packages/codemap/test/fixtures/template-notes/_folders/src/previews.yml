@@ -1,0 +1,7 @@
+# Agent-written note for folder src/previews (id dir:src/previews).
+# Example content: Shelf is an invented demo project.
+schema: 1
+summary: Fetches page titles and descriptions in the background after a Bookmark is saved.
+rules:
+    - A fetch gives up after five seconds or one megabyte.
+    - Private and local network addresses are never fetched.
