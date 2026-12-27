@@ -1,0 +1,4 @@
+{
+    "extends": ["//"],
+    "tags": [{{#if (eq packageKind "config")}}"layout:config"{{else}}"layout:package", "runtime:{{runtimeName}}"{{/if}}]
+}

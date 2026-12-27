@@ -1,0 +1,109 @@
+# Secret scan settings, read by the `security / secrets-scan` job and by a
+# local `gitleaks` run.
+#
+# Every default rule stays on. Each entry below allows one fake value, for one
+# rule, in the files that hold it, so a real secret in the same file is still
+# found. Only fake keys in tests and documentation belong here. For a fake
+# value on one line of code, a `// gitleaks:allow` comment works too.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Made-up tokens in tests, and the public Standard Webhooks sample secret"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+    '''^packages/http/src/parse-www-authenticate-header/parse-www-authenticate-header\.test\.ts$''',
+    '''^packages/security/src/jwt-input-sweep\.test\.ts$''',
+    '''^packages/security/src/redact-secrets/redact-secrets\.test\.ts$''',
+    '''^packages/security/src/redact-text/redact-text\.spaces\.test\.ts$''',
+    '''^packages/security/src/sign-webhook/sign-webhook\.ts$''',
+    '''^packages/security/src/utils/named-secret\.util\.test\.ts$''',
+]
+regexes = [
+    '''^TlRMTVNTUAAC\+/8=$''',
+    '''^eyJhbGciOiJIUzI1NiJ9\.eyJleHAiOjF9\.AAAA$''',
+    '''^SEKRET1234abcd9876$''',
+    '''^abc123def456ghi789$''',
+    '''^whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw$''',
+    '''^9f8e7d6c5b4a$''',
+    '''^ghp_abcdefghijklmnopqrstuvwxyz1234567890$''',
+]
+
+[[rules]]
+id = "jwt"
+
+[[rules.allowlists]]
+description = "The sample token of RFC 7515, and a line of code shaped like a token"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+    '''^packages/security/src/verify-jwt/verify-jwt\.test\.ts$''',
+    '''^packages/security/src/redact-secrets/redact-secrets\.test\.ts$''',
+]
+regexes = [
+    '''^eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9\.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ\.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk$''',
+    '''^eyeDropperToolConfiguration\.eyeDropperButtonElement\.addEventListener$''',
+]
+
+[[rules]]
+id = "github-pat"
+
+[[rules.allowlists]]
+description = "The alphabet and digits in the shape of a GitHub token"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+    '''^packages/security/README\.md$''',
+    '''^packages/security/src/redact-secrets/redact-secrets\.ts$''',
+    '''^packages/security/src/utils/named-secret\.util\.test\.ts$''',
+]
+regexes = ['''^ghp_abcdefghijklmnopqrstuvwxyz1234567890$''']
+
+[[rules]]
+id = "aws-amazon-bedrock-api-key-short-lived"
+
+[[rules.allowlists]]
+description = "The fixed start of every short-lived Bedrock key, with no key after it"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+    '''^packages/security/src/data/secret-patterns\.data\.ts$''',
+    '''^packages/security/src/create-redaction-stream/create-redaction-stream\.test\.ts$''',
+]
+regexes = ['''^bedrock-api-key-YmVkcm9jay5hbWF6b25hd3MuY29t$''']
+
+[[rules]]
+id = "private-key"
+
+[[rules.allowlists]]
+description = "The key of the self-signed a.test certificate, made for this test"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+    '''^packages/http/src/fetch-public-url/fetch-public-url\.test\.ts$''',
+]
+regexes = [
+    '''^-----BEGIN PRIVATE KEY-----\s+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg\+o9HqSn8Q5yGHc3t\s+nlw0N911VWT2yPiz6ADuHmbuphehRANCAAS3iOwLO/lR8B/8JKuEEOq5oZ9eyJbE\s+C2s/b8GzM0vs/MikM3VvZw3z4J4UFvI4wMEs9RWzuTPUEUQseXzYOPUr\s+-----END PRIVATE KEY-----$''',
+]
+
+[[rules.allowlists]]
+description = "PEM headers around placeholder text, with no key between them"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+    '''^packages/security/src/utils/pem\.util\.test\.ts$''',
+    '''^packages/security/src/create-redaction-stream/create-redaction-stream\.test\.ts$''',
+    '''^packages/security/src/redact-secrets/redact-secrets\.test\.ts$''',
+]
+regexes = [
+    '''^-----BEGIN PRIVATE KEY-----",\s+"-----BEGIN PRIVATE KEY-----\\n@@\\n-----END''',
+    '''^-----BEGIN PRIVATE KEY-----\\nAAAA\\n-----END PUBLIC KEY-----''',
+    '''^-----BEGIN PRIVATE KEY-----",\s+\.\.\.Array\.from\(\{ length: 20 \}, \(\) => line\),\s+"-----END''',
+    '''^-----BEGIN PRIVATE KEY-----\\n";\s+it\("keeps a lone high surrogate"''',
+    '''^-----BEGIN (RSA )?PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQ\\n(more log"|-----END RSA PRIV")''',
+]
