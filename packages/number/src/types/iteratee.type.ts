@@ -1,0 +1,9 @@
+/**
+ * A property key, or a function of an item, its index, and the source array.
+ *
+ * A key reads that one property. A dotted string such as `"address.city"` is
+ * the property with that whole name, not a path.
+ */
+export type IterateeType<Item, Result = unknown> =
+    | PropertyKey
+    | ((item: Item, index: number, array: readonly Item[]) => Result);

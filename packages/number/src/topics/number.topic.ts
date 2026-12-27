@@ -1,0 +1,56 @@
+/**
+ * The functions of the README section "Numbers". Only the tests that call
+ * every function of a topic import it.
+ */
+export { addPrecise } from "../add-precise/add-precise.js";
+export { allocateByWeights } from "../allocate-by-weights/allocate-by-weights.js";
+export { applyPercentage } from "../apply-percentage/apply-percentage.js";
+export { areAlmostEqual } from "../are-almost-equal/are-almost-equal.js";
+export { clamp } from "../clamp/clamp.js";
+export { damp } from "../damp/damp.js";
+export { decreaseByPercentage } from "../decrease-by-percentage/decrease-by-percentage.js";
+export { dividePrecise } from "../divide-precise/divide-precise.js";
+export { evaluateExpression } from "../evaluate-expression/evaluate-expression.js";
+export { extractNumbers } from "../extract-numbers/extract-numbers.js";
+export { formatBytes } from "../format-bytes/format-bytes.js";
+export { fromBase } from "../from-base/from-base.js";
+export { fromRomanNumeral } from "../from-roman-numeral/from-roman-numeral.js";
+export { getCurrencySymbol } from "../get-currency-symbol/get-currency-symbol.js";
+export { getGreatestCommonDivisor } from "../get-greatest-common-divisor/get-greatest-common-divisor.js";
+export { getLeastCommonMultiple } from "../get-least-common-multiple/get-least-common-multiple.js";
+export { getLocaleNumberSymbols } from "../get-locale-number-symbols/get-locale-number-symbols.js";
+export { getNextPowerOfTwo } from "../get-next-power-of-two/get-next-power-of-two.js";
+export { getNiceTicks } from "../get-nice-ticks/get-nice-ticks.js";
+export { getPercentageChange } from "../get-percentage-change/get-percentage-change.js";
+export { getPercentage } from "../get-percentage/get-percentage.js";
+export { increaseByPercentage } from "../increase-by-percentage/increase-by-percentage.js";
+export { interpolateAlongValues } from "../interpolate-along-values/interpolate-along-values.js";
+export { interpolateAngle } from "../interpolate-angle/interpolate-angle.js";
+export { interpolateInverse } from "../interpolate-inverse/interpolate-inverse.js";
+export { interpolateLinear } from "../interpolate-linear/interpolate-linear.js";
+export { interpolateSmootherstep } from "../interpolate-smootherstep/interpolate-smootherstep.js";
+export { interpolateSmoothstep } from "../interpolate-smoothstep/interpolate-smoothstep.js";
+export { isEven } from "../is-even/is-even.js";
+export { isInRange } from "../is-in-range/is-in-range.js";
+export { isMultipleOf } from "../is-multiple-of/is-multiple-of.js";
+export { isOdd } from "../is-odd/is-odd.js";
+export { isPowerOfTwo } from "../is-power-of-two/is-power-of-two.js";
+export { isPrime } from "../is-prime/is-prime.js";
+export { mergeRanges } from "../merge-ranges/merge-ranges.js";
+export { multiplyPrecise } from "../multiply-precise/multiply-precise.js";
+export { parseBytes } from "../parse-bytes/parse-bytes.js";
+export { parseCompactNumber } from "../parse-compact-number/parse-compact-number.js";
+export { parseCurrency } from "../parse-currency/parse-currency.js";
+export { parseLocaleNumber } from "../parse-locale-number/parse-locale-number.js";
+export { parseNumberRanges } from "../parse-number-ranges/parse-number-ranges.js";
+export { parseNumber } from "../parse-number/parse-number.js";
+export { parsePercent } from "../parse-percent/parse-percent.js";
+export { remapRange } from "../remap-range/remap-range.js";
+export { roundNumber } from "../round-number/round-number.js";
+export { roundToIncrement } from "../round-to-increment/round-to-increment.js";
+export { subtractPrecise } from "../subtract-precise/subtract-precise.js";
+export { toDegrees } from "../to-degrees/to-degrees.js";
+export { toFraction } from "../to-fraction/to-fraction.js";
+export { toRadians } from "../to-radians/to-radians.js";
+export { toRomanNumeral } from "../to-roman-numeral/to-roman-numeral.js";
+export { wrapNumber } from "../wrap-number/wrap-number.js";

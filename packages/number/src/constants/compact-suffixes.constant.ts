@@ -1,0 +1,22 @@
+/** What each English suffix of a short number multiplies by, in lower case. */
+export const englishCompactSuffixes: ReadonlyMap<string, number> = new Map([
+    ["k", 1e3],
+    ["thousand", 1e3],
+    ["lakh", 1e5],
+    ["lakhs", 1e5],
+    ["lac", 1e5],
+    ["lacs", 1e5],
+    ["m", 1e6],
+    ["mn", 1e6],
+    ["million", 1e6],
+    ["cr", 1e7],
+    ["crore", 1e7],
+    ["crores", 1e7],
+    ["b", 1e9],
+    ["bn", 1e9],
+    ["billion", 1e9],
+    ["t", 1e12],
+    ["tn", 1e12],
+    ["trillion", 1e12],
+    ["lakh crore", 1e12],
+]);
