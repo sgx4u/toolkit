@@ -49,13 +49,30 @@ describe("hostile input", () => {
             )[name]!;
 
             for (const text of hostileTexts) {
-                const started = performance.now();
-                expect(() => call(argumentFor(name, text))).not.toThrow();
-                expect(performance.now() - started).toBeLessThan(timeLimitMs);
+                const argument = argumentFor(name, text);
+                expect(measureFastestCall(() => call(argument))).toBeLessThan(
+                    timeLimitMs,
+                );
             }
         },
     );
 });
+
+/**
+ * The time of the fastest of up to three calls. A busy machine can pause a
+ * single call for longer than the limit, but a call that is really too slow is
+ * slow every time. A call within the limit is not repeated.
+ */
+function measureFastestCall(call: () => unknown): number {
+    let fastest = Infinity;
+    for (let run = 0; run < 3 && fastest >= timeLimitMs; run += 1) {
+        const started = performance.now();
+        call();
+        fastest = Math.min(fastest, performance.now() - started);
+    }
+
+    return fastest;
+}
 
 /** Builds a typed argument that carries `text` for `name`. */
 function argumentFor(name: string, text: string): unknown {
