@@ -377,21 +377,22 @@ function dropUnusedDefinitions(root: NodeType, followed: string[]): void {
         const name = Object.keys(definitions).find(
             (one) => definitions[one] === target,
         )!;
-        delete definitions[name];
+        const { [name]: _, ...others } = definitions;
+        root[key] = others;
         const references = listReferrers(root).map((one) =>
             String(one["$ref"]),
         );
         const lost = references.filter(
             (one) => resolvePointer(one, root) === undefined,
         );
-        definitions[name] = target;
+        root[key] = definitions;
         const isNamed =
             references.includes(`#${String(target["$anchor"])}`) ||
             lost.some((one) => resolvePointer(one, root) !== undefined);
         if (isNamed) continue;
 
-        delete definitions[name];
-        if (Object.keys(definitions).length === 0) delete root[key];
+        if (Object.keys(others).length === 0) delete root[key];
+        else root[key] = others;
     }
 }
 

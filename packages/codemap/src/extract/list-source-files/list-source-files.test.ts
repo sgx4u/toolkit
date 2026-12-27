@@ -233,6 +233,19 @@ describe("listSourceFiles", () => {
         ).toEqual([]);
     });
 
+    it("reads a glob that escapes only some of its brackets", async () => {
+        const root = await createTemporaryDirectory();
+        const files = ["app/[id]/[slug]/page.tsx", "app/i/s/page.tsx"];
+        expect(
+            await listNames({
+                root,
+                files,
+                include: ["app/\\[id\\]/[slug]/*.tsx"],
+                exclude: [],
+            }),
+        ).toEqual(["app/[id]/[slug]/page.tsx"]);
+    });
+
     it("lists a file its config names, and one outside the package folder", async () => {
         const root = await createTemporaryDirectory();
         expect(

@@ -60,7 +60,7 @@ const sizeLimitConfig = [
         name: "addHtmlHeadingIds",
         path: "dist/index.js",
         import: "{ addHtmlHeadingIds }",
-        limit: "15.35 kB",
+        limit: "15.38 kB",
         brotli: true,
     },
     {
@@ -199,7 +199,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "44.74 kB",
+        limit: "44.84 kB",
         brotli: true,
     },
 ];

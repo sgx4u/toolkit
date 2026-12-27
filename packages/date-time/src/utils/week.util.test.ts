@@ -44,19 +44,20 @@ describe("week helpers", () => {
     });
 
     it("starts the week on Monday when the runtime has no week data", () => {
-        const getWeekInfo = Object.getOwnPropertyDescriptor(
-            Intl.Locale.prototype,
-            "getWeekInfo",
-        ) as PropertyDescriptor;
-        Reflect.deleteProperty(Intl.Locale.prototype, "getWeekInfo");
+        // Node 24 has the data under both names, later versions under one.
+        const names = ["getWeekInfo", "weekInfo"];
+        const { prototype } = Intl.Locale;
+        const descriptors = names.map((name) =>
+            Object.getOwnPropertyDescriptor(prototype, name),
+        );
+        for (const name of names) Reflect.deleteProperty(prototype, name);
         try {
             expect(firstDayOfLocaleWeek("en-US")).toBe(1);
         } finally {
-            Object.defineProperty(
-                Intl.Locale.prototype,
-                "getWeekInfo",
-                getWeekInfo,
-            );
+            for (const [index, descriptor] of descriptors.entries()) {
+                if (descriptor === undefined) continue;
+                Object.defineProperty(prototype, names[index]!, descriptor);
+            }
         }
     });
 

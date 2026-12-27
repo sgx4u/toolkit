@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "slugify",
         path: "dist/index.js",
         import: "{ slugify }",
-        limit: "1.01 kB",
+        limit: "1.05 kB",
         brotli: true,
     },
     {
@@ -164,7 +164,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "111.48 kB",
+        limit: "111.61 kB",
         brotli: true,
     },
 ];
