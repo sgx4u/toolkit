@@ -86,7 +86,12 @@ function createNameMatcher(
 ): (file: string) => boolean {
     return createGlobMatcher([
         ...globs,
-        ...globs.map((glob) => glob.replaceAll(/[[\]]/gu, "\\$&")),
+        // A bracket that is escaped already stays as it is.
+        ...globs.map((glob) =>
+            glob.replaceAll(/\\.|[[\]]/gsu, (part) =>
+                part.startsWith("\\") ? part : `\\${part}`,
+            ),
+        ),
     ]);
 }
 
