@@ -4,14 +4,14 @@ const sizeLimitConfig = [
         name: "rankTexts",
         path: "dist/index.js",
         import: "{ rankTexts }",
-        limit: "1.03 kB",
+        limit: "1.1 kB",
         brotli: true,
     },
     {
         name: "findFuzzyMatches",
         path: "dist/index.js",
         import: "{ findFuzzyMatches }",
-        limit: "1.89 kB",
+        limit: "1.92 kB",
         brotli: true,
     },
     {
@@ -25,14 +25,14 @@ const sizeLimitConfig = [
         name: "searchItems",
         path: "dist/index.js",
         import: "{ searchItems }",
-        limit: "2.65 kB",
+        limit: "2.72 kB",
         brotli: true,
     },
     {
         name: "matchesSearchQuery",
         path: "dist/index.js",
         import: "{ matchesSearchQuery }",
-        limit: "1.03 kB",
+        limit: "1.08 kB",
         brotli: true,
     },
     {
@@ -56,7 +56,7 @@ const sizeLimitConfig = [
         limit: "0.4 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "7.57 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "7.59 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

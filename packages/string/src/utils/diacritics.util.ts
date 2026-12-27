@@ -30,9 +30,12 @@ const latinLetterMap: Readonly<Record<string, string>> = {
     ı: "i",
 };
 
-/** A Latin letter that is not plain ASCII, with the marks on it. */
-const decoratedLatinExpression =
-    /[A-Za-z][\u0300-\u036f\u1dc0-\u1dff\ufe20-\ufe2f\u1ab0-\u1aff]+|(?![A-Za-z])\p{Script=Latin}[\u0300-\u036f\u1dc0-\u1dff\ufe20-\ufe2f\u1ab0-\u1aff]*/gu;
+/**
+ * A Latin letter that has marks or is not plain ASCII, or some marks. The marks
+ * are taken in parts, because one match of millions overflows the call stack.
+ */
+const letterOrMarksExpression =
+    /[A-Za-z](?=[\u0300-\u036f\u1dc0-\u1dff\ufe20-\ufe2f\u1ab0-\u1aff])|(?![A-Za-z])\p{Script=Latin}|[\u0300-\u036f\u1dc0-\u1dff\ufe20-\ufe2f\u1ab0-\u1aff]{1,1000}/gu;
 
 /**
  * Removes the diacritics of Latin letters and maps a few of them to ASCII.
@@ -45,9 +48,21 @@ const decoratedLatinExpression =
  * stripDiacritics("Éric") // "Eric"
  */
 export function stripDiacritics(text: string): string {
-    return text.replace(decoratedLatinExpression, (cluster) => {
-        const first = Array.from(cluster)[0] as string;
-        const base = Array.from(first.normalize("NFD"))[0] as string;
+    // Where the last letter and the marks read so far on it end.
+    let end = -1;
+
+    return text.replace(letterOrMarksExpression, (part, offset: number) => {
+        const isMarks =
+            /^[\u0300-\u036f\u1dc0-\u1dff\ufe20-\ufe2f\u1ab0-\u1aff]/.test(
+                part,
+            );
+        // Marks on a letter of another script stay.
+        if (isMarks && offset !== end) return part;
+
+        end = offset + part.length;
+        if (isMarks) return "";
+
+        const base = Array.from(part.normalize("NFD"))[0] as string;
 
         return latinLetterMap[base] ?? base;
     });
