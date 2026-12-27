@@ -27,20 +27,20 @@ catalog:
     eslint: ^10.17.0
     eslint-config-prettier: ^10.2.0
     eslint-plugin-turbo: ^2.11.17
-    globals: ^17.15.0
+    globals: ^17.15.1
     happy-dom: ^21.0.4
     lefthook: ^2.3.3
-    lint-staged: ^17.7.0
+    lint-staged: ^17.7.1
     pkg-pr-new: ^0.0.96
     prettier: 3.10.3
     publint: ^0.3.25
     sherif: ^1.13.0
     size-limit: ^14.3.0
     ts-morph: 28.0.0
-    tsdown: ^0.23.11
+    tsdown: ^0.23.12
     turbo: ^2.11.17
     typescript: ~6.0.3
-    typescript-eslint: ^8.76.0
+    typescript-eslint: ^8.77.0
     vitest: ^5.1.2
     yaml: ^2.9.1
     zod: ^4.6.7
