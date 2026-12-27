@@ -41,6 +41,13 @@ updates:
               update-types:
                   - minor
                   - patch
+      # typescript-eslint accepts TypeScript below 6.1.0 only, and the install is
+      # strict about peers, so a TypeScript 7 update marks each run failed. Remove
+      # this entry when typescript-eslint supports TypeScript 7.
+      ignore:
+          - dependency-name: typescript
+            update-types:
+                - version-update:semver-major
       commit-message:
           prefix: chore
           include: scope
