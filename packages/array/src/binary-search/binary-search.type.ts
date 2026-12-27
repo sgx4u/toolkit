@@ -1,0 +1,11 @@
+import type { SortedSearchOptionsType } from "../types/sort.type.js";
+
+export type BinarySearchArgumentsType<Item> = SortedSearchOptionsType<Item> & {
+    /**
+     * A sorted array, in the order `direction`, `nulls`, `locale`, `numeric`
+     * and `sensitivity` describe.
+     */
+    array: readonly Item[];
+    /** The value to find. Its key is read the same way as each item's key. */
+    value: Item;
+};

@@ -1,0 +1,95 @@
+/** @type {import("size-limit").SizeLimitConfig} */
+const sizeLimitConfig = [
+    {
+        name: "chunk",
+        path: "dist/index.js",
+        import: "{ chunk }",
+        limit: "0.19 kB",
+        brotli: true,
+    },
+    {
+        name: "sortBy",
+        path: "dist/index.js",
+        import: "{ sortBy }",
+        limit: "0.54 kB",
+        brotli: true,
+    },
+    {
+        name: "buildTree",
+        path: "dist/index.js",
+        import: "{ buildTree }",
+        limit: "0.49 kB",
+        brotli: true,
+    },
+    {
+        name: "findTreePath",
+        path: "dist/index.js",
+        import: "{ findTreePath }",
+        limit: "0.4 kB",
+        brotli: true,
+    },
+    {
+        name: "aggregateTree",
+        path: "dist/index.js",
+        import: "{ aggregateTree }",
+        limit: "0.43 kB",
+        brotli: true,
+    },
+    {
+        name: "buildTreeFromPaths",
+        path: "dist/index.js",
+        import: "{ buildTreeFromPaths }",
+        limit: "0.23 kB",
+        brotli: true,
+    },
+    {
+        name: "insertTreeNode",
+        path: "dist/index.js",
+        import: "{ insertTreeNode }",
+        limit: "0.59 kB",
+        brotli: true,
+    },
+    {
+        name: "listTreeRows",
+        path: "dist/index.js",
+        import: "{ listTreeRows }",
+        limit: "0.39 kB",
+        brotli: true,
+    },
+    {
+        name: "moveTreeNode",
+        path: "dist/index.js",
+        import: "{ moveTreeNode }",
+        limit: "0.66 kB",
+        brotli: true,
+    },
+    {
+        name: "removeTreeNodes",
+        path: "dist/index.js",
+        import: "{ removeTreeNodes }",
+        limit: "0.45 kB",
+        brotli: true,
+    },
+    {
+        name: "sortTree",
+        path: "dist/index.js",
+        import: "{ sortTree }",
+        limit: "0.44 kB",
+        brotli: true,
+    },
+    {
+        name: "buildTreeFromDepths",
+        path: "dist/index.js",
+        import: "{ buildTreeFromDepths }",
+        limit: "0.24 kB",
+        brotli: true,
+    },
+    {
+        name: "root",
+        path: "dist/index.js",
+        limit: "13.42 kB",
+        brotli: true,
+    },
+];
+
+export default sizeLimitConfig;
