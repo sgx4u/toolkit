@@ -1,0 +1,13 @@
+{
+    "address-formats.data.ts": "9c4dbc5b9604a3b1f495bb770dd2472a7d58b5f495635f558200dfed24a4d69c",
+    "calling-codes.data.ts": "1590f7c72f3072ee270507d1ae06380389420272bb4c1523fb7ca6425d4e1a93",
+    "codes.type.ts": "df2dbf237b8fc86196a6d57629ee80a6b82acd468b8e0240ec2303b7f830104d",
+    "countries.data.ts": "1b7b52895feded41577984bde7e958df788dec25739d8570b48d0213187fa71e",
+    "country-aliases.data.ts": "d9fd312d9862d0e2315cb4ee049b3dea440e7ed1a298c338f133b4b83384ded4",
+    "country-groups.data.ts": "37e1595f0d1564418265a891c4292a542a2872469cd4407b4d7dea5be2977015",
+    "currencies.data.ts": "d852f0f5c8493038e4469ea549c0bc74f504dcf44bcac5991209d3578e9831ec",
+    "languages.data.ts": "73efc02d533c7667e715e60e0b2ee41b38f454d8d26ac03da50b9505c9f0dd81",
+    "measurement.data.ts": "1e207b99804dc1b76fa46e1b70a19a658862b5f639449307e0dffa21f3434e94",
+    "subdivision-aliases.data.ts": "f93b9ddc5644d5ced7c175b71d92af7b81d511f7f195d31ad2273a59b4e1608b",
+    "subdivisions.data.ts": "3d0af911aaccab8a49c7bb9a60184a2ebc31f8cd3df79826929830da29c81805"
+}
