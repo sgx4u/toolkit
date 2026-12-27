@@ -1,0 +1,5 @@
+/**
+ * The functions of the README section "WebSockets". Only the tests that call
+ * every function of a topic import it.
+ */
+export { createWebSocketClient } from "../create-web-socket-client/create-web-socket-client.js";
