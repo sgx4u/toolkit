@@ -5,17 +5,24 @@ import type { FormatMarkdownTableArgumentsType } from "./format-markdown-table.t
 const maximumPaddedLength = 10_000_000;
 
 /**
+ * A code span, where a backslash escapes nothing, an escaped character, a run
+ * of backticks that opens no span, or a bare `|`.
+ */
+const cellTokenExpression = /(`+)(?!`)[^]*?(?<!`)\1(?!`)|\\[^]|`+|\|/g;
+
+/**
  * Writes rows as a GitHub-flavoured Markdown table.
  *
  * The input shape matches `formatTextTable` of `@sgx4u/string`:
  * `rows`, optional `header` and `align`. Columns are padded by display width so
- * the source lines up. `|` is written as `\|`. A line break in a cell becomes
- * `<br>`. The alignment row uses `:--`, `:-:` and `--:`. A missing header
- * writes an empty header row, because a GitHub table needs one. Rows
- * shorter than the header get empty cells. Empty rows and no header give
- * `""`. A table that would be more than 10 million characters once padded,
- * such as one very wide cell over thousands of rows, is written without
- * padding. Nothing throws and no input is mutated.
+ * the source lines up. A cell is Markdown and keeps its marks, so pass plain
+ * text through {@link escapeMarkdown} first. `|` is written as `\|`, unless it
+ * is escaped already. A line break in a cell becomes `<br>`. The alignment row
+ * uses `:--`, `:-:` and `--:`. A missing header writes an empty header row,
+ * because a GitHub table needs one. Rows shorter than the header get empty
+ * cells. Empty rows and no header give `""`. A table that would be more than 10
+ * million characters once padded, such as one very wide cell over thousands of
+ * rows, is written without padding. Nothing throws and no input is mutated.
  *
  * @example
  * formatMarkdownTable({ header: ["n"], rows: [["1"]] })
@@ -24,6 +31,7 @@ const maximumPaddedLength = 10_000_000;
  * // "|     |     |\n| :-- | :-- |\n| a   | b   |"
  * formatMarkdownTable({ rows: [] }) // ""
  * @see {@link extractMarkdownTables} Reads the tables of a document.
+ * @see {@link escapeMarkdown} Escapes plain text for a cell.
  */
 export function formatMarkdownTable({
     rows,
@@ -53,9 +61,16 @@ export function formatMarkdownTable({
     return lines.join("\n");
 }
 
-/** Escapes `|` and turns line breaks into `<br>`. */
+/** Escapes each bare `|` and turns line breaks into `<br>`. */
 function escapeCell(cell: string): string {
-    return cell.replaceAll("|", "\\|").replaceAll(/\r\n|\n|\r/gu, "<br>");
+    return cell
+        .replaceAll(cellTokenExpression, (token) => {
+            // A second backslash before `\|` ends the cell in some renderers.
+            if (token.startsWith("\\")) return token;
+
+            return token.replaceAll("|", "\\|");
+        })
+        .replaceAll(/\r\n|\n|\r/gu, "<br>");
 }
 
 /** Display width of the widest cell of each column. */
