@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/json",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Repairs and parses JSON from language models and streams, keeps types through it, and queries, patches and hashes it.",
     "keywords": [
         "sgx4u",

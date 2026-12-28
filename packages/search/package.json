@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/search",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Searches lists of text and objects: typo-tolerant search, query filters, facet counts, quote finding, fuzzy matches, BM25 ranking and rank fusion.",
     "keywords": [
         "sgx4u",

@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/markdown",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Reads headings, sections, links, tables, code blocks and front matter from Markdown, changes its links, strips it to plain text, closes a cut-off reply, writes code blocks, tables and escaped text, and converts between Markdown and HTML.",
     "keywords": [
         "sgx4u",

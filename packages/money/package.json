@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/money",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Adds, splits, taxes, discounts, converts, formats and parses money as exact integers of minor units, with loan, interest and rate of return calculations.",
     "keywords": [
         "sgx4u",

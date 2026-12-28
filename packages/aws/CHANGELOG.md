@@ -1,5 +1,11 @@
 # @sgx4u/aws
 
+## 1.1.1
+
+### Patch Changes
+
+- b60d689: Published from GitHub with provenance. The code does not change.
+
 ## 1.1.0
 
 ### Major Changes

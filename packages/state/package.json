@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/state",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "A typed event emitter, observable values, a small store, undo history and a flat state machine.",
     "keywords": [
         "sgx4u",

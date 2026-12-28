@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/browser",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Helpers for web pages: keyboard shortcuts that fit each computer and keyboard, and saving a file from the page.",
     "keywords": [
         "sgx4u",

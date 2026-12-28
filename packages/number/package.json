@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/number",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Decimal arithmetic, rounding, ranges and numbers read from text, with statistics, unit conversion and random numbers.",
     "keywords": [
         "sgx4u",

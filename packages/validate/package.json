@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/validate",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Checks the format of text: email, URL, UUID, IP address, IBAN, card number, postal code and more. Reads, formats and finds phone numbers of 245 countries, and parses, corrects and normalizes email addresses.",
     "keywords": [
         "sgx4u",

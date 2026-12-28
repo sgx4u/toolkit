@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/html",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Parses, cleans, searches, shortens and writes HTML, reads page details, and works with robots.txt, sitemaps, RSS, Atom and JSON Feed.",
     "keywords": [
         "sgx4u",

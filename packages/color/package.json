@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/color",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Reads, converts, adjusts and mixes CSS colors, makes scales and palettes, compares colors, and checks and fixes WCAG 2.2 contrast.",
     "keywords": [
         "sgx4u",

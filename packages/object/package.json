@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/object",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.",
     "keywords": [
         "sgx4u",

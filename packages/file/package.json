@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/file",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Tells what a file is from its bytes, reads picture sizes, makes pictures smaller in the browser and checks accept lists, and on Node writes atomically, locks, and searches folders.",
     "keywords": [
         "sgx4u",
