@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/data-format` reads the files apps exchange into plain values and writes plain values as those files: an upload to import, a report to download, a config file or a feed. Its 39 functions take and give text, bytes or streams and never open a file themselves. The only dependencies are other `@sgx4u` packages.
+`@sgx4u/data-format` reads the files apps exchange into plain values and writes plain values as those files: an upload to import, a report to download, a config file or a feed. Its 40 functions take and give text, bytes or streams and never open a file themselves. The only dependencies are other `@sgx4u` packages.
 
 - [CSV and other text formats](#csv-and-other-text-formats) — CSV with streams and import checks, `.env` files, logfmt lines, SRT and WebVTT subtitles, and vCard contacts.
 - [XML](#xml) — read a feed, a sitemap or an API answer, find elements in it, and write XML.
@@ -421,7 +421,7 @@ These hold for every function. What is special to a topic is in its section abov
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/data-format/v1/packages/data-format/FUNCTIONS.md) lists all 39 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/data-format/v1/packages/data-format/FUNCTIONS.md) lists all 40 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="csv-and-other-text-formats-functions">CSV and other text formats</h3>
 
@@ -511,6 +511,7 @@ Build a tree and write it as a document.
 - [`createSheetNames`](https://github.com/sgx4u/toolkit/blob/release/data-format/v1/packages/data-format/src/create-sheet-names/create-sheet-names.ts) — Turns any texts into sheet names that `createSpreadsheet` takes, all different and in the same order.
 - [`convertRowsToRecords`](https://github.com/sgx4u/toolkit/blob/release/data-format/v1/packages/data-format/src/convert-rows-to-records/convert-rows-to-records.ts) — Turns rows into one record per row, keyed by the texts of a header row.
 - [`formatCellReference`](https://github.com/sgx4u/toolkit/blob/release/data-format/v1/packages/data-format/src/format-cell-reference/format-cell-reference.ts) — Writes the reference of a cell, such as `C7`, from its row and column counted from 0.
+- [`parseCellReference`](https://github.com/sgx4u/toolkit/blob/release/data-format/v1/packages/data-format/src/parse-cell-reference/parse-cell-reference.ts) — Reads the reference of a cell, such as `C7`, as its row and column counted from 0.
 
 <h3 id="zip-archives-functions">ZIP archives</h3>
 

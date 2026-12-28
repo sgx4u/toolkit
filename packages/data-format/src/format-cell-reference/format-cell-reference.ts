@@ -24,6 +24,7 @@ import type { FormatCellReferenceArgumentsType } from "./format-cell-reference.t
  * formatCellReference({ row: 0, column: 26 });
  * // "AA1"
  *
+ * @see {@link parseCellReference} Reads a reference.
  * @see {@link readSpreadsheet} Gives the rows of a file.
  */
 export function formatCellReference({
