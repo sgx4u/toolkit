@@ -539,6 +539,20 @@ describe("a tsconfig that gives its paths through references", () => {
         expect(result.stdout).toContain("src/b.ts#b (function, calls)");
     });
 
+    it("follows a relative import when no tsconfig has paths", async () => {
+        const project = await createCliProject({
+            ...sources,
+            "tsconfig.app.json": '{ "include": ["src"] }',
+            "src/b.ts":
+                'import { a } from "./lib/a";\nexport function b(): number { return a(); }',
+        });
+
+        const result = await runCommand(project, ["show", "src/lib/a.ts#a"]);
+
+        expect(result.stderr).toBe("");
+        expect(result.stdout).toContain("src/b.ts#b (function, calls)");
+    });
+
     it("warns once of the alias imports that reach no file", async () => {
         const project = await createCliProject({
             ...sources,
