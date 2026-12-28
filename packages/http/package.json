@@ -105,7 +105,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/http"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/http",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/http",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

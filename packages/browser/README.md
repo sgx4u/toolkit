@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/browser/v1/packages/browser/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -90,7 +90,7 @@ import { matchesShortcut } from "@sgx4u/browser";
 - **On a server** nobody knows the computer of the reader, so `formatShortcut` writes `Ctrl+K`. Pass `isApple`, such as from the `User-Agent` header, or write shortcuts after the page has loaded.
 - **Your mistake throws.** Text that is no shortcut is a `RangeError`, and so is a shortcut that finishes within another, such as `"g"` beside `"g i"`, and a negative `maximumDelay`. `parseShortcut` gives `undefined` instead, for text a user typed.
 
-To make a picture smaller before an upload, use `resizeImage` of [`@sgx4u/file`](https://github.com/sgx4u/toolkit/tree/develop/packages/file#readme).
+To make a picture smaller before an upload, use `resizeImage` of [`@sgx4u/file`](https://github.com/sgx4u/toolkit/tree/production/packages/file#readme).
 
 <br />
 
@@ -114,7 +114,7 @@ Runtime: `universal`. `listenForShortcuts` and `saveFile` need a page. The other
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -122,4 +122,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

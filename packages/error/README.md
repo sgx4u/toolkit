@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/error/v1/packages/error/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -73,7 +73,7 @@ if (!result.ok) serializeError(result.error);
 
 - **Only the assertions and `unwrap` throw on purpose.** `invariant`, `assertNever`, `ensure` and `unwrap` throw, `attempt` and `attemptAsync` throw on what they were not asked to catch, and `serializeError` throws a `RangeError` for a `maximumDepth` it cannot use. Everything else answers for any value that JSON or ordinary code can give.
 - **A result is a plain object.** `{ ok: true, value }` or `{ ok: false, error }`, so `if (result.ok)` narrows it. A failure that holds an `Error` does not survive JSON, which writes an `Error` as `{}`: send `serializeError(result.error)`.
-- **Secret-looking keys are left out** by `serializeError` and `formatError`, and by every message written from an object. Messages and other texts are not scanned: an HTTP client error can carry the whole request as text. [`redactSecrets`](https://github.com/sgx4u/toolkit/tree/develop/packages/security) of `@sgx4u/security` finds keys inside text.
+- **Secret-looking keys are left out** by `serializeError` and `formatError`, and by every message written from an object. Messages and other texts are not scanned: an HTTP client error can carry the whole request as text. [`redactSecrets`](https://github.com/sgx4u/toolkit/tree/production/packages/security) of `@sgx4u/security` finds keys inside text.
 - **No stack unless you ask.** A stack names files of the server.
 - **Nothing is mutated.**
 
@@ -135,7 +135,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -143,4 +143,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

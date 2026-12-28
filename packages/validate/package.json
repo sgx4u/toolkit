@@ -93,7 +93,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/validate"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/validate",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/validate",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

@@ -94,7 +94,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/cli"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/cli",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/cli",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

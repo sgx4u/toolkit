@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/ai/v1/packages/ai/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -407,7 +407,7 @@ findNearestVectors({
 - **A zero vector has no direction.** Its cosine similarity with anything is `0`, and normalizing it gives zeros.
 - **A wrong argument is an error, not a wrong answer.** A search over a vector that holds `NaN`, or a count of `0`, throws a `RangeError`.
 - **Exact, in memory.** A search compares every vector. It suits up to a few hundred thousand of them; past that, use a vector database.
-- **Cosine similarity of two vectors** is `getCosineSimilarity` of [`@sgx4u/search`](https://github.com/sgx4u/toolkit/tree/develop/packages/search#readme).
+- **Cosine similarity of two vectors** is `getCosineSimilarity` of [`@sgx4u/search`](https://github.com/sgx4u/toolkit/tree/production/packages/search#readme).
 
 <br />
 
@@ -602,7 +602,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -610,4 +610,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

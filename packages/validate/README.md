@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/validate/v1/packages/validate/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -45,7 +45,7 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 
 Each check answers a question about a text: is it an email address, a URL, a UUID, an IBAN, a card number, a postal code, a tax number, and so on. Most return `true` or `false`. A few functions answer more than yes or no: `getCreditCardBrand` names a card brand and `getParcelCarrier` names a parcel carrier.
 
-Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. What an email address tells you is under [Email addresses](#email-addresses), and telephone numbers in national form are under [Phone numbers](#phone-numbers). Passwords are in [`@sgx4u/security`](https://github.com/sgx4u/toolkit/tree/develop/packages/security#readme).
+Where [Zod](https://zod.dev) has the format, the check gives the answer Zod gives, so it agrees with a Zod schema in the same application. The other checks are written here. What an email address tells you is under [Email addresses](#email-addresses), and telephone numbers in national form are under [Phone numbers](#phone-numbers). Passwords are in [`@sgx4u/security`](https://github.com/sgx4u/toolkit/tree/production/packages/security#readme).
 
 <h3 id="format-checks-usage">💡 Usage</h3>
 
@@ -419,7 +419,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -427,6 +427,6 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh
 
 The MIT licence covers the code. The data keep the terms of their sources, which each file in `src/data/` names; the postal-code shapes are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/id/v1/packages/id/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/id` is 24 functions and two lists of constants that make ids and read them back. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/develop/packages/string).
+`@sgx4u/id` is 24 functions and two lists of constants that make ids and read them back. Every function is a named export of one entry point, so a bundler keeps only the ones you import. Its one dependency is [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/production/packages/string).
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover.
 
@@ -77,7 +77,7 @@ encodeNumericId({ id: 1234 });
 - **Wrong arguments are a `RangeError`.** A length of 0 or a worker id of 2000 says so at once.
 - **Text from outside gives `undefined`.** A reader never throws on the text it reads.
 - **Times are `Date`.** Snowflake ids are `bigint` or text, never `number`, which cannot hold them exactly.
-- **This package does not check ids.** `isUuid`, `isUlid`, `isNanoId` and `isMongoObjectId` are in [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate).
+- **This package does not check ids.** `isUuid`, `isUlid`, `isNanoId` and `isMongoObjectId` are in [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/production/packages/validate).
 
 <br />
 
@@ -141,7 +141,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -149,4 +149,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

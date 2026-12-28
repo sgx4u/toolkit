@@ -84,7 +84,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/async"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/async",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/async",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

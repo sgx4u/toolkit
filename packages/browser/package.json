@@ -75,7 +75,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/browser"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/browser",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/browser",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

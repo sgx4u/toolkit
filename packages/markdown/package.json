@@ -75,7 +75,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/markdown"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/markdown",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/markdown",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

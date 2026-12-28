@@ -71,7 +71,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/error"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/error",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/error",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/security/v1/packages/security/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -356,7 +356,7 @@ These hold for the whole package. What differs is under each topic.
 - **HTTPS or localhost in a browser.** A page served over plain HTTP has no `crypto.subtle`; a function that needs it throws an error that says so.
 - **Who throws.** The functions for cryptography, tokens and roles throw for a mistake in your own code and answer with a value for bad data from outside. The functions for password strength and for personal data do not throw: they take what their types say and do not check a typed argument at run time. One exception: a search of a text with a single run of millions of characters, such as spaces, can overflow the regular expression engine and throw a `RangeError`, so limit the size of text from outside.
 - **Secrets stay out of messages.** No error holds a secret, a key, a password, a token or a plaintext.
-- **Dependencies.** Three packages of the toolkit: [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme) for Base64, Base32, hex and the characters a reader sees, [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme) to confirm what a search finds, such as a card or phone number, and [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/develop/packages/http#readme) to fetch the keys of an issuer.
+- **Dependencies.** Three packages of the toolkit: [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/production/packages/string#readme) for Base64, Base32, hex and the characters a reader sees, [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/production/packages/validate#readme) to confirm what a search finds, such as a card or phone number, and [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/production/packages/http#readme) to fetch the keys of an issuer.
 
 <br />
 
@@ -482,7 +482,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -490,4 +490,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

@@ -90,7 +90,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/locale"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/locale",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/locale",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {
