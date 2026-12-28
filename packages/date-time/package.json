@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/date-time",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Dates, durations, intervals, time zones, business time, cron, recurrence rules and English date phrases, with rules for your own holidays and the times of the sun and Moon.",
     "keywords": [
         "sgx4u",

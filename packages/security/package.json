@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/security",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Hashes, signs and encrypts on Web Crypto, makes one-time codes and JSON Web Tokens, hashes and scores passwords, decides who may do what, and hides personal data and secrets.",
     "keywords": [
         "sgx4u",

@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/logger",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Structured logging: JSON lines or readable text with levels, fields for each request, whole errors and hidden secrets.",
     "keywords": [
         "sgx4u",

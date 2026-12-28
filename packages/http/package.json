@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/http",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Everything for talking over HTTP: a typed fetch client, headers, cookies and CORS, URLs, event streams, WebSockets, file uploads, and safe requests to URLs from users.",
     "keywords": [
         "sgx4u",

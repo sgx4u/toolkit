@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/boolean",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.",
     "keywords": [
         "sgx4u",

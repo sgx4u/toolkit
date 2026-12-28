@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/id",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Creates and reads ids: UUIDs, ULIDs, nano ids, snowflakes, prefixed ids and readable codes, from the secure random source.",
     "keywords": [
         "sgx4u",

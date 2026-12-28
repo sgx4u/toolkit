@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/locale",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Countries, currencies, languages and subdivisions as typed data, translated ICU messages, and Indian identifiers, GST and UPI links.",
     "keywords": [
         "sgx4u",

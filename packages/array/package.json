@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/array",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Array helpers for grouping, sorting, sets, diffing, sampling and async work, and trees of plain objects: build, edit, search and total them.",
     "keywords": [
         "sgx4u",

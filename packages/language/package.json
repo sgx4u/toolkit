@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/language",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords, profanity and language detection.",
     "keywords": [
         "sgx4u",

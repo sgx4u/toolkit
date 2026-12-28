@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/code",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Helpers for tools that work on source code: text diffs and patches, commit messages and ignore rules, globs, and versions.",
     "keywords": [
         "sgx4u",

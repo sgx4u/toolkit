@@ -1,6 +1,6 @@
 {
     "name": "@sgx4u/ai",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Works with language models: tool definitions and replies of every provider, prompts and messages, token counts, chunking to a token limit, and embeddings.",
     "keywords": [
         "sgx4u",
