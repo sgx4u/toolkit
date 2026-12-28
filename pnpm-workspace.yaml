@@ -36,7 +36,7 @@ catalog:
     publint: ^0.3.25
     sherif: ^1.13.0
     size-limit: ^14.3.0
-    ts-morph: 28.0.0
+    ts-morph: 29.1.0
     tsdown: ^0.23.12
     turbo: ^2.11.17
     typescript: ~6.0.3

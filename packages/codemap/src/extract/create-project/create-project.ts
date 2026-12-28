@@ -1,5 +1,5 @@
 import path from "node:path";
-import { Project, ts } from "ts-morph";
+import { getCompilerOptionsFromTsConfig, Project, ts } from "ts-morph";
 import { CodemapConfigError } from "../../config/codemap-config-error/codemap-config-error.js";
 import type {
     CodemapConfigType,
@@ -29,7 +29,7 @@ export function createProject(options: {
         config,
         sourcePackage,
         packagePaths = {},
-        isListingOnly: skipAddingFilesFromTsConfig = false,
+        isListingOnly = false,
     } = options;
     assertTsconfigFile(config, sourcePackage);
     const tsConfigFilePath = sourcePackage.tsconfig;
@@ -38,18 +38,24 @@ export function createProject(options: {
         config,
         tsConfigFilePath,
     );
-    if (
-        Object.keys(packagePaths).length === 0 &&
-        Object.keys(referencedPaths).length === 0
-    ) {
-        return new Project({ tsConfigFilePath, skipAddingFilesFromTsConfig });
-    }
     const paths = { ...packagePaths, ...referencedPaths, ...ownPaths };
-    return new Project({
-        tsConfigFilePath,
-        skipAddingFilesFromTsConfig,
-        compilerOptions: { paths },
+    const { options: compilerOptions } =
+        getCompilerOptionsFromTsConfig(tsConfigFilePath);
+    // Not opened with `tsConfigFilePath`: ts-morph would then pass on the
+    // tsconfig's `references`, and TypeScript looks for the built files of a
+    // referenced project, so an import of its source would reach no file.
+    const project = new Project({
+        compilerOptions:
+            Object.keys(packagePaths).length === 0 &&
+            Object.keys(referencedPaths).length === 0
+                ? compilerOptions
+                : { ...compilerOptions, paths },
     });
+    if (!isListingOnly) {
+        project.addSourceFilesFromTsConfig(tsConfigFilePath);
+        project.resolveSourceFileDependencies();
+    }
+    return project;
 }
 
 /** Throws when the package's tsconfig is not a file. */
