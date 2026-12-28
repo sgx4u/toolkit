@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { escapeMarkdown } from "../escape-markdown/escape-markdown.js";
 import { formatMarkdownTable } from "./format-markdown-table.js";
 
 describe("formatMarkdownTable", () => {
@@ -25,6 +26,26 @@ describe("formatMarkdownTable", () => {
         expect(formatMarkdownTable({ header: ["a", "b"], rows: [["x"]] })).toBe(
             "| a   | b   |\n| :-- | :-- |\n| x   |     |",
         );
+    });
+
+    it.each([
+        ["a|b", "a\\|b"],
+        ["a\\|b", "a\\|b"],
+        ["a\\\\|b", "a\\\\\\|b"],
+        ["`a|b`", "`a\\|b`"],
+        ["`a\\|b`", "`a\\\\|b`"],
+        ["`a\\|b", "`a\\|b"],
+        ["\\`a\\|b`", "\\`a\\|b`"],
+        ["``a`\\|b``", "``a`\\\\|b``"],
+    ])("writes the pipe of %j as %j", (cell, written) => {
+        expect(formatMarkdownTable({ rows: [[cell]] }).split("\n")[2]).toBe(
+            `| ${written} |`,
+        );
+    });
+
+    it("escapes a pipe once in text from escapeMarkdown", () => {
+        const table = formatMarkdownTable({ rows: [[escapeMarkdown("a|b")]] });
+        expect(table.split("\n")[2]).toBe("| a\\|b |");
     });
 
     it("writes an empty header when none is given", () => {

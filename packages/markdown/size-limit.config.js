@@ -25,7 +25,7 @@ const sizeLimitConfig = [
         name: "formatMarkdownTable",
         path: "dist/index.js",
         import: "{ formatMarkdownTable }",
-        limit: "2.26 kB",
+        limit: "2.49 kB",
         brotli: true,
     },
     {
@@ -98,7 +98,7 @@ const sizeLimitConfig = [
         limit: "21.53 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "38.29 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "38.3 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;
