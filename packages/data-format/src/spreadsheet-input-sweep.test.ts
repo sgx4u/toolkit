@@ -5,6 +5,7 @@ import {
     createSheetNames,
     createSpreadsheet,
     formatCellReference,
+    parseCellReference,
     readSpreadsheet,
 } from "./index.js";
 
@@ -67,6 +68,7 @@ describe("input sweep", () => {
             "createSheetNames",
             "createSpreadsheet",
             "formatCellReference",
+            "parseCellReference",
             "readSpreadsheet",
         ]);
     });
@@ -101,6 +103,12 @@ describe("input sweep", () => {
             await expectOnlyRangeError("formatCellReference", () =>
                 formatCellReference({ row: value, column: value }),
             );
+        }
+    });
+
+    it("parseCellReference gives undefined for any other text", () => {
+        for (const text of awkwardTexts) {
+            expect(parseCellReference(text)).toBeUndefined();
         }
     });
 

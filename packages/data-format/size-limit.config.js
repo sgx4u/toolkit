@@ -169,6 +169,13 @@ const sizeLimitConfig = [
         brotli: true,
     },
     {
+        name: "parseCellReference",
+        path: "dist/index.js",
+        import: "{ parseCellReference }",
+        limit: "0.19 kB",
+        brotli: true,
+    },
+    {
         name: "createZip",
         path: "dist/index.js",
         import: "{ createZip }",
@@ -199,7 +206,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "33.61 kB",
+        limit: "33.64 kB",
         brotli: true,
     },
 ];

@@ -82,6 +82,8 @@ export type {
     CsvHeaderMatchType,
     MatchCsvHeaderArgumentsType,
 } from "./match-csv-header/match-csv-header.type.js";
+export { parseCellReference } from "./parse-cell-reference/parse-cell-reference.js";
+export type { CellPositionType } from "./parse-cell-reference/parse-cell-reference.type.js";
 export { parseCsv } from "./parse-csv/parse-csv.js";
 export type { ParseCsvArgumentsType } from "./parse-csv/parse-csv.type.js";
 export { parseDotenv } from "./parse-dotenv/parse-dotenv.js";
