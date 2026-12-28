@@ -207,7 +207,7 @@ Pushes to `beta`, `production`, and `release/**` run [`.github/workflows/release
 
 <h3 id="first-release-of-a-library">First release of a library</h3>
 
-Only the owner publishes. Run these steps once per library, after its pull request is merged into `develop`, with npm CLI 11.5.1 or newer and `npm login` done. A library goes after the toolkit libraries it depends on.
+Only the owner publishes. Run these steps once per library, after its pull request is merged into `develop`, with npm CLI 11.15 or newer (older versions have no `--allow-publish`) and `npm login` done. A library goes after the toolkit libraries it depends on.
 
 1. Start from a clean checkout of `develop` and install: `git switch develop`, `git pull`, then `pnpm install --frozen-lockfile`.
 2. Build the library: `pnpm exec turbo run build --filter=@sgx4u/<name>`.
@@ -215,8 +215,10 @@ Only the owner publishes. Run these steps once per library, after its pull reque
 4. Make `release.yml` its trusted publisher: `npm trust github @sgx4u/<name> --repo sgx4u/toolkit --file release.yml --env release --allow-publish`. The `--env release` value must match the GitHub environment name.
 5. Confirm it: `npm trust list @sgx4u/<name>` shows the GitHub repository, `release.yml`, and the `release` environment.
 6. Tag the published commit: `git tag -a "@sgx4u/<name>@1.1.0" -m "@sgx4u/<name>@1.1.0"`, then `git push origin "@sgx4u/<name>@1.1.0"`.
-7. Create the library's release branch at the same commit: `git push origin "@sgx4u/<name>@1.1.0^{}:refs/heads/release/<name>/v1"`. The links in the package README point at it.
-8. Release `1.1.1` through GitHub: add a changeset with a `patch` for the library, then promote `develop` to `production` and merge the Version Packages pull request. It is the first version with provenance, because npm trusts a workflow only for a package that exists. Several libraries can share this step.
+7. Create the GitHub release, with the changelog as its notes: `gh release create "@sgx4u/<name>@1.1.0" --verify-tag --title "@sgx4u/<name>@1.1.0" --notes-file packages/<name>/CHANGELOG.md`.
+8. Add a changeset with a `patch` for the library, then promote `develop` to `production`. Several libraries can share this step.
+9. Create the library's release branch at the published commit: `git push origin "@sgx4u/<name>@1.1.0^{}:refs/heads/release/<name>/v1"`. The links in the package README point at it. Do this after `production` exists, because the workflow run of a release branch reads it.
+10. Merge the Version Packages pull request, which releases `1.1.1` through GitHub. It is the first version with provenance, because npm trusts a workflow only for a package that exists.
 
 From then on the library is released through Changesets and `release.yml`, each publish waits for the owner's approval in the `release` environment, and the workflow moves the release branch to each new release.
 
