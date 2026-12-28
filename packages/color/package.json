@@ -3,18 +3,11 @@
     "version": "1.1.0",
     "description": "Reads, converts, adjusts and mixes CSS colors, makes scales and palettes, compares colors, and checks and fixes WCAG 2.2 contrast.",
     "keywords": [
+        "sgx4u",
         "color",
         "css",
-        "color-conversion",
         "palette",
-        "oklch",
-        "contrast",
-        "wcag",
-        "accessibility",
-        "color-blindness",
-        "helpers",
-        "typescript",
-        "utility"
+        "contrast"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -77,7 +70,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/color"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/color",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/color",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/string/v1/packages/string/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -26,15 +26,15 @@
 
 These subjects are in packages of their own:
 
-- Format checks such as `isEmail` and `isUrl`: [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme)
-- Closest and fuzzy matches and ranking: [`@sgx4u/search`](https://github.com/sgx4u/toolkit/tree/develop/packages/search#readme)
-- English word forms and language detection: [`@sgx4u/language`](https://github.com/sgx4u/toolkit/tree/develop/packages/language#readme)
-- Markdown: [`@sgx4u/markdown`](https://github.com/sgx4u/toolkit/tree/develop/packages/markdown#readme), and HTML escaping: [`@sgx4u/html`](https://github.com/sgx4u/toolkit/tree/develop/packages/html#readme)
-- CSV, `.env` and logfmt: [`@sgx4u/data-format`](https://github.com/sgx4u/toolkit/tree/develop/packages/data-format#readme)
-- Text diffs, globs and commit messages: [`@sgx4u/code`](https://github.com/sgx4u/toolkit/tree/develop/packages/code#readme), and shell arguments: [`@sgx4u/cli`](https://github.com/sgx4u/toolkit/tree/develop/packages/cli#readme)
-- Masking and secret redaction: [`@sgx4u/security`](https://github.com/sgx4u/toolkit/tree/develop/packages/security#readme)
-- Numbers in text and Roman numerals: [`@sgx4u/number`](https://github.com/sgx4u/toolkit/tree/develop/packages/number#readme)
-- HTTP headers: [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/develop/packages/http#readme)
+- Format checks such as `isEmail` and `isUrl`: [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/production/packages/validate#readme)
+- Closest and fuzzy matches and ranking: [`@sgx4u/search`](https://github.com/sgx4u/toolkit/tree/production/packages/search#readme)
+- English word forms and language detection: [`@sgx4u/language`](https://github.com/sgx4u/toolkit/tree/production/packages/language#readme)
+- Markdown: [`@sgx4u/markdown`](https://github.com/sgx4u/toolkit/tree/production/packages/markdown#readme), and HTML escaping: [`@sgx4u/html`](https://github.com/sgx4u/toolkit/tree/production/packages/html#readme)
+- CSV, `.env` and logfmt: [`@sgx4u/data-format`](https://github.com/sgx4u/toolkit/tree/production/packages/data-format#readme)
+- Text diffs, globs and commit messages: [`@sgx4u/code`](https://github.com/sgx4u/toolkit/tree/production/packages/code#readme), and shell arguments: [`@sgx4u/cli`](https://github.com/sgx4u/toolkit/tree/production/packages/cli#readme)
+- Masking and secret redaction: [`@sgx4u/security`](https://github.com/sgx4u/toolkit/tree/production/packages/security#readme)
+- Numbers in text and Roman numerals: [`@sgx4u/number`](https://github.com/sgx4u/toolkit/tree/production/packages/number#readme)
+- HTTP headers: [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/production/packages/http#readme)
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -563,7 +563,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -571,4 +571,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

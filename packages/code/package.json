@@ -3,24 +3,11 @@
     "version": "1.1.0",
     "description": "Helpers for tools that work on source code: text diffs and patches, commit messages and ignore rules, globs, and versions.",
     "keywords": [
+        "sgx4u",
         "code",
         "diff",
-        "diff-view",
-        "patch",
-        "unified-diff",
-        "git",
-        "conventional-commits",
-        "gitignore",
-        "branch-name",
-        "repository-url",
         "glob",
-        "extglob",
-        "semver",
-        "version",
-        "version-range",
-        "compare-versions",
-        "typescript",
-        "utility"
+        "semver"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -83,7 +70,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/code"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/code",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/code",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

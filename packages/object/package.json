@@ -3,10 +3,11 @@
     "version": "1.1.0",
     "description": "Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.",
     "keywords": [
+        "sgx4u",
         "object",
-        "helpers",
-        "typescript",
-        "utility"
+        "deep-merge",
+        "deep-equal",
+        "object-path"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -68,7 +69,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/object"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/object",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/object",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

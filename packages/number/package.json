@@ -3,25 +3,11 @@
     "version": "1.1.0",
     "description": "Decimal arithmetic, rounding, ranges and numbers read from text, with statistics, unit conversion and random numbers.",
     "keywords": [
+        "sgx4u",
         "number",
-        "parse",
-        "expression-evaluator",
-        "compact-number",
-        "ticks",
+        "decimal",
         "statistics",
-        "percentile",
-        "histogram",
-        "downsample",
-        "lttb",
-        "conversion",
-        "imperial",
-        "metric",
-        "unit",
-        "unit-conversion",
-        "random",
-        "helpers",
-        "typescript",
-        "utility"
+        "unit-conversion"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -84,7 +70,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/number"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/number",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/number",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

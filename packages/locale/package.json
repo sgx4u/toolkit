@@ -3,26 +3,11 @@
     "version": "1.1.0",
     "description": "Countries, currencies, languages and subdivisions as typed data, translated ICU messages, and Indian identifiers, GST and UPI links.",
     "keywords": [
+        "sgx4u",
         "locale",
         "i18n",
-        "internationalization",
-        "icu",
-        "messageformat",
-        "translation",
-        "pseudo-localization",
         "countries",
-        "currencies",
-        "languages",
-        "calling-codes",
-        "address",
-        "iso-3166",
-        "iso-4217",
-        "india",
-        "gst",
-        "gstin",
-        "upi",
-        "typescript",
-        "utility"
+        "currencies"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -90,7 +75,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/locale"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/locale",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/locale",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

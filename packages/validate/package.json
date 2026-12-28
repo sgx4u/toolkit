@@ -3,18 +3,11 @@
     "version": "1.1.0",
     "description": "Checks the format of text: email, URL, UUID, IP address, IBAN, card number, postal code and more. Reads, formats and finds phone numbers of 245 countries, and parses, corrects and normalizes email addresses.",
     "keywords": [
+        "sgx4u",
         "validate",
         "validation",
         "email",
-        "email-address",
-        "email-reply",
-        "phone",
-        "phone-number",
-        "e164",
-        "formatting",
-        "helpers",
-        "typescript",
-        "utility"
+        "phone-number"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -93,7 +86,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/validate"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/validate",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/validate",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

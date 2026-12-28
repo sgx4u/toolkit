@@ -3,22 +3,11 @@
     "version": "1.1.0",
     "description": "Signs AWS and S3-compatible requests, URLs, browser uploads and CloudFront access, reads AWS event streams and converts DynamoDB items, without the AWS SDK.",
     "keywords": [
+        "sgx4u",
         "aws",
-        "bedrock",
-        "cloudflare-r2",
-        "cloudfront",
-        "dynamodb",
-        "event-stream",
-        "helpers",
-        "minio",
-        "presigned-post",
-        "presigned-url",
         "s3",
-        "ses",
-        "signature-v4",
         "sigv4",
-        "typescript",
-        "utility"
+        "presigned-url"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -85,7 +74,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/aws"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/aws",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/aws",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

@@ -3,25 +3,11 @@
     "version": "1.1.0",
     "description": "Everything for a command line program: typed options and commands with help text, prompts and spinners, running other commands, and POSIX shell text.",
     "keywords": [
+        "sgx4u",
         "cli",
-        "args",
-        "argv",
         "argument-parser",
-        "command-line",
-        "subcommands",
-        "help-text",
         "prompt",
-        "interactive",
-        "inquirer",
-        "spinner",
-        "terminal",
-        "child-process",
-        "exec",
-        "spawn",
-        "shutdown",
-        "shell",
-        "typescript",
-        "utility"
+        "spinner"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -94,7 +80,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/cli"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/cli",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/cli",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

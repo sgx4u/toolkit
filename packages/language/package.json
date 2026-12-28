@@ -3,14 +3,11 @@
     "version": "1.1.0",
     "description": "English word forms, numbers in words, syllables, readability and phonetic codes, plus stop words, keywords, profanity and language detection.",
     "keywords": [
+        "sgx4u",
         "language",
         "pluralize",
-        "profanity",
-        "keywords",
-        "language-detection",
-        "helpers",
-        "typescript",
-        "utility"
+        "readability",
+        "language-detection"
     ],
     "license": "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause",
     "author": "Subhajit Ghosh",
@@ -76,7 +73,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/language"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/language",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/language",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

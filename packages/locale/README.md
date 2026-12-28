@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/locale/v1/packages/locale/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -217,11 +217,11 @@ To choose which of your locales to show, use `negotiateLanguage` of `@sgx4u/http
 
 They do not give yes or no checks of those identifiers. Checks, formats and masks are in other packages:
 
-- **Aadhaar:** `isNationalId` with `country: "IN"` in [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
+- **Aadhaar:** `isNationalId` with `country: "IN"` in [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/production/packages/validate#readme).
 - **PAN and GSTIN:** `isTaxId` with `country: "IN"`, in the same package.
 - **IFSC, PIN code and UPI ID:** `isBankCode`, `isPostalCode` (six digits, with or without a space after the third) and `isUpiId`, in the same package.
-- **Mobile numbers:** `isPhoneNumber` and `formatPhoneNumber` in [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme).
-- **Masking:** `maskString` in [`@sgx4u/security`](https://github.com/sgx4u/toolkit/tree/develop/packages/security#readme).
+- **Mobile numbers:** `isPhoneNumber` and `formatPhoneNumber` in [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/production/packages/validate#readme).
+- **Masking:** `maskString` in [`@sgx4u/security`](https://github.com/sgx4u/toolkit/tree/production/packages/security#readme).
 
 <h3 id="india-usage">💡 Usage</h3>
 
@@ -439,7 +439,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -447,6 +447,6 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh
 
 The MIT licence covers the code. The data keep the terms of their sources: the Unicode License v3, CC BY 4.0, CC0 1.0 and Apache 2.0, as listed under [Data and sources](#countries-currencies-and-languages-sources). The ISO 4217 list published by SIX states no open licence. The sources of the Indian tables, and their terms, are listed under [India](#india-data).

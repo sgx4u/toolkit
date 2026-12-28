@@ -3,14 +3,11 @@
     "version": "1.1.0",
     "description": "Structured logging: JSON lines or readable text with levels, fields for each request, whole errors and hidden secrets.",
     "keywords": [
+        "sgx4u",
         "logger",
         "logging",
-        "log",
         "structured-logging",
-        "json-logs",
-        "redaction",
-        "typescript",
-        "utility"
+        "redaction"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -77,7 +74,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/logger"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/logger",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/logger",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

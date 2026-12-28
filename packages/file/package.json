@@ -3,25 +3,11 @@
     "version": "1.1.0",
     "description": "Tells what a file is from its bytes, reads picture sizes, makes pictures smaller in the browser and checks accept lists, and on Node writes atomically, locks, and searches folders.",
     "keywords": [
+        "sgx4u",
         "file",
-        "accept",
         "file-type",
-        "image-size",
         "image-resize",
-        "mime-type",
-        "atomic-write",
-        "file-lock",
-        "file-system",
-        "find-up",
-        "fs",
-        "gitignore",
-        "glob",
-        "lockfile",
-        "path-traversal",
-        "windows",
-        "helpers",
-        "typescript",
-        "utility"
+        "atomic-write"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -101,7 +87,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/file"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/file",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/file",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

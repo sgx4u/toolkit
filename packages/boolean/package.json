@@ -3,10 +3,11 @@
     "version": "1.1.0",
     "description": "Reads a boolean from text, writes one as a word, and answers questions about lists of booleans and predicates.",
     "keywords": [
+        "sgx4u",
         "boolean",
-        "helpers",
-        "typescript",
-        "utility"
+        "parse-boolean",
+        "predicate",
+        "logic"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -68,7 +69,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/boolean"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/boolean",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/boolean",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

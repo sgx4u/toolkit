@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/search/v1/packages/search/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -17,7 +17,7 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/search` is 12 functions for finding the right text or item in a list: a search box over objects that allows typos, a filter for a search query, facet filters with counts, finding a quoted passage in its source, the closest match to a typed word, fuzzy matches for a command palette, BM25 ranking, fusing rankings, measuring a ranking, and the cosine similarity of two embeddings. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), which measures how close two texts are and splits words.
+`@sgx4u/search` is 12 functions for finding the right text or item in a list: a search box over objects that allows typos, a filter for a search query, facet filters with counts, finding a quoted passage in its source, the closest match to a typed word, fuzzy matches for a command palette, BM25 ranking, fusing rankings, measuring a ranking, and the cosine similarity of two embeddings. Every function is a named export of one entry point, so a bundler keeps only the ones you import. It depends only on [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/production/packages/string#readme), which measures how close two texts are and splits words.
 
 Every function is documented by the JSDoc above it in its source file. Your editor shows it on hover, and the arguments are described on the fields of the type in the function's `.type.ts` file.
 
@@ -182,7 +182,7 @@ Runtime: `universal`. Universal code uses web standards and runs in browsers, wo
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -190,4 +190,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

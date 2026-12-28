@@ -3,25 +3,11 @@
     "version": "1.1.0",
     "description": "Everything for talking over HTTP: a typed fetch client, headers, cookies and CORS, URLs, event streams, WebSockets, file uploads, and safe requests to URLs from users.",
     "keywords": [
+        "sgx4u",
         "http",
         "fetch",
         "http-client",
-        "axios-alternative",
-        "retry",
-        "ssrf",
-        "headers",
-        "cookies",
-        "cors",
-        "mime",
-        "url",
-        "query-string",
-        "server-sent-events",
-        "sse",
-        "websocket",
-        "file-upload",
-        "multipart",
-        "typescript",
-        "utility"
+        "websocket"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -105,7 +91,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/http"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/http",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/http",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

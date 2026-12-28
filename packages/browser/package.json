@@ -3,16 +3,11 @@
     "version": "1.1.0",
     "description": "Helpers for web pages: keyboard shortcuts that fit each computer and keyboard, and saving a file from the page.",
     "keywords": [
+        "sgx4u",
         "browser",
-        "keyboard",
-        "shortcut",
+        "keyboard-shortcuts",
         "hotkey",
-        "keybinding",
-        "dom",
-        "download",
-        "save-file",
-        "typescript",
-        "utility"
+        "download"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -75,7 +70,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/browser"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/browser",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/browser",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

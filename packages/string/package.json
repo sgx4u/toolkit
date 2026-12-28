@@ -3,25 +3,11 @@
     "version": "1.1.0",
     "description": "Grapheme-safe text helpers: case, slicing, search, wrapping, slugs and quoting, with hidden characters, emoji, and encodings such as Base64.",
     "keywords": [
+        "sgx4u",
         "string",
-        "text",
-        "unicode",
-        "grapheme",
-        "case-conversion",
         "slugify",
-        "truncate",
-        "linkify",
-        "invisible-characters",
-        "homoglyph",
-        "emoji",
-        "emoji-search",
-        "base32",
-        "base64",
-        "hex",
-        "punycode",
-        "encoding",
-        "typescript",
-        "utility"
+        "case-conversion",
+        "unicode"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -85,7 +71,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/string"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/string",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/string",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

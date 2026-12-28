@@ -3,14 +3,11 @@
     "version": "1.1.0",
     "description": "Array helpers for grouping, sorting, sets, diffing, sampling and async work, and trees of plain objects: build, edit, search and total them.",
     "keywords": [
+        "sgx4u",
         "array",
-        "tree",
-        "forest",
-        "nested-list",
-        "file-tree",
-        "helpers",
-        "typescript",
-        "utility"
+        "group-by",
+        "sort",
+        "tree"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -77,7 +74,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/array"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/array",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/array",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

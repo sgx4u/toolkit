@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="https://github.com/sgx4u/toolkit/blob/develop/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="https://github.com/sgx4u/toolkit/blob/production/LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="https://github.com/sgx4u/toolkit/blob/release/file/v1/packages/file/package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
@@ -93,9 +93,9 @@ splitFileName("holiday.final.JPG");
 - **Bytes in, answer out.** The readers take a `Uint8Array`, which a Node `Buffer` is too. They never read past its end.
 - **No answer is `undefined`.** An unknown format, a file cut before the answer and broken bytes give `undefined`. Nothing throws, except `fitDimensions` and `resizeImage` for a side that is not above 0, and `resizeImage` for a `quality` that is not from 0 to 1, outside a browser, or when the browser has no memory left.
 - **A smaller picture is a new file.** `resizeImage` keeps the shape, turns a sideways photo upright and leaves out hidden data such as the place it was taken. It gives `undefined` for a picture the browser cannot read, such as HEIC in most browsers. Always check an upload on the server too.
-- **Media types have the names of [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/develop/packages/http#readme)**, so `getMimeType` and `detectFileType` can be compared.
+- **Media types have the names of [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/production/packages/http#readme)**, so `getMimeType` and `detectFileType` can be compared.
 - **A type is not a proof of safety.** A signature says what a file claims to be in its content; the reader that uses it must still check it.
-- **Safe names** are made by `toFilename` of [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/develop/packages/string#readme), and sizes are written by `formatBytes` of [`@sgx4u/number`](https://github.com/sgx4u/toolkit/tree/develop/packages/number#readme).
+- **Safe names** are made by `toFilename` of [`@sgx4u/string`](https://github.com/sgx4u/toolkit/tree/production/packages/string#readme), and sizes are written by `formatBytes` of [`@sgx4u/number`](https://github.com/sgx4u/toolkit/tree/production/packages/number#readme).
 
 <br />
 
@@ -158,7 +158,7 @@ These hold for the whole package. What differs is under each topic.
 
 - **Two entry points.** Every function is a named export of `@sgx4u/file` or of `@sgx4u/file/node`, so a bundler keeps only the ones you import, and a browser bundle never meets a Node module.
 - **Nothing is mutated.** No function changes its input.
-- **Dependencies.** Four packages of the toolkit: [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/develop/packages/http#readme) for the table of media types, and for the Node functions [`@sgx4u/async`](https://github.com/sgx4u/toolkit/tree/develop/packages/async#readme) for retries and queues, [`@sgx4u/code`](https://github.com/sgx4u/toolkit/tree/develop/packages/code#readme) for globs and `.gitignore` rules and [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/develop/packages/validate#readme) to check the text of a path.
+- **Dependencies.** Four packages of the toolkit: [`@sgx4u/http`](https://github.com/sgx4u/toolkit/tree/production/packages/http#readme) for the table of media types, and for the Node functions [`@sgx4u/async`](https://github.com/sgx4u/toolkit/tree/production/packages/async#readme) for retries and queues, [`@sgx4u/code`](https://github.com/sgx4u/toolkit/tree/production/packages/code#readme) for globs and `.gitignore` rules and [`@sgx4u/validate`](https://github.com/sgx4u/toolkit/tree/production/packages/validate#readme) to check the text of a path.
 
 <br />
 
@@ -205,7 +205,7 @@ Runtime: `universal`, and `node` for `@sgx4u/file/node`. Universal code uses web
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/develop/CONTRIBUTING.md).
+Repository rules are in [CONTRIBUTING.md](https://github.com/sgx4u/toolkit/blob/production/CONTRIBUTING.md).
 
 Owner: `@sgx4u`
 
@@ -213,4 +213,4 @@ Owner: `@sgx4u`
 
 <h2 id="license">📄 License</h2>
 
-[MIT](https://github.com/sgx4u/toolkit/blob/develop/LICENSE) © 2026 Subhajit Ghosh
+[MIT](https://github.com/sgx4u/toolkit/blob/production/LICENSE) © 2026 Subhajit Ghosh

@@ -3,13 +3,11 @@
     "version": "1.1.0",
     "description": "Turns any thrown value into an error, returns typed results, and writes errors as JSON.",
     "keywords": [
+        "sgx4u",
         "error",
         "error-handling",
         "result",
-        "serialize-error",
-        "helpers",
-        "typescript",
-        "utility"
+        "serialize-error"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -71,7 +69,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/error"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/error",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/error",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

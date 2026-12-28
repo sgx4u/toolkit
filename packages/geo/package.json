@@ -3,18 +3,11 @@
     "version": "1.1.0",
     "description": "Distances, bearings and areas on the earth, nearest-place search, geohashes, polylines, GeoJSON, map tiles and map links.",
     "keywords": [
-        "coordinates",
-        "distance",
+        "sgx4u",
         "geo",
-        "geofence",
-        "geohash",
         "geojson",
-        "haversine",
-        "helpers",
-        "maps",
-        "polyline",
-        "typescript",
-        "utility"
+        "distance",
+        "geohash"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -79,7 +72,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/geo"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/geo",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/geo",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {

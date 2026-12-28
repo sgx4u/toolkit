@@ -3,25 +3,11 @@
     "version": "1.1.0",
     "description": "Works with language models: tool definitions and replies of every provider, prompts and messages, token counts, chunking to a token limit, and embeddings.",
     "keywords": [
+        "sgx4u",
         "ai",
         "llm",
-        "openai",
-        "anthropic",
-        "gemini",
         "tool-calling",
-        "streaming",
-        "json-schema",
-        "prompt",
-        "prompt-injection",
-        "rag",
-        "chunking",
-        "text-splitter",
-        "token-counter",
-        "tokenizer",
-        "embeddings",
-        "vector-search",
-        "typescript",
-        "utility"
+        "embeddings"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
@@ -96,7 +82,7 @@
         "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/ai"
     },
-    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/ai",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/ai",
     "bugs": "https://github.com/sgx4u/toolkit/issues",
     "funding": [
         {
