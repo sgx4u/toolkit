@@ -3,10 +3,11 @@
     "version": "1.1.0",
     "description": "Reads, writes, merges, compares and reshapes plain objects by key or by path, without changing them.",
     "keywords": [
+        "sgx4u",
         "object",
-        "helpers",
-        "typescript",
-        "utility"
+        "deep-merge",
+        "deep-equal",
+        "object-path"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

@@ -3,13 +3,11 @@
     "version": "1.1.0",
     "description": "Turns any thrown value into an error, returns typed results, and writes errors as JSON.",
     "keywords": [
+        "sgx4u",
         "error",
         "error-handling",
         "result",
-        "serialize-error",
-        "helpers",
-        "typescript",
-        "utility"
+        "serialize-error"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

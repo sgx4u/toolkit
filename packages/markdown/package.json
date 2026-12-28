@@ -3,13 +3,11 @@
     "version": "1.1.0",
     "description": "Reads headings, sections, links, tables, code blocks and front matter from Markdown, changes its links, strips it to plain text, closes a cut-off reply, writes code blocks, tables and escaped text, and converts between Markdown and HTML.",
     "keywords": [
+        "sgx4u",
         "markdown",
-        "links",
-        "tables",
-        "streaming",
-        "helpers",
-        "typescript",
-        "utility"
+        "markdown-to-html",
+        "html-to-markdown",
+        "tables"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

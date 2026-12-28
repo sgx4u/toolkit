@@ -3,14 +3,11 @@
     "version": "1.1.0",
     "description": "Structured logging: JSON lines or readable text with levels, fields for each request, whole errors and hidden secrets.",
     "keywords": [
+        "sgx4u",
         "logger",
         "logging",
-        "log",
         "structured-logging",
-        "json-logs",
-        "redaction",
-        "typescript",
-        "utility"
+        "redaction"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

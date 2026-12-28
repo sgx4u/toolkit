@@ -3,10 +3,11 @@
     "version": "1.1.0",
     "description": "Utility types for objects, unions, JSON, arrays, strings and paths, with no runtime code.",
     "keywords": [
+        "sgx4u",
         "types",
-        "utility-types",
         "typescript",
-        "utility"
+        "utility-types",
+        "deep-partial"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

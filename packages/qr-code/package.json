@@ -3,15 +3,11 @@
     "version": "1.1.0",
     "description": "Makes QR codes and barcodes as modules or an SVG picture, QR codes also as text for a terminal, and writes the text that joins a Wi-Fi network.",
     "keywords": [
-        "qr",
+        "sgx4u",
         "qr-code",
         "qrcode",
         "barcode",
-        "code128",
-        "ean13",
-        "svg",
-        "typescript",
-        "utility"
+        "svg"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",

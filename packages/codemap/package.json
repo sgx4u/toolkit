@@ -93,10 +93,11 @@
         "node": ">=22.12"
     },
     "keywords": [
+        "sgx4u",
         "codemap",
-        "helpers",
         "typescript",
-        "utility"
+        "documentation",
+        "architecture"
     ],
     "funding": [
         {

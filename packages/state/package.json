@@ -3,16 +3,11 @@
     "version": "1.1.0",
     "description": "A typed event emitter, observable values, a small store, undo history and a flat state machine.",
     "keywords": [
+        "sgx4u",
         "state",
-        "event-emitter",
-        "events",
-        "observable",
         "state-machine",
-        "store",
-        "undo-redo",
-        "helpers",
-        "typescript",
-        "utility"
+        "event-emitter",
+        "store"
     ],
     "license": "MIT",
     "author": "Subhajit Ghosh",
