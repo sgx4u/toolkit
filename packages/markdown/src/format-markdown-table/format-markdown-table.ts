@@ -1,14 +1,12 @@
 import { getDisplayWidth, pad, type TextTableAlignType } from "@sgx4u/string";
+import {
+    findLastCodeFences,
+    readCodeSpan,
+} from "../utils/inline-tokens.util.js";
 import type { FormatMarkdownTableArgumentsType } from "./format-markdown-table.type.js";
 
 /** The most characters a padded table may take. */
 const maximumPaddedLength = 10_000_000;
-
-/**
- * A code span, where a backslash escapes nothing, an escaped character, a run
- * of backticks that opens no span, or a bare `|`.
- */
-const cellTokenExpression = /(`+)(?!`)[^]*?(?<!`)\1(?!`)|\\[^]|`+|\|/g;
 
 /**
  * Writes rows as a GitHub-flavoured Markdown table.
@@ -63,14 +61,23 @@ export function formatMarkdownTable({
 
 /** Escapes each bare `|` and turns line breaks into `<br>`. */
 function escapeCell(cell: string): string {
-    return cell
-        .replaceAll(cellTokenExpression, (token) => {
-            // A second backslash before `\|` ends the cell in some renderers.
-            if (token.startsWith("\\")) return token;
+    const lastCodeFences = findLastCodeFences(cell);
+    let escaped = "";
+    let index = 0;
+    while (index < cell.length) {
+        const character = cell.charAt(index);
+        let end = index + 1;
+        if (character === "`") {
+            ({ end } = readCodeSpan(cell, index, lastCodeFences));
+        }
+        // A second backslash before `\|` ends the cell in some renderers.
+        if (character === "\\") end += 1;
+        const token = cell.slice(index, end);
+        escaped += character === "\\" ? token : token.replaceAll("|", "\\|");
+        index = end;
+    }
 
-            return token.replaceAll("|", "\\|");
-        })
-        .replaceAll(/\r\n|\n|\r/gu, "<br>");
+    return escaped.replaceAll(/\r\n|\n|\r/gu, "<br>");
 }
 
 /** Display width of the widest cell of each column. */
