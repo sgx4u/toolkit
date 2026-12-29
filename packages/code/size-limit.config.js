@@ -71,6 +71,27 @@ const sizeLimitConfig = [
         brotli: true,
     },
     {
+        name: "highlightCode",
+        path: "dist/index.js",
+        import: "{ highlightCode }",
+        limit: "8.13 kB",
+        brotli: true,
+    },
+    {
+        name: "tokenizeCode",
+        path: "dist/index.js",
+        import: "{ tokenizeCode }",
+        limit: "8.15 kB",
+        brotli: true,
+    },
+    {
+        name: "loadCodeTheme",
+        path: "dist/index.js",
+        import: "{ loadCodeTheme }",
+        limit: "1.75 kB",
+        brotli: true,
+    },
+    {
         name: "createGitWebLink",
         path: "dist/index.js",
         import: "{ createGitWebLink }",
@@ -192,7 +213,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "17.96 kB",
+        limit: "27.61 kB",
         brotli: true,
     },
 ];
