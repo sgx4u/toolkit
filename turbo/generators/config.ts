@@ -40,9 +40,9 @@ function assertPackageName(value: string): true | string {
     if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(value)) {
         return "Use lowercase kebab-case, starting with a letter.";
     }
-    // @sgx4u/workspace is the root workspace package.
-    if (value === "workspace") {
-        return "workspace is the name of the root workspace package.";
+    // @sgx4u/toolkit-root is the root workspace package.
+    if (value === "toolkit-root") {
+        return "toolkit-root is the name of the root workspace package.";
     }
 
     return true;

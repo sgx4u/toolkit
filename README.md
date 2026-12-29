@@ -56,7 +56,7 @@ Libraries live in `packages/<name>`. A published library declares `"node": ">=22
 
 Inside this repo, a runtime dependency on another toolkit package uses `workspace:^`. Dev dependencies use `workspace:*`. Third-party versions live in the pnpm catalog in `pnpm-workspace.yaml`. Add a catalog entry when a package needs that dependency.
 
-[`@sgx4u/toolkit`](./packages/toolkit/README.md) has no code. It depends on every library, so one install brings all of them, and `pnpm lint:repo` fails when a library is missing from it. The root workspace package is `@sgx4u/workspace`. It is private and has no `version`, so it is never published.
+[`@sgx4u/toolkit`](./packages/toolkit/README.md) has no code. It depends on every library, so one install brings all of them, and `pnpm lint:repo` fails when a library is missing from it. The root workspace package is `@sgx4u/toolkit-root`. It is private and has no `version`, so it is never published.
 
 <br />
 
