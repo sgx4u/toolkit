@@ -1,7 +1,7 @@
 <div align="center">
 <h1 align="center">⚙️ @sgx4u/code ⚙️</h1>
 
-<h3 align="center">Helpers for tools that work on source code: text diffs and patches, commit messages and ignore rules, globs, and versions.</h3>
+<h3 align="center">Helpers for tools that work on source code: text diffs and patches, code highlighting, commit messages and ignore rules, globs, and versions.</h3>
 
 <p align="center">
     <a href="https://github.com/sgx4u/toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=production&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -17,9 +17,10 @@
 
 <h2 id="about">💫 About</h2>
 
-`@sgx4u/code` is for programs that work on source code: review tools, release scripts, code search and AI coding agents. Its 27 functions work on text only, so none reads a file or runs git, and there are no dependencies.
+`@sgx4u/code` is for programs that work on source code: review tools, release scripts, code search and AI coding agents. Its 30 functions work on text only, so none reads a file or runs git, and there are no dependencies.
 
 - [Diffs and patches](#diffs-and-patches) — compare two texts, show the rows of a diff view, write, read, apply and revert unified diffs, and apply text edits and V4A diffs.
+- [Highlighting](#highlighting) — colour code in 25 languages as HTML or as data, with themes that load on demand.
 - [Git](#git) — read commit messages, repository URLs and web links, and check `.gitignore` rules and branch names.
 - [Globs](#globs) — match paths against patterns such as `src/**/*.ts`, and escape or split a pattern.
 - [Versions](#versions) — read, compare and raise versions such as `1.4.0`, and test them against npm ranges.
@@ -80,6 +81,52 @@ applyUnifiedDiff({ text: "one\ntwo\n", patch });
 - **Hunk counts are read.** A hunk ends once both sides have at least the lines its header states, so while one side still needs a line, more lines of the other side are read into it. `+` or `-` lines right after it make the patch fail. A hunk short by the same number of lines on both sides is read as having lost empty context lines at its end, up to 1,000 such lines in one patch, when it has an added or removed line, has no `\ No newline at end of file` marker, and only blank lines come before the next section or the end. The text must then hold those lines.
 - **Written patches read back.** `stringifyUnifiedDiff` returns text that `parseUnifiedDiff` reads as the same files, with the line counts and new starts of the hunks worked out from their lines, or `undefined` when that cannot be done.
 - **Views leave out line breaks.** `getDiffRows` compares lines without their `\n` or `\r\n`, and without their whitespace with `ignoreWhitespace`, and `getUnifiedDiffRows` shows a line whose line break changed as a `change` row without marked words.
+
+<br />
+
+<h2 id="highlighting">Highlighting</h2>
+
+3 functions that show source code in colour: write it as HTML, split it into typed pieces to draw yourself, and load the CSS of a theme. The code is never reformatted.
+
+<h3 id="highlighting-usage">💡 Usage</h3>
+
+```ts
+import { highlightCode, loadCodeTheme, tokenizeCode } from "@sgx4u/code";
+
+const html = highlightCode({ code: "const a = 1;", language: "ts" });
+// '<span class="code-keyword">const</span> a <span class="code-operator">=</span> <span class="code-number">1</span>;'
+
+const css = await loadCodeTheme({ theme: "midnight" });
+// ".code-block{background:#0d1323;color:#d7deef;…"
+
+const page = `<style>${css}</style><pre class="code-block"><code>${html}</code></pre>`;
+
+tokenizeCode({ code: "let a;\n// b", language: "js" });
+// [
+//     [{ type: "keyword", text: "let" }, { type: "plain", text: " a;" }],
+//     [{ type: "comment", text: "// b" }],
+// ]
+```
+
+A theme for each setting of the reader:
+
+```ts
+const [light, dark] = await Promise.all([
+    loadCodeTheme({ theme: "light" }),
+    loadCodeTheme({ theme: "dark" }),
+]);
+const both = `${light}\n@media (prefers-color-scheme: dark) {\n${dark}\n}`;
+```
+
+<h3 id="highlighting-conventions">📏 Conventions</h3>
+
+- **Languages.** JavaScript, TypeScript, HTML, CSS, Python, SQL, Java, C, C++, C#, PHP, Go, Rust, Ruby, Swift, Kotlin, Dart, Scala, R, Perl, Lua, MATLAB, Visual Basic, Bash and PowerShell, with JSX, TSX, SCSS, JSON, YAML, XML and `diff` besides. Give the name or a short form such as `ts`, `py`, `kt` or `ps1`, in any case; the type of `language` lists them all. HTML colours the scripts and styles in it. Any other name gives plain text.
+- **Classes.** `code-comment`, `code-string`, `code-regex`, `code-number`, `code-constant`, `code-keyword`, `code-function`, `code-type`, `code-property`, `code-variable`, `code-operator`, `code-tag`, `code-attribute`, `code-annotation`, `code-meta`, `code-inserted` and `code-deleted`. Plain text and punctuation have no `<span>`. To write a theme of your own, style these.
+- **Themes.** The `theme` field takes one of 10 names, which an editor lists. `light`, `paper`, `rose`, `frost` and `sage` are light. `dark`, `midnight`, `forest`, `sunset` and `contrast` are dark. Every colour has a contrast of at least 4.5 on its background, and of at least 7 in `contrast`. Strings, regular expressions, numbers, keywords, operators, functions, types, properties, variables and tags each have a colour of their own.
+- **A theme loads when you ask for it.** Each one is a file of its own behind an `import()`, so a bundler that splits code sends a page only the themes it loads.
+- **The HTML is safe to insert.** All of the code is escaped, and nothing else from the caller is written.
+- **Unfinished code works.** A reply that is still being written is coloured as far as it goes.
+- **Colours follow the shape of the text.** The code is scanned once and not parsed in full, so a rare construct can get another colour. The text itself is always complete.
 
 <br />
 
@@ -221,14 +268,14 @@ These hold for every function. What is special to a topic is in its section abov
 
 - **One entry point.** Every function is a named export of it, so a bundler keeps only the ones you import.
 - **Nothing is mutated.** No function changes its input, and every list or object it returns is a separate one.
-- **Nothing throws,** except `satisfiesVersionRange`, `findLatestVersion` and `incrementVersion`, as [Versions](#versions-conventions) says.
+- **Nothing throws,** except `satisfiesVersionRange`, `findLatestVersion` and `incrementVersion`, as [Versions](#versions-conventions) says. The promise of `loadCodeTheme` rejects when the file of the theme cannot be loaded.
 - **The types are the contract.** A function takes what its types say and does not check a typed argument at run time, except the `release` of `incrementVersion`.
 
 <br />
 
 <h2 id="functions">📘 Functions</h2>
 
-Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/FUNCTIONS.md) lists all 27 in one table; `pnpm functions` writes it and these lines.
+Every function links to its source file, where its JSDoc holds the description, the arguments, the examples and the edge cases. [FUNCTIONS.md](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/FUNCTIONS.md) lists all 30 in one table; `pnpm functions` writes it and these lines.
 
 <h3 id="diffs-and-patches-functions">Diffs and patches</h3>
 
@@ -256,6 +303,16 @@ Replace passages of a text, or apply a V4A diff, without line numbers.
 
 - [`applyTextEdits`](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/src/apply-text-edits/apply-text-edits.ts) — Applies "replace this passage with that one" edits to `text`, in order: all of them or none. This is the edit format of a `str_replace` tool.
 - [`applyV4aDiff`](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/src/apply-v4a-diff/apply-v4a-diff.ts) — Applies the V4A diff of one file to `text`: all of it or none. V4A is the format of OpenAI's `apply_patch` tool, whose sections have no line numbers.
+
+<h3 id="highlighting-functions">Highlighting</h3>
+
+<h4 id="highlighting-highlighting">Highlighting</h4>
+
+Colour code as HTML or as data, and load a theme for it.
+
+- [`highlightCode`](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/src/highlight-code/highlight-code.ts) — Colours code: returns it as HTML with a class on each coloured piece.
+- [`tokenizeCode`](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/src/tokenize-code/tokenize-code.ts) — Splits code into coloured pieces, line by line.
+- [`loadCodeTheme`](https://github.com/sgx4u/toolkit/blob/release/code/v1/packages/code/src/load-code-theme/load-code-theme.ts) — Loads the CSS of a theme for the HTML of `highlightCode`.
 
 <h3 id="git-functions">Git</h3>
 

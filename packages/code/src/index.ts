@@ -48,6 +48,7 @@ export type {
 export { getUnifiedDiffRows } from "./get-unified-diff-rows/get-unified-diff-rows.js";
 export { getVersionDifference } from "./get-version-difference/get-version-difference.js";
 export type { GetVersionDifferenceArgumentsType } from "./get-version-difference/get-version-difference.type.js";
+export { highlightCode } from "./highlight-code/highlight-code.js";
 export { incrementVersion } from "./increment-version/increment-version.js";
 export type {
     IncrementVersionArgumentsType,
@@ -56,6 +57,11 @@ export type {
 export { isGitBranchName } from "./is-git-branch-name/is-git-branch-name.js";
 export { isGitIgnored } from "./is-git-ignored/is-git-ignored.js";
 export type { IsGitIgnoredArgumentsType } from "./is-git-ignored/is-git-ignored.type.js";
+export { loadCodeTheme } from "./load-code-theme/load-code-theme.js";
+export type {
+    CodeThemeNameType,
+    LoadCodeThemeArgumentsType,
+} from "./load-code-theme/load-code-theme.type.js";
 export { matchesGlob } from "./matches-glob/matches-glob.js";
 export type { MatchesGlobArgumentsType } from "./matches-glob/matches-glob.type.js";
 export { parseConventionalCommit } from "./parse-conventional-commit/parse-conventional-commit.js";
@@ -84,3 +90,10 @@ export type { SatisfiesVersionRangeArgumentsType } from "./satisfies-version-ran
 export { splitGlob } from "./split-glob/split-glob.js";
 export type { SplitGlobType } from "./split-glob/split-glob.type.js";
 export { stringifyUnifiedDiff } from "./stringify-unified-diff/stringify-unified-diff.js";
+export { tokenizeCode } from "./tokenize-code/tokenize-code.js";
+export type {
+    CodeLanguageType,
+    CodeTokenKindType,
+    CodeTokenType,
+    HighlightCodeArgumentsType,
+} from "./tokenize-code/tokenize-code.type.js";
