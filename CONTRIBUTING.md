@@ -7,7 +7,7 @@
 3. Run `pnpm install`.
 4. Run `pnpm test`.
 
-The root package is `@sgx4u/toolkit`.
+The root package is `@sgx4u/toolkit-root`. `@sgx4u/toolkit`, in `packages/toolkit`, has no code and depends on every library; the package generator adds a new library to its dependencies, and its README lists the libraries by hand.
 
 `pnpm install` runs Lefthook through the `prepare` script. When `core.hooksPath` is already set, that hook path stays. Commits go through commitlint (Conventional Commits) and lint-staged. The development commands are in the [README](./README.md#development).
 
