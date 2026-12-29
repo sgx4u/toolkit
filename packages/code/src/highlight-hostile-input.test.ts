@@ -10,9 +10,10 @@ const timeLimitMs = 2000;
 const hostileLength = 100_000;
 
 /** One language for each scanner and for each way to write strings. */
-const languages = "tsx html css python bash yaml csharp rust php diff".split(
-    " ",
-);
+const languages =
+    "tsx html css python bash yaml csharp rust php diff ruby swift powershell r perl lua matlab".split(
+        " ",
+    );
 
 /** Texts that open something and never close it, or start it again and again. */
 const hostileUnits = [
@@ -49,6 +50,18 @@ const hostileUnits = [
     "- \t",
     "=/[\\/",
     "#include <",
+    "<<A\n",
+    '"\\(',
+    "%w(",
+    "s/",
+    "m{",
+    "q(",
+    "--[=",
+    "%{\n",
+    "\n=a",
+    "a.",
+    "[a.",
+    "$#",
     "😀",
     "\ud800",
     "\r\n",
@@ -87,6 +100,15 @@ const samples: Record<string, string> = {
     csharp: 'var a = $@"b {c(1)} ""d"""; """e""" #f',
     rust: "#[a(b)] fn c<'d>() { r#\"e\"# b'f' '\\n' g!() 0..1 /* h /* i */ */ }",
     php: '<a b="<?= $c ?>"><?php #[D]\necho "e {$f->g}"; // h ?>i',
+    ruby: 'a = "b #{c("d")}" # e\n=begin\nf\n=end\ng <<~H.i, :j, @k, %w[l m]\nn\nH\n',
+    swift: '@A func b() { "c \\(d("e")) f"; #"g"# /* h /* i */ */ }',
+    kotlin: 'fun a() = "b $c ${d("e")} f" + """g"""',
+    powershell: '<# a #> [b]$c = "d $(e "f") $g `" h" -eq @\'\ni\n\'@ # j',
+    r: "a.b <- c(1L) %in% `d e` # f",
+    perl: "my $a = qw(b c); s/d\\/e/f/g; m{g}; <<H;\ni $j\nH\n=k\nl\n=cut\n",
+    lua: "--[==[ a ]] ]==] b = [[c]] -- d",
+    visualbasic: 'Dim a = $"b {c} d" & "e""f" \' g',
+    matlab: "%{\na\n%}\nb = c' * ['d''e' \"f\"]; % g",
     diff: "--- a\n+++ b\n@@ -1 +1 @@\n-c\n+d",
 };
 

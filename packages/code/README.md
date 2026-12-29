@@ -20,7 +20,7 @@
 `@sgx4u/code` is for programs that work on source code: review tools, release scripts, code search and AI coding agents. Its 30 functions work on text only, so none reads a file or runs git, and there are no dependencies.
 
 - [Diffs and patches](#diffs-and-patches) — compare two texts, show the rows of a diff view, write, read, apply and revert unified diffs, and apply text edits and V4A diffs.
-- [Highlighting](#highlighting) — colour code in 19 languages as HTML or as data, with themes that load on demand.
+- [Highlighting](#highlighting) — colour code in 25 languages as HTML or as data, with themes that load on demand.
 - [Git](#git) — read commit messages, repository URLs and web links, and check `.gitignore` rules and branch names.
 - [Globs](#globs) — match paths against patterns such as `src/**/*.ts`, and escape or split a pattern.
 - [Versions](#versions) — read, compare and raise versions such as `1.4.0`, and test them against npm ranges.
@@ -120,7 +120,7 @@ const both = `${light}\n@media (prefers-color-scheme: dark) {\n${dark}\n}`;
 
 <h3 id="highlighting-conventions">📏 Conventions</h3>
 
-- **Languages.** JavaScript, TypeScript, JSX, TSX, JSON, HTML, CSS, Python, Bash, SQL, YAML, Java, C, C++, C#, Go, Rust, PHP and `diff`, by name or by a short form such as `ts`, `py` or `sh`, in any case. HTML also reads XML and colours the scripts and styles in it. Any other name gives plain text.
+- **Languages.** JavaScript, TypeScript, HTML, CSS, Python, SQL, Java, C, C++, C#, PHP, Go, Rust, Ruby, Swift, Kotlin, Dart, Scala, R, Perl, Lua, MATLAB, Visual Basic, Bash and PowerShell, with JSX, TSX, SCSS, JSON, YAML, XML and `diff` besides. Give the name or a short form such as `ts`, `py`, `kt` or `ps1`, in any case; the type of `language` lists them all. HTML colours the scripts and styles in it. Any other name gives plain text.
 - **Classes.** `code-comment`, `code-string`, `code-regex`, `code-number`, `code-constant`, `code-keyword`, `code-function`, `code-type`, `code-property`, `code-variable`, `code-operator`, `code-tag`, `code-attribute`, `code-annotation`, `code-meta`, `code-inserted` and `code-deleted`. Plain text and punctuation have no `<span>`. To write a theme of your own, style these.
 - **Themes.** The `theme` field takes one of 10 names, which an editor lists. `light`, `paper`, `rose`, `frost` and `sage` are light. `dark`, `midnight`, `forest`, `sunset` and `contrast` are dark. Every colour has a contrast of at least 4.5 on its background, and of at least 7 in `contrast`. Strings, regular expressions, numbers, keywords, operators, functions, types, properties, variables and tags each have a colour of their own.
 - **A theme loads when you ask for it.** Each one is a file of its own behind an `import()`, so a bundler that splits code sends a page only the themes it loads.

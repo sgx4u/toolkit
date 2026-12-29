@@ -1,3 +1,5 @@
+import type { CodePatternType } from "../utils/code-cursor.util.js";
+
 /** One way to write a string in a language. */
 export type StringRuleType = {
     open: string;
@@ -5,12 +7,14 @@ export type StringRuleType = {
     close?: string;
     /** Goes past the end of the line. */
     multiline?: boolean;
-    /** A `\` is an ordinary character. */
+    /** What keeps the next character in the string. A `\` when left out. */
+    escape?: "" | "`";
+    /** A `\` seldom escapes, as in SQL, where it depends on the database. */
     raw?: boolean;
     /** The closing mark written twice is a character of the string. */
     doubled?: boolean;
     /** What starts code inside the string. `$` starts a variable. */
-    interpolation?: "${" | "{" | "$";
+    interpolation?: ("${" | "#{" | "$(" | "\\(" | "{" | "$")[];
 };
 
 /** How a language is written, for the scanner of programs. */
@@ -34,8 +38,10 @@ export type ProgramRulesType = {
     jsx?: boolean;
     /** `name:` after `{`, `,` or `;` is the name of a field. */
     fields?: boolean;
-    /** `<<<NAME` starts a string that ends at a line with that name. */
-    hereDocuments?: boolean;
+    /** A mark such as `<<<NAME`: the string ends at a line with that name. */
+    hereDocuments?: RegExp;
+    /** Pieces only this language has. They are looked for before all others. */
+    ownPatterns?: CodePatternType[];
     /** `$name` is a variable. */
     variables?: boolean;
     /** `@name` is an annotation. */
@@ -79,7 +85,18 @@ export type ProgramNameType =
     | "csharp"
     | "go"
     | "rust"
-    | "php";
+    | "php"
+    | "ruby"
+    | "swift"
+    | "kotlin"
+    | "dart"
+    | "scala"
+    | "powershell"
+    | "r"
+    | "perl"
+    | "lua"
+    | "visualbasic"
+    | "matlab";
 
 /**
  * Makes the rules of each language. They are functions so that a bundler can
@@ -99,6 +116,17 @@ export const programRules: Record<ProgramNameType, () => ProgramRulesType> = {
     go: createGoRules,
     rust: createRustRules,
     php: createPhpRules,
+    ruby: createRubyRules,
+    swift: createSwiftRules,
+    kotlin: createKotlinRules,
+    dart: createDartRules,
+    scala: createScalaRules,
+    powershell: createPowershellRules,
+    r: createRRules,
+    perl: createPerlRules,
+    lua: createLuaRules,
+    visualbasic: createVisualBasicRules,
+    matlab: createMatlabRules,
 };
 
 /** The rules of JavaScript, with JSX. */
@@ -112,7 +140,7 @@ function createJavascriptRules(): ProgramRulesType {
         strings: [
             doubleQuoted,
             singleQuoted,
-            { open: "`", multiline: true, interpolation: "${" },
+            { open: "`", multiline: true, interpolation: ["${"] },
         ],
         regex: true,
         jsx: true,
@@ -275,10 +303,10 @@ function createCsharpRules(): ProgramRulesType {
         strings: [
             { open: '$"""', close: '"""', multiline: true, raw: true },
             { open: '"""', multiline: true, raw: true },
-            { ...verbatim, open: '$@"', interpolation: "{" },
-            { ...verbatim, open: '@$"', interpolation: "{" },
+            { ...verbatim, open: '$@"', interpolation: ["{"] },
+            { ...verbatim, open: '@$"', interpolation: ["{"] },
             verbatim,
-            { open: '$"', close: '"', interpolation: "{" },
+            { open: '$"', close: '"', interpolation: ["{"] },
             doubleQuoted,
             singleQuoted,
         ],
@@ -339,12 +367,280 @@ function createPhpRules(): ProgramRulesType {
         lineComments: ["//", "#"],
         blockComments: true,
         strings: [
-            { open: '"', multiline: true, interpolation: "$" },
+            { open: '"', multiline: true, interpolation: ["$"] },
             { open: "'", multiline: true },
-            { open: "`", multiline: true, interpolation: "$" },
+            { open: "`", multiline: true, interpolation: ["$"] },
         ],
-        hereDocuments: true,
+        hereDocuments: /<<<[ \t]*(["']?)[a-zA-Z_]\w*\1/y,
         variables: true,
         hashAttributes: true,
+    };
+}
+
+/** The mark of a text of lines in Ruby and Perl. */
+const capitalHereDocumentPattern = /<<[~-]?(["']?)[A-Z_]\w*\1/y;
+
+/** The rules of Ruby. */
+function createRubyRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "BEGIN END alias and begin break case class def defined do else elsif end ensure for if in module next not or raise redo rescue retry return super then undef unless until when while yield",
+        ],
+        constants: "true false nil self",
+        lineComments: ["#"],
+        strings: [
+            { open: '"', multiline: true, interpolation: ["#{"] },
+            { open: "'", multiline: true },
+            { open: "`", interpolation: ["#{"] },
+        ],
+        regex: true,
+        fields: true,
+        hereDocuments: capitalHereDocumentPattern,
+        ownPatterns: [
+            ["comment", /(?<![^\n])=begin\b[^]*?(?:\n=end[^\n]*|$)/y],
+            ["variable", /(?:@@?|\$)[a-zA-Z_]\w*|\$[\d!@&~;,/\\.]/y],
+            ["constant", /(?<![\w:)]):(?:[a-zA-Z_]\w*[?!]?|"[^"\n]*")/y],
+            ["string", /%[wWiIqQ](?:\([^()]*\)|\[[^\][]*\]|\{[^{}]*\})/y],
+        ],
+    };
+}
+
+/** What Swift, Kotlin, Dart and Scala share. */
+function createModernRules(): Omit<ProgramRulesType, "keywords"> {
+    return {
+        constants: "true false null",
+        lineComments: ["//"],
+        blockComments: true,
+        nestedComments: true,
+        strings: [
+            {
+                open: '"""',
+                multiline: true,
+                interpolation: ["${", "$"],
+            },
+            { open: '"', interpolation: ["${", "$"] },
+            singleQuoted,
+        ],
+        annotations: true,
+    };
+}
+
+/** The rules of Swift. */
+function createSwiftRules(): ProgramRulesType {
+    return {
+        ...createModernRules(),
+        keywords: [
+            coreKeywords,
+            "actor as associatedtype async await catch class defer deinit extension fallthrough fileprivate func guard import in init inout internal is let mutating open operator override private protocol public repeat rethrows some struct subscript super throw throws try typealias var weak where",
+        ],
+        softKeywords: "any final lazy nonisolated unowned",
+        constants: "true false nil self",
+        strings: [
+            { open: '"""', multiline: true, interpolation: ["\\("] },
+            { open: '#"', close: '"#', escape: "" },
+            { open: '"', interpolation: ["\\("] },
+        ],
+        directives: true,
+    };
+}
+
+/** The rules of Kotlin. */
+function createKotlinRules(): ProgramRulesType {
+    return {
+        ...createModernRules(),
+        keywords: [
+            "as break by catch class companion continue do else finally for fun if import in init interface is object override package private protected return super suspend this throw try typealias val var when while",
+        ],
+        softKeywords:
+            "abstract actual annotation const crossinline data enum expect external final infix inline inner internal lateinit noinline open operator out public reified sealed tailrec value vararg where",
+    };
+}
+
+/** The rules of Dart. */
+function createDartRules(): ProgramRulesType {
+    const { strings, ...rules } = createModernRules();
+
+    return {
+        ...rules,
+        keywords: [
+            coreKeywords,
+            "abstract as assert async await catch class export extends extension external factory final finally implements import in is late library mixin new on part required rethrow super sync this throw try typedef var with yield",
+        ],
+        softKeywords: "base covariant get hide interface of sealed set show",
+        types: "bool double dynamic int num void",
+        strings: [
+            { open: "'''", multiline: true, interpolation: ["${", "$"] },
+            { open: "'", interpolation: ["${", "$"] },
+            ...strings,
+        ],
+    };
+}
+
+/** The rules of Scala. */
+function createScalaRules(): ProgramRulesType {
+    return {
+        ...createModernRules(),
+        keywords: [
+            "abstract case catch class def do else enum extends final finally for given if implicit import lazy match new object override package private protected return sealed super then this throw trait try type val var while with yield",
+        ],
+        softKeywords: "end extension inline opaque open using",
+    };
+}
+
+/** The rules of PowerShell. */
+function createPowershellRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "begin break catch class continue do else elseif end enum exit filter finally for foreach function if in param process return switch throw trap try until using while",
+        ],
+        ignoreCase: true,
+        lineComments: ["#"],
+        strings: [
+            {
+                open: '@"',
+                close: '\n"@',
+                multiline: true,
+                escape: "`",
+                interpolation: ["$(", "$"],
+            },
+            { open: "@'", close: "\n'@", multiline: true, escape: "" },
+            {
+                open: '"',
+                multiline: true,
+                doubled: true,
+                escape: "`",
+                interpolation: ["$(", "$"],
+            },
+            { open: "'", multiline: true, doubled: true, escape: "" },
+        ],
+        plainNames: true,
+        ownPatterns: [
+            ["comment", /<#[^]*?(?:#>|$)/y],
+            ["variable", /[$@](?:\w+:)?[a-zA-Z_]\w*|\$(?:\{[^}\n]*\}?|[?^$])/y],
+            ["function", /[a-zA-Z]+-[a-zA-Z]\w*/y],
+            [
+                "keyword",
+                /-(?:[ci]?(?:eq|ne|[gl][te]|(?:not)?(?:like|match|contains|in)|replace)|and|or|not|is|as|split|join|f)\b/iy,
+            ],
+            ["attribute", /(?<=\s)-[a-zA-Z]\w*/y],
+            ["type", /(?<![\w)])\[[a-zA-Z][\w.]*(?:\[\])?\]/y],
+        ],
+    };
+}
+
+/** The rules of R. */
+function createRRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "break else for function if in library next repeat require return while",
+        ],
+        constants: "TRUE FALSE NULL NA Inf NaN T F",
+        lineComments: ["#"],
+        strings: [
+            { open: '"', multiline: true },
+            { open: "'", multiline: true },
+            { open: "`" },
+        ],
+        ownPatterns: [
+            ["operator", /%[^%\s]*%/y],
+            // A dot is an ordinary letter of a name.
+            ["function", /[a-zA-Z]\w*(?:\.\w+)+(?=\()/y],
+            ["plain", /[a-zA-Z]\w*(?:\.\w+)+/y],
+        ],
+    };
+}
+
+/** The rules of Perl. */
+function createPerlRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "and cmp die do else elsif eq for foreach ge grep gt if last le local lt map my ne next no not or our package print redo require return say split sub unless until use while xor",
+        ],
+        lineComments: ["#"],
+        strings: [
+            { open: '"', multiline: true, interpolation: ["$"] },
+            { open: "'", multiline: true },
+            { open: "`", interpolation: ["$"] },
+        ],
+        regex: true,
+        hereDocuments: capitalHereDocumentPattern,
+        ownPatterns: [
+            ["comment", /(?<![^\n])=[a-z][^]*?(?:\n=cut[^\n]*|$)/y],
+            [
+                "variable",
+                /\$(?:#?(?:\w|::)+|\{\^?\w+\}|\$+\w*|#(?=[{$])|[!@&,;./\\](?!\w))|@\$?(?:\w|::)+/y,
+            ],
+            [
+                "regex",
+                /(?:(?:s|tr|y)\/(?:\\.|[^/\\\n])*|m|qr)\/(?:\\.|[^/\\\n])*\/[a-z]*|(?:s|m|qr)(?:\{(?:\\.|[^{}\\\n])*\}){1,2}[a-z]*/y,
+            ],
+            [
+                "string",
+                /q[qw]?(?:\([^()]*\)|\[[^\][]*\]|\{[^{}]*\}|\/[^/]*\/|\|[^|]*\|)/y,
+            ],
+        ],
+    };
+}
+
+/** The rules of Lua. */
+function createLuaRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "and break do else elseif end for function goto if in local not or repeat return then until while",
+        ],
+        constants: "true false nil self",
+        lineComments: ["--"],
+        strings: [
+            doubleQuoted,
+            singleQuoted,
+            { open: "[[", close: "]]", multiline: true, escape: "" },
+        ],
+        ownPatterns: [["comment", /--\[(=*)\[[^]*?(?:\]\1\]|$)/y]],
+    };
+}
+
+/** The rules of Visual Basic. */
+function createVisualBasicRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "and andalso as byref byval call case catch class const continue declare dim do each else elseif end enum event exit finally for friend function get handles if implements imports in inherits interface is isnot let like loop me mod module mybase namespace new next not of on option optional or orelse overridable overrides partial private property protected public raiseevent readonly redim resume return select set shadows shared static step structure sub then throw to try until using wend when while with xor",
+        ],
+        constants: "true false nothing",
+        types: "boolean byte char currency date decimal double integer long object short single string variant",
+        ignoreCase: true,
+        lineComments: ["'"],
+        strings: [
+            {
+                open: '$"',
+                close: '"',
+                doubled: true,
+                escape: "",
+                interpolation: ["{"],
+            },
+            { open: '"', doubled: true, escape: "" },
+        ],
+        directives: true,
+        plainNames: true,
+    };
+}
+
+/** The rules of MATLAB. */
+function createMatlabRules(): ProgramRulesType {
+    return {
+        keywords: [
+            "arguments break case catch classdef continue else elseif end for function global if methods otherwise parfor persistent properties return switch try while",
+        ],
+        constants: "true false pi Inf NaN eps",
+        lineComments: ["%"],
+        strings: [
+            { open: '"', doubled: true, escape: "" },
+            { open: "'", doubled: true, escape: "" },
+        ],
+        ownPatterns: [
+            ["comment", /%\{[ \t]*\r?\n[^]*?(?:\n[ \t]*%\}|$)/y],
+            // Right after a value it turns a matrix over.
+            ["operator", /(?<=[\w)\]}.'])'/y],
+        ],
+        plainNames: true,
     };
 }

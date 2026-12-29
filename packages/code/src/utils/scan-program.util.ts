@@ -10,6 +10,7 @@ import {
     indexOrEnd,
     matchAt,
     pushCharacter,
+    pushFirstMatch,
     pushHereDocument,
     pushMatch,
     pushSpan,
@@ -19,7 +20,7 @@ import {
 
 /** What the scanner is inside of: code, a string, or a part of JSX. */
 type FrameType =
-    | { kind: "code"; base: number }
+    | { kind: "code"; base: number; close?: string }
     | { kind: "string"; rule: StringRuleType; isField: boolean }
     | { kind: "tag"; closing: boolean; named: boolean }
     | { kind: "children" };
@@ -65,7 +66,6 @@ const directivePattern = /#[ \t]*[a-zA-Z]+/y;
 const includePattern = /<[^<>\n]*>/y;
 const lifetimePattern = /'[\p{L}_]\w*(?!')/uy;
 const rustCharacterPattern = /'(?:\\[^\n][^'\n]{0,10}|[^'\\\n])'/uy;
-const hereDocumentPattern = /<<<[ \t]*(["']?)[a-zA-Z_]\w*\1/y;
 /** A generic and not an element: `<T,>`, or `<T>(` with no `</T>` near. */
 const genericPattern =
     /<(?:const\s+)?[\w$]+\s*(?:[,=]|extends\b)|<([A-Z][\w$]*)>\s*\((?![^]{0,500}?<\/\1\s*>)/y;
@@ -86,7 +86,7 @@ const nextWordPattern = /[\w$"'`{[*]/;
 const macroPattern = /![([{ ]/y;
 /** Number types with their size, such as `int64`, `u8` and `size_t`. */
 const sizedTypePattern = /^(?:u?int|float|[iuf])(?:8|16|32|64|128)(?:_t)?$|_t$/;
-const functionWordPattern = /^(?:function|def|fn|func)$/;
+const functionWordPattern = /^(?:function|def|fn|func?|sub)$/i;
 const capitalPattern = /^\p{Lu}(?:$|.*\p{Ll})/u;
 const upperPattern = /^\p{Lu}[\p{Lu}\d_]+$/u;
 const typePositionPattern = /[:|&<,=?]/;
@@ -173,10 +173,20 @@ function scanCodePart(
     const { cursor, rules } = program;
     const { code, index } = cursor;
     const character = code.charAt(index);
+    if (rules.ownPatterns && pushFirstMatch(cursor, rules.ownPatterns)) {
+        const { type } = cursor.spans.at(-1)!;
+        if (type !== "comment") {
+            const isWord = type === "keyword" || type === "operator";
+            setPrevious(program, "a", !isWord || character === "'");
+        }
+        program.atLineStart = false;
+
+        return;
+    }
     // The most common pieces first: a word, then white space.
     const word =
         // Only JavaScript starts a name with a `$`.
-        character === "$" && !rules.regex
+        character === "$" && !rules.jsx && !rules.typesNeedPosition
             ? undefined
             : matchAt(code, index, wordPattern);
     if (word !== undefined) {
@@ -201,10 +211,10 @@ function scanCodePart(
     }
     // Most punctuation starts none of these, so it skips the search.
     if (
-        "\"'`#$@<".includes(character) &&
+        "\"'`#$@<[".includes(character) &&
         ((character === "#" && scanHash(program, isLineStart)) ||
             scanStringStart(program) ||
-            scanSigil(program, character))
+            scanSigil(program, character, isLineStart))
     ) {
         return;
     }
@@ -234,7 +244,7 @@ function scanCodePart(
  */
 function scanBracket(
     { cursor, frames, brackets, braces }: ProgramType,
-    { base }: Extract<FrameType, { kind: "code" }>,
+    { base, close }: Extract<FrameType, { kind: "code" }>,
     character: string,
 ): boolean {
     if ("([{".includes(character)) {
@@ -245,21 +255,22 @@ function scanBracket(
         // Drops what was left open inside the braces too.
         brackets.length = Math.max(open, base);
         if (open >= base) braces.pop();
-        else if (frames.length > 1) {
-            pushSpan(cursor, "plain", cursor.index + 1);
-            frames.pop();
-
-            return true;
-        }
-    } else if (
-        ")]".includes(character) &&
-        brackets.length > base &&
-        brackets.at(-1) !== "{"
-    ) {
-        brackets.pop();
+        else if (close === "}") return leaveCode(cursor, frames);
+    } else if (")]".includes(character)) {
+        if (brackets.length > base) {
+            if (brackets.at(-1) !== "{") brackets.pop();
+        } else if (close === character) return leaveCode(cursor, frames);
     }
 
     return false;
+}
+
+/** Passes the bracket that ends the code inside a string or JSX. */
+function leaveCode(cursor: CodeCursorType, frames: FrameType[]): true {
+    pushSpan(cursor, "plain", cursor.index + 1);
+    frames.pop();
+
+    return true;
 }
 
 /** Records the last thing that was read. */
@@ -347,10 +358,12 @@ function scanHash(program: ProgramType, isLineStart: boolean): boolean {
 function scanStringStart(program: ProgramType): boolean {
     const { cursor, rules } = program;
     const mark = rules.hereDocuments
-        ? matchAt(cursor.code, cursor.index, hereDocumentPattern)
+        ? matchAt(cursor.code, cursor.index, rules.hereDocuments)
         : undefined;
     if (mark !== undefined) {
         pushSpan(cursor, "operator", cursor.index + mark.length);
+        // The rest of the line is code, such as the `)` of a call.
+        pushSpan(cursor, "plain", findLineEnd(cursor.code, cursor.index));
         pushHereDocument(cursor, mark.replace(/\W+/g, ""), "(?!\\w)");
         setPrevious(program, '"', true);
 
@@ -399,8 +412,25 @@ function scanString(
     let index = cursor.index;
     for (; index < code.length; index += 1) {
         const character = code.charAt(index);
-        if (
-            character === "\\" &&
+        const mark = rule.interpolation?.find((open) =>
+            code.startsWith(open, index),
+        );
+        if (mark === "$") {
+            const variable = matchAt(code, index, variablePattern);
+            if (variable !== undefined) {
+                pushSpan(cursor, "string", index);
+                pushSpan(cursor, "variable", index + variable.length);
+
+                return;
+            }
+        } else if (mark === "{" && code[index + 1] === "{") index += 1;
+        else if (mark) {
+            pushSpan(cursor, "string", index);
+            enterCode(program, index + mark.length);
+
+            return;
+        } else if (
+            character === (rule.escape ?? "\\") &&
             (!rule.raw || matchAt(code, index, quoteEscapePattern))
         ) {
             index += code.startsWith("\r\n", index + 1) ? 2 : 1;
@@ -416,26 +446,6 @@ function scanString(
         ) {
             pushSpan(cursor, "string", index);
             break;
-        } else if (
-            rule.interpolation !== undefined &&
-            code.startsWith(rule.interpolation, index)
-        ) {
-            if (rule.interpolation === "$") {
-                const variable = matchAt(code, index, variablePattern);
-                if (variable !== undefined) {
-                    pushSpan(cursor, "string", index);
-                    pushSpan(cursor, "variable", index + variable.length);
-
-                    return;
-                }
-            } else if (rule.interpolation === "{" && code[index + 1] === "{") {
-                index += 1;
-            } else {
-                pushSpan(cursor, "string", index);
-                enterCode(program, index + rule.interpolation.length);
-
-                return;
-            }
         }
     }
     pushSpan(cursor, "string", index);
@@ -449,12 +459,20 @@ function scanString(
 /** Passes the mark up to `end` that opens code inside a string or JSX. */
 function enterCode(program: ProgramType, end: number): void {
     pushSpan(program.cursor, "plain", end);
-    program.frames.push({ kind: "code", base: program.brackets.length });
+    program.frames.push({
+        kind: "code",
+        base: program.brackets.length,
+        close: program.cursor.code[end - 1] === "(" ? ")" : "}",
+    });
     setPrevious(program, "{", false);
 }
 
 /** Scans what `$`, `@` and `'` start in the languages that use them. */
-function scanSigil(program: ProgramType, character: string): boolean {
+function scanSigil(
+    program: ProgramType,
+    character: string,
+    isLineStart: boolean,
+): boolean {
     const { cursor, rules, afterValue } = program;
     const isFound =
         (character === "$" &&
@@ -462,7 +480,8 @@ function scanSigil(program: ProgramType, character: string): boolean {
             pushMatch(cursor, "variable", variablePattern)) ||
         (character === "@" &&
             !!rules.annotations &&
-            !afterValue &&
+            // After a value it joins two, unless a line starts here.
+            (isLineStart || !afterValue) &&
             pushMatch(cursor, "annotation", annotationPattern)) ||
         (character === "'" &&
             !!rules.rust &&
@@ -532,7 +551,7 @@ function scanPrefixedString(program: ProgramType, word: string): boolean {
     // A `\` before the quote keeps a raw Python string open too.
     program.frames.push({
         kind: "string",
-        rule: /[ft]/.test(prefix) ? { ...quote, interpolation: "{" } : quote,
+        rule: /[ft]/.test(prefix) ? { ...quote, interpolation: ["{"] } : quote,
         isField: false,
     });
 

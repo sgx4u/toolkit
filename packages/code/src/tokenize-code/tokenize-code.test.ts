@@ -659,6 +659,223 @@ it("reads PHP inside a page and on its own", () => {
     ]);
 });
 
+it("reads a decorator after a line that ends with a value", () => {
+    expect(listPieces("python", "a = b\n@c\ndef d(): e @ f")).toEqual([
+        "annotation:@c",
+        "keyword:def",
+        "function:d",
+    ]);
+});
+
+it("reads the symbols, variables, lists and texts of Ruby", () => {
+    expect(
+        listPieces(
+            "ruby",
+            'def self.a(b)\n  @c = {d: 1, "e" => :f?}\n  x = b / 2 / 3 if b =~ /g/i\n  "h #{b.map { |i| "j#{i}" }} k"\nend',
+        ),
+    ).toEqual([
+        "keyword:def",
+        "constant:self",
+        "function:a",
+        "variable:@c",
+        "property:d",
+        "number:1",
+        'string:"e"',
+        "constant::f?",
+        "number:2",
+        "number:3",
+        "keyword:if",
+        "regex:/g/i",
+        'string:"h ',
+        "property:map",
+        'string:"j',
+        'string:"',
+        'string: k"',
+        "keyword:end",
+    ]);
+    expect(
+        listPieces(
+            "ruby",
+            "a(<<~B.c)\n  d\nB\n=begin\ne\n=end\n%w[f g]; H::I ? 1 : $j",
+        ),
+    ).toEqual([
+        "function:a",
+        "string:  d",
+        "comment:=begin",
+        "comment:e",
+        "comment:=end",
+        "string:%w[f g]",
+        "type:H",
+        "type:I",
+        "number:1",
+        "variable:$j",
+    ]);
+});
+
+it("reads the code inside the strings of Swift", () => {
+    expect(
+        listPieces(
+            "swift",
+            'import A\n@B func c(d: Int) { "e \\(f("g") + (1)) h"; #"i\\"#; nil } /* j /* k */ */',
+        ),
+    ).toEqual([
+        "keyword:import",
+        "type:A",
+        "annotation:@B",
+        "keyword:func",
+        "function:c",
+        "type:Int",
+        'string:"e ',
+        "function:f",
+        'string:"g"',
+        "number:1",
+        'string: h"',
+        'string:#"i\\"#',
+        "constant:nil",
+        "comment:/* j /* k */ */",
+    ]);
+});
+
+it.each([
+    ["kotlin", 'fun a() = "b $c ${d("e")} f"', "keyword:fun", "function:a"],
+    ["scala", 'def a = "b $c ${d("e")} f"', "keyword:def", "function:a"],
+    ["dart", 'void a() => "b $c ${d("e")} f";', "type:void", "function:a"],
+])("reads the variables and code inside a string of %s", (...row) => {
+    const [language, code, ...start] = row;
+
+    expect(listPieces(language, code)).toEqual([
+        ...start,
+        'string:"b ',
+        "variable:$c",
+        "string: ",
+        "function:d",
+        'string:"e"',
+        'string: f"',
+    ]);
+});
+
+it("reads the commands, flags, types and texts of PowerShell", () => {
+    expect(
+        listPieces(
+            "powershell",
+            "<# a #>\nparam([X()][string]$B)\nIF ($b -eq 'c:\\') { Get-Item -Path \"d $($e[\"f\"]) `\" $g\" }\n@'\nh'\n'@ # i",
+        ),
+    ).toEqual([
+        "comment:<# a #>",
+        "keyword:param",
+        "function:X",
+        "type:[string]",
+        "variable:$B",
+        "keyword:IF",
+        "variable:$b",
+        "keyword:-eq",
+        "string:'c:\\'",
+        "function:Get-Item",
+        "attribute:-Path",
+        'string:"d ',
+        "variable:$e",
+        'string:"f"',
+        'string: `" ',
+        "variable:$g",
+        'string:"',
+        "string:@'",
+        "string:h'",
+        "string:'@",
+        "comment:# i",
+    ]);
+});
+
+it("reads the names with dots and the operators of R", () => {
+    expect(
+        listPieces("r", "a.b <- function(x) is.na(x) %in% c(1L, TRUE) # c"),
+    ).toEqual([
+        "keyword:function",
+        "function:is.na",
+        "function:c",
+        "number:1L",
+        "constant:TRUE",
+        "comment:# c",
+    ]);
+});
+
+it("reads the quotes, patterns and documents of Perl", () => {
+    expect(
+        listPieces(
+            "perl",
+            "my @a = qw(b c);\n$d =~ s/e\\/f/g/i; $h{i} / 2 / $#a;\nprint <<\"J\";\nk's\nJ\nsplit /,/;\n\n=head1 L\n\nm's\n\n=cut\n\nsub n { q{o's} }",
+        ),
+    ).toEqual([
+        "keyword:my",
+        "variable:@a",
+        "string:qw(b c)",
+        "variable:$d",
+        "regex:s/e\\/f/g/i",
+        "variable:$h",
+        "number:2",
+        "variable:$#a",
+        "keyword:print",
+        "string:k's",
+        "keyword:split",
+        "regex:/,/",
+        "comment:=head1 L",
+        "comment:m's",
+        "comment:=cut",
+        "keyword:sub",
+        "function:n",
+        "string:q{o's}",
+    ]);
+});
+
+it("reads the long comments and strings of Lua", () => {
+    expect(
+        listPieces("lua", '--[=[ a ]]\nb ]=] local c = [[d "e]] -- f\ng:h()'),
+    ).toEqual([
+        "comment:--[=[ a ]]",
+        "comment:b ]=]",
+        "keyword:local",
+        'string:[[d "e]]',
+        "comment:-- f",
+        "function:h",
+    ]);
+});
+
+it("reads Visual Basic in any case, with its quotes", () => {
+    expect(
+        listPieces(
+            "vb",
+            'public Sub A() \' b\nDim c As String = "d:\\" & "e ""f""" & $"g {h} i"',
+        ),
+    ).toEqual([
+        "keyword:public",
+        "keyword:Sub",
+        "function:A",
+        "comment:' b",
+        "keyword:Dim",
+        "keyword:As",
+        "type:String",
+        'string:"d:\\"',
+        'string:"e ""f"""',
+        'string:$"g ',
+        'string: i"',
+    ]);
+});
+
+it("tells a string of MATLAB from a matrix that is turned over", () => {
+    expect(
+        listPieces(
+            "matlab",
+            "%{\na\n%}\nB = c' * D.'; e = ['it''s' \"f\"]; % g",
+        ),
+    ).toEqual([
+        "comment:%{",
+        "comment:a",
+        "comment:%}",
+        "string:'it''s'",
+        'string:"f"',
+        "comment:% g",
+    ]);
+});
+
 it("reads a diff, with a removed line that starts with --", () => {
     expect(
         listPieces(

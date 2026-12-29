@@ -27,6 +27,17 @@ const languageNames: Record<ProgramNameType, string> &
     go: "golang",
     rust: "rs",
     php: "",
+    ruby: "rb",
+    swift: "",
+    kotlin: "kt kts",
+    dart: "",
+    scala: "sc",
+    powershell: "ps1 psm1 pwsh ps",
+    r: "",
+    perl: "pl pm",
+    lua: "",
+    visualbasic: "vb vbnet vba",
+    matlab: "octave",
     diff: "patch",
 };
 
