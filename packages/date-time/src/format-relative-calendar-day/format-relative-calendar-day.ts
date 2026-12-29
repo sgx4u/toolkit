@@ -117,5 +117,6 @@ function capitalize({
     locale: string | readonly string[] | undefined;
 }): string {
     const first = text.slice(0, 1).toLocaleUpperCase(locale);
+
     return `${first}${text.slice(1)}`;
 }

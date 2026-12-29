@@ -52,5 +52,6 @@ export function isWithinLast(
     const earlierTime = Math.trunc(Number(earlier));
     const instantTime = instant.getTime();
     const nowTime = current.getTime();
+
     return instantTime >= earlierTime && instantTime <= nowTime;
 }

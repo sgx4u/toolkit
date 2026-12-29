@@ -37,6 +37,7 @@ export function formatFindingsMarkdown(
             ),
         );
     }
+
     return `${lines.join("\n")}\n`;
 }
 
@@ -49,17 +50,8 @@ export function countErrors(findings: readonly CheckFindingType[]): number {
 function formatCounts(findings: readonly CheckFindingType[]): string {
     const errors = countErrors(findings);
     const warnings = findings.length - errors;
-    return `${errors} ${errors === 1 ? "error" : "errors"}, ${warnings} ${warnings === 1 ? "warning" : "warnings"}.`;
-}
 
-/**
- * Text with the characters Markdown or a table cell would read escaped, so a
- * forbidden token shows as itself.
- */
-function toPlainMarkdown(text: string): string {
-    return text
-        .replaceAll(/[\r\n]+/gu, " ")
-        .replaceAll(/[\\`*_~<>[\]|]/gu, "\\$&");
+    return `${errors} ${errors === 1 ? "error" : "errors"}, ${warnings} ${warnings === 1 ? "warning" : "warnings"}.`;
 }
 
 /** A Markdown code span that holds any text on one line, inside a table cell. */
@@ -71,5 +63,16 @@ function toCodeSpan(text: string): string {
     );
     const fence = "`".repeat(longestRun + 1);
     const padding = /^`|`$/u.test(oneLine) ? " " : "";
+
     return `${fence}${padding}${oneLine}${padding}${fence}`;
+}
+
+/**
+ * Text with the characters Markdown or a table cell would read escaped, so a
+ * forbidden token shows as itself.
+ */
+function toPlainMarkdown(text: string): string {
+    return text
+        .replaceAll(/[\r\n]+/gu, " ")
+        .replaceAll(/[\\`*_~<>[\]|]/gu, "\\$&");
 }

@@ -16,6 +16,7 @@ export function* findOccurrences(
         while (length > 0 && needle[index] !== needle[length]) {
             length = borders[length - 1] as number;
         }
+
         if (needle[index] === needle[length]) length += 1;
         borders[index] = length;
     }
@@ -24,6 +25,7 @@ export function* findOccurrences(
         while (length > 0 && text[index] !== needle[length]) {
             length = borders[length - 1] as number;
         }
+
         if (text[index] === needle[length]) length += 1;
         if (length === needle.length) {
             yield index - length + 1;

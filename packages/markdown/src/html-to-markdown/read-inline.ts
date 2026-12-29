@@ -1,8 +1,5 @@
-import {
-    getUrlScheme,
-    type HtmlElementNodeType,
-    type HtmlNodeType,
-} from "@sgx4u/html";
+import { getUrlScheme } from "@sgx4u/html";
+import type { HtmlElementNodeType, HtmlNodeType } from "@sgx4u/html";
 import {
     addressPunctuation,
     encodeUnpairedParentheses,
@@ -82,6 +79,7 @@ export function readInlinePieces(
             if (piece.kind === "break" && !isOneLine) breaks += 1;
             continue;
         }
+
         const previous = tidied.at(-1);
         if (hasGap && previous !== undefined) {
             const gap: InlinePieceType = {
@@ -92,6 +90,7 @@ export function readInlinePieces(
             };
             for (let i = 0; i < Math.max(1, breaks); i += 1) tidied.push(gap);
         }
+
         const isJoined =
             !hasGap &&
             previous !== undefined &&
@@ -101,6 +100,7 @@ export function readInlinePieces(
             previous.link === piece.link;
         if (isJoined) previous.text += piece.text;
         else tidied.push(piece);
+
         hasGap = false;
         breaks = 0;
     }
@@ -175,6 +175,7 @@ function collectCode(
                 collectImage(node, context, around, pieces);
                 continue;
             }
+
             const link =
                 node.name === "a"
                     ? (readLink(node, context) ?? around.link)
@@ -212,6 +213,7 @@ function collectImage(
         collectText(alt, around, pieces);
         return;
     }
+
     const text = `![${escapeText(alt, alt.split("~", 3).length > 2)}](${url}${writeTitle(element)})`;
     pieces.push({ kind: "image", text, ...around });
 }
@@ -241,6 +243,7 @@ function readUrl(
     if (url === "" || /^(?:javascript|vbscript|data)$/.test(scheme)) {
         return undefined;
     }
+
     try {
         if (context.baseUrl !== undefined) {
             const full = new URL(url, context.baseUrl).href;
@@ -391,6 +394,7 @@ export function writeText(
         ) {
             continue;
         }
+
         const escaped = escapeText(found, isTildePaired);
         const end = start + found.length;
         if (isWww && escaped === found) {
@@ -406,17 +410,20 @@ export function writeText(
                 )) {
                     lastEscape = start + index;
                 }
+
                 lastForeign = -1;
                 for (const { index } of rest.matchAll(foreignExpression)) {
                     lastForeign = start + index;
                 }
             }
+
             // A `~` after it is escaped later, at the edge of struck text.
             const isOpen =
                 (isFollowed && runEnd === text.length) ||
                 text.charAt(end) === "~";
             if (lastEscape < start && lastForeign < end && !isOpen) continue;
         }
+
         const between = escapePlainText(
             text.slice(copied, start),
             isTildePaired,
@@ -449,6 +456,7 @@ function trimAddress(address: string): string {
         else if (character === "[") open["]"] -= 1;
         else if (character === ")" || character === "]") open[character] += 1;
     }
+
     let end = address.length;
     for (; end > 0; end -= 1) {
         const last = address.charAt(end - 1);

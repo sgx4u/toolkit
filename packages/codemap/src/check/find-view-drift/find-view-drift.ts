@@ -15,6 +15,7 @@ export async function findViewDrift(options: {
     if (text === undefined) {
         return `not built, run codemap build${configOption}`;
     }
+
     return readInputsHash(text) === inputsHash
         ? undefined
         : `out of date, run codemap build${configOption}`;

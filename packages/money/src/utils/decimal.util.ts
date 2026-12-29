@@ -1,4 +1,5 @@
-import { roundNumber, type RoundingModeType } from "@sgx4u/number";
+import { roundNumber } from "@sgx4u/number";
+import type { RoundingModeType } from "@sgx4u/number";
 
 /** An exact fraction. The denominator is above 0. */
 export type RatioType = {

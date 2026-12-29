@@ -9,9 +9,15 @@ import { getColorDifference } from "./get-color-difference.js";
  * observations", Color Research and Application, 2005, and
  * https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/dataNprograms/ciede2000testdata.txt
  */
-const sharmaPairs: ReadonlyArray<
-    readonly [number, number, number, number, number, number, number]
-> = [
+const sharmaPairs: readonly (readonly [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+])[] = [
     [50.0, 2.6772, -79.7751, 50.0, 0.0, -82.7485, 2.0425],
     [50.0, 3.1571, -77.2803, 50.0, 0.0, -82.7485, 2.8615],
     [50.0, 2.8361, -74.02, 50.0, 0.0, -82.7485, 3.4412],

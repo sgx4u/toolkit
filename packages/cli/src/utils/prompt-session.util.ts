@@ -1,4 +1,5 @@
-import { emitKeypressEvents, type Key } from "node:readline";
+import { emitKeypressEvents } from "node:readline";
+import type { Key } from "node:readline";
 import { onAbort } from "@sgx4u/async";
 import { getDisplayWidth } from "@sgx4u/string";
 import type {
@@ -10,12 +11,10 @@ import type {
     PromptInputType,
     TerminalOutputType,
 } from "../types/terminal.type.js";
-import {
-    composePromptFrame,
-    wrapBehindSymbol,
-    type PromptBodyType,
-} from "./frame.util.js";
-import { createScreen, type ScreenType, type SizeType } from "./screen.util.js";
+import { composePromptFrame, wrapBehindSymbol } from "./frame.util.js";
+import type { PromptBodyType } from "./frame.util.js";
+import { createScreen } from "./screen.util.js";
+import type { ScreenType, SizeType } from "./screen.util.js";
 import {
     busyInputs,
     busyOutputs,

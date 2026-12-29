@@ -100,15 +100,18 @@ function readCookieDate(text: string): Date | undefined {
             year = Number(digits);
         }
     }
+
     if (time === null || day === undefined) return undefined;
     if (month === undefined || year === undefined) return undefined;
 
     if (year < 70) year += 2000;
     else if (year < 100) year += 1900;
+
     const [, hour, minute, second] = time.map(Number) as number[];
     if (year < 1601 || hour! > 23 || minute! > 59 || second! > 59) {
         return undefined;
     }
+
     const date = new Date(Date.UTC(year, month, day, hour, minute, second));
 
     // A day the month does not have carries into another month and changes.

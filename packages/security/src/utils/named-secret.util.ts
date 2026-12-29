@@ -152,13 +152,38 @@ export function findNamedSecrets(
                     next = hideValue(text, value, mark, moreNames, ranges);
                 }
             }
+
             // What was read is not read again, which keeps the search linear.
             expression.lastIndex = Math.max(expression.lastIndex, next ?? 0);
         }
+
         match = expression.exec(text);
     }
 
     return ranges;
+}
+
+/**
+ * Reads the end of the run without spaces, `;`, `&` or `,` that holds `start`.
+ * The last run is kept, so one with many names in it is read once.
+ */
+function createRunReader(text: string): (start: number) => number {
+    let from = 0;
+    let to = -1;
+
+    return (start) => {
+        if (start < from || start > to) {
+            from = start;
+            to = skip(text, start, unquoted);
+        }
+
+        return to;
+    };
+}
+
+/** Where the match of a sticky expression at `from` ends, or `from`. */
+function skip(text: string, from: number, expression: RegExp): number {
+    return matchesAt(text, from, expression) ? expression.lastIndex : from;
 }
 
 /**
@@ -203,265 +228,6 @@ function readYamlValue(
     lists.push({ start: block.start, end: block.heldUntil });
 
     return block.end;
-}
-
-/**
- * Adds a value that is no list to `ranges`. Gives where the next name is looked
- * for: after the value, or at a name that the value holds.
- */
-function hideValue(
-    text: string,
-    { start, end: valueEnd, form }: ValueType,
-    mark: string,
-    moreNames: ReadonlySet<string>,
-    ranges: RedactionRangeType[],
-): number {
-    let end = valueEnd;
-    if (form === "words") {
-        // A name after the words, as in `password=x`, reads as one more word.
-        const label = findLabel(text, { start, end }, moreNames);
-        if (label !== undefined) end = trimEnd(text, start, label);
-    } else if (form === "bare") {
-        const label = findLabel(text, { start, end }, moreNames);
-        // In `password=secret: refused` the word is the value, and the colon
-        // belongs to the sentence.
-        const isAssignedWord =
-            mark === "=" &&
-            label === start &&
-            text.indexOf(":", start) === end - 1;
-        if (label !== undefined && !isAssignedWord) return label;
-        end = isAssignedWord ? end - 1 : trimUnquoted(text, start, end);
-    }
-    addSecret(ranges, text, start, end);
-
-    return end;
-}
-
-/**
- * Where the text of a YAML block value sits: the lines after `|` or `>` that
- * are indented more than the name at `nameAt`.
- */
-function readBlock(
-    text: string,
-    nameAt: number,
-    from: number,
-): (RedactionRangeType & { heldUntil: number }) | undefined {
-    if (!matchesAt(text, from, blockHeader)) return undefined;
-
-    const column = readColumn(text, nameAt);
-    const window = text.slice(0, blockHeader.lastIndex + longestValue);
-    indentedLine.lastIndex = blockHeader.lastIndex;
-    let start: number | undefined;
-    let end = 0;
-    let line = indentedLine.exec(window);
-    while (line !== null && line[0] !== "") {
-        const [, indent, rest] = line as unknown as [string, string, string];
-        const content = rest.trimEnd();
-        if (content !== "") {
-            if (indent.length <= column) break;
-            start ??= line.index + indent.length;
-            end = line.index + indent.length + content.length;
-        }
-        line = indentedLine.exec(window);
-    }
-
-    if (start === undefined) return undefined;
-    // Past the most that is hidden, no more is waited for.
-    const isOpen =
-        window.length === text.length && (line === null || line[0] === "");
-
-    return { start, end, heldUntil: isOpen ? text.length : end };
-}
-
-/** The column of the name at `nameAt`, or of the quote that opens it. */
-function readColumn(text: string, nameAt: number): number {
-    const column = nameAt - text.lastIndexOf("\n", nameAt) - 1;
-
-    return /["']/.test(text.charAt(nameAt - 1)) ? column - 1 : column;
-}
-
-/**
- * Where a YAML value sits that is written on the line after its name, indented
- * more than the name, which starts its own line.
- */
-function readNextLine(
-    text: string,
-    nameAt: number,
-    from: number,
-): RedactionRangeType | undefined {
-    nextLineValue.lastIndex = from;
-    const line = nextLineValue.exec(text);
-    if (line === null) return undefined;
-
-    const [, indent, value] = line as unknown as [string, string, string];
-    if (
-        !isFirstOnLine(text, nameAt) ||
-        indent.length <= readColumn(text, nameAt)
-    ) {
-        return undefined;
-    }
-
-    const quote = /^["']/.test(value) ? 1 : 0;
-    const start =
-        nextLineValue.lastIndex - (line[0].length - line[0].indexOf(value));
-    const end = start + Math.min(value.length - quote, longestValue);
-
-    return { start: start + quote, end };
-}
-
-/** Whether only an indent, a `- ` or a quote stands before the name. */
-function isFirstOnLine(text: string, nameAt: number): boolean {
-    const lineStart = text.lastIndexOf("\n", nameAt) + 1;
-
-    return /^[ \t]*(?:- )?["']?$/.test(text.slice(lineStart, nameAt));
-}
-
-/**
- * Reads the YAML list under a name that starts its line: the `- ` lines below
- * it, indented as much as the name or more. The plain and quoted items are
- * added to `ranges`. An item that is an object is left to its own names, and
- * the lines under an item are passed over. Gives where the list stands.
- */
-function readDashList(
-    text: string,
-    nameAt: number,
-    from: number,
-    ranges: RedactionRangeType[],
-): RedactionRangeType | undefined {
-    if (
-        !matchesAt(text, from, dashListHeader) ||
-        !isFirstOnLine(text, nameAt)
-    ) {
-        return undefined;
-    }
-
-    const column = readColumn(text, nameAt);
-    const window = text.slice(0, from + longestValue);
-    let next = dashListHeader.lastIndex;
-    let dashColumn: number | undefined;
-    let end: number | undefined;
-    while (end === undefined && next < window.length) {
-        indentedLine.lastIndex = next;
-        const line = indentedLine.exec(window)!;
-        const [, indent, rest] = line as unknown as [string, string, string];
-        const content = rest.trimEnd();
-        next = indentedLine.lastIndex;
-        if (content === "" || content.startsWith("#")) continue;
-        if (dashColumn !== undefined && indent.length > dashColumn) continue;
-        if (
-            indent.length < (dashColumn ?? column) ||
-            !matchesAt(content, 0, itemDashes)
-        ) {
-            end = line.index;
-        } else {
-            dashColumn = indent.length;
-            const dashAt = line.index + indent.length;
-            const itemAt = skip(
-                window,
-                dashAt + itemDashes.lastIndex,
-                yamlProperty,
-            );
-            const block = readBlock(window, dashAt, itemAt);
-            if (block === undefined) {
-                const lineEnd = window.slice(0, dashAt + content.length);
-                readDashItem(lineEnd, itemAt, ranges);
-            } else {
-                addSecret(ranges, window, block.start, block.end);
-            }
-        }
-    }
-
-    // The list may go on when the text ends before a line that closes it.
-    const isOpen = end === undefined && window.length === text.length;
-    if (dashColumn === undefined && !isOpen) return undefined;
-
-    return { start: from, end: isOpen ? text.length : (end ?? window.length) };
-}
-
-/**
- * Adds the value of one list item to `ranges`. `text` ends where the line of
- * the item does.
- */
-function readDashItem(
-    text: string,
-    from: number,
-    ranges: RedactionRangeType[],
-): void {
-    const first = text.charAt(from);
-    if (first === "{") return;
-
-    if (
-        matchesAt(text, from, listStart) ||
-        matchesAt(text, from, plainListStart)
-    ) {
-        readList(text, from, ranges);
-
-        return;
-    }
-
-    let start = from;
-    let end: number;
-    if (quotedBodies[first] !== undefined) {
-        const item = readItem(text, from);
-        if (!matchesAt(text, item.after, afterItem)) return;
-        ({ start, end } = item);
-    } else {
-        const value = text
-            .slice(from)
-            .split(/[ \t]#/, 1)[0]!
-            .trimEnd();
-        // `name: value` is an object, whose names are read on their own.
-        if (/:(?:[ \t]|$)/.test(value)) return;
-        end = from + value.length;
-    }
-
-    addSecret(ranges, text, start, end);
-}
-
-/**
- * Reads the end of the run without spaces, `;`, `&` or `,` that holds `start`.
- * The last run is kept, so one with many names in it is read once.
- */
-function createRunReader(text: string): (start: number) => number {
-    let from = 0;
-    let to = -1;
-
-    return (start) => {
-        if (start < from || start > to) {
-            from = start;
-            to = skip(text, start, unquoted);
-        }
-
-        return to;
-    };
-}
-
-/**
- * Where a secret name stands in a value without quotes whose own value is not
- * in it: it comes after, as in `{password: "x"}`, or is in quotes.
- */
-function findLabel(
-    text: string,
-    value: RedactionRangeType,
-    moreNames: ReadonlySet<string>,
-): number | undefined {
-    const expression = new RegExp(namedSecretShape);
-    expression.lastIndex = value.start;
-    let match = expression.exec(text);
-    while (match !== null && match.index < value.end) {
-        const mark = match[1] ?? match[2]!;
-        const after = match.index + match[0].length + mark.length;
-        const open = skip(text, after, quotePrefix);
-        const isOutside =
-            after > value.end ||
-            /^(?:\\?["'`])/.test(text.slice(open, open + 2));
-        if (isOutside && isSensitiveName(match[0], moreNames)) {
-            return match.index;
-        }
-        match = expression.exec(text);
-    }
-
-    return undefined;
 }
 
 /**
@@ -586,6 +352,274 @@ function readList(
     return index;
 }
 
+/**
+ * Adds a value that is no list to `ranges`. Gives where the next name is looked
+ * for: after the value, or at a name that the value holds.
+ */
+function hideValue(
+    text: string,
+    { start, end: valueEnd, form }: ValueType,
+    mark: string,
+    moreNames: ReadonlySet<string>,
+    ranges: RedactionRangeType[],
+): number {
+    let end = valueEnd;
+    if (form === "words") {
+        // A name after the words, as in `password=x`, reads as one more word.
+        const label = findLabel(text, { start, end }, moreNames);
+        if (label !== undefined) end = trimEnd(text, start, label);
+    } else if (form === "bare") {
+        const label = findLabel(text, { start, end }, moreNames);
+        // In `password=secret: refused` the word is the value, and the colon
+        // belongs to the sentence.
+        const isAssignedWord =
+            mark === "=" &&
+            label === start &&
+            text.indexOf(":", start) === end - 1;
+        if (label !== undefined && !isAssignedWord) return label;
+        end = isAssignedWord ? end - 1 : trimUnquoted(text, start, end);
+    }
+
+    addSecret(ranges, text, start, end);
+
+    return end;
+}
+
+/**
+ * Reads the YAML list under a name that starts its line: the `- ` lines below
+ * it, indented as much as the name or more. The plain and quoted items are
+ * added to `ranges`. An item that is an object is left to its own names, and
+ * the lines under an item are passed over. Gives where the list stands.
+ */
+function readDashList(
+    text: string,
+    nameAt: number,
+    from: number,
+    ranges: RedactionRangeType[],
+): RedactionRangeType | undefined {
+    if (
+        !matchesAt(text, from, dashListHeader) ||
+        !isFirstOnLine(text, nameAt)
+    ) {
+        return undefined;
+    }
+
+    const column = readColumn(text, nameAt);
+    const window = text.slice(0, from + longestValue);
+    let next = dashListHeader.lastIndex;
+    let dashColumn: number | undefined;
+    let end: number | undefined;
+    while (end === undefined && next < window.length) {
+        indentedLine.lastIndex = next;
+        const line = indentedLine.exec(window)!;
+        const [, indent, rest] = line as unknown as [string, string, string];
+        const content = rest.trimEnd();
+        next = indentedLine.lastIndex;
+        if (content === "" || content.startsWith("#")) continue;
+        if (dashColumn !== undefined && indent.length > dashColumn) continue;
+        if (
+            indent.length < (dashColumn ?? column) ||
+            !matchesAt(content, 0, itemDashes)
+        ) {
+            end = line.index;
+        } else {
+            dashColumn = indent.length;
+            const dashAt = line.index + indent.length;
+            const itemAt = skip(
+                window,
+                dashAt + itemDashes.lastIndex,
+                yamlProperty,
+            );
+            const block = readBlock(window, dashAt, itemAt);
+            if (block === undefined) {
+                const lineEnd = window.slice(0, dashAt + content.length);
+                readDashItem(lineEnd, itemAt, ranges);
+            } else {
+                addSecret(ranges, window, block.start, block.end);
+            }
+        }
+    }
+
+    // The list may go on when the text ends before a line that closes it.
+    const isOpen = end === undefined && window.length === text.length;
+    if (dashColumn === undefined && !isOpen) return undefined;
+
+    return { start: from, end: isOpen ? text.length : (end ?? window.length) };
+}
+
+/**
+ * Where a YAML value sits that is written on the line after its name, indented
+ * more than the name, which starts its own line.
+ */
+function readNextLine(
+    text: string,
+    nameAt: number,
+    from: number,
+): RedactionRangeType | undefined {
+    nextLineValue.lastIndex = from;
+    const line = nextLineValue.exec(text);
+    if (line === null) return undefined;
+
+    const [, indent, value] = line as unknown as [string, string, string];
+    if (
+        !isFirstOnLine(text, nameAt) ||
+        indent.length <= readColumn(text, nameAt)
+    ) {
+        return undefined;
+    }
+
+    const quote = /^["']/.test(value) ? 1 : 0;
+    const start =
+        nextLineValue.lastIndex - (line[0].length - line[0].indexOf(value));
+    const end = start + Math.min(value.length - quote, longestValue);
+
+    return { start: start + quote, end };
+}
+
+/**
+ * Adds what of a value is to be hidden to `ranges`: all of it, or of a variable
+ * with a written default the default only. Nothing of a stand-in.
+ */
+function addSecret(
+    ranges: RedactionRangeType[],
+    text: string,
+    start: number,
+    end: number,
+): void {
+    let from = start;
+    let to = end;
+    let variable = defaultStart.exec(text.slice(from, to));
+    while (variable !== null) {
+        from += variable[0].length;
+        if (text[to - 1] === "}") to -= 1;
+        variable = defaultStart.exec(text.slice(from, to));
+    }
+
+    if (isSecretValue(text.slice(from, to))) {
+        ranges.push({ start: from, end: to });
+    }
+}
+
+/**
+ * Where the text of a YAML block value sits: the lines after `|` or `>` that
+ * are indented more than the name at `nameAt`.
+ */
+function readBlock(
+    text: string,
+    nameAt: number,
+    from: number,
+): (RedactionRangeType & { heldUntil: number }) | undefined {
+    if (!matchesAt(text, from, blockHeader)) return undefined;
+
+    const column = readColumn(text, nameAt);
+    const window = text.slice(0, blockHeader.lastIndex + longestValue);
+    indentedLine.lastIndex = blockHeader.lastIndex;
+    let start: number | undefined;
+    let end = 0;
+    let line = indentedLine.exec(window);
+    while (line !== null && line[0] !== "") {
+        const [, indent, rest] = line as unknown as [string, string, string];
+        const content = rest.trimEnd();
+        if (content !== "") {
+            if (indent.length <= column) break;
+            start ??= line.index + indent.length;
+            end = line.index + indent.length + content.length;
+        }
+
+        line = indentedLine.exec(window);
+    }
+
+    if (start === undefined) return undefined;
+    // Past the most that is hidden, no more is waited for.
+    const isOpen =
+        window.length === text.length && (line === null || line[0] === "");
+
+    return { start, end, heldUntil: isOpen ? text.length : end };
+}
+
+/** Whether only an indent, a `- ` or a quote stands before the name. */
+function isFirstOnLine(text: string, nameAt: number): boolean {
+    const lineStart = text.lastIndexOf("\n", nameAt) + 1;
+
+    return /^[ \t]*(?:- )?["']?$/.test(text.slice(lineStart, nameAt));
+}
+
+/** The column of the name at `nameAt`, or of the quote that opens it. */
+function readColumn(text: string, nameAt: number): number {
+    const column = nameAt - text.lastIndexOf("\n", nameAt) - 1;
+
+    return /["']/.test(text.charAt(nameAt - 1)) ? column - 1 : column;
+}
+
+/**
+ * Adds the value of one list item to `ranges`. `text` ends where the line of
+ * the item does.
+ */
+function readDashItem(
+    text: string,
+    from: number,
+    ranges: RedactionRangeType[],
+): void {
+    const first = text.charAt(from);
+    if (first === "{") return;
+
+    if (
+        matchesAt(text, from, listStart) ||
+        matchesAt(text, from, plainListStart)
+    ) {
+        readList(text, from, ranges);
+
+        return;
+    }
+
+    let start = from;
+    let end: number;
+    if (quotedBodies[first] !== undefined) {
+        const item = readItem(text, from);
+        if (!matchesAt(text, item.after, afterItem)) return;
+        ({ start, end } = item);
+    } else {
+        const value = text
+            .slice(from)
+            .split(/[ \t]#/, 1)[0]!
+            .trimEnd();
+        // `name: value` is an object, whose names are read on their own.
+        if (/:(?:[ \t]|$)/.test(value)) return;
+        end = from + value.length;
+    }
+
+    addSecret(ranges, text, start, end);
+}
+
+/**
+ * Where a secret name stands in a value without quotes whose own value is not
+ * in it: it comes after, as in `{password: "x"}`, or is in quotes.
+ */
+function findLabel(
+    text: string,
+    value: RedactionRangeType,
+    moreNames: ReadonlySet<string>,
+): number | undefined {
+    const expression = new RegExp(namedSecretShape);
+    expression.lastIndex = value.start;
+    let match = expression.exec(text);
+    while (match !== null && match.index < value.end) {
+        const mark = match[1] ?? match[2]!;
+        const after = match.index + match[0].length + mark.length;
+        const open = skip(text, after, quotePrefix);
+        const isOutside =
+            after > value.end ||
+            /^(?:\\?["'`])/.test(text.slice(open, open + 2));
+        if (isOutside && isSensitiveName(match[0], moreNames)) {
+            return match.index;
+        }
+
+        match = expression.exec(text);
+    }
+
+    return undefined;
+}
+
 /** One item of a list: its value and where the text goes on after it. */
 function readItem(
     text: string,
@@ -618,11 +652,6 @@ function matchesAt(text: string, index: number, expression: RegExp): boolean {
     return expression.test(text);
 }
 
-/** Where the match of a sticky expression at `from` ends, or `from`. */
-function skip(text: string, from: number, expression: RegExp): number {
-    return matchesAt(text, from, expression) ? expression.lastIndex : from;
-}
-
 /** What a header value holds: the line, up to a quote that opened it. */
 function readLineExpression(before: string): RegExp {
     if (before === '"') return restBeforeDoubleQuote;
@@ -630,14 +659,6 @@ function readLineExpression(before: string): RegExp {
     if (before === "`") return backtickQuoted;
 
     return restOfLine;
-}
-
-/** The end of a value without the white space before `valueEnd`. */
-function trimEnd(text: string, start: number, valueEnd: number): number {
-    let end = valueEnd;
-    while (end > start && /\s/.test(text[end - 1]!)) end -= 1;
-
-    return end;
 }
 
 /**
@@ -667,33 +688,17 @@ function trimUnquoted(text: string, start: number, runEnd: number): number {
     return Math.max(start, end);
 }
 
+/** The end of a value without the white space before `valueEnd`. */
+function trimEnd(text: string, start: number, valueEnd: number): number {
+    let end = valueEnd;
+    while (end > start && /\s/.test(text[end - 1]!)) end -= 1;
+
+    return end;
+}
+
 /** How often one character stands in `text`. */
 function countOf(text: string, character: string): number {
     return text.split(character).length - 1;
-}
-
-/**
- * Adds what of a value is to be hidden to `ranges`: all of it, or of a variable
- * with a written default the default only. Nothing of a stand-in.
- */
-function addSecret(
-    ranges: RedactionRangeType[],
-    text: string,
-    start: number,
-    end: number,
-): void {
-    let from = start;
-    let to = end;
-    let variable = defaultStart.exec(text.slice(from, to));
-    while (variable !== null) {
-        from += variable[0].length;
-        if (text[to - 1] === "}") to -= 1;
-        variable = defaultStart.exec(text.slice(from, to));
-    }
-
-    if (isSecretValue(text.slice(from, to))) {
-        ranges.push({ start: from, end: to });
-    }
 }
 
 /** Whether a value is more than a switch, nothing or a stand-in. */

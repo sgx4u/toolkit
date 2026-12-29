@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 // eslint-disable-next-line no-restricted-imports -- a disk that fails a write
 import { createWriteStream } from "node:fs";
 // eslint-disable-next-line no-restricted-imports -- this test needs a real server
-import { createServer, request, type IncomingMessage } from "node:http";
+import { createServer, request } from "node:http";
+// eslint-disable-next-line no-restricted-imports -- this test needs a real server
+import type { IncomingMessage } from "node:http";
 // eslint-disable-next-line no-restricted-imports -- this test needs a real server
 import type { AddressInfo } from "node:net";
 // eslint-disable-next-line no-restricted-imports -- a disk that fails a write

@@ -47,6 +47,7 @@ export function replaceEmojiShortcodes(text: string): string {
             index = text.indexOf(":", index + 1);
             continue;
         }
+
         result += text.slice(copied, found.start) + found.value;
         copied = found.end;
         index = text.indexOf(":", copied);
@@ -68,6 +69,7 @@ function readCode(text: string, index: number): ReplacementType | undefined {
     if (!openingExpression.test(text) || !closedExpression.test(text)) {
         return undefined;
     }
+
     const emoji = getShortcodes().get(text.slice(index + 1, close));
     if (emoji === undefined) return undefined;
 

@@ -44,6 +44,7 @@ export function createSelector<
         if (last !== undefined && Object.is(last.state, state)) {
             return last.result;
         }
+
         const inputs = pickers.map((picker) => picker(state));
         const isUnchanged = last?.inputs.every((input, index) =>
             Object.is(input, inputs[index]),

@@ -135,6 +135,7 @@ function orderGroups(
         if (ready.length > 0) {
             replaceFirstHeapEntry(ready, last, compareNumbers);
         }
+
         ordered.push(groups[place] as number[]);
         for (const dependent of dependentGroups[place] as number[]) {
             waitingFor[dependent] = (waitingFor[dependent] as number) - 1;

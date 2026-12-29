@@ -4,7 +4,6 @@ import {
     parseIsoDateTime,
     parseRfc2822Date,
 } from "@sgx4u/date-time";
-
 import type { FeedAttachmentType, FeedAuthorType } from "../types/feed.type.js";
 
 /** An object whose fields may still be `undefined`. */
@@ -47,6 +46,7 @@ export function readDate(text: string | undefined): Date | undefined {
     if (value === undefined || value.length > maximumDateLength) {
         return undefined;
     }
+
     // The weekday is often wrong, and it adds nothing to the date.
     const rfc = value
         .replace(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*,?\s*/i, "")
@@ -82,6 +82,7 @@ export function decodeTitle(text: string): string {
 /** The character of a reference, or the reference when HTML knows none. */
 export function decodeReference(reference: string): string {
     const decoded = unescapeHtmlEntities(reference);
+
     // HTML reads a few names without `;`, so `&notit;` would give `¬it;`.
     return decoded.length > 1 && decoded.endsWith(";") ? reference : decoded;
 }
@@ -98,6 +99,7 @@ export function readAuthorText(text: string): FeedAuthorType | undefined {
             email: first[1],
         });
     }
+
     return readNameFirst(value) ?? { name: value };
 }
 

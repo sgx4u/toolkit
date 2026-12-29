@@ -1,10 +1,8 @@
 import type { DatePartsType } from "../types/time.type.js";
 import { cachedDateTimeFormat } from "./date-time-format-cache.util.js";
 import type { OffsetTextStyleType } from "./offset-text.util.js";
-import {
-    createMonthNamer,
-    type MonthNameWidthType,
-} from "./month-name.util.js";
+import { createMonthNamer } from "./month-name.util.js";
+import type { MonthNameWidthType } from "./month-name.util.js";
 import { formatOffsetText } from "./offset-text.util.js";
 import { dayOfYear, firstDayOfLocaleWeek, isoWeekOfDate } from "./week.util.js";
 
@@ -385,6 +383,7 @@ function readLiteral({ pattern, index }: { pattern: string; index: number }): {
 
             return { text, nextIndex: cursor + 1 };
         }
+
         text += pattern[cursor];
         cursor += 1;
     }
@@ -426,6 +425,22 @@ function intlPart({
     ).value;
 }
 
+/**
+ * @returns Latin digits padded with zeros.
+ */
+function pad({ value, width }: { value: number; width: number }): string {
+    const text = String(Math.abs(Math.trunc(value))).padStart(width, "0");
+
+    return value < 0 ? `-${text}` : text;
+}
+
+/**
+ * @returns Latin digits.
+ */
+function clock({ value, width }: { value: number; width: number }): string {
+    return width === 1 ? String(value) : pad({ value, width: 2 });
+}
+
 /** The weekday from 1 through 7, counted from the first day of the locale's week. */
 function localWeekday({
     parts,
@@ -436,22 +451,8 @@ function localWeekday({
 }): number {
     const tag = typeof locale === "string" ? locale : locale?.[0];
     const firstDay = firstDayOfLocaleWeek(tag);
+
     return ((parts.weekday - firstDay + 7) % 7) + 1;
-}
-
-/**
- * @returns Latin digits.
- */
-function clock({ value, width }: { value: number; width: number }): string {
-    return width === 1 ? String(value) : pad({ value, width: 2 });
-}
-
-/**
- * @returns Latin digits padded with zeros.
- */
-function pad({ value, width }: { value: number; width: number }): string {
-    const text = String(Math.abs(Math.trunc(value))).padStart(width, "0");
-    return value < 0 ? `-${text}` : text;
 }
 
 /**
@@ -459,5 +460,6 @@ function pad({ value, width }: { value: number; width: number }): string {
  */
 function hour12(hour: number): number {
     const remainder = hour % 12;
+
     return remainder === 0 ? 12 : remainder;
 }

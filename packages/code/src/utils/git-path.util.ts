@@ -46,6 +46,7 @@ export function unquoteGitPath(path: string): string {
                 Uint8Array.from(bytes),
             );
         }
+
         const index = controlLetters.indexOf(character);
 
         return index === -1

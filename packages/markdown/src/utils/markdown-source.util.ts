@@ -73,6 +73,7 @@ export function findPosition(
         if (offsets[middle]! <= offset) low = middle;
         else high = middle - 1;
     }
+
     const { row, column } = segments[low]!;
 
     return { row, column: column + offset - offsets[low]! };
@@ -108,6 +109,7 @@ export function applyEdits(
         parts.push(markdown.slice(copied, start), text);
         copied = end;
     }
+
     parts.push(markdown.slice(copied));
 
     return parts.join("");

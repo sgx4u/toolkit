@@ -4,8 +4,8 @@ import {
     readLabel,
     readCodeSpan,
     readHtmlInline,
-    type SearchesType,
 } from "../utils/inline-tokens.util.js";
+import type { SearchesType } from "../utils/inline-tokens.util.js";
 import {
     normalizeLinkLabel,
     readLinkAddresses,
@@ -13,20 +13,17 @@ import {
 import {
     createLinkTargetState,
     readLinkTarget,
-    type LinkTargetStateType,
 } from "../utils/link-target.util.js";
-import {
-    readMarkdownBlocks,
-    type MarkdownBlocksType,
-    type MarkdownBlockType,
-    type MarkdownSegmentType,
+import type { LinkTargetStateType } from "../utils/link-target.util.js";
+import { readMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import type {
+    MarkdownBlocksType,
+    MarkdownBlockType,
+    MarkdownSegmentType,
 } from "../utils/markdown-blocks.util.js";
 import { createOffsetReader } from "../utils/markdown-source.util.js";
-import {
-    canPair,
-    readRun,
-    type DelimiterRunType,
-} from "../utils/strip-inline-markdown.util.js";
+import { canPair, readRun } from "../utils/strip-inline-markdown.util.js";
+import type { DelimiterRunType } from "../utils/strip-inline-markdown.util.js";
 
 /** A bare address, an angle bracket one or a tag, whose `_` and `*` are text. */
 const addressExpression = /* @__PURE__ */ (() =>
@@ -165,6 +162,7 @@ function closeText(text: string): string {
     ) {
         return text;
     }
+
     const segments = readTextSegments(block);
     const first = segments[0];
     const last = segments.at(-1);
@@ -197,15 +195,6 @@ function closeText(text: string): string {
     return `${text.slice(0, start)}${closed}${kept}`;
 }
 
-/** The lines of a block, or one cell of each line of a table. */
-function readTextSegments(
-    block: MarkdownBlockType & { kind: "paragraph" | "heading" | "table" },
-): MarkdownSegmentType[] {
-    if (block.kind !== "table") return block.segments;
-
-    return [block.header, ...block.rows].map((row) => row[0]!);
-}
-
 /** The text with the closing line of its open fence. */
 function closeFence(
     text: string,
@@ -230,6 +219,15 @@ function closeFence(
     const prefix = lines[row]!.slice(0, column).replace(/[^ >]/g, " ");
 
     return `${body}${gap}${prefix}${marker}`;
+}
+
+/** The lines of a block, or one cell of each line of a table. */
+function readTextSegments(
+    block: MarkdownBlockType & { kind: "paragraph" | "heading" | "table" },
+): MarkdownSegmentType[] {
+    if (block.kind !== "table") return block.segments;
+
+    return [block.header, ...block.rows].map((row) => row[0]!);
 }
 
 /** The last block with its inline markup closed. */
@@ -258,6 +256,7 @@ function closeInline(
         body += block.slice(copied, index);
         copied = index + 1;
     }
+
     body += block.slice(copied, state.end);
     // A closing mark after a space would not close.
     const content = body.trimEnd();
@@ -307,6 +306,7 @@ function readInline(
             index = tagEnd;
             continue;
         }
+
         addressExpression.lastIndex = index;
         const address = /^[<hw]$/i.test(character)
             ? addressExpression.exec(block)?.[0]
@@ -349,6 +349,7 @@ function findDollarMathEnd(block: string, start: number): number | undefined {
 
         return close === -1 ? block.length : close + 2;
     }
+
     dollarMathExpression.lastIndex = start;
     const math = dollarMathExpression.exec(block)?.[0];
 
@@ -403,6 +404,7 @@ function readCode(
         state.end = index;
         return block.length;
     }
+
     let written = 0;
     while (content.charAt(content.length - 1 - written) === "`") written += 1;
     state.code = "`".repeat(written < length ? length - written : length);
@@ -423,6 +425,7 @@ function readBracketEnd(
         // A mark in the text of a link pairs with none outside it.
         while (state.changes.length > bracket.changes) state.changes.pop()!();
     }
+
     // A mark that is open inside a label cannot close outside it.
     const next = block.charAt(index + 1);
     if (next !== "(" && next !== "[") {
@@ -437,9 +440,11 @@ function readBracketEnd(
             state.end = bracket.start;
             return block.length;
         }
+
         dropMarks(state, bracket.marks);
         return index + 1;
     }
+
     const end = findAddressEnd(block, index + 1);
     if (end !== undefined) {
         dropMarks(state, bracket.marks);
@@ -472,6 +477,19 @@ function isLink(
     const used = label === "" ? text : label;
 
     return used.length < 1000 && labels.has(normalizeLinkLabel(used));
+}
+
+/** Removes the open marks after the first `count`. */
+function dropMarks(state: InlineStateType, count: number): void {
+    while (state.marks.length > count) {
+        const mark = state.marks.pop()!;
+        const kind = state.kinds.get(kindOf(mark.run))!;
+        kind.count -= 1;
+        state.changes.push(() => {
+            state.marks.push(mark);
+            kind.count += 1;
+        });
+    }
 }
 
 /**
@@ -521,76 +539,9 @@ function findAngleEnd(block: string, from: number): number | undefined {
     return undefined;
 }
 
-/** Removes the open marks after the first `count`. */
-function dropMarks(state: InlineStateType, count: number): void {
-    while (state.marks.length > count) {
-        const mark = state.marks.pop()!;
-        const kind = state.kinds.get(kindOf(mark.run))!;
-        kind.count -= 1;
-        state.changes.push(() => {
-            state.marks.push(mark);
-            kind.count += 1;
-        });
-    }
-}
-
-/** Adds an open mark. */
-function addMark(state: InlineStateType, mark: MarkType): void {
-    const name = kindOf(mark.run);
-    const kind = state.kinds.get(name) ?? { run: mark.run, count: 0 };
-    kind.count += 1;
-    state.kinds.set(name, kind);
-    state.marks.push(mark);
-    state.changes.push(() => {
-        state.marks.pop();
-        kind.count -= 1;
-    });
-}
-
-/** Notes a run that could not open, or takes the note off. */
-function setUnopened(
-    state: InlineStateType,
-    run: string,
-    isMarkedPath: boolean | undefined,
-): void {
-    const { unopened, changes } = state;
-    const previous = unopened.get(run);
-    if (isMarkedPath === undefined) unopened.delete(run);
-    else unopened.set(run, isMarkedPath);
-    changes.push(() => {
-        if (previous === undefined) unopened.delete(run);
-        else unopened.set(run, previous);
-    });
-}
-
 /** What decides which runs can close `run`. */
 function kindOf(run: DelimiterRunType): string {
     return `${run.marker}${String(run.canClose)}${String(run.length % 3)}`;
-}
-
-/** Whether `run` can close one of the open marks. */
-function hasPartner(
-    state: InlineStateType,
-    run: DelimiterRunType,
-    isAtEnd: boolean,
-): boolean {
-    for (const kind of state.kinds.values()) {
-        if (kind.count > 0 && canEnd(kind.run, run, isAtEnd)) return true;
-    }
-
-    return false;
-}
-
-/**
- * Whether `run` can close `opener`. One that ends the text may be the first
- * half of a `**` or `~~`, so there only the marker counts.
- */
-function canEnd(
-    opener: DelimiterRunType,
-    run: DelimiterRunType,
-    isAtEnd: boolean,
-): boolean {
-    return opener.marker === run.marker && (isAtEnd || canPair(opener, run));
 }
 
 /** Reads a run of `*`, `_` or `~`: it closes open marks or opens one. */
@@ -607,6 +558,7 @@ function readMark(
     if (marker === "~" && (length > 2 || (length === 1 && !isAtEnd))) {
         return end;
     }
+
     // Between two parts of a path, as in `src/**/*.ts`, it closes nothing.
     const isAfterSlash = before === "/";
     if (
@@ -624,6 +576,7 @@ function readMark(
                 dropMarks(state, state.marks.length - 1);
                 continue;
             }
+
             const used = Math.min(mark.left, left);
             mark.left -= used;
             state.changes.push(() => {
@@ -641,6 +594,7 @@ function readMark(
 
         return block.length;
     }
+
     const run = block.slice(index, end);
     const isPaths = isPathRun(
         run.slice(-left),
@@ -651,6 +605,7 @@ function readMark(
     if (left === length && isPaired(state, run, before, after) && !isPaths) {
         return end;
     }
+
     // A path in bold or italic, as `/help` often is in a list of commands.
     const isMarkedPath =
         (isOpeningPlace(before) || isJoined(before)) &&
@@ -691,6 +646,59 @@ function readMark(
     return end;
 }
 
+/** Whether a run can end emphasis, as CommonMark decides it. */
+function canClose(marker: string, before: string, after: string): boolean {
+    if (spaceExpression.test(before)) return false;
+    const isFlanking =
+        !punctuationExpression.test(before) ||
+        spaceExpression.test(after) ||
+        punctuationExpression.test(after);
+
+    return isFlanking && !(marker === "_" && wordExpression.test(after));
+}
+
+/** Whether `run` can close one of the open marks. */
+function hasPartner(
+    state: InlineStateType,
+    run: DelimiterRunType,
+    isAtEnd: boolean,
+): boolean {
+    for (const kind of state.kinds.values()) {
+        if (kind.count > 0 && canEnd(kind.run, run, isAtEnd)) return true;
+    }
+
+    return false;
+}
+
+/**
+ * Whether `run` can close `opener`. One that ends the text may be the first
+ * half of a `**` or `~~`, so there only the marker counts.
+ */
+function canEnd(
+    opener: DelimiterRunType,
+    run: DelimiterRunType,
+    isAtEnd: boolean,
+): boolean {
+    return opener.marker === run.marker && (isAtEnd || canPair(opener, run));
+}
+
+/**
+ * Whether a run that closes nothing is part of a path, a file pattern or an
+ * address, as in `src/*`, `**\/*.ts`, `file.*` or `_a@example.com`, and so
+ * opens nothing. `rest` is the text after the run.
+ */
+function isPathRun(run: string, before: string, rest: string): boolean {
+    if (/^[\w.+-]*@[a-z\d-]+\.[a-z]/i.test(rest)) return true;
+    const after = rest.charAt(0);
+    const isNameAfter = !afterPathExpression.test(after);
+    // A name after `/`, `#` or `=` is part of it, as in `pages/_app.tsx`,
+    // but `and/**or` is bold.
+    if (/[/#=]/.test(before)) return !isNameAfter || /^(?:\*|__?)$/.test(run);
+    if (before === ".") return !isNameAfter;
+
+    return after === "/" && !wordExpression.test(before);
+}
+
 /**
  * Whether a run that closes nothing by CommonMark still ends a pair, and so
  * needs no closing mark: punctuation that does not open stands before it, and
@@ -716,6 +724,7 @@ function isPaired(
 
         return true;
     }
+
     const isCloser =
         isAfterText ||
         (canClose(marker, before, after) &&
@@ -729,32 +738,33 @@ function isPaired(
     return true;
 }
 
-/**
- * Whether a run that closes nothing is part of a path, a file pattern or an
- * address, as in `src/*`, `**\/*.ts`, `file.*` or `_a@example.com`, and so
- * opens nothing. `rest` is the text after the run.
- */
-function isPathRun(run: string, before: string, rest: string): boolean {
-    if (/^[\w.+-]*@[a-z\d-]+\.[a-z]/i.test(rest)) return true;
-    const after = rest.charAt(0);
-    const isNameAfter = !afterPathExpression.test(after);
-    // A name after `/`, `#` or `=` is part of it, as in `pages/_app.tsx`,
-    // but `and/**or` is bold.
-    if (/[/#=]/.test(before)) return !isNameAfter || /^(?:\*|__?)$/.test(run);
-    if (before === ".") return !isNameAfter;
-
-    return after === "/" && !wordExpression.test(before);
+/** Whether a mark can start after `before`. */
+function isOpeningPlace(before: string): boolean {
+    return spaceExpression.test(before) || punctuationExpression.test(before);
 }
 
-/** Whether a run can end emphasis, as CommonMark decides it. */
-function canClose(marker: string, before: string, after: string): boolean {
-    if (spaceExpression.test(before)) return false;
-    const isFlanking =
-        !punctuationExpression.test(before) ||
-        spaceExpression.test(after) ||
-        punctuationExpression.test(after);
+/** Whether emphasis often touches the letters around it in this script. */
+function isJoined(character: string): boolean {
+    return (
+        unspacedExpression.test(character) || hangulExpression.test(character)
+    );
+}
 
-    return isFlanking && !(marker === "_" && wordExpression.test(after));
+/** Notes a run that could not open, or takes the note off. */
+function setUnopened(
+    state: InlineStateType,
+    run: string,
+    isMarkedPath: boolean | undefined,
+): void {
+    const { unopened, changes } = state;
+    const previous = unopened.get(run);
+    if (isMarkedPath === undefined) unopened.delete(run);
+    else unopened.set(run, isMarkedPath);
+
+    changes.push(() => {
+        if (previous === undefined) unopened.delete(run);
+        else unopened.set(run, previous);
+    });
 }
 
 /**
@@ -790,16 +800,17 @@ function canOpen(
     );
 }
 
-/** Whether emphasis often touches the letters around it in this script. */
-function isJoined(character: string): boolean {
-    return (
-        unspacedExpression.test(character) || hangulExpression.test(character)
-    );
-}
-
-/** Whether a mark can start after `before`. */
-function isOpeningPlace(before: string): boolean {
-    return spaceExpression.test(before) || punctuationExpression.test(before);
+/** Adds an open mark. */
+function addMark(state: InlineStateType, mark: MarkType): void {
+    const name = kindOf(mark.run);
+    const kind = state.kinds.get(name) ?? { run: mark.run, count: 0 };
+    kind.count += 1;
+    state.kinds.set(name, kind);
+    state.marks.push(mark);
+    state.changes.push(() => {
+        state.marks.pop();
+        kind.count -= 1;
+    });
 }
 
 /**
@@ -814,6 +825,7 @@ function dropBrackets(block: string, state: InlineStateType): void {
             state.code = "";
             break;
         }
+
         // A `_` is part of a word only when a letter or a digit is before it.
         let before = start - 1;
         while (block.charAt(before) === "_") before -= 1;
@@ -847,11 +859,13 @@ function dropEmptyMarks(block: string, state: InlineStateType): void {
         ) {
             index -= 1;
         }
+
         const mark = marks.at(-1)!;
         if (mark.end < index) break;
         marks.pop();
         index = mark.start;
         end = mark.start;
     }
+
     state.end = end;
 }

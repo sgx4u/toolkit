@@ -6,10 +6,8 @@ import {
     timePattern,
 } from "./date-string.util.js";
 import { padTwoDigits as pad } from "./english-names.util.js";
-import {
-    utcEpochMilliseconds,
-    type GregorianPartsType,
-} from "./gregorian.util.js";
+import { utcEpochMilliseconds } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 import { parseOffsetText } from "./offset-text.util.js";
 import { readDateParts, readTimeZoneName } from "./time-zone.util.js";
 

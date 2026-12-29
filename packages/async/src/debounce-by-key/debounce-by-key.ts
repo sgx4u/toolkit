@@ -122,6 +122,7 @@ export function debounceByKey<Run extends AnyFunctionType, Key>({
                     failure ??= { error };
                 }
             }
+
             if (failure !== undefined) throw failure.error;
 
             return results;

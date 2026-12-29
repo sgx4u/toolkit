@@ -54,6 +54,7 @@ function getRingArea(ring: CoordinateType[]): number {
         turned += difference;
         previous = corner;
     }
+
     let angle = Math.abs(excess);
     // A ring round a pole cuts off the cap, not the band down to the equator.
     if (Math.abs(turned) > 180) angle = Math.abs(2 * Math.PI - angle);

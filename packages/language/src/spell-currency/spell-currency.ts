@@ -120,6 +120,7 @@ export function spellCurrency({
         const name = minor === 1n ? minorOne : minorMany;
         parts.push(`${spellNumber(minor)} ${name}`);
     }
+
     const words = parts.join(" and ");
     const isNegative = amount < 0 && (major > 0n || minor > 0n);
 

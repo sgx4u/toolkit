@@ -20,6 +20,7 @@ export async function listFactsFiles(
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return [];
         }
+
         throw error;
     }
 
@@ -54,6 +55,7 @@ export async function isFactsFile(filePath: string): Promise<boolean> {
         if (typeof content !== "object" || content === null) {
             return false;
         }
+
         const { generatedBy, file } = content as {
             generatedBy?: unknown;
             file?: unknown;

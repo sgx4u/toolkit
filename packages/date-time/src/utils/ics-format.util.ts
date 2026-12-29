@@ -10,11 +10,8 @@ import type {
     IcsReminderType,
 } from "../types/ics.type.js";
 import { readDateInput } from "./date-input.util.js";
-import {
-    formatIcsDates,
-    type IcsDateFormType,
-    isWallTimeOf,
-} from "./ics-date.util.js";
+import { formatIcsDates, isWallTimeOf } from "./ics-date.util.js";
+import type { IcsDateFormType } from "./ics-date.util.js";
 import {
     formatIcsRecurrence,
     readIcsEnd,
@@ -298,6 +295,7 @@ function readRepeatedLength({
     ) {
         return undefined;
     }
+
     const days = (duration.weeks ?? 0) * 7 + (duration.days ?? 0);
     const seconds = Math.floor(clockMilliseconds(duration) / 1000);
 
@@ -370,6 +368,14 @@ function formatRecurrence({
     ];
 }
 
+/** A URL on one line, with its spaces percent-encoded, as a URL may not hold one. */
+function formatIcsUrl(url: string): string {
+    return url
+        .replace(/\p{Cc}/gu, "")
+        .trim()
+        .replace(/\s/g, encodeURIComponent);
+}
+
 /**
  * Writes an `ATTENDEE`, or gives `undefined` when the address is not one. An
  * attendee who `isAsked` and has not answered gets `RSVP`.
@@ -439,12 +445,4 @@ function formatReminder({
         `TRIGGER:${minutesBefore > 0 ? "-" : ""}PT${Math.abs(minutesBefore)}M`,
         "END:VALARM",
     ];
-}
-
-/** A URL on one line, with its spaces percent-encoded, as a URL may not hold one. */
-function formatIcsUrl(url: string): string {
-    return url
-        .replace(/\p{Cc}/gu, "")
-        .trim()
-        .replace(/\s/g, encodeURIComponent);
 }

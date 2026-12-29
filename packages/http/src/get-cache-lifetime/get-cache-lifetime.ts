@@ -103,5 +103,6 @@ function readExpiresLifetime(
 /** Reads the first `Age` value as milliseconds, or `0` when it has none. */
 function readAge(value: string | undefined): number {
     const text = value?.split(",", 1)[0]!.trim() ?? "";
+
     return /^\d+$/.test(text) ? Number(text) * 1000 : 0;
 }

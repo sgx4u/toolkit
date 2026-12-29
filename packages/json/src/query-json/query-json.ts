@@ -110,6 +110,19 @@ function parsePath(text: string): PathType {
     return { isRoot: true, segments };
 }
 
+/** Reads `text` when it comes next. */
+function take(source: SourceType, text: string): boolean {
+    const isNext = source.text.startsWith(text, source.index);
+    if (isNext) source.index += text.length;
+
+    return isNext;
+}
+
+/** Ends the query, which `queryJson` turns into `undefined`. */
+function fail(): never {
+    throw new RangeError("unsupported query");
+}
+
 /** Reads the segments that follow `$` or `@`. */
 function parseSegments(source: SourceType): SegmentType[] {
     const segments: SegmentType[] = [];
@@ -138,17 +151,9 @@ function parseSegments(source: SourceType): SegmentType[] {
     }
 }
 
-/** Reads `*` or a name written without brackets. */
-function parseShorthand(source: SourceType): SelectorType {
-    if (take(source, "*")) return { kind: "wildcard" };
-
-    const name = match(
-        source,
-        /(?:[A-Za-z_]|[^\0-\x7F\uD800-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF])(?:\w|[^\0-\x7F\uD800-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF])*/y,
-    );
-    if (name === undefined) fail();
-
-    return { kind: "name", name };
+/** Skips the white space a path may hold. */
+function skipSpaces(source: SourceType): void {
+    match(source, /[ \t\r\n]*/y);
 }
 
 /** Reads the selectors between `[` and `]`. */
@@ -164,6 +169,19 @@ function parseBracket(source: SourceType): SelectorType[] {
     if (!take(source, "]")) fail();
 
     return selectors;
+}
+
+/** Reads `*` or a name written without brackets. */
+function parseShorthand(source: SourceType): SelectorType {
+    if (take(source, "*")) return { kind: "wildcard" };
+
+    const name = match(
+        source,
+        /(?:[A-Za-z_]|[^\0-\x7F\uD800-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF])(?:\w|[^\0-\x7F\uD800-\uDFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF])*/y,
+    );
+    if (name === undefined) fail();
+
+    return { kind: "name", name };
 }
 
 /** Reads one selector inside brackets. */
@@ -198,15 +216,12 @@ function parseSelector(source: SourceType): SelectorType {
     return { kind: "slice", start, end, step: step ?? 1 };
 }
 
-/** Reads an index or a part of a slice, when there is one. */
-function parseInteger(source: SourceType): number | undefined {
-    const text = match(source, /-?\d+/y);
-    if (text === undefined) return undefined;
+/** Reads a filter expression of `||`, the loosest operator. */
+function parseOr(source: SourceType): ExpressionType {
+    const parts = [parseAnd(source)];
+    while (takeOperator(source, "||")) parts.push(parseAnd(source));
 
-    const value = Number(text);
-    if (!/^(0|-?[1-9]\d*)$/.test(text) || !Number.isSafeInteger(value)) fail();
-
-    return value;
+    return parts.length === 1 ? parts[0]! : { kind: "or", parts };
 }
 
 /** Reads a quoted string, when one starts here. */
@@ -238,12 +253,15 @@ function parseString(source: SourceType): string | undefined {
     }
 }
 
-/** Reads a filter expression of `||`, the loosest operator. */
-function parseOr(source: SourceType): ExpressionType {
-    const parts = [parseAnd(source)];
-    while (takeOperator(source, "||")) parts.push(parseAnd(source));
+/** Reads an index or a part of a slice, when there is one. */
+function parseInteger(source: SourceType): number | undefined {
+    const text = match(source, /-?\d+/y);
+    if (text === undefined) return undefined;
 
-    return parts.length === 1 ? parts[0]! : { kind: "or", parts };
+    const value = Number(text);
+    if (!/^(0|-?[1-9]\d*)$/.test(text) || !Number.isSafeInteger(value)) fail();
+
+    return value;
 }
 
 /** Reads a filter expression of `&&`. */
@@ -359,26 +377,18 @@ function isSingle(comparable: ComparableType): boolean {
     );
 }
 
-/** Reports whether a comparable may stand on one side of an operator. */
-function isCompared(comparable: ComparableType): boolean {
-    if (!isSingle(comparable)) return false;
-    if (comparable.kind !== "query") return true;
-
-    return comparable.path.segments.every(({ isSpaced }) => !isSpaced);
-}
-
 /** Counts one more level of nesting, up to the limit. */
 function goDeeper(source: SourceType): void {
     source.depth += 1;
     if (source.depth > maximumDepth) fail();
 }
 
-/** Reads `text` when it comes next. */
-function take(source: SourceType, text: string): boolean {
-    const isNext = source.text.startsWith(text, source.index);
-    if (isNext) source.index += text.length;
+/** Reports whether a comparable may stand on one side of an operator. */
+function isCompared(comparable: ComparableType): boolean {
+    if (!isSingle(comparable)) return false;
+    if (comparable.kind !== "query") return true;
 
-    return isNext;
+    return comparable.path.segments.every(({ isSpaced }) => !isSpaced);
 }
 
 /** Reads an operator, when it comes next, and the spaces around it. */
@@ -397,22 +407,6 @@ function match(source: SourceType, pattern: RegExp): string | undefined {
     if (found !== undefined) source.index += found.length;
 
     return found;
-}
-
-/** Skips the white space a path may hold. */
-function skipSpaces(source: SourceType): void {
-    match(source, /[ \t\r\n]*/y);
-}
-
-/** Ends the query, which `queryJson` turns into `undefined`. */
-function fail(): never {
-    throw new RangeError("unsupported query");
-}
-
-/** Takes work from the budget. */
-function spend(run: RunType, steps = 1): void {
-    run.stepsLeft -= steps;
-    if (run.stepsLeft < 0) fail();
 }
 
 /** Applies each segment to the values the one before it selected. */
@@ -475,7 +469,14 @@ function listChildren(
 
     const keys = listKeys(value);
     spend(run, keys.length);
+
     return keys.map((key) => childOf(run, node, value, key));
+}
+
+/** Takes work from the budget. */
+function spend(run: RunType, steps = 1): void {
+    run.stepsLeft -= steps;
+    if (run.stepsLeft < 0) fail();
 }
 
 /** Returns the match of one item or property. */

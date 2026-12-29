@@ -233,6 +233,14 @@ function readPattern(phrase: string): PatternType | undefined {
     );
 }
 
+/** A weekly pattern on ISO weekdays. */
+function weeklyOn(days: readonly number[]): PatternType {
+    return {
+        frequency: "weekly",
+        byWeekday: weekdayItems(days),
+    };
+}
+
 /** Reads `every last friday of the month`, `first monday of every month`, and `monthly on the second tuesday`. */
 function readOrdinalPattern(phrase: string): PatternType | undefined {
     const match =
@@ -328,14 +336,6 @@ function readMonthDays(text: string): number[] | undefined {
         });
 
     return days.includes(0) ? undefined : [...new Set(days)];
-}
-
-/** A weekly pattern on ISO weekdays. */
-function weeklyOn(days: readonly number[]): PatternType {
-    return {
-        frequency: "weekly",
-        byWeekday: weekdayItems(days),
-    };
 }
 
 /** ISO weekday numbers as the weekdays of a rule. */

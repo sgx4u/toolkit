@@ -10,6 +10,7 @@ export function listDefaultAliases(graph: UsageGraphType): Map<string, string> {
         if (declaredName === undefined) {
             continue;
         }
+
         aliases.set(`${file}#${declaredName}`, id);
         for (const member of graph.declarations.get(file) ?? []) {
             if (member.startsWith(`${id}.`)) {
@@ -20,5 +21,6 @@ export function listDefaultAliases(graph: UsageGraphType): Map<string, string> {
             }
         }
     }
+
     return aliases;
 }

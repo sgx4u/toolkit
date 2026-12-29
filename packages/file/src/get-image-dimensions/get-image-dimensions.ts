@@ -148,6 +148,7 @@ function readJpeg(bytes: Uint8Array): ImageDimensionsType | undefined {
             const exif = bytes.subarray(position + 10, position + 2 + length);
             orientation ??= readTiffTags(exif)?.get(274);
         }
+
         position += 2 + length;
     }
 
@@ -304,6 +305,7 @@ function readSvg(bytes: Uint8Array): ImageDimensionsType | undefined {
             width = boxWidth;
             height = boxHeight;
         }
+
         width ??= (height! * boxWidth) / boxHeight;
         height ??= (width * boxHeight) / boxWidth;
     }
@@ -323,6 +325,7 @@ function readPngOrientation(bytes: Uint8Array): number | undefined {
             const exif = bytes.subarray(position + 8, position + 8 + length);
             return readTiffTags(exif)?.get(274);
         }
+
         // A chunk has its length, its type, its content and a checksum.
         position += 12 + length;
     }
@@ -478,6 +481,7 @@ function readSvgAttributes(text: string): Map<string, string> | undefined {
         end = attribute.lastIndex;
         match = attribute.exec(text);
     }
+
     const close = /\s*\/?>/y;
     close.lastIndex = end;
 

@@ -52,12 +52,14 @@ export function splitByMatches({
                 isMatch: false,
             });
         }
+
         parts.push({
             text: text.slice(match.start, match.end),
             isMatch: true,
         });
         cursor = match.end;
     }
+
     if (cursor < text.length) {
         parts.push({ text: text.slice(cursor), isMatch: false });
     }

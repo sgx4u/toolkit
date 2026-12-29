@@ -95,6 +95,7 @@ async function loadBatch<Key, Value>({
             const result = results[place] as Exclude<Value, Error> | Error;
             if (result instanceof Error) reject(result);
             else resolve(result);
+
             place += 1;
         }
     } catch (error) {

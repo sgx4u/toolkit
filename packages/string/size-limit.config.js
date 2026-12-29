@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "findHiddenCharacters",
         path: "dist/index.js",
         import: "{ findHiddenCharacters }",
-        limit: "2 kB",
+        limit: "1.99 kB",
         brotli: true,
     },
     {
@@ -164,7 +164,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "111.61 kB",
+        limit: "111.46 kB",
         brotli: true,
     },
 ];

@@ -18,6 +18,7 @@ export function renderTable(rows: readonly (readonly string[])[]): string {
         Math.max(3, ...cells.map((row) => measureCell(row[column] ?? ""))),
     );
     const [header = [], ...body] = cells;
+
     return [
         formatRow(header, widths),
         `| ${widths.map((width) => "-".repeat(width)).join(" | ")} |`,
@@ -72,6 +73,7 @@ function formatRow(row: readonly string[], widths: readonly number[]): string {
         (cell, column) =>
             cell + " ".repeat((widths[column] ?? 0) - measureCell(cell)),
     );
+
     return `| ${padded.join(" | ")} |`;
 }
 

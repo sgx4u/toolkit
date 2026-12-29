@@ -29,12 +29,15 @@ export function readTypeText(options: {
         if (written === "any") {
             return { text: "any", unresolved: false };
         }
+
         return {
             text: written === undefined ? "any" : formatTypeText(written),
             unresolved: true,
         };
     }
+
     const text = type.getText(enclosingNode, TYPE_FORMAT_FLAGS);
+
     return {
         text: formatTypeText(
             orderTypeText(widenLiterals ? widenLiteralTypes(text) : text),

@@ -342,6 +342,7 @@ function countReferenceParts(
         end += part.length + 1;
         counts.set(end, index + 1);
     }
+
     let length = 1;
     for (const reference of references) {
         const count = counts.get(reference.length);

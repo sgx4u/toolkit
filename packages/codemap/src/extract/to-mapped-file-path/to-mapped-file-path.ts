@@ -24,5 +24,6 @@ export function toMappedFilePath(options: {
     ) {
         return undefined;
     }
+
     return filePath;
 }

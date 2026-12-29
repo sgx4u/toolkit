@@ -1,8 +1,6 @@
 import type { DatePartsInputType } from "../types/time.type.js";
-import {
-    isRealGregorianDay,
-    type GregorianPartsType,
-} from "./gregorian.util.js";
+import { isRealGregorianDay } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 
 /** The smallest and largest value of each wall-clock field, except the year. */
 const partLimits = {

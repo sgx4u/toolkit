@@ -33,7 +33,7 @@ const SHOWN_FACTS = [
     "generics",
     "http",
     "route",
-] as const satisfies ReadonlyArray<keyof DeclarationNodeFactType>;
+] as const satisfies readonly (keyof DeclarationNodeFactType)[];
 
 /**
  * Describes every node of the tree and every route: its label, its kind, what
@@ -45,7 +45,7 @@ export function describeNodes(options: {
     facts: readonly FileFactsType[];
     notes: readonly NotesFileType[];
     report: NotesReportType;
-    packages: ReadonlyArray<Pick<ResolvedPackageType, "id" | "name">>;
+    packages: readonly Pick<ResolvedPackageType, "id" | "name">[];
     routes: readonly GraphRouteType[];
 }): Map<string, NodeDescriptionType> {
     const { tree, facts, notes, report, packages, routes } = options;
@@ -55,7 +55,7 @@ export function describeNodes(options: {
     const descriptions = new Map<string, NodeDescriptionType>();
     const add = (
         node: NodeDescriptionType,
-        hashes: ReadonlyArray<readonly [StaleHashType["hash"], string]> = [],
+        hashes: readonly (readonly [StaleHashType["hash"], string])[] = [],
     ): void => {
         const note = noted.get(node.id);
         descriptions.set(node.id, {
@@ -159,10 +159,11 @@ function pickNoteText(
 /** The reviewed hashes that no longer match the code. */
 function findStaleHashes(
     reviewed: NoteEntryType["reviewed"] = {},
-    hashes: ReadonlyArray<readonly [StaleHashType["hash"], string]>,
+    hashes: readonly (readonly [StaleHashType["hash"], string])[],
 ): StaleHashType[] {
     return hashes.flatMap(([hash, current]) => {
         const stored = reviewed[hash];
+
         return stored === undefined || stored === current
             ? []
             : [{ hash, reviewed: stored, current }];
@@ -178,6 +179,7 @@ function pickAttention(options: {
     if (isMissing) {
         return { attention: "missing" };
     }
+
     return stale.length > 0 ? { attention: "stale", stale } : {};
 }
 

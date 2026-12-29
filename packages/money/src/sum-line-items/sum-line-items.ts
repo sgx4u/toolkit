@@ -1,4 +1,5 @@
-import { allocateByWeights, type RoundingModeType } from "@sgx4u/number";
+import { allocateByWeights } from "@sgx4u/number";
+import type { RoundingModeType } from "@sgx4u/number";
 import type { DiscountType } from "../types/discount.type.js";
 import type {
     LineItemTotalType,
@@ -11,9 +12,9 @@ import type { TaxType } from "../types/tax.type.js";
 import {
     divideRounded,
     getCommonDivisor,
-    type RatioType,
     requireRatio,
 } from "../utils/decimal.util.js";
+import type { RatioType } from "../utils/decimal.util.js";
 import { getDiscountAmount } from "../utils/discount.util.js";
 import { assertCurrencyOf, toMoney } from "../utils/money.util.js";
 import { getSize, getTaxFactors, roundTaxes } from "../utils/tax.util.js";
@@ -337,6 +338,7 @@ function totalNamedTaxes(
             } else carrier.own.push(share);
         }
     }
+
     const round = (own: readonly SharesType[]): bigint[] =>
         roundNamedTaxes(own, denominator, isTaxIncluded, mode);
     const amounts = round(shares);
@@ -403,6 +405,7 @@ function readTaxSet(
                 `sumLineItems: taxes must list each name and rate once, received ${name} at ${rate} twice`,
             );
         }
+
         seen.add(key);
 
         return { key, name, rate };
@@ -463,6 +466,7 @@ function shareNamedTaxes(groups: readonly GroupType[]): {
             common *= denominator / getCommonDivisor(common, denominator);
         }
     }
+
     const shares = groups.flatMap(({ price, lines, set }) => {
         if (set === undefined) return [];
 

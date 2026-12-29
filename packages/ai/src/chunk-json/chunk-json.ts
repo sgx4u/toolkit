@@ -1,12 +1,12 @@
 import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import type { ChunkType } from "../types/chunk.type.js";
 import {
-    type AtomType,
     findAtoms,
     packAtoms,
     paragraphRank,
     listCharacters,
 } from "../utils/atoms.util.js";
+import type { AtomType } from "../utils/atoms.util.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import type { RangeType } from "../utils/range.util.js";
 import type {
@@ -97,9 +97,11 @@ export function chunkJson({
                 run.push({ ...member.range, rank: paragraphRank });
                 continue;
             }
+
             flushRun();
             for (const chunk of splitValue(member.nested)) chunks.push(chunk);
         }
+
         flushRun();
 
         return chunks;
@@ -109,6 +111,7 @@ export function chunkJson({
             for (const span of packAtoms({ atoms: run, fits })) {
                 chunks.push(createChunk(write(span), span));
             }
+
             run = [];
         }
     }

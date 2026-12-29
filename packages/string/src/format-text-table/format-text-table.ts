@@ -116,6 +116,7 @@ function formatTableRow(
                 ),
             );
         }
+
         lines.push(pieces.join("  ").trimEnd());
     }
 

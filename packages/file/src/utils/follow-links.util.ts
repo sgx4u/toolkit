@@ -26,6 +26,7 @@ export async function followLinks(file: string): Promise<string> {
         if (process.platform === "win32" && name.length > maximumNameLength) {
             throw createSystemError("ENAMETOOLONG", `name too long, ${file}`);
         }
+
         const target = path.join(await realpath(path.dirname(current)), name);
         const link = await readLink(target);
         if (link === undefined) return target;
@@ -35,6 +36,7 @@ export async function followLinks(file: string): Promise<string> {
                 `too many symbolic links, ${file}`,
             );
         }
+
         // Not normalised: a `..` after a linked folder is the system's to read.
         current = path.isAbsolute(link)
             ? link

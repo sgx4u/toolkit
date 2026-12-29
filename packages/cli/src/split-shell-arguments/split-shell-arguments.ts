@@ -131,6 +131,7 @@ function readDoubleQuoted(text: string, from: number): PieceType | undefined {
                 continue;
             }
         }
+
         value += character;
         index += 1;
     }

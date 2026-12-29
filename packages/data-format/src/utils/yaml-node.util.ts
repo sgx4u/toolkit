@@ -2,7 +2,8 @@ import { maximumDepth } from "../constants/depth.constant.js";
 import { maximumAliasSize } from "../constants/yaml-limit.constant.js";
 import type { YamlValueType } from "../types/yaml-value.type.js";
 import { setOwnKey } from "./record-keys.util.js";
-import { refuse, type YamlCursorType } from "./yaml-cursor.util.js";
+import { refuse } from "./yaml-cursor.util.js";
+import type { YamlCursorType } from "./yaml-cursor.util.js";
 
 /** The anchor and the tag written before a value. */
 export type YamlPropertiesType = {
@@ -157,6 +158,7 @@ export function createAlias(
     }
 
     cursor.deepest = Math.max(cursor.deepest, cursor.depth + anchor.height);
+
     return copyValue(anchor.value);
 }
 
@@ -210,6 +212,7 @@ export function openCollection<Value extends YamlValueType>(
 
         cursor.deepest = Math.max(cursor.deepest, deepest);
         cursor.depth--;
+
         return value;
     };
 }
@@ -246,6 +249,7 @@ export function createAliasKey(
 ): string {
     const value = createAlias(cursor, name, line);
     if (typeof value !== "string") refuse(cursor, "a key must be text", line);
+
     return value;
 }
 

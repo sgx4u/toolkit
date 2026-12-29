@@ -1,8 +1,5 @@
-import {
-    parseHtml,
-    type HtmlElementNodeType,
-    type HtmlNodeType,
-} from "@sgx4u/html";
+import { parseHtml } from "@sgx4u/html";
+import type { HtmlElementNodeType, HtmlNodeType } from "@sgx4u/html";
 import type { TextTableAlignType } from "@sgx4u/string";
 import { formatCodeBlock } from "../format-code-block/format-code-block.js";
 import { createExpansionBudget } from "../utils/expansion-budget.util.js";
@@ -172,11 +169,13 @@ function collectBlocks(
             run.push(node);
             continue;
         }
+
         endRun();
         if (!context.ignoredTags.has(node.name)) {
             append(blocks, renderBlock(node, context));
         }
     }
+
     endRun();
 
     return blocks;
@@ -260,6 +259,7 @@ function renderCodeBlock(
             classes += ` ${node.attributes.class ?? ""}`;
         }
     }
+
     let language = /(?:^|\s)(?:language|lang)-([\p{L}\p{N}_+#.-]+)/u.exec(
         classes,
     )?.[1];
@@ -323,16 +323,20 @@ function renderList(
                     before.push(block);
                     continue;
                 }
+
                 const gap = canFollowText(block) ? "" : "\n";
                 items.push(gap + indent(block, marker.length, context));
             }
+
             continue;
         }
+
         number = readNumber(node.attributes.value, number);
         marker = element.name === "ol" ? `${number}. ` : "- ";
         number += 1;
         items.push(renderItem(node, marker, context));
     }
+
     context.nesting -= 1;
 
     return items.length === 0 ? before : [...before, items.join("\n")];
@@ -358,6 +362,7 @@ function renderItem(
         const gap = canFollowText(block) ? "\n" : "\n\n";
         body += body === "" ? block : `${gap}${block}`;
     }
+
     // `- ---` is a rule of its own, not an item that holds one.
     if (marker === "- ") body = body.replace(/^---(?=\n|$)/, "***");
     const box = findCheckbox(element, context);
@@ -429,6 +434,7 @@ function renderTable(
     if (listing !== undefined) {
         return [...captions, ...collectBlocks(listing.children, context)];
     }
+
     // For each column, how many more rows a cell above it reaches into.
     const spanned: number[] = [];
     const cells = rows.map((row) => readCells(row, context, spanned));
@@ -457,6 +463,24 @@ function renderTable(
     ];
 
     return [...captions, lines.join("\n")];
+}
+
+/** Finds the rows of a table, without those of a table inside a cell. */
+function collectRows(
+    element: HtmlElementNodeType,
+    context: RenderContextType,
+    rows: HtmlElementNodeType[],
+    captions: string[],
+): void {
+    for (const node of element.children) {
+        if (node.type !== "element" || context.ignoredTags.has(node.name)) {
+            continue;
+        }
+        if (node.name === "tr") rows.push(node);
+        else if (node.name === "caption") {
+            append(captions, collectBlocks(node.children, context));
+        } else collectRows(node, context, rows, captions);
+    }
 }
 
 /**
@@ -493,24 +517,6 @@ function findPre(
     return undefined;
 }
 
-/** Finds the rows of a table, without those of a table inside a cell. */
-function collectRows(
-    element: HtmlElementNodeType,
-    context: RenderContextType,
-    rows: HtmlElementNodeType[],
-    captions: string[],
-): void {
-    for (const node of element.children) {
-        if (node.type !== "element" || context.ignoredTags.has(node.name)) {
-            continue;
-        }
-        if (node.name === "tr") rows.push(node);
-        else if (node.name === "caption") {
-            append(captions, collectBlocks(node.children, context));
-        } else collectRows(node, context, rows, captions);
-    }
-}
-
 /**
  * The cells of a row as one line each, with an empty cell for each column
  * that a `colspan`, or a `rowspan` from a row above, takes up. `spanned` is
@@ -530,6 +536,7 @@ function readCells(
 
             return false;
         }
+
         cells.push({ text: "", align: undefined });
 
         return true;
@@ -555,18 +562,21 @@ function readCells(
         for (let i = 1; i < Math.min(columns, maximumSpan); i += 1) {
             if (!addEmptyCell()) break;
         }
+
         if (below > 0 && first < maximumSpan) {
             for (let column = first; column < cells.length; column += 1) {
                 spanned[column] = below;
             }
         }
     }
+
     // Columns after the last cell that are still taken up.
     for (let column = cells.length; column < spanned.length; column += 1) {
         if ((spanned[column] ?? 0) === 0) continue;
         while (cells.length < column) {
             if (!addEmptyCell()) return cells;
         }
+
         skipSpanned();
     }
 
@@ -584,15 +594,15 @@ function readAlign(cell: HtmlElementNodeType): TextTableAlignType | undefined {
         : undefined;
 }
 
+/** One table line. */
+function formatRow(cells: string[]): string {
+    return `| ${cells.join(" | ")} |`;
+}
+
 /** The divider under the header for one column. */
 function formatAlign(align: TextTableAlignType | undefined): string {
     if (align === "center") return ":-:";
     if (align === "right") return "--:";
 
     return align === "left" ? ":--" : "---";
-}
-
-/** One table line. */
-function formatRow(cells: string[]): string {
-    return `| ${cells.join(" | ")} |`;
 }

@@ -41,6 +41,7 @@ export function getColorAtPosition({
     ) {
         return undefined;
     }
+
     const mixable = readMixableColors(stops, space);
 
     return mixable && sampleGradient(mixable, positions, position, space);

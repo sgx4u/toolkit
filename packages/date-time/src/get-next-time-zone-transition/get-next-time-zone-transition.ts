@@ -51,6 +51,7 @@ export function getNextTimeZoneTransition(
     if (instant === undefined) return undefined;
 
     const start = instant.getTime();
+
     return transitionsBetween({
         start: start + 1,
         end: start + searchWindow,

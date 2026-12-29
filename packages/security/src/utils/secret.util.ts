@@ -53,6 +53,7 @@ function findPrivateKeyMatches(text: string): SecretMatchType[] {
         if (nextEnd !== -1 && nextEnd < headerEnd) {
             nextEnd = lower.indexOf(endMarker, headerEnd);
         }
+
         let footerEnd =
             nextEnd === -1
                 ? undefined
@@ -98,6 +99,7 @@ function findPatternMatches(text: string): SecretMatchType[] {
         if (pattern.needs !== undefined && !text.includes(pattern.needs)) {
             continue;
         }
+
         pattern.expression.lastIndex = 0;
         let match = pattern.expression.exec(text);
         while (match !== null) {
@@ -115,6 +117,7 @@ function findPatternMatches(text: string): SecretMatchType[] {
                     kind: pattern.kind,
                 });
             }
+
             match = pattern.expression.exec(text);
         }
     }

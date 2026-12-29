@@ -1,8 +1,10 @@
 import {
     addressFieldByLetter,
     readAddressFormat,
-    type AddressFieldNameType,
-    type AddressPieceType,
+} from "../utils/address-format.util.js";
+import type {
+    AddressFieldNameType,
+    AddressPieceType,
 } from "../utils/address-format.util.js";
 import type { FormatAddressArgumentsType } from "./format-address.type.js";
 
@@ -100,6 +102,7 @@ function writeLine(
             if (!isBeforeEmpty && (index === 0 || isAfterField)) {
                 lines[lines.length - 1] += piece.text;
             }
+
             continue;
         }
 

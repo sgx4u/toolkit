@@ -40,6 +40,7 @@ export function listCandidates(
     if (fallbackLocale !== undefined) {
         assertLocale(functionName, "fallbackLocale", fallbackLocale);
     }
+
     for (const name of Object.keys(catalogs)) {
         if (readName(name).canonical === "") {
             assertLocale(functionName, "a catalog name", name);
@@ -130,11 +131,13 @@ function listNames(
      */
     const rank = (name: string) => {
         const index = likely.indexOf(readName(name).likely);
+
         return index === -1 ? likely.length : index;
     };
     const otherRegions = names
         .filter((name) => {
             const read = readName(name);
+
             return read.isPlain && read.writing === writing;
         })
         .sort((first, second) => rank(first) - rank(second));
@@ -184,6 +187,7 @@ function readName(name: string): NameType {
                 isPlain: false,
             };
         }
+
         if (readNames.size >= readNamesLimit) readNames.clear();
         readNames.set(name, read);
     }
@@ -210,6 +214,7 @@ export function readKey(level: unknown, key: string): string | undefined {
             const found = readKey(record[name], key.slice(dot + 1));
             if (found !== undefined) return found;
         }
+
         dot = key.indexOf(".", dot + 1);
     }
 

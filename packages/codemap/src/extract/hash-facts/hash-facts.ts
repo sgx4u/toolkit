@@ -22,5 +22,6 @@ export function hashFacts(options: {
         ...signatureFacts
     } = fact;
     const signature = readTokens({ nodes: owners, exclude: bodies });
+
     return shortHash(toStableJson({ facts: signatureFacts, signature }));
 }

@@ -98,6 +98,7 @@ export function compileGlobs(
                 if (isNegated) return false;
                 continue;
             }
+
             const isMatch =
                 text.length === 0
                     ? matchesEmpty
@@ -133,6 +134,7 @@ function compileGlob(
         if (isCached && !holdsNegation(nodes)) shared.push(nodes);
         else automata.push(compileAutomaton([nodes], options, isCached));
     }
+
     if (shared.length > 0) {
         automata.unshift(compileAutomaton(shared, options, isCached));
     }
@@ -203,6 +205,28 @@ function runAutomaton(
 }
 
 /**
+ * Finds, for every `!(…)`, the indexes from which its options and the rest
+ * of the segment match. One backward pass over the path for each.
+ */
+function blockNegatedGroups(run: RunType): void {
+    const { path, program, before } = run;
+    if (before === undefined) return;
+    // A group only reads groups that were compiled before it.
+    program.forEach((instruction, step) => {
+        if (instruction.op !== "unless") return;
+        const found = new Uint8Array(path.length + 1);
+        let later: Uint8Array = new Uint8Array(program.length);
+        for (let index = path.length; index >= 0; index -= 1) {
+            const current = reachSegmentEnd(run, before, later, index);
+            found[index] = current[instruction.probe] as number;
+            later = current;
+        }
+
+        run.blocked.set(step, found);
+    });
+}
+
+/**
  * Runs the automaton by looking up the states of earlier paths, and keeps
  * the ones it has to work out. Once there is no room it simulates the rest
  * of the path.
@@ -221,6 +245,7 @@ function followStates(
         if (state === undefined) return simulate(run, steps, 0);
         run.firstStates[position] = state;
     }
+
     for (let index = 0; index < path.length; index += 1) {
         position = readPosition(path, index + 1);
         const key = path.charCodeAt(index) * positionKinds + position;
@@ -231,14 +256,26 @@ function followStates(
             if (following === undefined) {
                 return simulate(run, steps, index + 1);
             }
+
             state.next.set(key, following);
             cache.room -= 1;
         }
+
         state = following;
         if (state.steps.length === 0) return false;
     }
 
     return state.steps.includes(0);
+}
+
+/** The kind of the position in front of `path[index]`. */
+function readPosition(path: string, index: number): number {
+    if (index === path.length) return pathEnd;
+    const isStart = index === 0 || path.charAt(index - 1) === "/";
+    if (!isStart || path.charAt(index) !== ".") return ordinary;
+    dotSegmentPattern.lastIndex = index;
+
+    return dotSegmentPattern.test(path) ? dotSegment : hiddenName;
 }
 
 /**
@@ -274,37 +311,6 @@ function simulate(run: RunType, steps: number[], from: number): boolean {
     }
 
     return live.includes(0);
-}
-
-/**
- * Finds, for every `!(…)`, the indexes from which its options and the rest
- * of the segment match. One backward pass over the path for each.
- */
-function blockNegatedGroups(run: RunType): void {
-    const { path, program, before } = run;
-    if (before === undefined) return;
-    // A group only reads groups that were compiled before it.
-    program.forEach((instruction, step) => {
-        if (instruction.op !== "unless") return;
-        const found = new Uint8Array(path.length + 1);
-        let later: Uint8Array = new Uint8Array(program.length);
-        for (let index = path.length; index >= 0; index -= 1) {
-            const current = reachSegmentEnd(run, before, later, index);
-            found[index] = current[instruction.probe] as number;
-            later = current;
-        }
-        run.blocked.set(step, found);
-    });
-}
-
-/** The kind of the position in front of `path[index]`. */
-function readPosition(path: string, index: number): number {
-    if (index === path.length) return pathEnd;
-    const isStart = index === 0 || path.charAt(index - 1) === "/";
-    if (!isStart || path.charAt(index) !== ".") return ordinary;
-    dotSegmentPattern.lastIndex = index;
-
-    return dotSegmentPattern.test(path) ? dotSegment : hiddenName;
 }
 
 /** The steps that are live after `steps` take the character at `index`. */
@@ -404,6 +410,7 @@ function reachSegmentEnd(
             if (endsSegment(instruction)) mark(step);
             return;
         }
+
         const next = stepAfter(run, step, index);
         if (next >= 0 && later[next] === 1) mark(step);
     });

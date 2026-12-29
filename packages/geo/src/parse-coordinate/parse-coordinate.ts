@@ -96,6 +96,7 @@ function splitParts(tokens: TokenType[]): [PartType, PartType] | undefined {
         else if (tokens.length === 2) cut = 1;
         else return undefined;
     }
+
     const first = readPart(tokens.slice(0, cut));
     const second = readPart(
         tokens.slice(tokens[cut]?.kind === "separator" ? cut + 1 : cut),
@@ -122,10 +123,12 @@ function readValue(
         if (/^[+-]/.test(text) || amount >= 60) return undefined;
         value += amount / 60 ** (index + 1);
     }
+
     // Only the last number may have decimals.
     if (numbers.slice(0, -1).some((text) => text.includes("."))) {
         return undefined;
     }
+
     const isNegative = degrees.startsWith("-") || letter === hemispheres[1];
 
     return isNegative ? 0 - value : value;

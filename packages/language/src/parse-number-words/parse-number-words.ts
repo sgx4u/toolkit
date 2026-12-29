@@ -110,33 +110,24 @@ function dropScaleComma(word: string): string {
 }
 
 /**
- * Reads the words after `point`: digit words, then any scale words, as in
- * `one point five million`.
+ * Whether `word` is not an `and`, or an `and` between a `hundred` or scale
+ * word and a smaller number, as in `one thousand and five`.
  */
-function readDecimals(
-    whole: number,
+function isAndInPlace(
+    word: string,
+    index: number,
     words: readonly string[],
-): number | undefined {
-    const end = words.findIndex((word) => {
-        const kind = vocabulary.get(word)?.kind;
+): boolean {
+    if (word !== "and") return true;
 
-        return kind === "hundred" || kind === "scale";
-    });
-    const scales = end === -1 ? [] : words.slice(end);
-    const digits = words
-        .slice(0, words.length - scales.length)
-        .map((word) => ones.indexOf(word));
-    if (digits.length === 0 || digits.some((digit) => digit < 0 || digit > 9)) {
-        return undefined;
-    }
+    const before = words[index - 1] ?? "";
+    const kind = vocabulary.get(before)?.kind;
 
-    const written = `${whole}.${digits.join("")}`;
-    const [first] = scales;
-    if (first === undefined) return Number(written);
-    // `one thousand point five million` is not a number.
-    if (whole >= Math.min(1000, vocabulary.get(first)!.value)) return undefined;
-
-    return readDigitsWithScales([written, ...scales]);
+    return (
+        (kind === "hundred" || kind === "scale") &&
+        !isOrdinal(before) &&
+        vocabulary.get(words[index + 1] ?? "")?.kind === "unit"
+    );
 }
 
 /**
@@ -165,34 +156,15 @@ function readDigitsWithScales(words: readonly string[]): number | undefined {
         ) {
             return undefined;
         }
+
         multiplier *= BigInt(token.value);
         previous = token.value;
     }
+
     const scaled = BigInt(`${whole.replaceAll(",", "")}${fraction}`);
     const total = Number(`${scaled * multiplier}e-${fraction.length}`);
 
     return total <= Number.MAX_SAFE_INTEGER ? total : undefined;
-}
-
-/**
- * Whether `word` is not an `and`, or an `and` between a `hundred` or scale
- * word and a smaller number, as in `one thousand and five`.
- */
-function isAndInPlace(
-    word: string,
-    index: number,
-    words: readonly string[],
-): boolean {
-    if (word !== "and") return true;
-
-    const before = words[index - 1] ?? "";
-    const kind = vocabulary.get(before)?.kind;
-
-    return (
-        (kind === "hundred" || kind === "scale") &&
-        !isOrdinal(before) &&
-        vocabulary.get(words[index + 1] ?? "")?.kind === "unit"
-    );
 }
 
 /** Whether the first word is an `a` or `an` that counts one. */
@@ -206,24 +178,10 @@ function isArticleForOne(words: readonly string[]): boolean {
     return (kind === "hundred" || kind === "scale") && !isOrdinal(second);
 }
 
-/** Builds the map from each number word to what it counts. */
-function createVocabulary(): Map<string, TokenType> {
-    const map = new Map<string, TokenType>();
-    /** Adds a cardinal word and its ordinal. */
-    const add = (word: string, token: TokenType): void => {
-        map.set(word, token);
-        map.set(toOrdinalWord(word), token);
-    };
-    ones.forEach((word, value) => add(word, { kind: "unit", value }));
-    tens.forEach((word, index) => {
-        if (word !== "") add(word, { kind: "unit", value: index * 10 });
-    });
-    add("hundred", { kind: "hundred", value: 100 });
-    for (const [word, size] of [...internationalScales, ...indianScales]) {
-        add(word, { kind: "scale", value: Number(size) });
-    }
-
-    return map;
+/** Whether `word` is an ordinal, such as `first` or `hundredth`. */
+function isOrdinal(word: string): boolean {
+    // Every other ordinal ends in "th", and no cardinal does.
+    return /(?:th|first|second|third)$/.test(word);
 }
 
 /** Reads the words of a whole number; only the last one may be an ordinal. */
@@ -231,7 +189,7 @@ function readWhole(words: readonly string[]): number | undefined {
     if (words.length === 0) return undefined;
 
     // Finished scale groups, largest first, such as 2 lakh then 5 thousand.
-    const groups: Array<{ scale: number; value: number }> = [];
+    const groups: { scale: number; value: number }[] = [];
     let current = 0;
     // The next unit must be below this: 100 at first, 10 after "twenty".
     let unitLimit = 100;
@@ -264,6 +222,7 @@ function readWhole(words: readonly string[]): number | undefined {
             ) {
                 count += groups.pop()!.value;
             }
+
             const previous = groups.at(-1)?.scale;
             // Groups stand largest first, and two scale words do not meet.
             const isOutOfOrder =
@@ -280,7 +239,58 @@ function readWhole(words: readonly string[]): number | undefined {
     }
 
     const total = groups.reduce((sum, group) => sum + group.value, current);
+
     return Number.isSafeInteger(total) ? total : undefined;
+}
+
+/**
+ * Reads the words after `point`: digit words, then any scale words, as in
+ * `one point five million`.
+ */
+function readDecimals(
+    whole: number,
+    words: readonly string[],
+): number | undefined {
+    const end = words.findIndex((word) => {
+        const kind = vocabulary.get(word)?.kind;
+
+        return kind === "hundred" || kind === "scale";
+    });
+    const scales = end === -1 ? [] : words.slice(end);
+    const digits = words
+        .slice(0, words.length - scales.length)
+        .map((word) => ones.indexOf(word));
+    if (digits.length === 0 || digits.some((digit) => digit < 0 || digit > 9)) {
+        return undefined;
+    }
+
+    const written = `${whole}.${digits.join("")}`;
+    const [first] = scales;
+    if (first === undefined) return Number(written);
+    // `one thousand point five million` is not a number.
+    if (whole >= Math.min(1000, vocabulary.get(first)!.value)) return undefined;
+
+    return readDigitsWithScales([written, ...scales]);
+}
+
+/** Builds the map from each number word to what it counts. */
+function createVocabulary(): Map<string, TokenType> {
+    const map = new Map<string, TokenType>();
+    /** Adds a cardinal word and its ordinal. */
+    const add = (word: string, token: TokenType): void => {
+        map.set(word, token);
+        map.set(toOrdinalWord(word), token);
+    };
+    ones.forEach((word, value) => add(word, { kind: "unit", value }));
+    tens.forEach((word, index) => {
+        if (word !== "") add(word, { kind: "unit", value: index * 10 });
+    });
+    add("hundred", { kind: "hundred", value: 100 });
+    for (const [word, size] of [...internationalScales, ...indianScales]) {
+        add(word, { kind: "scale", value: Number(size) });
+    }
+
+    return map;
 }
 
 /**
@@ -304,10 +314,4 @@ function isPartOfCount({
     return (
         isAdjacent || group === thousand || (scale === crore && group === lakh)
     );
-}
-
-/** Whether `word` is an ordinal, such as `first` or `hundredth`. */
-function isOrdinal(word: string): boolean {
-    // Every other ordinal ends in "th", and no cardinal does.
-    return /(?:th|first|second|third)$/.test(word);
 }

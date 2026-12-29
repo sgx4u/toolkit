@@ -41,6 +41,7 @@ export function readControllerPrefix(
     if (!Node.isObjectLiteralExpression(options)) {
         return readPathPart(argument);
     }
+
     const property = options.getProperty("path");
     if (Node.isPropertyAssignment(property)) {
         return readPathPart(property.getInitializer());
@@ -48,9 +49,11 @@ export function readControllerPrefix(
     if (Node.isShorthandPropertyAssignment(property)) {
         return readPathPart(property.getNameNode());
     }
+
     const spread = options
         .getProperties()
         .find((candidate) => Node.isSpreadAssignment(candidate));
+
     return spread === undefined
         ? { path: "", resolved: true }
         : toUnreadPart(spread);
@@ -81,8 +84,10 @@ export function readRoute(options: {
         if (!prefix.resolved || !route.resolved) {
             http.pathUnresolved = true;
         }
+
         return http;
     }
+
     return undefined;
 }
 
@@ -91,6 +96,7 @@ function readPathPart(argument: Node | undefined): PathPartType {
     if (argument === undefined) {
         return { path: "", resolved: true };
     }
+
     const value = readConstValue(argument as Expression);
     if (
         Node.isStringLiteral(value) ||
@@ -100,6 +106,7 @@ function readPathPart(argument: Node | undefined): PathPartType {
     }
 
     const type = value.getType();
+
     return type.isStringLiteral()
         ? { path: String(type.getLiteralValue()), resolved: true }
         : toUnreadPart(argument);
@@ -111,6 +118,7 @@ function readPathPart(argument: Node | undefined): PathPartType {
  */
 function toUnreadPart(node: Node): PathPartType {
     const text = formatWithoutFunctions(node).replaceAll("`", "");
+
     return { path: `<${text}>`, resolved: false };
 }
 
@@ -119,5 +127,6 @@ function joinRoutePath(parts: readonly string[]): string {
     const segments = parts
         .flatMap((part) => part.split("/"))
         .filter((segment) => segment !== "");
+
     return `/${segments.join("/")}`;
 }

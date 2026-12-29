@@ -124,6 +124,26 @@ export function isJwk(value: unknown): value is JwkType {
     );
 }
 
+/** Says what kind of key was given, and nothing of what it holds. */
+function describeKey(key: unknown): string {
+    if (typeof key === "string") {
+        if (!isPem(key)) {
+            return `a text of ${new TextEncoder().encode(key).length} bytes`;
+        }
+
+        return `a PEM ${/^\s*-----BEGIN ([A-Z0-9 ]{1,40})-----/.exec(key)?.[1] ?? "text"}`;
+    }
+    if (ArrayBuffer.isView(key)) return `${key.byteLength} bytes`;
+    if (isCryptoKey(key)) {
+        return `a ${key.type} CryptoKey of ${key.algorithm.name}`;
+    }
+    if (isJwk(key)) return `a JSON Web Key of the type ${key.kty}`;
+
+    if (key === null) return "null";
+
+    return typeof key === "object" ? "an object without kty" : typeof key;
+}
+
 /** Tells whether a key is one of Web Crypto, also one of another realm. */
 function isCryptoKey(key: unknown): key is JwtCryptoKeyType {
     return (
@@ -150,15 +170,6 @@ function suitsAlgorithm(
         hash?.name === wanted.hash &&
         namedCurve === wanted.namedCurve
     );
-}
-
-/**
- * Tells whether a secret is the text of a key, also inside quotes or under a
- * comment. The text of a public key is known to everyone, so whoever has it
- * could sign.
- */
-function holdsPem(secret: Uint8Array): boolean {
-    return new TextDecoder().decode(secret).includes("-----BEGIN");
 }
 
 /** Refuses a secret or an RSA key that is too small to be safe. */
@@ -193,6 +204,15 @@ function readSecret(
     return readJwkSecret(functionName, key);
 }
 
+/**
+ * Tells whether a secret is the text of a key, also inside quotes or under a
+ * comment. The text of a public key is known to everyone, so whoever has it
+ * could sign.
+ */
+function holdsPem(secret: Uint8Array): boolean {
+    return new TextDecoder().decode(secret).includes("-----BEGIN");
+}
+
 /** Reads the secret of an `oct` key. */
 function readJwkSecret(
     functionName: string,
@@ -222,24 +242,4 @@ function pickJwkMembers(
             .filter((name) => jwk[name] !== undefined)
             .map((name) => [name, jwk[name]]),
     );
-}
-
-/** Says what kind of key was given, and nothing of what it holds. */
-function describeKey(key: unknown): string {
-    if (typeof key === "string") {
-        if (!isPem(key)) {
-            return `a text of ${new TextEncoder().encode(key).length} bytes`;
-        }
-
-        return `a PEM ${/^\s*-----BEGIN ([A-Z0-9 ]{1,40})-----/.exec(key)?.[1] ?? "text"}`;
-    }
-    if (ArrayBuffer.isView(key)) return `${key.byteLength} bytes`;
-    if (isCryptoKey(key)) {
-        return `a ${key.type} CryptoKey of ${key.algorithm.name}`;
-    }
-    if (isJwk(key)) return `a JSON Web Key of the type ${key.kty}`;
-
-    if (key === null) return "null";
-
-    return typeof key === "object" ? "an object without kty" : typeof key;
 }

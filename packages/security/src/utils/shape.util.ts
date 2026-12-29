@@ -35,6 +35,7 @@ export function findShapes(
             });
             shape.lastIndex = match.index + (isOverlapping ? 1 : found.end);
         }
+
         match = shape.exec(text);
     }
 

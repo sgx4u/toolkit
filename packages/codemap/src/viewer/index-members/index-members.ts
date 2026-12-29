@@ -11,5 +11,6 @@ export function indexMembers(graph: GraphType): Map<string, MemberType> {
             }
         }
     }
+
     return members;
 }

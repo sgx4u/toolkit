@@ -65,6 +65,7 @@ export function readGroupEnds(
             index += 2;
             continue;
         }
+
         const classEnd = classEnds[index] as number;
         if (classEnd >= 0) {
             index = classEnd;
@@ -76,6 +77,7 @@ export function readGroupEnds(
             const start = open.pop();
             if (start !== undefined) ends[start] = index;
         }
+
         index += 1;
     }
 
@@ -131,8 +133,10 @@ export function splitOptions(
             options.push([optionStart, index]);
             optionStart = index + 1;
         }
+
         index += 1;
     }
+
     options.push([optionStart, end]);
 
     return options;

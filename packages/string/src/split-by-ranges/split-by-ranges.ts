@@ -105,6 +105,7 @@ function cutAtSpans<Range extends { start: number; end: number }>(
         for (; next < spans.length && spans[next]!.start <= start; next += 1) {
             open.push(spans[next]!);
         }
+
         open.sort((first, second) => first.order - second.order);
         parts.push({
             text: text.slice(start, places[index]),

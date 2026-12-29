@@ -108,6 +108,7 @@ export function binItems<Item = number>(
             "a size that leaves every bin wider than 0",
         );
     }
+
     values.forEach((value, index) => {
         if (value < rangeStart || value > rangeEnd) return;
 

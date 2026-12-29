@@ -15,6 +15,7 @@ export async function checkReferences(options: {
 }): Promise<{ findings: DocsFindingType[]; notices: string[] }> {
     const { references, pathExists, graphIds } = options;
     const graph = checkGraphIds(references, graphIds);
+
     return {
         findings: [
             ...checkDependencies(references),
@@ -22,6 +23,47 @@ export async function checkReferences(options: {
             ...graph.findings,
         ],
         notices: graph.notices,
+    };
+}
+
+/** Finds the `graph` ids the map lacks, and says which could not be checked. */
+function checkGraphIds(
+    references: readonly DocReferencesType[],
+    graphIds: GraphIdsType,
+): { findings: DocsFindingType[]; notices: string[] } {
+    const { ids, packagePaths } = graphIds;
+    const used = references.flatMap(({ path, graph }) =>
+        graph.map((id) => ({ path, id })),
+    );
+    if (used.length === 0) {
+        return { findings: [], notices: [] };
+    }
+    if (ids.size === 0) {
+        return {
+            findings: [],
+            notices: [
+                "graph ids were not checked, because there are no facts yet",
+            ],
+        };
+    }
+
+    const unknown = used.filter(({ id }) => !ids.has(id));
+    const missing = unknown.filter(({ id }) =>
+        isInMappedCode(id, packagePaths),
+    );
+    const skipped = unknown.length - missing.length;
+
+    return {
+        findings: missing.map(({ path, id }) => ({
+            path,
+            message: `"graph" names ${id}, which is in neither the facts nor the notes`,
+        })),
+        notices:
+            skipped === 0
+                ? []
+                : [
+                      `${skipped} graph ${skipped === 1 ? "id was" : "ids were"} not checked, because the config maps no package there`,
+                  ],
     };
 }
 
@@ -76,48 +118,8 @@ async function checkLinks(
             }
         }
     }
+
     return findings;
-}
-
-/** Finds the `graph` ids the map lacks, and says which could not be checked. */
-function checkGraphIds(
-    references: readonly DocReferencesType[],
-    graphIds: GraphIdsType,
-): { findings: DocsFindingType[]; notices: string[] } {
-    const { ids, packagePaths } = graphIds;
-    const used = references.flatMap(({ path, graph }) =>
-        graph.map((id) => ({ path, id })),
-    );
-    if (used.length === 0) {
-        return { findings: [], notices: [] };
-    }
-    if (ids.size === 0) {
-        return {
-            findings: [],
-            notices: [
-                "graph ids were not checked, because there are no facts yet",
-            ],
-        };
-    }
-
-    const unknown = used.filter(({ id }) => !ids.has(id));
-    const missing = unknown.filter(({ id }) =>
-        isInMappedCode(id, packagePaths),
-    );
-    const skipped = unknown.length - missing.length;
-
-    return {
-        findings: missing.map(({ path, id }) => ({
-            path,
-            message: `"graph" names ${id}, which is in neither the facts nor the notes`,
-        })),
-        notices:
-            skipped === 0
-                ? []
-                : [
-                      `${skipped} graph ${skipped === 1 ? "id was" : "ids were"} not checked, because the config maps no package there`,
-                  ],
-    };
 }
 
 /** Whether an id belongs to code the map covers, so it must be in the facts. */
@@ -128,7 +130,9 @@ function isInMappedCode(
     if (packagePaths === undefined || /^(?:project|pkg|route):/u.test(id)) {
         return true;
     }
+
     const [path = ""] = id.replace(/^dir:/u, "").split("#");
+
     return packagePaths.some(
         (folder) =>
             folder === "." || path === folder || path.startsWith(`${folder}/`),

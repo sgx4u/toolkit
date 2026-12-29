@@ -22,6 +22,7 @@ export function extractLinks(maskedText: string): PageLinkType[] {
 
     return [...matches].flatMap((match) => {
         const target = match.slice(1).find((group) => group !== undefined);
+
         return target === undefined ||
             /^(?:[a-z][a-z0-9+.-]*:|\/\/)/iu.test(target)
             ? []
@@ -43,6 +44,7 @@ export function resolveLink(options: {
     const { target, docPath, docsPath } = options;
     const [address = "", anchor] = target.split("#", 2);
     const file = decode(address.replace(/\?.*$/u, ""));
+
     return {
         path:
             file === ""
@@ -61,6 +63,7 @@ export function listLinkedFiles(options: {
     docsPath: string;
 }): string[] {
     const { maskedText, docPath, docsPath } = options;
+
     return [
         ...new Set(
             extractLinks(maskedText)

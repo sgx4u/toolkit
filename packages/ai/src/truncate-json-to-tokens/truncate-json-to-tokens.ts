@@ -105,32 +105,6 @@ export function truncateJsonToTokens({
     return { json, truncated: true, tokenCount: countTokens(json) };
 }
 
-/**
- * The smallest limit in `[low, high]` that writes the same text as `high`. A
- * string limit above it lengthens no kept string, and would only make the
- * strings of the items added next longer. No token is counted.
- */
-function findSmallestSame({
-    low,
-    high,
-    write,
-}: {
-    low: number;
-    high: number;
-    write: (limit: number) => string;
-}): number {
-    const text = write(high);
-    let left = low;
-    let right = high;
-    while (left < right) {
-        const middle = Math.floor((left + right) / 2);
-        if (write(middle) === text) right = middle;
-        else left = middle + 1;
-    }
-
-    return left;
-}
-
 /** Rewrites strings and arrays that are over the given limits. */
 function applyLimits(
     value: JsonValueType,
@@ -157,32 +131,22 @@ function applyLimits(
     return value;
 }
 
-/**
- * Keeps the first items of an array and says how many were left out. An array
- * that the note would not make shorter stays whole.
- */
-function shortenArray(items: JsonValueType[], limit: number): JsonValueType[] {
-    const omitted = items.length - limit;
-    if (omitted <= 0) return items;
-    const note = `… (${omitted} more ${omitted === 1 ? "item" : "items"})`;
+/** The lengths of the longest string and of the longest array in a value. */
+function findLongest(value: JsonValueType): { string: number; array: number } {
+    if (typeof value === "string") return { string: value.length, array: 0 };
+    const longest = {
+        string: 0,
+        array: Array.isArray(value) ? value.length : 0,
+    };
+    if (value === null || typeof value !== "object") return longest;
 
-    return JSON.stringify(items.slice(limit)).length >
-        JSON.stringify([note]).length
-        ? [...items.slice(0, limit), note]
-        : items;
-}
+    for (const item of Object.values(value)) {
+        const inner = findLongest(item);
+        longest.string = Math.max(longest.string, inner.string);
+        longest.array = Math.max(longest.array, inner.array);
+    }
 
-/**
- * Keeps the start of a string and says how many characters were left out. A
- * string that the note would not make shorter stays whole.
- */
-function shortenString(text: string, limit: number): string {
-    // Half of a surrogate pair is not a character.
-    const kept = text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "");
-    const omitted = text.length - kept.length;
-    const shortened = `${kept}… (${omitted} more ${omitted === 1 ? "character" : "characters"})`;
-
-    return shortened.length < text.length ? shortened : text;
+    return longest;
 }
 
 /**
@@ -214,6 +178,60 @@ function shortenByTokens(
     );
 }
 
+/**
+ * The smallest limit in `[low, high]` that writes the same text as `high`. A
+ * string limit above it lengthens no kept string, and would only make the
+ * strings of the items added next longer. No token is counted.
+ */
+function findSmallestSame({
+    low,
+    high,
+    write,
+}: {
+    low: number;
+    high: number;
+    write: (limit: number) => string;
+}): number {
+    const text = write(high);
+    let left = low;
+    let right = high;
+    while (left < right) {
+        const middle = Math.floor((left + right) / 2);
+        if (write(middle) === text) right = middle;
+        else left = middle + 1;
+    }
+
+    return left;
+}
+
+/**
+ * Keeps the start of a string and says how many characters were left out. A
+ * string that the note would not make shorter stays whole.
+ */
+function shortenString(text: string, limit: number): string {
+    // Half of a surrogate pair is not a character.
+    const kept = text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "");
+    const omitted = text.length - kept.length;
+    const shortened = `${kept}… (${omitted} more ${omitted === 1 ? "character" : "characters"})`;
+
+    return shortened.length < text.length ? shortened : text;
+}
+
+/**
+ * Keeps the first items of an array and says how many were left out. An array
+ * that the note would not make shorter stays whole.
+ */
+function shortenArray(items: JsonValueType[], limit: number): JsonValueType[] {
+    const omitted = items.length - limit;
+    if (omitted <= 0) return items;
+    const note = `… (${omitted} more ${omitted === 1 ? "item" : "items"})`;
+
+    return JSON.stringify(items.slice(limit)).length >
+        JSON.stringify([note]).length
+        ? [...items.slice(0, limit), note]
+        : items;
+}
+
 /** Returns the second value when its JSON counts fewer tokens. */
 function pickSmaller(
     whole: JsonValueType,
@@ -224,22 +242,4 @@ function pickSmaller(
         countTokens(JSON.stringify(whole))
         ? short
         : whole;
-}
-
-/** The lengths of the longest string and of the longest array in a value. */
-function findLongest(value: JsonValueType): { string: number; array: number } {
-    if (typeof value === "string") return { string: value.length, array: 0 };
-    const longest = {
-        string: 0,
-        array: Array.isArray(value) ? value.length : 0,
-    };
-    if (value === null || typeof value !== "object") return longest;
-
-    for (const item of Object.values(value)) {
-        const inner = findLongest(item);
-        longest.string = Math.max(longest.string, inner.string);
-        longest.array = Math.max(longest.array, inner.array);
-    }
-
-    return longest;
 }

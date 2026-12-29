@@ -117,6 +117,7 @@ function addUserAgent(value: string, state: StateType): void {
         state.result.groups.push(state.group);
         state.isNamingAgents = true;
     }
+
     const end = value.search(agentNameEndPattern);
     const name = end === -1 ? value : value.slice(0, end);
     if (name !== "") state.group.userAgents.push(name);

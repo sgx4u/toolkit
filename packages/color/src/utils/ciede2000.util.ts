@@ -96,6 +96,11 @@ function hueDifference(
     return difference > 180 ? difference - 360 : difference + 360;
 }
 
+/** Converts degrees to radians. */
+function toRadians(degrees: number): number {
+    return (degrees * Math.PI) / 180;
+}
+
 /** Returns the mean hue in degrees, following Sharma, Wu and Dalal. */
 function meanHue(
     hue1: number,
@@ -108,9 +113,4 @@ function meanHue(
     if (Math.abs(hue1 - hue2) <= 180) return sum / 2;
 
     return sum < 360 ? (sum + 360) / 2 : (sum - 360) / 2;
-}
-
-/** Converts degrees to radians. */
-function toRadians(degrees: number): number {
-    return (degrees * Math.PI) / 180;
 }

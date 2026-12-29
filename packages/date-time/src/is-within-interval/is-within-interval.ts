@@ -69,6 +69,7 @@ export function isWithinInterval(
     if (instant === undefined) return false;
 
     const instantTime = instant.getTime();
+
     return (
         instantTime >= checked.start.getTime() &&
         instantTime < checked.end.getTime()

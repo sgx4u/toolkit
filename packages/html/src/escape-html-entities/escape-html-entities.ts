@@ -92,6 +92,7 @@ function isBetterName(candidate: string, current: string): boolean {
     if (candidate.length !== current.length) {
         return candidate.length < current.length;
     }
+
     const isLowercase = candidate === candidate.toLowerCase();
     if (isLowercase !== (current === current.toLowerCase())) return isLowercase;
 

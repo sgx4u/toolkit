@@ -229,6 +229,7 @@ function findSimilarWords(
         if (folded[index] !== " ") canStart[index] = 1;
         if (folded[index - 1] !== " ") canEnd[index] = 1;
     }
+
     const passage = findClosestPassage({
         pattern: wanted,
         text: folded,

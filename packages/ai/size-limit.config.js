@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "toTool",
         path: "dist/index.js",
         import: "{ toTool }",
-        limit: "8.03 kB",
+        limit: "8.04 kB",
         brotli: true,
     },
     {
@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "toToolSchema",
         path: "dist/index.js",
         import: "{ toToolSchema }",
-        limit: "7.73 kB",
+        limit: "7.72 kB",
         brotli: true,
     },
     {
@@ -39,14 +39,14 @@ const sizeLimitConfig = [
         name: "readLlmResponse",
         path: "dist/index.js",
         import: "{ readLlmResponse }",
-        limit: "3.11 kB",
+        limit: "3.12 kB",
         brotli: true,
     },
     {
         name: "restoreToolArguments",
         path: "dist/index.js",
         import: "{ restoreToolArguments }",
-        limit: "2.39 kB",
+        limit: "2.38 kB",
         brotli: true,
     },
     {
@@ -95,7 +95,7 @@ const sizeLimitConfig = [
         name: "compactMessages",
         path: "dist/index.js",
         import: "{ compactMessages }",
-        limit: "2.08 kB",
+        limit: "2.07 kB",
         brotli: true,
     },
     {
@@ -284,14 +284,14 @@ const sizeLimitConfig = [
         name: "countTokens",
         path: "dist/index.js",
         import: "{ countTokens }",
-        limit: "983.14 kB",
+        limit: "983.28 kB",
         brotli: true,
     },
     {
         name: "chunkText",
         path: "dist/index.js",
         import: "{ chunkText }",
-        limit: "1.9 kB",
+        limit: "1.89 kB",
         brotli: true,
     },
     {
@@ -305,7 +305,7 @@ const sizeLimitConfig = [
         name: "truncateDiffToTokens",
         path: "dist/index.js",
         import: "{ truncateDiffToTokens }",
-        limit: "4.43 kB",
+        limit: "4.42 kB",
         brotli: true,
     },
     {
@@ -319,7 +319,7 @@ const sizeLimitConfig = [
         name: "createVectorIndex",
         path: "dist/index.js",
         import: "{ createVectorIndex }",
-        limit: "1.82 kB",
+        limit: "1.81 kB",
         brotli: true,
     },
     {
@@ -332,7 +332,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "1042.33 kB",
+        limit: "1042.24 kB",
         brotli: true,
     },
 ];

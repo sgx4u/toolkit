@@ -45,6 +45,7 @@ function formatValues(values: IniInputType): string {
         if (key === "" || /^[[;#]|=/.test(key) || isUnwritableName(key)) {
             continue;
         }
+
         const items = (
             Array.isArray(value) ? value : [value]
         ) as readonly IniInputValueType[];

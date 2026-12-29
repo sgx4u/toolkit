@@ -60,6 +60,7 @@ export function getDateOfIsoWeek(
         weekday,
     });
     const start = startOfExistingCivilDay({ date, timeZone });
+
     return start === undefined ? undefined : dateFromInstant(start);
 }
 

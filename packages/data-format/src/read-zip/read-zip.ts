@@ -117,6 +117,7 @@ export async function readZip({
         if (error instanceof Refusal) {
             return { isValid: false, reason: error.reason };
         }
+
         throw error;
     }
 }
@@ -145,6 +146,7 @@ function readEntries(
     if (end >= 20 && view.getUint32(end - 20, true) === 0x07064b50) {
         throw new Refusal("unsupported");
     }
+
     const count = view.getUint16(end + 10, true);
     const listSize = view.getUint32(end + 12, true);
     const listStart = view.getUint32(end + 16, true);
@@ -163,6 +165,7 @@ function readEntries(
         if (view.getUint32(position, true) !== 0x02014b50) {
             throw new Refusal("damaged");
         }
+
         const nameEnd = position + 46 + view.getUint16(position + 28, true);
         entries.push(readEntry(bytes, view, position, nameEnd));
         position =
@@ -170,6 +173,7 @@ function readEntries(
             view.getUint16(position + 30, true) +
             view.getUint16(position + 32, true);
     }
+
     if (position !== end) throw new Refusal("damaged");
 
     return { entries, listStart };
@@ -204,6 +208,7 @@ function readEntry(
     if ([compressedSize, size, offset].includes(0xffffffff)) {
         throw new Refusal("unsupported");
     }
+
     const name = bytes.subarray(position + 46, nameEnd);
     // The host that wrote the entry: 3 is Unix and 19 is macOS, whose file
     // mode is in the upper half of the external attributes.
@@ -264,6 +269,7 @@ function findUnicodeName(
         ) {
             return bytes.subarray(at + 9, next);
         }
+
         at = next;
     }
 
@@ -316,6 +322,7 @@ function locateEntries(
         if (paths.has(path)) throw new Refusal("damaged");
         paths.add(path);
     }
+
     if (findFileFolderPath(paths) !== undefined) throw new Refusal("damaged");
 
     const located = entries.map((entry) => {
@@ -341,6 +348,7 @@ function locateEntries(
         if (entry.offset < previousEnd) throw new Refusal("damaged");
         previousEnd = entry.start + entry.compressedSize;
     }
+
     if (previousEnd > listStart) throw new Refusal("damaged");
 
     return located;
@@ -419,6 +427,7 @@ async function inflate(
                 controller.close();
                 return;
             }
+
             controller.enqueue(
                 new Uint8Array(packed.subarray(position, position + 4096)),
             );
@@ -440,6 +449,7 @@ async function inflate(
             await reader.cancel().catch(() => {});
             throw new Refusal(total > remaining ? "tooLarge" : "damaged");
         }
+
         chunks.push(next.value);
     }
 

@@ -48,5 +48,6 @@ export function isWithinNext(
     const laterTime = Math.trunc(Number(later));
     const instantTime = instant.getTime();
     const nowTime = current.getTime();
+
     return instantTime >= nowTime && instantTime <= laterTime;
 }

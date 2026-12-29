@@ -1,5 +1,6 @@
 import type { RgbChannelsType } from "../types/color.type.js";
-import { type OklabValuesType, srgbToOklab } from "../utils/oklab.util.js";
+import { srgbToOklab } from "../utils/oklab.util.js";
+import type { OklabValuesType } from "../utils/oklab.util.js";
 import type {
     DominantColorType,
     GetDominantColorsArgumentsType,
@@ -103,6 +104,7 @@ function groupShades(shades: readonly PixelGroupType[]): ColorGroupType[] {
                 smallest = distance;
             }
         }
+
         if (nearest === undefined) {
             groups.push({ ...shade, center });
         } else {

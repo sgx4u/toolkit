@@ -23,6 +23,7 @@ export function filterLayer(
     }
 
     const isNarrowed = onlyAttention && attention.size > 0;
+
     return new Set(
         layer.nodes
             .filter(

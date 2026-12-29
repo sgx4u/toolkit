@@ -97,6 +97,11 @@ const signs: Readonly<Record<string, string>> = {
     Space: "space",
 };
 
+/** Whether a key writes one character that is no letter and no digit. */
+function isSign(key: string): boolean {
+    return /^[^\p{L}\p{N}]$/u.test(key);
+}
+
 /**
  * The key at the place of an event, when the character does not say it: Option
  * writes `˚` for K, Shift writes `!` for 1, and a Russian keyboard `л` for K.
@@ -121,9 +126,4 @@ function getKeyByPlace(
     }
 
     return shiftKey || isOtherWriting ? signs[code] : undefined;
-}
-
-/** Whether a key writes one character that is no letter and no digit. */
-function isSign(key: string): boolean {
-    return /^[^\p{L}\p{N}]$/u.test(key);
 }

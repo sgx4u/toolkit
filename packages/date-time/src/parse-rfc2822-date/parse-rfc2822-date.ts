@@ -25,5 +25,6 @@ import { parseRfc2822Text } from "../utils/rfc2822.util.js";
  */
 export function parseRfc2822Date(value: string): Date | undefined {
     const instant = parseRfc2822Text(value);
+
     return instant === undefined ? undefined : new Date(instant);
 }

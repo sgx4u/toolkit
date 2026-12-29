@@ -56,6 +56,7 @@ function decodeWith(bytes: Uint8Array, label: string): string | undefined {
     } catch {
         return undefined;
     }
+
     const text = decoder.decode(bytes);
     if (decoder.encoding !== "windows-1252") return text;
 

@@ -132,6 +132,7 @@ function readCompound(
                 value: double ?? single ?? bare,
             });
         }
+
         end = part.lastIndex;
     }
 
@@ -166,6 +167,7 @@ function searchNodes({
         if (steps.some(({ isLast }, index) => isLast && matched[index])) {
             found.push(node);
         }
+
         searchNodes({
             nodes: node.children,
             steps,

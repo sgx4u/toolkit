@@ -21,5 +21,6 @@ export function formatGraphJson(options: {
         project: graph.project,
         layers: graph.layers,
     };
+
     return `${toStableJson(content, "\t")}\n`;
 }

@@ -37,6 +37,7 @@ export async function readNotesTexts(
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return texts;
         }
+
         throw error;
     }
 
@@ -65,10 +66,12 @@ export function parseNotesTexts(options: {
     texts: ReadonlyMap<string, string>;
 }): NotesFileType[] {
     const { notesDirectory, texts } = options;
+
     return [...texts]
         .sort(([left], [right]) => compareCodeUnits(left, right))
         .flatMap(([relativePath, text]) => {
             const target = fromNotesRelativePath(relativePath);
+
             return target === undefined
                 ? []
                 : [

@@ -10,8 +10,8 @@ import { readTextArguments } from "../utils/arguments.util.js";
 import {
     matchesEntirely,
     readPhoneNumber,
-    type ReadPhoneNumberType,
 } from "../utils/phone-number.util.js";
+import type { ReadPhoneNumberType } from "../utils/phone-number.util.js";
 import type {
     ParsedPhoneNumberType,
     ParsePhoneNumberArgumentsType,

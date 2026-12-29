@@ -74,6 +74,7 @@ export function listenForShortcuts({
             `listenForShortcuts: maximumDelay must be 0 or more, received ${maximumDelay}`,
         );
     }
+
     const watched = Object.entries(shortcuts).map(
         ([shortcut, run]): WatchedShortcutType => ({
             presses: readShortcut("listenForShortcuts", shortcut),
@@ -96,10 +97,12 @@ export function listenForShortcuts({
         ) {
             return;
         }
+
         const last = recent.at(-1)?.event;
         if (last && event.timeStamp - last.timeStamp > maximumDelay) {
             recent = [];
         }
+
         // The path is empty once the event is over, so its start is kept.
         const element = event.composedPath()[0] as FocusedElementType;
         recent = [...recent, { event, element }].slice(-longest);
@@ -114,6 +117,7 @@ export function listenForShortcuts({
                 finished = entry;
             }
         }
+
         if (isUsed && preventsDefault) event.preventDefault();
         if (finished === undefined) return;
 

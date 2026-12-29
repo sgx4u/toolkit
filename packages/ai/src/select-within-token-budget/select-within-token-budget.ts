@@ -54,6 +54,7 @@ export function selectWithinTokenBudget<ItemType>({
             chosen.push(items[index]!);
             chosenTexts.push(texts[index]!);
         }
+
         // The item at `end` does not fit, so it is skipped.
         first = end + 1;
     }

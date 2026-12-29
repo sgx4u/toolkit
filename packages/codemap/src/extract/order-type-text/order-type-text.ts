@@ -35,6 +35,7 @@ export function orderTypeText(text: string): string {
             result += source.slice(copiedUpTo, childStart) + render(child);
             copiedUpTo = child.getEnd();
         });
+
         return result + source.slice(copiedUpTo, end);
     };
 
@@ -71,10 +72,12 @@ export function orderTypeText(text: string): string {
                 source.slice(last.getEnd(), node.getEnd()),
             ].join("");
         }
+
         return splice(node, node.getStart(sourceFile), node.getEnd());
     };
 
     const [alias] = sourceFile.statements;
+
     return render((alias as ts.TypeAliasDeclaration).type);
 }
 
@@ -82,6 +85,7 @@ export function orderTypeText(text: string): string {
 function orderMembers(members: readonly string[]): string[] {
     const readKey = (member: string): string =>
         `${LAST_MEMBERS.indexOf(member) + 1}${member.replace(IMPORT_QUALIFIER, "")}`;
+
     return [...new Set(members)].sort(
         (left, right) =>
             compareCodeUnits(readKey(left), readKey(right)) ||

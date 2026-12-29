@@ -113,6 +113,7 @@ export function onShutdown({
     };
     state.registrations.add(registration);
     for (const signal of registration.signals) listen(state, signal);
+
     return () => {
         if (
             state.startedAt !== undefined ||
@@ -120,6 +121,7 @@ export function onShutdown({
         ) {
             return;
         }
+
         for (const signal of registration.signals) unlisten(state, signal);
     };
 }
@@ -127,6 +129,7 @@ export function onShutdown({
 /** Gives the shared state, and makes it at the first call. */
 function readState(): ShutdownStateType {
     const scope = globalThis as { [stateKey]?: ShutdownStateType };
+
     return (scope[stateKey] ??= {
         registrations: new Set(),
         listenerCounts: new Map(),
@@ -200,6 +203,7 @@ async function runCleanup(
         } catch (reportError) {
             reportFailed(reportError);
         }
+
         return false;
     }
 }

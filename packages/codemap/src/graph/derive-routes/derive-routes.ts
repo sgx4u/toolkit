@@ -8,7 +8,7 @@ import type { GraphRouteType } from "./derive-routes.type.js";
  */
 export function deriveRoutes(
     facts: readonly FileFactsType[],
-    packages: ReadonlyArray<{ id: string; path: string }>,
+    packages: readonly { id: string; path: string }[],
 ): GraphRouteType[] {
     const routes = new Map<string, GraphRouteType>();
     for (const { file, nodes } of facts) {
@@ -16,6 +16,7 @@ export function deriveRoutes(
             if (node.kind === "file" || node.http === undefined) {
                 continue;
             }
+
             const { otherMethods = [], ...first } = node.http;
             for (const method of [first.method, ...otherMethods]) {
                 const http = { ...first, method };
@@ -34,5 +35,6 @@ export function deriveRoutes(
             }
         }
     }
+
     return [...routes.values()];
 }

@@ -83,16 +83,6 @@ function writeLine(name: string, text: string | undefined): string[] {
     return text ? [`${name}:${escapeText(text)}`] : [];
 }
 
-/**
- * Writes a web address, or no line when it is empty. A URL is not text, so
- * its commas and semicolons stay as they are.
- */
-function writeUrl(url: string): string[] {
-    const line = url.replaceAll(/[\r\n]/g, "").replaceAll("\\", "\\\\");
-
-    return line === "" ? [] : [`URL:${line}`];
-}
-
 /** Writes a phone number or an email address, or no line when it is empty. */
 function writeValue(name: string, item: VcardValueType): string[] {
     return item.value === ""
@@ -117,23 +107,14 @@ function writeAddress(address: VcardAddressType): string[] {
         : [];
 }
 
-/** Writes the categories that hold text, or no line when none does. */
-function writeCategories(categories: readonly string[] = []): string[] {
-    const names = categories.filter((name) => name !== "").map(escapeText);
+/**
+ * Writes a web address, or no line when it is empty. A URL is not text, so
+ * its commas and semicolons stay as they are.
+ */
+function writeUrl(url: string): string[] {
+    const line = url.replaceAll(/[\r\n]/g, "").replaceAll("\\", "\\\\");
 
-    return names.length === 0 ? [] : [`CATEGORIES:${names.join(",")}`];
-}
-
-/** Writes the types of a value as a parameter. */
-function writeTypes({
-    types = [],
-    isPreferred,
-}: Pick<VcardValueType, "types" | "isPreferred">): string {
-    const names = [...types, ...(isPreferred ? ["pref"] : [])]
-        .map((type) => type.replaceAll(/[^\dA-Za-z-]/g, ""))
-        .filter((type) => type !== "");
-
-    return names.length === 0 ? "" : `;TYPE=${names.join(",")}`;
+    return line === "" ? [] : [`URL:${line}`];
 }
 
 /** Writes a birthday that has the form of one. */
@@ -156,6 +137,25 @@ function writePhoto(photo = ""): string[] {
         : [];
 }
 
+/** Writes the categories that hold text, or no line when none does. */
+function writeCategories(categories: readonly string[] = []): string[] {
+    const names = categories.filter((name) => name !== "").map(escapeText);
+
+    return names.length === 0 ? [] : [`CATEGORIES:${names.join(",")}`];
+}
+
+/** Writes the types of a value as a parameter. */
+function writeTypes({
+    types = [],
+    isPreferred,
+}: Pick<VcardValueType, "types" | "isPreferred">): string {
+    const names = [...types, ...(isPreferred ? ["pref"] : [])]
+        .map((type) => type.replaceAll(/[^\dA-Za-z-]/g, ""))
+        .filter((type) => type !== "");
+
+    return names.length === 0 ? "" : `;TYPE=${names.join(",")}`;
+}
+
 /** Breaks a line after at most 75 bytes, never inside a character. */
 function foldLine(line: string): string {
     if (line.length <= 25) return line;
@@ -173,9 +173,11 @@ function foldLine(line: string): string {
             part = "";
             size = 0;
         }
+
         part += character;
         size += bytes;
     }
+
     parts.push(part);
 
     return parts.join("\r\n ");

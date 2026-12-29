@@ -1,10 +1,7 @@
 import type { FindLatestVersionArgumentsType } from "./find-latest-version.type.js";
 import { isInRange, readRange } from "../utils/range.util.js";
-import {
-    compareReadVersions,
-    readVersion,
-    type ReadVersionType,
-} from "../utils/version.util.js";
+import { compareReadVersions, readVersion } from "../utils/version.util.js";
+import type { ReadVersionType } from "../utils/version.util.js";
 
 /**
  * Gives the highest version of a list, as it was written, or `undefined` when

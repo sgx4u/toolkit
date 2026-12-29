@@ -25,5 +25,6 @@ export function getRunningTotals<Item>(
     const source =
         readArrayArguments<GetRunningTotalsArgumentsType<Item>>(input);
     let total = 0;
+
     return readNumbers(source).map((number) => (total += number));
 }

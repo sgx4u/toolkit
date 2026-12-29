@@ -89,6 +89,7 @@ export function findFuzzyMatches({
         const match = matchCandidate({ queryLetters, text, index, read });
         if (match !== undefined) matches.push(match);
     }
+
     // The sort is stable, so equal scores keep the order of the candidates.
     matches.sort((left, right) => right.score - left.score);
 
@@ -118,9 +119,11 @@ function readFuzzyText(
                 read.letters.push(letter);
                 read.unitIndexes.push(read.units.length);
             }
+
             read.units.push(unit);
             read.spans.push({ start, end });
         }
+
         start += written.length;
     }
 
@@ -200,6 +203,7 @@ function findFirstPositions(
         ) {
             position += 1;
         }
+
         if (position === letters.length) return undefined;
         positions.push(position);
         from = position + 1;
@@ -271,6 +275,7 @@ function findBestPositions(
                 gapPosition = position - 1;
             }
         }
+
         scores = nextScores;
     }
 
@@ -328,6 +333,7 @@ function readRanges(
         // Neighbours, also with invisible characters between them.
         if (unit - previous <= 1) ranges[ranges.length - 1]!.end = end;
         else ranges.push({ start, end });
+
         previous = unit;
     }
 

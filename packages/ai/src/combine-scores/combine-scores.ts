@@ -78,6 +78,7 @@ function scaleList<Entry extends { score: number }>(
                 `combineScores: score must be a finite number, received ${score}`,
             );
         }
+
         const key = by(item);
         const found = entries.get(key);
         if (found === undefined) entries.set(key, { item, score });

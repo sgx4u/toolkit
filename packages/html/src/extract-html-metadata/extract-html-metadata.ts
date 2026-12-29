@@ -169,11 +169,13 @@ function readPage(nodes: readonly HtmlNodeType[], page: PageType): void {
             page.feedLinks.push(node);
             continue;
         }
+
         for (const [key, value] of readTag(node)) {
             const list = page.values.get(key);
             if (list === undefined) page.values.set(key, [value]);
             else list.push(value);
         }
+
         readPage(node.children, page);
     }
 }
@@ -215,6 +217,7 @@ function readTag({
             )
             .map((token) => [`<${token}>`, href]);
     }
+
     const isJsonLd =
         name === "script" &&
         readMediaType(attributes.type) === "application/ld+json";
@@ -228,26 +231,6 @@ function readTag({
     if (name === "html" && lang !== undefined) return [["<lang>", lang]];
 
     return [];
-}
-
-/** The feeds of the page, each address once. */
-function readFeeds(
-    links: readonly HtmlElementNodeType[],
-    base: string | undefined,
-): HtmlFeedType[] {
-    const feeds = new Map<string, HtmlFeedType>();
-    for (const { attributes } of links) {
-        const url = resolveAddress(attributes.href!.trim(), base);
-        if (url === undefined || feeds.has(url)) continue;
-        const title = collapseSpaces(attributes.title ?? "");
-        feeds.set(url, {
-            url,
-            ...(title === "" ? {} : { title }),
-            type: readMediaType(attributes.type),
-        });
-    }
-
-    return [...feeds.values()];
 }
 
 /** The author and dates of the first articles of the JSON-LD blocks. */
@@ -279,6 +262,33 @@ function readArticle(blocks: readonly string[]): ArticleType {
     return article;
 }
 
+/** Whether a text is a web address, which is no name of a person. */
+function isWebAddress(text: string): boolean {
+    const scheme = getUrlScheme(text);
+
+    return scheme === "http" || scheme === "https";
+}
+
+/** The feeds of the page, each address once. */
+function readFeeds(
+    links: readonly HtmlElementNodeType[],
+    base: string | undefined,
+): HtmlFeedType[] {
+    const feeds = new Map<string, HtmlFeedType>();
+    for (const { attributes } of links) {
+        const url = resolveAddress(attributes.href!.trim(), base);
+        if (url === undefined || feeds.has(url)) continue;
+        const title = collapseSpaces(attributes.title ?? "");
+        feeds.set(url, {
+            url,
+            ...(title === "" ? {} : { title }),
+            type: readMediaType(attributes.type),
+        });
+    }
+
+    return [...feeds.values()];
+}
+
 /** Whether a JSON-LD `@type` names an article. */
 function isArticle(type: unknown): boolean {
     return [type]
@@ -304,11 +314,4 @@ function readName(
     const text = collapseSpaces(unescapeHtmlEntities(name));
 
     return text === "" || isWebAddress(text) ? undefined : text;
-}
-
-/** Whether a text is a web address, which is no name of a person. */
-function isWebAddress(text: string): boolean {
-    const scheme = getUrlScheme(text);
-
-    return scheme === "http" || scheme === "https";
 }

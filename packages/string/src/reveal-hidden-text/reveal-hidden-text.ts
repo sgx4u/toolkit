@@ -38,6 +38,7 @@ export function revealHiddenText(text: string): string | undefined {
             hidden += decodeBytes(bytes);
             bytes = [];
         }
+
         end = index + length;
 
         if (kind === "tag") {
@@ -52,6 +53,7 @@ export function revealHiddenText(text: string): string | undefined {
         if (bytes.length === 0) bytes.push(...readSelectorBefore(text, index));
         bytes.push(byte);
     }
+
     hidden += decodeBytes(bytes);
 
     return hidden === "" ? undefined : hidden;

@@ -115,6 +115,7 @@ function listErrors(data: unknown, name: string): unknown[] {
             readProperty(data, "suppressed"),
         ].filter((item) => item !== undefined);
     }
+
     const errors = readProperty(data, "errors");
 
     return Array.isArray(errors) ? errors : [];

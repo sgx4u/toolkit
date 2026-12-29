@@ -30,8 +30,8 @@ import type { GetHolidaysInYearArgumentsType } from "./get-holidays-in-year.type
  * is not an integer from -271821 to 275760, or rules that cannot be used,
  * gives `undefined`.
  *
- * @decision Only a `"public"` or `"bank"` holiday keeps a substitute day off its date, and an `"observance"` or `"optional"` one does not, because people work on those days and a substitute gives a day off.
  * @returns `{ name, type, date, observedDate }` for each holiday, or `undefined` when the call has no usable answer.
+ * @decision Only a `"public"` or `"bank"` holiday keeps a substitute day off its date, and an `"observance"` or `"optional"` one does not, because people work on those days and a substitute gives a day off.
  * @example
  * getHolidaysInYear({
  *     year: 2026,

@@ -58,6 +58,7 @@ export async function* iteratePages<Page, Cursor = string>({
                 `iteratePages: getNextCursor must return a new cursor, received ${received} again`,
             );
         }
+
         cursor = next;
     }
 }

@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "createLogger",
         path: "dist/index.js",
         import: "{ createLogger }",
-        limit: "58.59 kB",
+        limit: "58.64 kB",
         brotli: true,
     },
     {
@@ -14,7 +14,7 @@ const sizeLimitConfig = [
         limit: "0.7 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "59.19 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "59.15 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

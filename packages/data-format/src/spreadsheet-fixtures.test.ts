@@ -35,7 +35,8 @@
  * Copyright The Apache Software Foundation.
  */
 import { describe, expect, it } from "vitest";
-import { readSpreadsheet, type SpreadsheetSheetType } from "./index.js";
+import { readSpreadsheet } from "./index.js";
+import type { SpreadsheetSheetType } from "./index.js";
 
 // prettier-ignore
 const calamineFiles = {

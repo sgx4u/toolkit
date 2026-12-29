@@ -1,13 +1,10 @@
 import { escapeHtml } from "../escape-html/escape-html.js";
-import {
-    type HtmlStartTagType,
-    readHtmlSource,
-} from "../parse-html/parse-html.js";
-import { applyHtmlEdits, type HtmlEditType } from "../utils/html-edits.util.js";
-import {
-    readSourceSet,
-    type SourceItemType,
-} from "../utils/source-set.util.js";
+import { readHtmlSource } from "../parse-html/parse-html.js";
+import type { HtmlStartTagType } from "../parse-html/parse-html.js";
+import { applyHtmlEdits } from "../utils/html-edits.util.js";
+import type { HtmlEditType } from "../utils/html-edits.util.js";
+import { readSourceSet } from "../utils/source-set.util.js";
+import type { SourceItemType } from "../utils/source-set.util.js";
 import type { ReplaceHtmlUrlsArgumentsType } from "./replace-html-urls.type.js";
 
 /** The attributes that hold addresses, whatever element they are on. */

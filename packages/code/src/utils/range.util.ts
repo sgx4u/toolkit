@@ -2,8 +2,8 @@ import {
     compareReadVersions,
     readNumber,
     readVersion,
-    type ReadVersionType,
 } from "./version.util.js";
+import type { ReadVersionType } from "./version.util.js";
 
 /** One bound a version must keep, such as `>=1.2.0`. */
 type ComparatorType = {
@@ -92,6 +92,7 @@ function readAlternative(
             pending = word;
             continue;
         }
+
         const next = readSimpleRange(pending + word, includePrereleases);
         if (next === undefined) return undefined;
         comparators.push(...next);
@@ -151,6 +152,7 @@ function readSimpleRange(
             ? [{ operator: "<", version: toVersion([], [0]) }]
             : [];
     }
+
     const lowest = toVersion(
         numbers,
         count < 3 && includePrereleases ? [0] : prerelease,
@@ -224,6 +226,7 @@ function readPartial(text: string): PartialType | undefined {
             hasWildcard = true;
             continue;
         }
+
         const value = readNumber(part);
         if (value === undefined || hasWildcard) return undefined;
         numbers.push(value);

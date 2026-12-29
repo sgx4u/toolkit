@@ -59,6 +59,7 @@ export function unescapeHtmlEntityText({
             decoded += text.slice(copied, start) + reference.replacement;
             copied = reference.nextIndex;
         }
+
         start = text.indexOf("&", reference?.nextIndex ?? start + 1);
     }
 

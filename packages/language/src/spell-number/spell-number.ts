@@ -11,7 +11,7 @@ import type { SpellNumberArgumentsType } from "./spell-number.type.js";
 const exclusiveMaximum = /* @__PURE__ */ (() => 10n ** 36n)();
 
 type StyleType = {
-    scales: ReadonlyArray<readonly [string, bigint]>;
+    scales: readonly (readonly [string, bigint])[];
     britishAnd: boolean;
 };
 

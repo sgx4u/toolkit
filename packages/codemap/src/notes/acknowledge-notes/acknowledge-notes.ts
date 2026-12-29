@@ -141,6 +141,7 @@ export async function acknowledgeNotes(options: {
             result.skipped.push(id);
             continue;
         }
+
         result[editedIds?.has(id) === true ? "edited" : "unedited"].push(id);
         const fileHashes = hashesByFile.get(target.relativePath) ?? new Map();
         fileHashes.set(target.entryKey, target.hashes);
@@ -152,6 +153,7 @@ export async function acknowledgeNotes(options: {
         const text = texts.get(relativePath) ?? "";
         const notesFilePath = toNotesAbsolutePath(notesDirectory, relativePath);
         const stamped = stampReviewed({ text, notesFilePath, hashes });
+
         return stamped === text ? [] : [{ notesFilePath, stamped }];
     });
     for (const { notesFilePath, stamped } of writes) {
@@ -172,8 +174,10 @@ function compareReview(
     const textHash = shortHash(toNoteText(entry));
     const isCodeChanged = codeHashes.some(([key, hash]) => {
         const reviewed = entry.reviewed[key];
+
         return reviewed !== undefined && reviewed !== hash;
     });
+
     return {
         hashes: [...codeHashes, ["text", textHash]],
         isOutdated: isCodeChanged && entry.reviewed.text === textHash,

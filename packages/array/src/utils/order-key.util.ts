@@ -33,6 +33,19 @@ export function assertOrderKeyBounds({
     }
 }
 
+/** Whether `key` has the shape of an order key. */
+function isOrderKey(key: string): boolean {
+    if (!/^[A-Za-z][0-9A-Za-z]*$/.test(key) || key === smallestInteger) {
+        return false;
+    }
+
+    const integerLength = getIntegerLength(key);
+
+    return (
+        integerLength <= key.length && !key.slice(integerLength).endsWith("0")
+    );
+}
+
 /** Builds the error for a bound that is not an order key. */
 function orderKeyError({
     functionName,
@@ -45,19 +58,6 @@ function orderKeyError({
 }): RangeError {
     return new RangeError(
         `${functionName}: ${name} must be a key made by getOrderKeyBetween, received ${key}`,
-    );
-}
-
-/** Whether `key` has the shape of an order key. */
-function isOrderKey(key: string): boolean {
-    if (!/^[A-Za-z][0-9A-Za-z]*$/.test(key) || key === smallestInteger) {
-        return false;
-    }
-
-    const integerLength = getIntegerLength(key);
-
-    return (
-        integerLength <= key.length && !key.slice(integerLength).endsWith("0")
     );
 }
 
@@ -143,6 +143,7 @@ function midpoint(left: string, right: string | undefined): string {
             if (upper !== undefined && upper.length > position + 1) {
                 return prefix + digits[high];
             }
+
             upper = undefined;
         }
 
@@ -164,6 +165,7 @@ function decrementInteger(integer: string): string {
             borrow = false;
         }
     }
+
     if (!borrow) return head + digitsPart.join("");
     if (head === "a") return `Z${digits[digits.length - 1]}`;
 
@@ -188,6 +190,7 @@ function incrementInteger(integer: string): string | undefined {
             carry = false;
         }
     }
+
     if (!carry) return head + digitsPart.join("");
     if (head === "Z") return `a${digits[0]}`;
     if (head === "z") return undefined;

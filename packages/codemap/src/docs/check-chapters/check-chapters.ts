@@ -35,6 +35,7 @@ export async function checkChapters(options: {
         if (folder === undefined || !folder.hasMarkdown) {
             continue;
         }
+
         findings.push(...checkFolder(folder, docsPath));
         if (!linked.includes(readmeOf(folder.path))) {
             findings.push({
@@ -77,6 +78,7 @@ async function readManualFolder(
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return undefined;
         }
+
         throw error;
     }
 

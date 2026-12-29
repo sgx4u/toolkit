@@ -25,5 +25,6 @@ export function isSingular(text: string): boolean {
     if (/^[\s\p{P}]*$/u.test(text)) return false;
 
     const singular = singularForm(text);
+
     return text.toLowerCase() === singular.toLowerCase();
 }

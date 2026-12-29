@@ -63,6 +63,7 @@ export function createMoneyFormatter({
                 `${functionName}: locale must be a language tag such as en-US, received ${locale}`,
             );
         }
+
         if (formatters.size >= maximumFormatters) formatters.clear();
         formatters.set(key, formatter);
     }

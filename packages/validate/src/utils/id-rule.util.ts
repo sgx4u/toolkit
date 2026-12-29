@@ -36,5 +36,6 @@ function matchesIdRule(
  */
 function isZeroPlaceholder(value: string): boolean {
     const digits = value.replace(/\D+/g, "");
+
     return /^0+$/.test(digits) && (digits === value || digits.length >= 5);
 }

@@ -127,6 +127,7 @@ export function detectDatePattern(
             if (fits) fitting.push(pattern);
         }
     }
+
     if (fitting.length === 0) return undefined;
 
     // The sort is stable, so patterns with the same score keep the list order.

@@ -15,5 +15,6 @@ export function toFactsFilePath(options: {
             `Refusing to write facts for "${file}": it is not a repository-relative path.`,
         );
     }
+
     return path.join(factsDirectory, ...file.split("/")) + ".json";
 }

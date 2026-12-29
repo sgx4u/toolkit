@@ -31,6 +31,7 @@ export function getDestinationPoint({
             `${functionName}: bearing must be a finite number, received ${String(bearing)}`,
         );
     }
+
     assertLength(distance, { functionName, argument: "distance" });
     if (distance === 0) return start;
 

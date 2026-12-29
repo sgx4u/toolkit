@@ -35,6 +35,7 @@ export async function findUp({
             'findUp: name must be a name that is not empty, received ""',
         );
     }
+
     // An empty text is refused, else it would stand for the current folder.
     const start = path.resolve(toAbsolutePath(directory));
     const stop =
@@ -56,6 +57,7 @@ export async function findUp({
             const candidate = path.join(folder, entry);
             if (await isEntry(candidate, type)) return candidate;
         }
+
         const isLast =
             path.relative(last, folder) === "" ||
             path.dirname(folder) === folder;

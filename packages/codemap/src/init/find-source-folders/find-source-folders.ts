@@ -21,9 +21,11 @@ export async function findSourceFolders(
                     holdsSource(path.join(directory, folder)),
                 ),
             );
+
             return holds.includes(true) ? folder : undefined;
         }),
     );
+
     return found.filter((folder) => folder !== undefined);
 }
 
@@ -44,5 +46,6 @@ async function holdsSource(directory: string): Promise<boolean> {
             return true;
         }
     }
+
     return false;
 }

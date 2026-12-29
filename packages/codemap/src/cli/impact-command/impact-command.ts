@@ -23,6 +23,7 @@ export async function runImpactCommand(
         const { kind, file, line } = graph.nodes.get(
             impact.id,
         ) as UsageNodeType;
+
         return { ...impact, kind, file, line };
     });
 
@@ -43,5 +44,6 @@ export async function runImpactCommand(
             ),
         ].join(""),
     );
+
     return 0;
 }

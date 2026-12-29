@@ -60,6 +60,7 @@ export async function runUpdateCommand(
     for (const [name, issues] of Object.entries(notes.report)) {
         stdout.write(formatIssues(name, issues));
     }
+
     return 0;
 }
 

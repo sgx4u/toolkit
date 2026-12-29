@@ -61,7 +61,7 @@ export const tens: readonly string[] = [
 ];
 
 /** Short-scale names and their sizes, largest first. */
-export const internationalScales: ReadonlyArray<readonly [string, bigint]> =
+export const internationalScales: readonly (readonly [string, bigint])[] =
     /* @__PURE__ */ (() => [
         ["decillion", 10n ** 33n],
         ["nonillion", 10n ** 30n],
@@ -77,7 +77,7 @@ export const internationalScales: ReadonlyArray<readonly [string, bigint]> =
     ])();
 
 /** Indian scale names and their sizes, largest first. */
-export const indianScales: ReadonlyArray<readonly [string, bigint]> =
+export const indianScales: readonly (readonly [string, bigint])[] =
     /* @__PURE__ */ (() => [
         ["crore", 10n ** 7n],
         ["lakh", 10n ** 5n],

@@ -17,6 +17,7 @@ export function readSourceText(
         ) {
             return;
         }
+
         const placeholder =
             current === node.compilerNode ? undefined : replace?.(current);
         const children =
@@ -34,10 +35,12 @@ export function readSourceText(
         if (previousEnd >= 0 && current.getStart(sourceFile) > previousEnd) {
             parts.push(" ");
         }
+
         parts.push(text);
         previousEnd = current.getEnd();
     };
 
     visit(node.compilerNode);
+
     return parts.join("");
 }

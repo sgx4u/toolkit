@@ -57,8 +57,10 @@ export function createSheetNames(names: readonly string[]): string[] {
                 key = toNameKey(name);
                 number += 1;
             } while (used.has(key) || originals.has(key));
+
             nextNumbers.set(start, number);
         }
+
         used.add(key);
 
         return name;

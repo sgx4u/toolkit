@@ -48,5 +48,6 @@ export function isBetween(isBetweenArguments: IsBetweenArgumentsType): boolean {
     const beforeEnd = includeEnd
         ? instantTime <= endTime
         : instantTime < endTime;
+
     return afterStart && beforeEnd;
 }

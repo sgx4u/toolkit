@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "encryptText",
         path: "dist/index.js",
         import: "{ encryptText }",
-        limit: "1.72 kB",
+        limit: "1.74 kB",
         brotli: true,
     },
     {
@@ -74,7 +74,7 @@ const sizeLimitConfig = [
         name: "signJwt",
         path: "dist/index.js",
         import: "{ signJwt }",
-        limit: "2.6 kB",
+        limit: "2.59 kB",
         brotli: true,
     },
     {
@@ -116,14 +116,14 @@ const sizeLimitConfig = [
         name: "redactSecrets",
         path: "dist/index.js",
         import: "{ redactSecrets }",
-        limit: "6.97 kB",
+        limit: "6.95 kB",
         brotli: true,
     },
     {
         name: "redactText",
         path: "dist/index.js",
         import: "{ redactText }",
-        limit: "54.63 kB",
+        limit: "54.64 kB",
         brotli: true,
     },
     {
@@ -136,7 +136,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "115.81 kB",
+        limit: "115.68 kB",
         brotli: true,
     },
 ];

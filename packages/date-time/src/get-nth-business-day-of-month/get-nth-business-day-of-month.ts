@@ -83,5 +83,6 @@ export function getNthBusinessDayOfMonth(
                 ? occurrenceNumber - 1
                 : starts.length + occurrenceNumber
         ];
+
     return chosen === undefined ? undefined : dateFromInstant(chosen);
 }

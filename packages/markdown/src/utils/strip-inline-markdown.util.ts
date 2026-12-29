@@ -5,8 +5,8 @@ import {
     readCodeSpan,
     readEntity,
     readHtmlInline,
-    type SearchesType,
 } from "./inline-tokens.util.js";
+import type { SearchesType } from "./inline-tokens.util.js";
 import { findInlineLinks } from "./inline-links.util.js";
 import type { LinkReferencesType } from "./link-label.util.js";
 import { isAsciiPunctuation } from "./markdown-block.util.js";
@@ -146,11 +146,13 @@ export function stripInlineMarkdown(
             const address = matchAt(bareAddressExpression, text, index);
             if (address !== null) addressEnd = index + address[0].length;
         }
+
         const link = openLinks.at(-1);
         if (link?.close === index) {
             if (link.written !== undefined) {
                 closeLink(parts, link.start, link.written);
             }
+
             openRuns.length = link.runs;
             openLinks.pop();
             index = link.next;
@@ -176,9 +178,11 @@ export function stripInlineMarkdown(
                 // Backticks that nothing closes are text.
                 parts.push(write(content ?? text.slice(index, end)));
             }
+
             index = end;
             continue;
         }
+
         const reference =
             isDecoded && character === "&"
                 ? readEntity(text, index)
@@ -205,9 +209,11 @@ export function stripInlineMarkdown(
             } else if (!dropHtml) {
                 parts.push(written);
             }
+
             index += written.length;
             continue;
         }
+
         const found = linkAt.get(index);
         if (found !== undefined) {
             const { isImage, textStart, close, next, target } = found;
@@ -215,6 +221,7 @@ export function stripInlineMarkdown(
                 index = next;
                 continue;
             }
+
             const written =
                 openLinks.length === 0
                     ? output?.link(
@@ -235,6 +242,7 @@ export function stripInlineMarkdown(
             index = textStart;
             continue;
         }
+
         const isMarker =
             character === "*" || character === "_" || character === "~";
         if (isMarker && index >= addressEnd) {
@@ -265,6 +273,17 @@ export function stripInlineMarkdown(
     return output ? joinTagged(parts, tags) : parts.join("");
 }
 
+/** The match of a sticky `expression` at `index` of `text`. */
+function matchAt(
+    expression: RegExp,
+    text: string,
+    index: number,
+): RegExpExecArray | null {
+    expression.lastIndex = index;
+
+    return expression.exec(text);
+}
+
 /**
  * Ends a link whose text starts at part `start`. A link without text gets
  * the text that `empty` gives.
@@ -277,6 +296,75 @@ function closeLink(
     let index = start;
     while (index < parts.length && parts[index] === "") index += 1;
     parts.push(index === parts.length ? empty : close);
+}
+
+/**
+ * Pairs `run` with the open runs before it, and writes to `parts` the markers
+ * that stay. `failedSearches` keeps where a search found nothing, so that no
+ * run is looked at twice for the same kind of closing run. A search in the
+ * text of a link looks back to `firstRun` only, and is kept apart. With `output`,
+ * each pair is noted in `tags`.
+ */
+function closeRuns({
+    run,
+    openRuns,
+    firstRun,
+    parts,
+    failedSearches,
+    write,
+    tags,
+    output,
+}: {
+    run: DelimiterRunType;
+    openRuns: DelimiterRunType[];
+    firstRun: number;
+    parts: string[];
+    failedSearches: Map<string, number>;
+    write: (literal: string) => string;
+    tags: InlineTagsType;
+    output: InlineOutputType | undefined;
+}): void {
+    const kind = `${run.marker}${String(run.canOpen)}${String(
+        run.marker === "~" ? Math.min(run.length, 3) : run.length % 3,
+    )}${String(firstRun)}`;
+    while (run.canClose && run.left > 0) {
+        const oldest = failedSearches.get(kind) ?? -1;
+        let position = openRuns.length - 1;
+        while (
+            position >= firstRun &&
+            openRuns[position]!.part > oldest &&
+            !canPair(openRuns[position]!, run)
+        ) {
+            position -= 1;
+        }
+
+        const opener = openRuns[position];
+        if (
+            opener === undefined ||
+            position < firstRun ||
+            opener.part <= oldest
+        ) {
+            failedSearches.set(kind, run.part - 1);
+            break;
+        }
+
+        // Two runs of `~` pair only when both have the same one or two.
+        const used = Math.min(2, opener.left, run.left);
+        opener.left -= used;
+        run.left -= used;
+        parts[opener.part] = write(opener.marker).repeat(opener.left);
+        const style: InlineStyleType =
+            run.marker === "~" ? "strike" : used === 2 ? "bold" : "italic";
+        const tag = output?.style(style);
+        if (tag !== undefined) {
+            addTags(tags, { tag, open: opener.part, close: run.part });
+        }
+
+        openRuns.length = opener.left > 0 ? position + 1 : position;
+    }
+
+    parts[run.part] = write(run.marker).repeat(run.left);
+    if (run.canOpen && run.left > 0) openRuns.push(run);
 }
 
 /**
@@ -332,22 +420,12 @@ function joinTagged(
             add(part);
             for (const tag of reopened) open(tag);
         } else if (part !== "") add(part);
+
         // The pairs were found from the inside out.
         for (const tag of [...(opening.get(index) ?? [])].reverse()) open(tag);
     }
 
     return written.join("");
-}
-
-/** The match of a sticky `expression` at `index` of `text`. */
-function matchAt(
-    expression: RegExp,
-    text: string,
-    index: number,
-): RegExpExecArray | null {
-    expression.lastIndex = index;
-
-    return expression.exec(text);
 }
 
 /**
@@ -399,73 +477,6 @@ function readCharacterBefore(text: string, index: number): string {
 }
 
 /**
- * Pairs `run` with the open runs before it, and writes to `parts` the markers
- * that stay. `failedSearches` keeps where a search found nothing, so that no
- * run is looked at twice for the same kind of closing run. A search in the
- * text of a link looks back to `firstRun` only, and is kept apart. With `output`,
- * each pair is noted in `tags`.
- */
-function closeRuns({
-    run,
-    openRuns,
-    firstRun,
-    parts,
-    failedSearches,
-    write,
-    tags,
-    output,
-}: {
-    run: DelimiterRunType;
-    openRuns: DelimiterRunType[];
-    firstRun: number;
-    parts: string[];
-    failedSearches: Map<string, number>;
-    write: (literal: string) => string;
-    tags: InlineTagsType;
-    output: InlineOutputType | undefined;
-}): void {
-    const kind = `${run.marker}${String(run.canOpen)}${String(
-        run.marker === "~" ? Math.min(run.length, 3) : run.length % 3,
-    )}${String(firstRun)}`;
-    while (run.canClose && run.left > 0) {
-        const oldest = failedSearches.get(kind) ?? -1;
-        let position = openRuns.length - 1;
-        while (
-            position >= firstRun &&
-            openRuns[position]!.part > oldest &&
-            !canPair(openRuns[position]!, run)
-        ) {
-            position -= 1;
-        }
-        const opener = openRuns[position];
-        if (
-            opener === undefined ||
-            position < firstRun ||
-            opener.part <= oldest
-        ) {
-            failedSearches.set(kind, run.part - 1);
-            break;
-        }
-
-        // Two runs of `~` pair only when both have the same one or two.
-        const used = Math.min(2, opener.left, run.left);
-        opener.left -= used;
-        run.left -= used;
-        parts[opener.part] = write(opener.marker).repeat(opener.left);
-        const style: InlineStyleType =
-            run.marker === "~" ? "strike" : used === 2 ? "bold" : "italic";
-        const tag = output?.style(style);
-        if (tag !== undefined) {
-            addTags(tags, { tag, open: opener.part, close: run.part });
-        }
-        openRuns.length = opener.left > 0 ? position + 1 : position;
-    }
-
-    parts[run.part] = write(run.marker).repeat(run.left);
-    if (run.canOpen && run.left > 0) openRuns.push(run);
-}
-
-/**
  * Puts `tag` around the parts from `open` to `close`, and takes the same tag
  * off the pairs inside, since a chat app cannot nest a style in itself.
  */
@@ -480,6 +491,7 @@ function addTags(
         opening.get(inner.open)!.delete(tag);
         closing.get(inner.close)!.delete(tag);
     }
+
     same.push({ open, close });
     opening.set(open, (opening.get(open) ?? new Set()).add(tag));
     closing.set(close, (closing.get(close) ?? new Set()).add(tag));

@@ -16,7 +16,7 @@ const sizeLimitConfig = [
         name: "createFetchClient",
         path: "dist/index.js",
         import: "{ createFetchClient }",
-        limit: "9.13 kB",
+        limit: "9.12 kB",
         brotli: true,
     },
     {
@@ -45,7 +45,7 @@ const sizeLimitConfig = [
         path: "dist/node.js",
         import: "{ fetchPublicUrl }",
         ignore: ignored,
-        limit: "4.74 kB",
+        limit: "4.71 kB",
         brotli: true,
     },
     {
@@ -446,7 +446,7 @@ const sizeLimitConfig = [
         name: "node root",
         path: "dist/node.js",
         ignore: ignored,
-        limit: "4.77 kB",
+        limit: "4.75 kB",
         brotli: true,
     },
 ];

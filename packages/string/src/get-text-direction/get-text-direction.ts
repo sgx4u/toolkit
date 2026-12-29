@@ -58,6 +58,7 @@ export function getTextDirection(
         if (direction === "ltr") left += 1;
         else right += 1;
     }
+
     if (left === right) return first;
 
     return left > right ? "ltr" : "rtl";

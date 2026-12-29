@@ -26,6 +26,7 @@ export function hashString(input: string | HashStringArgumentsType): number {
         hash1 = Math.imul(hash1 ^ code, 2654435761);
         hash2 = Math.imul(hash2 ^ code, 1597334677);
     }
+
     hash1 = Math.imul(hash1 ^ (hash1 >>> 16), 2246822507);
     hash1 ^= Math.imul(hash2 ^ (hash2 >>> 13), 3266489909);
     hash2 = Math.imul(hash2 ^ (hash2 >>> 16), 2246822507);

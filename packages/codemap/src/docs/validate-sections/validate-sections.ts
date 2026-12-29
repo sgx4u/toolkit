@@ -8,6 +8,7 @@ export function validateSections(doc: DocType): DocsFindingType[] {
     if (doc.kind !== "product" && doc.kind !== "module") {
         return [];
     }
+
     return [
         ...checkNumbers({
             doc,
@@ -34,6 +35,7 @@ export function validateSections(doc: DocType): DocsFindingType[] {
 /** The number of a decision heading whose id and text agree. */
 function readDecisionNumber(heading: string): string | undefined {
     const number = /^<h3\b[^>]*\bid="d-(\d{3})"/u.exec(heading)?.[1];
+
     return number !== undefined &&
         new RegExp(`>.*\\bD-${number}\\b`, "u").test(heading)
         ? number
@@ -54,6 +56,7 @@ function checkNumbers(options: {
     if (section === undefined) {
         return [];
     }
+
     const findings: DocsFindingType[] = [];
     const used = new Set<string>();
 
@@ -63,6 +66,7 @@ function checkNumbers(options: {
         if (match.index < section.start) {
             continue;
         }
+
         const line = lineNumberAt(doc.maskedText, match.index);
         const number = readNumber(match[0]);
         if (number === undefined) {

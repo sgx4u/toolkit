@@ -35,5 +35,6 @@ export function renderNextUp(options: {
             index === 0 ? "🟢 ready · **next**" : "🟢 ready",
         ]),
     ]);
+
     return `${counts}\n\n${table}`;
 }

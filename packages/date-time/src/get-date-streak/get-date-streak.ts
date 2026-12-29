@@ -1,4 +1,5 @@
-import { createDayClock, type DayClockType } from "../utils/civil-day.util.js";
+import { createDayClock } from "../utils/civil-day.util.js";
+import type { DayClockType } from "../utils/civil-day.util.js";
 import { readDateList } from "../utils/compare.util.js";
 import { dateFromInstant, readDateInput } from "../utils/date-input.util.js";
 import { weekdayOfDay } from "../utils/gregorian.util.js";
@@ -156,33 +157,6 @@ function collectRuns({
     return runs;
 }
 
-/** The longest run, and the earlier one when two share that length. */
-function longestOf(runs: readonly DayRunType[]): DayRunType | undefined {
-    let longest = runs[0];
-    for (const run of runs) {
-        if (longest !== undefined && run.length > longest.length) longest = run;
-    }
-
-    return longest;
-}
-
-/** A run as new dates at the start of its first and last days. */
-function toStreakRun({
-    run,
-    clock,
-}: {
-    run: DayRunType | undefined;
-    clock: DayClockType;
-}): DateStreakRunType | undefined {
-    if (run === undefined) return undefined;
-
-    const start = dateFromInstant(clock.startOf({ day: run.startDay }));
-    const end = dateFromInstant(clock.startOf({ day: run.endDay }));
-    if (start === undefined || end === undefined) return undefined;
-
-    return { length: run.length, start, end };
-}
-
 /**
  * The previous day that can hold a streak.
  *
@@ -208,8 +182,36 @@ function previousStreakDay({
         ) {
             return candidate;
         }
+
         candidate -= 1;
     }
 
     return undefined;
+}
+
+/** A run as new dates at the start of its first and last days. */
+function toStreakRun({
+    run,
+    clock,
+}: {
+    run: DayRunType | undefined;
+    clock: DayClockType;
+}): DateStreakRunType | undefined {
+    if (run === undefined) return undefined;
+
+    const start = dateFromInstant(clock.startOf({ day: run.startDay }));
+    const end = dateFromInstant(clock.startOf({ day: run.endDay }));
+    if (start === undefined || end === undefined) return undefined;
+
+    return { length: run.length, start, end };
+}
+
+/** The longest run, and the earlier one when two share that length. */
+function longestOf(runs: readonly DayRunType[]): DayRunType | undefined {
+    let longest = runs[0];
+    for (const run of runs) {
+        if (longest !== undefined && run.length > longest.length) longest = run;
+    }
+
+    return longest;
 }

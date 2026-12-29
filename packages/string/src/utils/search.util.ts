@@ -60,6 +60,7 @@ export function findUnits(
         while (matched > 0 && unit !== searchUnits[matched]) {
             matched = fallbacks[matched - 1] as number;
         }
+
         if (unit === searchUnits[matched]) matched += 1;
     };
 
@@ -186,6 +187,7 @@ export function splitSearchParts(
             owners.push(index);
         }
     }
+
     firsts.push(parts.length);
 
     return { parts, owners, firsts };
@@ -203,5 +205,6 @@ function lowerCharacter(
     if (lowered.length === character.length) return lowered;
 
     const fallback = character.toLowerCase();
+
     return fallback.length === character.length ? fallback : character;
 }

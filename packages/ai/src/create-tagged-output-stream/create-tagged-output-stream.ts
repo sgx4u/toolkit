@@ -1,8 +1,5 @@
-import {
-    assertTagNames,
-    createTagScanner,
-    type TagEventType,
-} from "../utils/tag-scanner.util.js";
+import { assertTagNames, createTagScanner } from "../utils/tag-scanner.util.js";
+import type { TagEventType } from "../utils/tag-scanner.util.js";
 import type {
     CreateTaggedOutputStreamArgumentsType,
     TaggedOutputPartType,

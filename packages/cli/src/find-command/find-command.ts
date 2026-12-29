@@ -44,5 +44,6 @@ export async function findCommand({
         directory: path.resolve(directory),
         environment: mergeEnvironment(changes),
     });
+
     return "path" in located ? located.path : undefined;
 }

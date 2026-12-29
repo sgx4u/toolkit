@@ -66,6 +66,7 @@ export async function collectLlmStream(
             reply.turn = part.turn;
         } else given.push(part);
     }
+
     addKept(given, reply);
 
     return reply;
@@ -101,6 +102,7 @@ function addKept(parts: LlmStreamPartType[], reply: LlmResponseType): void {
             });
         }
     }
+
     reply.text = texts.join("");
     reply.reasoning = reasonings.join("");
 }

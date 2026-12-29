@@ -188,5 +188,6 @@ function prefixBitsMatch(
     if (remaining === 0) return true;
 
     const mask = (0xff << (8 - remaining)) & 0xff;
+
     return ((left[fullBytes] ?? 0) & mask) === ((right[fullBytes] ?? 0) & mask);
 }

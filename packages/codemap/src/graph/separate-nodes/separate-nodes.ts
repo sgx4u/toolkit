@@ -25,6 +25,7 @@ export function separateNodes(
             point.y *= STRETCH;
         }
     }
+
     return moved;
 }
 
@@ -40,10 +41,12 @@ function pushApart(
                 hasMoved = pushPair(left, right, box) || hasMoved;
             }
         }
+
         if (!hasMoved) {
             return true;
         }
     }
+
     return false;
 }
 
@@ -66,5 +69,6 @@ function pushPair(
 
     left[axis] -= step * direction;
     right[axis] += step * direction;
+
     return true;
 }

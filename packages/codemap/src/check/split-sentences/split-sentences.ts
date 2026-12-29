@@ -12,11 +12,13 @@ export function splitSentences(text: string): string[] {
         if (ABBREVIATION_PATTERN.test(text.slice(start, end))) {
             continue;
         }
+
         const closing = match.groups?.closing ?? "";
         sentences.push(text.slice(start, end + closing.length).trim());
         start = match.index + match[0].length;
     }
 
     const last = text.slice(start).trim();
+
     return last === "" ? sentences : [...sentences, last];
 }

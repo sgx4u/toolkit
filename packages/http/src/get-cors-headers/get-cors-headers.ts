@@ -62,6 +62,7 @@ function readLists({
         if (!Number.isSafeInteger(maximumAge) || maximumAge < 0) {
             return undefined;
         }
+
         headers["Access-Control-Max-Age"] = String(maximumAge);
     }
 

@@ -81,6 +81,7 @@ export function formatCommandHelp(
                 indent: usageIndent,
                 breakLongWords: false,
             });
+
             // Wrapped lines and a second form start under the program name.
             return index === 0
                 ? `Usage: ${wrapped.slice(usageIndent.length)}`
@@ -113,6 +114,7 @@ function findCommand(
                 `formatCommandHelp: command must be a command of the definition, received "${cleanEchoedWord(path)}"`,
             );
         }
+
         inherited.push(...Object.entries(command.options ?? {}));
         command = commands[name]!;
     }
@@ -190,20 +192,6 @@ function listSections(
         { title: "Options", rows: options },
         { title: "Global options", rows: inherited.map(writeOptionRow) },
     ].filter((section) => section.rows.length > 0);
-}
-
-/**
- * Values joined by commas. An empty one, or one of white space only, is quoted
- * and escaped, such as `"\n"`, so that it can be seen.
- */
-function writeList(values: readonly (string | number | boolean)[]): string {
-    return values
-        .map((value) =>
-            typeof value === "string" && value.trim() === ""
-                ? JSON.stringify(value)
-                : value,
-        )
-        .join(", ");
 }
 
 /** Every section as text, with one left column for all of them. */
@@ -290,6 +278,20 @@ function writeDescription(
     }
 
     return parts.join(" ");
+}
+
+/**
+ * Values joined by commas. An empty one, or one of white space only, is quoted
+ * and escaped, such as `"\n"`, so that it can be seen.
+ */
+function writeList(values: readonly (string | number | boolean)[]): string {
+    return values
+        .map((value) =>
+            typeof value === "string" && value.trim() === ""
+                ? JSON.stringify(value)
+                : value,
+        )
+        .join(", ");
 }
 
 /** One row, its description wrapped under its own start. */

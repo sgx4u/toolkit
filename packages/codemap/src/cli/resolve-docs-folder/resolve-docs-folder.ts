@@ -47,6 +47,7 @@ export function formatDocsFinding(
     finding: DocsFindingType,
 ): string {
     const { path: filePath, line, message, details = [] } = finding;
+
     return [
         `${formatDocPath(folder, filePath)}${line === undefined ? "" : `:${line}`}: ${message}`,
         ...details.map((detail) => `    ${detail}`),
@@ -68,11 +69,13 @@ function parseDocsArgument(
     if (first === undefined) {
         return {};
     }
+
     const value =
         first === "--docs" && rest.length === 0
             ? second
             : first.startsWith("--docs=") && second === undefined
               ? first.slice("--docs=".length)
               : undefined;
+
     return value === undefined || value === "" ? undefined : { path: value };
 }

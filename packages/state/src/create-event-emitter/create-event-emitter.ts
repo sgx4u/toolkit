@@ -97,6 +97,7 @@ export function createEventEmitter<Events extends object>({
                     errors,
                 });
             }
+
             throwCollected(errors);
         },
         emitAsync: async (name, ...rest) => {
@@ -112,6 +113,7 @@ export function createEventEmitter<Events extends object>({
             for (const error of failures) {
                 reportError({ error, onError: handle, errors });
             }
+
             throwCollected(errors);
         },
         waitFor: (name, { filter, signal } = {}) =>
@@ -146,6 +148,7 @@ export function createEventEmitter<Events extends object>({
                         if (filter && !filter(payload as Events[typeof name])) {
                             return false;
                         }
+
                         leaveSignal();
 
                         return true;
@@ -260,6 +263,7 @@ async function runCalls(
 
         return failures;
     }
+
     const results = await Promise.allSettled(
         calls.map((call) => new Promise((resolve) => resolve(call()))),
     );

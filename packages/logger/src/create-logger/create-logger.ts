@@ -188,6 +188,7 @@ function printError(error: unknown, redaction: LogRedactionType | false): void {
         // A detector fails, and may be what lost the line.
         hidden = hide(error, { ...redaction, detectors: [] });
     }
+
     console.error(hidden);
 }
 

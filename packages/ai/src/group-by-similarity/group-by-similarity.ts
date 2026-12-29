@@ -61,12 +61,14 @@ export function groupBySimilarity<Item>({
         if (isGrouped[centre] || neighbours[centre]! + 1 < minimumSize) {
             continue;
         }
+
         const members = [centre];
         for (let at = 0; at < units.length; at += 1) {
             if (at === centre || isGrouped[at]) continue;
             const score = getUnitSimilarity(units[centre]!, units[at]!);
             if (score >= minimumScore) members.push(at);
         }
+
         if (members.length < minimumSize) continue;
         for (const member of members) isGrouped[member] = true;
         groups.push(members);

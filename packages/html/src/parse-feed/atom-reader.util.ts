@@ -2,7 +2,6 @@ import { stringifyHtml } from "../stringify-html/stringify-html.js";
 import { stripHtml } from "../strip-html/strip-html.js";
 import { getXmlText } from "@sgx4u/data-format";
 import type { XmlElementNodeType } from "@sgx4u/data-format";
-
 import {
     compact,
     mergeAttachments,
@@ -84,6 +83,7 @@ function readLinks(
             const relation = (link.attributes["rel"] ?? "alternate")
                 .toLowerCase()
                 .replace("http://www.iana.org/assignments/relation/", "");
+
             return url === undefined
                 ? undefined
                 : { element: link, relation, url };
@@ -227,6 +227,7 @@ function readContent(
     if (content === undefined || content.attributes["src"] !== undefined) {
         return {};
     }
+
     const kind = readKind(content);
     if (kind === "text") return { contentText: getXmlText(content).trim() };
     if (kind === "html") return { contentHtml: readMarkup(content) };

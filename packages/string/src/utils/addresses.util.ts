@@ -1,6 +1,7 @@
 import { unspacedWordExpression } from "../constants/unspaced-word.constant.js";
 import { findEmailSpans } from "./email-address.util.js";
-import { findWebRuns, type WebRunType } from "./web-address.util.js";
+import { findWebRuns } from "./web-address.util.js";
+import type { WebRunType } from "./web-address.util.js";
 
 const tagCharacterExpression = /^[\p{L}\p{M}\p{N}_]$/u;
 const leadingMarkExpression = /^\p{M}/u;

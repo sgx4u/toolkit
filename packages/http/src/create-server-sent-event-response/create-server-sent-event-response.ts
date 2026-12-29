@@ -96,6 +96,7 @@ function createBody({
             if ((controller.desiredSize ?? 0) > 0) {
                 controller.enqueue(encoder.encode(": keep-alive\n\n"));
             }
+
             scheduleHeartbeat(controller);
         }, toTimerDelay(heartbeatInterval));
     }
@@ -121,6 +122,7 @@ function createBody({
                     controller.close();
                     return;
                 }
+
                 controller.enqueue(
                     encoder.encode(formatServerSentEvent(step.value)),
                 );

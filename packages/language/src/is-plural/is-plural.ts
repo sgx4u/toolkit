@@ -25,6 +25,7 @@ export function isPlural(text: string): boolean {
     if (/^[\s\p{P}]*$/u.test(text) || /['’]s$/iu.test(text)) return false;
 
     const word = text.toLowerCase();
+
     // The caller's casing is read, so that `MCUs` is seen as an acronym and
     // `userFeedback` as a name.
     return (

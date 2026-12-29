@@ -28,6 +28,7 @@ export function formatCodeBlock(
     for (const run of code.match(/`{3,}/g) ?? []) {
         longest = Math.max(longest, run.length);
     }
+
     const fence = "`".repeat(longest + 1);
     const info = language.replaceAll(/[`\r\n]/g, "").trim();
     // A `\n` after a final `\r` would make one line break of the two.

@@ -90,6 +90,7 @@ export function createComputedValue<
             if (inputs === undefined || !isEqual(result, next)) result = next;
             inputs = nextInputs;
         }
+
         checkedVersion = version;
 
         return result;

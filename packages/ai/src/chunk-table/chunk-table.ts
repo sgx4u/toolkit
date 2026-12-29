@@ -5,8 +5,8 @@ import {
     packAtoms,
     paragraphRank,
     sentenceRank,
-    type AtomType,
 } from "../utils/atoms.util.js";
+import type { AtomType } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
 import { findLastFit } from "../utils/last-fit.util.js";
 import type { RangeType } from "../utils/range.util.js";
@@ -91,6 +91,7 @@ export function chunkTable(input: ChunkTableArgumentsType): TableChunkType[] {
         if (format === "markdown") {
             return `| ${filled.map(writeMarkdownCell).join(" | ")} |`;
         }
+
         const line = filled
             .map((cell) => escapeCsv({ text: cell, delimiter }))
             .join(delimiter);
@@ -165,6 +166,14 @@ function readTable(
     return { header: table[0] ?? [], data: table.slice(1) };
 }
 
+/** Escapes a Markdown cell so a pipe or a line break does not split the row. */
+function writeMarkdownCell(cell: string): string {
+    // The backslashes before a `|` are doubled, so they stay part of the cell.
+    return cell
+        .replaceAll(/(\\*)\|/g, "$1$1\\|")
+        .replaceAll(/\r\n|\r|\n/g, " ");
+}
+
 /**
  * Splits a row that does not fit into rows that do. Each cell is written in the
  * same column as before, and a cell that does not fit goes on in the next row.
@@ -202,6 +211,7 @@ function splitRow({
             ) {
                 length *= 2;
             }
+
             // Twice that, so the cut is far from where the start ends.
             const text = rest.slice(0, length * 2);
             const place = (end: number): string[] =>
@@ -239,6 +249,7 @@ function splitRow({
             }
         }
     }
+
     if (parts.length === 0 && !rowFits(part)) throw createSizeError();
     if (parts.length === 0 || !isEmpty) parts.push(part);
 
@@ -250,12 +261,4 @@ function splitRow({
             `chunkTable: maxTokens must be at least the token count of the header with one character of a row, received ${maxTokens}`,
         );
     }
-}
-
-/** Escapes a Markdown cell so a pipe or a line break does not split the row. */
-function writeMarkdownCell(cell: string): string {
-    // The backslashes before a `|` are doubled, so they stay part of the cell.
-    return cell
-        .replaceAll(/(\\*)\|/g, "$1$1\\|")
-        .replaceAll(/\r\n|\r|\n/g, " ");
 }

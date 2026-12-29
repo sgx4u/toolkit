@@ -33,5 +33,6 @@ export async function* iterateLines(
         pending = lines.pop() as string;
         yield* lines;
     }
+
     if (pending.length > 0) yield pending;
 }

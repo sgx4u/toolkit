@@ -67,6 +67,7 @@ export function createStorageCache<Value = unknown>({
             if (isWrite) other.isOvertaken = true;
             else if (other.isWrite) task.isOvertaken = true;
         }
+
         running.set(key, tasks.add(task));
         try {
             return await work(task);
@@ -119,6 +120,7 @@ export function createStorageCache<Value = unknown>({
             }
 
             if (!task.isOvertaken) await remove(key);
+
             return undefined;
         });
     }
@@ -154,6 +156,7 @@ export function createStorageCache<Value = unknown>({
 
             const expiresAt =
                 lifetime === Number.POSITIVE_INFINITY ? null : now() + lifetime;
+
             return write(key, JSON.stringify({ value, expiresAt }));
         },
         delete: discard,

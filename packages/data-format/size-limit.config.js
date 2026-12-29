@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "parseDotenv",
         path: "dist/index.js",
         import: "{ parseDotenv }",
-        limit: "1.3 kB",
+        limit: "1.31 kB",
         brotli: true,
     },
     {
@@ -46,7 +46,7 @@ const sizeLimitConfig = [
         name: "updateDotenv",
         path: "dist/index.js",
         import: "{ updateDotenv }",
-        limit: "1.54 kB",
+        limit: "1.53 kB",
         brotli: true,
     },
     {
@@ -116,7 +116,7 @@ const sizeLimitConfig = [
         name: "formatYaml",
         path: "dist/index.js",
         import: "{ formatYaml }",
-        limit: "0.84 kB",
+        limit: "0.85 kB",
         brotli: true,
     },
     {
@@ -206,7 +206,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "33.64 kB",
+        limit: "33.69 kB",
         brotli: true,
     },
 ];

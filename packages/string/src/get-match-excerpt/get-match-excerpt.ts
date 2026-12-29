@@ -1,9 +1,7 @@
 import { getExcerpt } from "../get-excerpt/get-excerpt.js";
 import { toCount } from "../utils/count.util.js";
-import {
-    findLiteralMatches,
-    type LiteralMatchType,
-} from "../utils/literal-matches.util.js";
+import { findLiteralMatches } from "../utils/literal-matches.util.js";
+import type { LiteralMatchType } from "../utils/literal-matches.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import { countUnits, splitIntoUnits } from "../utils/units.util.js";
 import { isBreakingSpace } from "../utils/whitespace.util.js";
@@ -111,6 +109,7 @@ function findDensestSpan(
         while ((matches[after]?.end ?? Infinity) - match.start <= width) {
             after += 1;
         }
+
         if (after - index > bestCount) {
             bestCount = after - index;
             best = { start: match.start, end: matches[after - 1]!.end };

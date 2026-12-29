@@ -7,5 +7,6 @@ import { toStableJson } from "./stable-json.util.js";
  */
 export function toNoteText(entry: NoteEntryType): string {
     const { summary, inputs, outputs, rules } = entry;
+
     return toStableJson([summary, inputs, outputs, rules]);
 }

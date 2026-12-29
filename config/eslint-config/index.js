@@ -24,6 +24,25 @@ const nodeBuiltinBan = {
         "Universal packages may use web-standard APIs only. Node built-ins are not allowed.",
 };
 
+const blockStatementTypes = new Set([
+    "IfStatement",
+    "ForStatement",
+    "ForOfStatement",
+    "ForInStatement",
+    "WhileStatement",
+    "DoWhileStatement",
+    "SwitchStatement",
+    "TryStatement",
+]);
+
+/** Layout rules of this repository that no published plugin has. */
+const layoutPlugin = {
+    rules: {
+        "blank-lines": createBlankLinesRule(),
+        "separate-type-import": createSeparateTypeImportRule(),
+    },
+};
+
 /**
  * Returns the flat ESLint config for one package.
  *
@@ -48,7 +67,7 @@ export function definePackageConfig({ runtime, rootDir, nodeFiles = [] }) {
                             ? globals["shared-node-browser"]
                             : globals.node,
                 },
-                plugins: { turbo: turboPlugin },
+                plugins: { turbo: turboPlugin, layout: layoutPlugin },
                 rules: {
                     "turbo/no-undeclared-env-vars": "error",
                     "@typescript-eslint/no-unused-vars": [
@@ -64,7 +83,14 @@ export function definePackageConfig({ runtime, rootDir, nodeFiles = [] }) {
                         "error",
                         "type",
                     ],
+                    "@typescript-eslint/array-type": "error",
+                    "layout/separate-type-import": "error",
                 },
+            },
+            {
+                files: [`src/**/*.${sourceExtensions}`],
+                ignores: ["**/*.test.*"],
+                rules: { "layout/blank-lines": "error" },
             },
             {
                 files: [`src/**/*.${sourceExtensions}`],
@@ -176,4 +202,90 @@ function applyTsconfigRootDir(configs, rootDirectory) {
             },
         },
     ];
+}
+
+/**
+ * Builds the rule for the blank lines inside a function: one before the
+ * `return` that ends a block-bodied function of several statements, and one
+ * after an `if`, a loop, a `try` or a `switch` of several lines. Statements of
+ * the same kind, such as a run of `if`s, may follow each other directly.
+ *
+ * @returns {import("eslint").Rule.RuleModule}
+ */
+function createBlankLinesRule() {
+    return {
+        meta: {
+            type: "layout",
+            fixable: "whitespace",
+            messages: { missing: "Put a blank line before this statement." },
+            schema: [],
+        },
+        create: (context) => ({
+            BlockStatement({ body, parent }) {
+                for (const [index, node] of body.entries()) {
+                    const previous = body[index - 1];
+                    if (previous === undefined) continue;
+
+                    const isLastReturn =
+                        node.type === "ReturnStatement" &&
+                        index === body.length - 1 &&
+                        parent.type.includes("Function");
+                    const { start, end } = context.sourceCode.getLoc(previous);
+                    const isAfterBlock =
+                        blockStatementTypes.has(previous.type) &&
+                        previous.type !== node.type &&
+                        start.line !== end.line;
+                    if (isLastReturn || isAfterBlock) {
+                        reportMissingBlankLine(context, previous, node);
+                    }
+                }
+            },
+        }),
+    };
+}
+
+/**
+ * Reports `node` when no blank line parts it from the statement before it. A
+ * comment above `node` belongs to `node`, and one that ends the last line of
+ * the statement before belongs to that one.
+ *
+ * @param {import("eslint").Rule.RuleContext} context
+ * @param {import("eslint").SourceCode["ast"]["body"][number]} previous
+ * @param {import("eslint").SourceCode["ast"]["body"][number]} node
+ */
+function reportMissingBlankLine(context, previous, node) {
+    const { sourceCode } = context;
+    const { line } = sourceCode.getLoc(previous).end;
+    if (sourceCode.lines[line]?.trim() === "") return;
+    if (sourceCode.getLoc(node).start.line === line) return;
+
+    const lineEnd = sourceCode.getIndexFromLoc({ line: line + 1, column: 0 });
+    context.report({
+        node,
+        messageId: "missing",
+        fix: (fixer) => fixer.insertTextBeforeRange([lineEnd, lineEnd], "\n"),
+    });
+}
+
+/**
+ * Builds the rule that keeps types out of a value import, so that
+ * `import type` holds all of them.
+ *
+ * @returns {import("eslint").Rule.RuleModule}
+ */
+function createSeparateTypeImportRule() {
+    return {
+        meta: {
+            type: "layout",
+            messages: { inline: "Import types with a separate `import type`." },
+            schema: [],
+        },
+        create: (context) => ({
+            'ImportSpecifier[importKind="type"]': (
+                /** @type {import("eslint").Rule.Node} */ node,
+            ) => {
+                context.report({ node, messageId: "inline" });
+            },
+        }),
+    };
 }

@@ -36,6 +36,7 @@ export function readPolygons(
             ],
         ];
     }
+
     const readRings = (
         rings: readonly (readonly CoordinateType[])[],
         name: string,
@@ -92,6 +93,7 @@ export function flattenRing(ring: CoordinateType[]): FlatRingType {
         latitudeSum += latitude;
         corners.push({ x: longitude + 360 * turns, y: latitude });
     }
+
     const [start] = corners;
     if (!start) return { corners, pole: undefined };
     turns += countTurns(previous, start.x);

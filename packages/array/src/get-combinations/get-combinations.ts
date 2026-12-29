@@ -48,6 +48,7 @@ export function getCombinations<Item>({
         ) {
             position -= 1;
         }
+
         if (position < 0) return combinations;
 
         let nextIndex = (indexes[position] as number) + 1;

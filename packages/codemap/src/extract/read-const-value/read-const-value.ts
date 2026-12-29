@@ -13,6 +13,7 @@ export function readConstValue(expression: Expression): Expression {
     if (!Node.isIdentifier(expression)) {
         return expression;
     }
+
     const parent = expression.getParent();
     const symbol = Node.isShorthandPropertyAssignment(parent)
         ? parent.getValueSymbol()

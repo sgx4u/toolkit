@@ -5,7 +5,8 @@ import {
 } from "../utils/contrast-ratio.util.js";
 import { formatHex, toDisplayColor } from "../utils/display-color.util.js";
 import { relativeLuminance } from "../utils/luminance.util.js";
-import { type OklabValuesType, srgbToOklab } from "../utils/oklab.util.js";
+import { srgbToOklab } from "../utils/oklab.util.js";
+import type { OklabValuesType } from "../utils/oklab.util.js";
 import { dropGrayNoise } from "../utils/oklch.util.js";
 import type { CreateContrastScaleArgumentsType } from "./create-contrast-scale.type.js";
 

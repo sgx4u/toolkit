@@ -112,6 +112,7 @@ function joinCells(cells: string[]): GeohashRangeType[] {
         const end = cell.padEnd(longestGeohash, "z");
         if (range && index === previous + 1) range.end = end;
         else ranges.push({ start: cell, end });
+
         previous = index;
     }
 

@@ -7,11 +7,8 @@ import {
     it,
     vi,
 } from "vitest";
-import {
-    createFetchClient,
-    type FetchClientOptionsType,
-    type FetchHookType,
-} from "../index.js";
+import { createFetchClient } from "../index.js";
+import type { FetchClientOptionsType, FetchHookType } from "../index.js";
 
 type ReplyType = Response | Error | "stall" | (() => Response);
 

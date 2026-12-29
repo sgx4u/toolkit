@@ -100,6 +100,7 @@ function keyRules<V extends Row>(
         one.size,
         group.size,
     ];
+
     return sizes;
 }
 
@@ -112,6 +113,7 @@ function otherValues<V extends string>(
     kebab: T.KebabCase<V>,
 ): string[] {
     const texts: string[] = [brand, literal, camel, pascal, snake, kebab];
+
     return texts;
 }
 

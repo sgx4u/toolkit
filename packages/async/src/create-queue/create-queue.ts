@@ -65,6 +65,7 @@ export function createQueue({
             active += 1;
             task.start();
         }
+
         if (goneCount * 2 >= waiting.length) {
             waiting = waiting.filter((task) => !task.hasLeft);
             head = 0;
@@ -147,6 +148,7 @@ export function createQueue({
             for (const task of dropped) {
                 task.drop(abortError("The queue was cleared."));
             }
+
             pump();
         },
         getSize,

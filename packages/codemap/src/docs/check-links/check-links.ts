@@ -24,8 +24,10 @@ export async function checkLinks(options: {
         if (known !== undefined) {
             return known;
         }
+
         const text = readPage(path.join(docsDirectory, ...docPath.split("/")));
         texts.set(docPath, text);
+
         return text;
     };
 
@@ -70,6 +72,7 @@ export async function checkLinks(options: {
             }
         }
     }
+
     return findings;
 }
 
@@ -94,5 +97,6 @@ async function listPages(
             pages.push(entryPath);
         }
     }
+
     return pages;
 }

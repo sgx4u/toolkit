@@ -25,6 +25,7 @@ export function listSourceFiles(options: {
         if (sourceFile.isDeclarationFile()) {
             continue;
         }
+
         const repoPath = toRepoPath({
             root: config.root,
             filePath: sourceFile.getFilePath(),
@@ -66,9 +67,11 @@ function findFilePaths(config: CodemapConfigType, directory: string): string[] {
     const folders = new Set(
         include.map((glob) => {
             const { base, glob: rest } = splitGlob(glob);
+
             return rest === undefined ? path.posix.dirname(base) : base;
         }),
     );
+
     return [...folders].flatMap((folder) =>
         listFiles(path.join(directory, folder))
             .map((file) => path.posix.join(folder, file))
@@ -106,10 +109,12 @@ function listFiles(
     if (!statSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
         return [];
     }
+
     const realPath = realpathSync(directory);
     if (parents.includes(realPath)) {
         return [];
     }
+
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const { name } = entry;
         if (entry.isFile()) {
@@ -118,10 +123,12 @@ function listFiles(
         if (name === "node_modules" || name === ".git") {
             return [];
         }
+
         const child = path.join(directory, name);
         if (statSync(child, { throwIfNoEntry: false })?.isFile()) {
             return [name];
         }
+
         return listFiles(child, [...parents, realPath]).map(
             (file) => `${name}/${file}`,
         );

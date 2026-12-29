@@ -97,11 +97,13 @@ function writePolygon(rings: CoordinateType[][]): GeoJsonPositionType[][][] {
     if (cuts.some(({ isCut }) => isCut) && !cuts[0]!.isCut) {
         cuts[0] = cutRing(turned[0]!, true);
     }
+
     for (const [index, { isCut, lines }] of cuts.entries()) {
         const isOutline = index === 0;
         if (isCut) parts.push(lines);
         else (isOutline ? outlines : holes).push(closeRing(lines[0]!));
     }
+
     const polygons = [...outlines, ...joinParts(parts.flat())].map(
         (outline) => [outline],
     );
@@ -175,6 +177,7 @@ function cutRing(
             ],
         };
     }
+
     const lines: GeoJsonPositionType[][] = [];
     for (let step = 0; step < edges.length; step += 1) {
         const index = (first + step) % edges.length;
@@ -216,8 +219,10 @@ function joinParts(parts: GeoJsonPositionType[][]): GeoJsonPositionType[][] {
                     line = next;
                 }
             }
+
             pieces.push(getCorners(from, from + way));
         } while (line !== first);
+
         rings.push(closeRing(removeRepeats(pieces.flat())));
     }
 
@@ -271,6 +276,7 @@ function cutEdge(
     if (Math.abs(end.longitude) === 180 || start.map === end.map) {
         return [{ start, end, map: start.map }];
     }
+
     const longitude = end.map > start.map ? 180 : -180;
     const width = end.longitude - start.longitude + 2 * longitude;
     const crossing = {

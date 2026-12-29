@@ -16,6 +16,7 @@ export function renderUsesDialog(
                 { class: "use-list" },
                 ...details.usedBy.map(({ id, kind, label, summary }) => {
                     const address = findNodeAddress(id);
+
                     return createElement(
                         "li",
                         {},

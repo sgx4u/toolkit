@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-    parseMessage,
-    pseudolocalize,
-    type MessageNodeType,
-} from "../index.js";
+import { parseMessage, pseudolocalize } from "../index.js";
+import type { MessageNodeType } from "../index.js";
 
 /** A message without its literal text: what a pseudo-translation keeps. */
 function shape(nodes: readonly MessageNodeType[]): unknown[] {

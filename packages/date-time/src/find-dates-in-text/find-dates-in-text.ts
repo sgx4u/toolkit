@@ -55,9 +55,9 @@ import type { FindDatesInTextArgumentsType } from "./find-dates-in-text.type.js"
  * dates are new. A date on a day the zone skipped whole, such as 2011-12-30
  * in `Pacific/Apia`, written out in the text is not found.
  *
- * @decision A day that repeats, such as `every other Monday`, and `since Monday` when the match would be after `now` are left out, because one date is a wrong answer for both.
  * @returns The matches in the order they appear, or `[]` when none are
  * found or an option cannot be used.
+ * @decision A day that repeats, such as `every other Monday`, and `since Monday` when the match would be after `now` are left out, because one date is a wrong answer for both.
  * @example
  * findDatesInText({
  *   text: "See you tomorrow",

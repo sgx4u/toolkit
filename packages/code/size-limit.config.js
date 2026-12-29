@@ -32,14 +32,14 @@ const sizeLimitConfig = [
         name: "applyUnifiedDiff",
         path: "dist/index.js",
         import: "{ applyUnifiedDiff }",
-        limit: "3.39 kB",
+        limit: "3.41 kB",
         brotli: true,
     },
     {
         name: "revertUnifiedDiff",
         path: "dist/index.js",
         import: "{ revertUnifiedDiff }",
-        limit: "3.39 kB",
+        limit: "3.41 kB",
         brotli: true,
     },
     {
@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "stringifyUnifiedDiff",
         path: "dist/index.js",
         import: "{ stringifyUnifiedDiff }",
-        limit: "3.28 kB",
+        limit: "3.29 kB",
         brotli: true,
     },
     {
@@ -123,7 +123,7 @@ const sizeLimitConfig = [
         name: "parseGitUrl",
         path: "dist/index.js",
         import: "{ parseGitUrl }",
-        limit: "0.72 kB",
+        limit: "0.73 kB",
         brotli: true,
     },
     {
@@ -151,14 +151,14 @@ const sizeLimitConfig = [
         name: "matchesGlob",
         path: "dist/index.js",
         import: "{ matchesGlob }",
-        limit: "4.21 kB",
+        limit: "4.22 kB",
         brotli: true,
     },
     {
         name: "splitGlob",
         path: "dist/index.js",
         import: "{ splitGlob }",
-        limit: "1.23 kB",
+        limit: "1.24 kB",
         brotli: true,
     },
     {
@@ -213,7 +213,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "30.24 kB",
+        limit: "30.27 kB",
         brotli: true,
     },
 ];

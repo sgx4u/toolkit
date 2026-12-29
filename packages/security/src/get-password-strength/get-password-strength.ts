@@ -283,6 +283,7 @@ function findCheapestCover(
                 guesses: Math.max(match.guesses, lowest),
             });
         }
+
         for (let start = 0; start < end; start += 1) {
             const length = end - start;
             addMatch(best, covers, {
@@ -458,11 +459,6 @@ function findLongestWord(userRanks: RanksType): number {
     return longest;
 }
 
-/** The characters of a text from the last to the first. */
-function reverseText(text: string): string {
-    return Array.from(text).reverse().join("");
-}
-
 /** The ways to choose the capitals of a word: 2 for the usual ones, which are the first letter, the last letter or all. */
 function countCapitalChoices(word: string): number {
     const capitals = word.replace(/\P{Lu}/gu, "").length;
@@ -470,6 +466,11 @@ function countCapitalChoices(word: string): number {
     if (/^(?:\p{Lu}\P{Lu}+|\P{Lu}+\p{Lu}|\P{Ll}+)$/u.test(word)) return 2;
 
     return countChoices(capitals, word.replace(/\P{Ll}/gu, "").length);
+}
+
+/** The characters of a text from the last to the first. */
+function reverseText(text: string): string {
+    return Array.from(text).reverse().join("");
 }
 
 /** Every word the signs of a part can stand for. One sign stands for the same letter everywhere. */
@@ -546,6 +547,7 @@ function findKeyboardWalks(
             if (direction !== lastDirection) turns += 1;
             lastDirection = direction;
         }
+
         if (end - start > 2) {
             const walked = keys.slice(start, end);
             matches.push({
@@ -560,6 +562,7 @@ function findKeyboardWalks(
                 reasons: ["keyboardWalk"],
             });
         }
+
         start = end;
     }
 
@@ -622,9 +625,11 @@ function countWalkGuesses({
                 neighbourCount ** turn;
         }
     }
+
     if (shifted === 0) return guesses;
 
     const plain = length - shifted;
+
     return guesses * (plain === 0 ? 2 : countChoices(shifted, plain));
 }
 
@@ -682,6 +687,7 @@ function findSequences(password: string): MatchType[] {
                 reasons: ["sequence"],
             });
         }
+
         start = end - 1;
     }
 

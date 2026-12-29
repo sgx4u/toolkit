@@ -14,6 +14,7 @@ export async function removeStaleFacts(options: {
     const keptPaths = new Set(
         [...keep].map((filePath) => path.resolve(filePath)),
     );
+
     return removeInDirectory(path.resolve(factsDirectory), keptPaths);
 }
 
@@ -29,6 +30,7 @@ async function removeInDirectory(
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return 0;
         }
+
         throw error;
     }
 

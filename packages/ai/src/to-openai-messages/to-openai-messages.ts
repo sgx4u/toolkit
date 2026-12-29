@@ -12,7 +12,8 @@ import {
     requireCallId,
     writeArguments,
 } from "../utils/message.util.js";
-import { isNode, type NodeType } from "../utils/node.util.js";
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import type { OpenAiMessageType } from "./to-openai-messages.type.js";
 
 /** The audio types Chat Completions takes, and its name for each. */
@@ -91,6 +92,7 @@ function toAssistantMessage(message: PromptAssistantMessageType): NodeType {
             if (part.type === "toolCall") toolCalls.push(toToolCall(part));
             else parts.push(part);
         }
+
         const [first] = parts;
         if (
             parts.length === 1 &&
@@ -104,6 +106,7 @@ function toAssistantMessage(message: PromptAssistantMessageType): NodeType {
             content = "";
         }
     }
+
     const base: NodeType = { role: "assistant", content };
     if (toolCalls.length > 0) base["tool_calls"] = toolCalls;
 
@@ -139,6 +142,7 @@ function toContentPart(part: PromptPartType, role: string): NodeType {
     if (role === "user" && part.type === "file" && part.data !== undefined) {
         return toFilePart(part);
     }
+
     throw createPartError("toOpenAiMessages", part, role);
 }
 

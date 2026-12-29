@@ -20,9 +20,11 @@ export function maskCode(markdown: string): string {
     for (const [index, line] of lines.entries()) {
         readLine(state, index, line.replace(/\r$/u, ""));
     }
+
     endText(state);
 
     const spans = state.texts.flatMap((text) => findCodeSpans(lines, text));
+
     return blank(lines, [...state.code, ...spans]).join("\n");
 }
 
@@ -83,21 +85,6 @@ const LONE_TAG =
 /** Where the next character of a line that is not a space or a tab is. */
 type PlaceType = { at: number; column: number };
 
-/** The place of the next character after spaces and tabs. */
-function skipSpace(line: string, { at, column }: PlaceType): PlaceType {
-    let next = { at, column };
-    while (line[next.at] === " " || line[next.at] === "\t") {
-        next = {
-            at: next.at + 1,
-            column:
-                line[next.at] === "\t"
-                    ? next.column + 4 - (next.column % 4)
-                    : next.column + 1,
-        };
-    }
-    return next;
-}
-
 /** Puts a line in its containers, then reads what is left of it as a block. */
 function readLine(state: BlockStateType, index: number, line: string): void {
     const { matched, start } = matchContainers(state, line);
@@ -124,6 +111,7 @@ function readLine(state: BlockStateType, index: number, line: string): void {
         place = openContainers(state, line, place);
         text = skipSpace(line, place);
     }
+
     readBlock(state, {
         index,
         line,
@@ -153,6 +141,7 @@ function matchContainers(
             if (quote === null) {
                 break;
             }
+
             start = {
                 at: text.at + quote[0].length,
                 column: text.column + quote[0].length,
@@ -173,9 +162,27 @@ function matchContainers(
         } else {
             break;
         }
+
         matched += 1;
     }
+
     return { matched, start };
+}
+
+/** The place of the next character after spaces and tabs. */
+function skipSpace(line: string, { at, column }: PlaceType): PlaceType {
+    let next = { at, column };
+    while (line[next.at] === " " || line[next.at] === "\t") {
+        next = {
+            at: next.at + 1,
+            column:
+                line[next.at] === "\t"
+                    ? next.column + 4 - (next.column % 4)
+                    : next.column + 1,
+        };
+    }
+
+    return next;
 }
 
 /** Whether text starts a block that ends a paragraph. */
@@ -195,6 +202,7 @@ function startsBlock(text: string, indent: number): boolean {
 /** The run of marks that opens a fenced block, when the text does. */
 function readFence(text: string): string | undefined {
     const [, run = "", rest = ""] = FENCE.exec(text) ?? [];
+
     return run === "" || (run.startsWith("`") && rest.includes("`"))
         ? undefined
         : run;
@@ -214,6 +222,7 @@ function openContainers(
         if (indent >= 4 || THEMATIC_BREAK.test(rest)) {
             return place;
         }
+
         const quote = QUOTE.exec(rest);
         const footnote = FOOTNOTE.exec(rest);
         const item = ITEM.exec(rest);
@@ -234,6 +243,7 @@ function openContainers(
             ) {
                 return place;
             }
+
             // Past four spaces, the text of the item is an indented block.
             const spaces = whole.length - mark.length;
             length =
@@ -244,10 +254,18 @@ function openContainers(
         } else {
             return place;
         }
+
         endBlocks(state);
         state.containers.push({ width });
         place = { at: text.at + length, column: text.column + length };
     }
+}
+
+/** Ends every block that a new container, or leaving one, cuts off. */
+function endBlocks(state: BlockStateType): void {
+    endText(state);
+    state.fence = undefined;
+    state.htmlEnd = undefined;
 }
 
 /**
@@ -273,6 +291,7 @@ function readBlock(
         if (indent < 4 && run.startsWith(state.fence) && after.trim() === "") {
             state.fence = undefined;
         }
+
         state.code.push(whole);
         return;
     }
@@ -291,6 +310,7 @@ function readBlock(
             endText(state);
             state.code.push(whole);
         }
+
         return;
     }
 
@@ -350,6 +370,7 @@ function readTableLine(
         if (header === undefined || !TABLE_DELIMITER.test(text)) {
             return false;
         }
+
         state.paragraph.pop();
         endText(state);
         state.isTable = true;
@@ -359,7 +380,9 @@ function readTableLine(
         );
         return true;
     }
+
     state.texts.push(...splitCells(text, range));
+
     return true;
 }
 
@@ -380,14 +403,8 @@ function endText(state: BlockStateType): void {
         state.texts.push(state.paragraph);
         state.paragraph = [];
     }
-    state.isTable = false;
-}
 
-/** Ends every block that a new container, or leaving one, cuts off. */
-function endBlocks(state: BlockStateType): void {
-    endText(state);
-    state.fence = undefined;
-    state.htmlEnd = undefined;
+    state.isTable = false;
 }
 
 /** The code spans of one piece of text, which may run over several lines. */
@@ -427,10 +444,12 @@ function findCodeSpans(
         while ((same.at(-1) ?? Infinity) <= at) {
             same.pop();
         }
+
         const end = same.at(-1);
         if (open.length === escaped || end === undefined) {
             continue;
         }
+
         const close = runs[end] as (typeof runs)[number];
         for (const { line, from, to } of ranges) {
             if (line >= open.line && line <= close.line) {
@@ -441,8 +460,10 @@ function findCodeSpans(
                 });
             }
         }
+
         at = end;
     }
+
     return spans;
 }
 
@@ -452,6 +473,7 @@ function isEscaped(line: string, at: number): boolean {
     while (line[at - 1 - count] === "\\") {
         count += 1;
     }
+
     return count % 2 === 1;
 }
 
@@ -468,6 +490,7 @@ function blank(
             toSpaces(text.slice(from, to)) +
             text.slice(to);
     }
+
     return result;
 }
 
@@ -480,18 +503,22 @@ export function maskComments(text: string): string {
         if (open === -1) {
             break;
         }
+
         const close = text.indexOf("-->", open + 4);
         if (close === -1) {
             // No `-->` follows, so no later `<!--` closes either.
             break;
         }
+
         parts.push(
             text.slice(position, open),
             toSpaces(text.slice(open, close + 3)),
         );
         position = close + 3;
     }
+
     parts.push(text.slice(position));
+
     return parts.join("");
 }
 

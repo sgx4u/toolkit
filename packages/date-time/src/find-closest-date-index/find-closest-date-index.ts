@@ -20,6 +20,7 @@ export function findClosestDateIndex(
     findClosestDateIndexArguments: FindClosestDateIndexArgumentsType,
 ): number | undefined {
     const { target, candidates, timeZone } = findClosestDateIndexArguments;
+
     return closestDate({
         target,
         candidates,

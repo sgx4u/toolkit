@@ -32,26 +32,6 @@ export function readTokens(options: {
 
 const CLOSING_BRACKETS = new Set([")", "]", "}", ">"]);
 
-/**
- * Drops each `,` that is followed by a closing bracket, except an array hole
- * such as `[,]` or `[a, ,]`, where the comma counts.
- */
-function withoutTrailingCommas(tokens: readonly string[]): string[] {
-    return tokens.filter((token, index) => {
-        if (token !== ",") {
-            return true;
-        }
-        const next = tokens[index + 1];
-        const previous = tokens[index - 1];
-        return (
-            next === undefined ||
-            !CLOSING_BRACKETS.has(next) ||
-            previous === "[" ||
-            previous === ","
-        );
-    });
-}
-
 /** Adds the tokens of one node and what is inside it. */
 function collectTokens(options: {
     node: ts.Node;
@@ -70,12 +50,35 @@ function collectTokens(options: {
         if (text !== "") {
             tokens.push(text);
         }
+
         return;
     }
 
     for (const child of children) {
         collectTokens({ node: child, sourceFile, excluded, tokens });
     }
+}
+
+/**
+ * Drops each `,` that is followed by a closing bracket, except an array hole
+ * such as `[,]` or `[a, ,]`, where the comma counts.
+ */
+function withoutTrailingCommas(tokens: readonly string[]): string[] {
+    return tokens.filter((token, index) => {
+        if (token !== ",") {
+            return true;
+        }
+
+        const next = tokens[index + 1];
+        const previous = tokens[index - 1];
+
+        return (
+            next === undefined ||
+            !CLOSING_BRACKETS.has(next) ||
+            previous === "[" ||
+            previous === ","
+        );
+    });
 }
 
 /** Whether a kind of node belongs to a JSDoc comment. */
@@ -97,5 +100,6 @@ function normaliseTokenText(node: ts.Node, sourceFile: ts.SourceFile): string {
     if (node.kind === ts.SyntaxKind.JsxText) {
         return text.replace(/\s+/g, " ").trim();
     }
+
     return text;
 }

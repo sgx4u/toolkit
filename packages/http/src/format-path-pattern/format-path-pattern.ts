@@ -35,6 +35,7 @@ export function formatPathPattern(
             parts.push(segment.value);
             continue;
         }
+
         const name = segment.kind === "wildcard" ? "*" : segment.name;
         const value = Object.hasOwn(parameters, name)
             ? parameters[name]
@@ -49,6 +50,7 @@ export function formatPathPattern(
             parts.push(writePart(name, value));
             continue;
         }
+
         for (const part of String(value).split("/")) {
             if (part !== "") parts.push(writePart(name, part));
         }

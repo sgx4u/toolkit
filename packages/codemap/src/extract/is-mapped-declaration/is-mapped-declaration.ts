@@ -37,5 +37,6 @@ export function isMappedDeclaration(declaration: Node): boolean {
             Node.isSourceFile(owner.getParent())
         );
     }
+
     return false;
 }

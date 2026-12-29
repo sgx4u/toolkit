@@ -66,6 +66,7 @@ export function removeCommonIndent(
         while (shared < common.length && indent[shared] === common[shared]) {
             shared += 1;
         }
+
         common = common.slice(0, shared);
     }
 

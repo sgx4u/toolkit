@@ -69,6 +69,7 @@ export function prepareSePersonnummer(value: string): string {
 /** French tax number mod-511 check. */
 export function extraFrNif(value: string): boolean {
     const prefix = Number(value.slice(0, 10));
+
     return (
         prefix > 0 && value.slice(10) === String(prefix % 511).padStart(3, "0")
     );
@@ -93,6 +94,7 @@ export function extraBeNn(value: string): boolean {
 /** Belgian BIS number, whose month has 20 or 40 added. */
 export function extraBeBis(value: string): boolean {
     const month = Number(value.slice(2, 4));
+
     return passesBelgianCheck(value, month < 40 ? month - 20 : month - 40);
 }
 
@@ -229,6 +231,7 @@ export function extraGtCui(value: string): boolean {
 /** Irish PPS check letter. */
 export function extraIePps(value: string): boolean {
     const letter = value.charAt(8);
+
     return (
         value[7] ===
         ieCheck(value.slice(0, 7), /[ABH]/.test(letter) ? letter : undefined)
@@ -262,6 +265,7 @@ export function extraItCodiceFiscale(value: string): boolean {
         const rank = place < 10 ? place : place - 10;
         sum += index % 2 === 0 ? oddPlaceValues[rank]! : rank;
     }
+
     if (value.charCodeAt(15) - 65 !== sum % 26) return false;
 
     // Two people with one code get a letter in place of a digit.
@@ -279,6 +283,7 @@ export function extraItCodiceFiscale(value: string): boolean {
 /** Italian VAT office code and Luhn. */
 export function extraItIva(value: string): boolean {
     const office = Number(value.slice(7, 10));
+
     return (
         ((office >= 1 && office <= 100) ||
             [120, 121, 888, 999].includes(office)) &&

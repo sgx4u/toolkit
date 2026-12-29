@@ -17,8 +17,10 @@ export function createHeaderReader(
             ([name, value]) => [name.toLowerCase(), value],
         ),
     );
+
     return (name) => {
         const value = values.get(name);
+
         return value === undefined ? undefined : String(value);
     };
 }

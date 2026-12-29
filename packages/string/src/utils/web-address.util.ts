@@ -161,6 +161,64 @@ function createBraceCounter(text: string): (index: number) => number {
 }
 
 /**
+ * Gives a function that finds the index after the host and port at a host
+ * start: the first character that cannot continue them. A hyphen or
+ * underscore at the end is left out, and so is text of another script after
+ * an ASCII top-level domain.
+ *
+ * Many `www.` can start in one run of host characters, so the run is read
+ * once. The host starts it is asked for only grow.
+ */
+function createHostFinder(text: string): (hostStart: number) => number {
+    let run: HostRunType | undefined;
+
+    return (hostStart) => {
+        if (run === undefined || hostStart >= run.until) {
+            run = readHostRun(text, hostStart);
+        }
+
+        const length = measureDomain(text, hostStart, run);
+        if (length < run.end) return length;
+
+        portExpression.lastIndex = length;
+        portExpression.exec(text);
+
+        return portExpression.lastIndex;
+    };
+}
+
+/** The run around the `://` at `at`, and where the scan goes on. */
+function readSchemeRun({
+    text,
+    at,
+    countOpenBraces,
+    findHostEnd,
+}: {
+    text: string;
+    at: number;
+    countOpenBraces: (index: number) => number;
+    findHostEnd: (hostStart: number) => number;
+}): { run: WebRunType; bodyEnd: number } {
+    const start = findProtocolStart(text, at);
+    if (start === undefined) {
+        const bodyEnd = findBodyEnd(text, at);
+
+        return { run: { start: at, end: bodyEnd, isAddress: false }, bodyEnd };
+    }
+
+    const { end, isAddress, bodyEnd } = readAddress({
+        text,
+        start,
+        hostStart: at + 3,
+        matches: matchesUrl,
+        openBraces: countOpenBraces(start),
+        findHostEnd,
+    });
+
+    return { run: { start, end, isAddress }, bodyEnd };
+}
+
+/**
  * Reads the `www.` address at `at`. The result is `undefined` when it
  * continues a word. Marks around the whole address, as in `__www.a.com__`,
  * continue none.
@@ -208,6 +266,38 @@ function readBareAddress({
     return undefined;
 }
 
+/**
+ * Whether `address`, which starts with `www.`, is a web address once
+ * `https://` is put before it. It has a name between `www` and the top-level
+ * label, so `www.com` is refused.
+ */
+function matchesBareWebAddress(address: string): boolean {
+    const host = address.split(/[/?#]/u, 1)[0] as string;
+
+    return host.split(".").length >= 3 && matchesUrl(`https://${address}`);
+}
+
+/** Whether the `www.` at `at` continues a word, a host or a path. */
+function isJoinedToWord(text: string, at: number): boolean {
+    return joinedToWordExpression.test(text.slice(Math.max(0, at - 2), at));
+}
+
+/**
+ * Where the run of `*`, `_` and `~~` that ends at `start` begins, as
+ * Markdown writes bold, italic and struck text.
+ */
+function findOpeningMarks(text: string, start: number): number {
+    let index = start;
+    while (index > 0) {
+        const last = text.charAt(index - 1);
+        if (last === "*" || last === "_") index -= 1;
+        else if (last === "~" && text.charAt(index - 2) === "~") index -= 2;
+        else break;
+    }
+
+    return index;
+}
+
 /** Whether another marked address of an unclosed run is worth reading. */
 function mayClose(
     text: string,
@@ -223,35 +313,16 @@ function mayClose(
     );
 }
 
-/** The run around the `://` at `at`, and where the scan goes on. */
-function readSchemeRun({
-    text,
-    at,
-    countOpenBraces,
-    findHostEnd,
-}: {
-    text: string;
-    at: number;
-    countOpenBraces: (index: number) => number;
-    findHostEnd: (hostStart: number) => number;
-}): { run: WebRunType; bodyEnd: number } {
-    const start = findProtocolStart(text, at);
-    if (start === undefined) {
-        const bodyEnd = findBodyEnd(text, at);
-
-        return { run: { start: at, end: bodyEnd, isAddress: false }, bodyEnd };
+/** Where the `http` or `https` before the `://` at `at` starts. */
+function findProtocolStart(text: string, at: number): number | undefined {
+    if (text.slice(Math.max(0, at - 5), at).toLowerCase() === "https") {
+        return at - 5;
+    }
+    if (text.slice(Math.max(0, at - 4), at).toLowerCase() === "http") {
+        return at - 4;
     }
 
-    const { end, isAddress, bodyEnd } = readAddress({
-        text,
-        start,
-        hostStart: at + 3,
-        matches: matchesUrl,
-        openBraces: countOpenBraces(start),
-        findHostEnd,
-    });
-
-    return { run: { start, end, isAddress }, bodyEnd };
+    return undefined;
 }
 
 /**
@@ -293,33 +364,6 @@ function readAddress({
     const refusedEnd = findBodyEnd(text, start);
 
     return { end: refusedEnd, isAddress: false, bodyEnd: refusedEnd };
-}
-
-/**
- * Gives a function that finds the index after the host and port at a host
- * start: the first character that cannot continue them. A hyphen or
- * underscore at the end is left out, and so is text of another script after
- * an ASCII top-level domain.
- *
- * Many `www.` can start in one run of host characters, so the run is read
- * once. The host starts it is asked for only grow.
- */
-function createHostFinder(text: string): (hostStart: number) => number {
-    let run: HostRunType | undefined;
-
-    return (hostStart) => {
-        if (run === undefined || hostStart >= run.until) {
-            run = readHostRun(text, hostStart);
-        }
-
-        const length = measureDomain(text, hostStart, run);
-        if (length < run.end) return length;
-
-        portExpression.lastIndex = length;
-        portExpression.exec(text);
-
-        return portExpression.lastIndex;
-    };
 }
 
 /**
@@ -406,23 +450,6 @@ function goesPastHost(
     return credentialsExpression.test(text);
 }
 
-/** Where the `http` or `https` before the `://` at `at` starts. */
-function findProtocolStart(text: string, at: number): number | undefined {
-    if (text.slice(Math.max(0, at - 5), at).toLowerCase() === "https") {
-        return at - 5;
-    }
-    if (text.slice(Math.max(0, at - 4), at).toLowerCase() === "http") {
-        return at - 4;
-    }
-
-    return undefined;
-}
-
-/** Whether the `www.` at `at` continues a word, a host or a path. */
-function isJoinedToWord(text: string, at: number): boolean {
-    return joinedToWordExpression.test(text.slice(Math.max(0, at - 2), at));
-}
-
 /**
  * Index after the body of the address that starts at `start`. A closing
  * bracket that the address did not open ends it, so the `](` of a Markdown
@@ -480,22 +507,6 @@ function startsAddress(text: string, index: number): boolean {
 }
 
 /**
- * Where the run of `*`, `_` and `~~` that ends at `start` begins, as
- * Markdown writes bold, italic and struck text.
- */
-function findOpeningMarks(text: string, start: number): number {
-    let index = start;
-    while (index > 0) {
-        const last = text.charAt(index - 1);
-        if (last === "*" || last === "_") index -= 1;
-        else if (last === "~" && text.charAt(index - 2) === "~") index -= 2;
-        else break;
-    }
-
-    return index;
-}
-
-/**
  * Removes from the end of `address` the marks that close the ones right
  * before it, and then the punctuation they held.
  */
@@ -545,17 +556,6 @@ function withoutTrailingPunctuation(
 /** How many more `close` than `open` characters `text` has. */
 function countUnmatched(text: string, open: string, close: string): number {
     return text.split(close).length - text.split(open).length;
-}
-
-/**
- * Whether `address`, which starts with `www.`, is a web address once
- * `https://` is put before it. It has a name between `www` and the top-level
- * label, so `www.com` is refused.
- */
-function matchesBareWebAddress(address: string): boolean {
-    const host = address.split(/[/?#]/u, 1)[0] as string;
-
-    return host.split(".").length >= 3 && matchesUrl(`https://${address}`);
 }
 
 /**

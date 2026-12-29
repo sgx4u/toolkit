@@ -3,11 +3,8 @@ import type { ChunkType } from "../types/chunk.type.js";
 import { assertNonNegativeInteger } from "../utils/assert.util.js";
 import { findFittingEnd, findFittingStart } from "../utils/atoms.util.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
-import {
-    createChunk,
-    createFits,
-    type RangeType,
-} from "../utils/range.util.js";
+import { createChunk, createFits } from "../utils/range.util.js";
+import type { RangeType } from "../utils/range.util.js";
 import type { ExpandChunkArgumentsType } from "./expand-chunk.type.js";
 
 /**

@@ -27,8 +27,10 @@ export async function writeFactsFile(options: {
     if (existing !== undefined && toLf(existing) === text) {
         return "kept";
     }
+
     await mkdir(path.dirname(factsFilePath), { recursive: true });
     await writeFile(factsFilePath, text, "utf8");
+
     return "written";
 }
 
@@ -47,5 +49,6 @@ export function formatFactsFile(facts: FileFactsType): string {
         edges: facts.edges,
         unresolvedCalls: facts.unresolvedCalls,
     };
+
     return `${toStableJson(content, "\t")}\n`;
 }

@@ -73,6 +73,7 @@ function mergeState<State extends object>(
     if (!isPlainObject(state) || !isPlainObject(partial)) {
         return partial as State;
     }
+
     const isChanged = Reflect.ownKeys(partial).some(
         (key) =>
             !Object.hasOwn(state, key) ||

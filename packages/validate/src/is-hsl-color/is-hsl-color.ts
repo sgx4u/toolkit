@@ -29,6 +29,7 @@ export function isHslColor(text: string): boolean {
     if (parts === undefined) return false;
 
     const [hue, saturation, lightness] = parts.channels;
+
     return (
         isHue(hue) &&
         isPercentage(saturation) &&

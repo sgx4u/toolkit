@@ -108,6 +108,7 @@ function readReading(
             kind: readGeminiKind(status, details, message),
         };
     }
+
     const codeStatus = readCodeStatus(code) ?? 0;
     const isOpenAi =
         typeof type === "string" ||
@@ -127,6 +128,7 @@ function readReading(
     const isRefused =
         type === "invalid_request_error" &&
         readStatusKind(sdkStatus) === "authentication";
+
     return {
         provider: "openai",
         code: name ?? (typeof type === "string" ? type : undefined),
@@ -158,6 +160,7 @@ function readGeminiKind(
     if (status === "RESOURCE_EXHAUSTED" && isDailyQuota(details)) {
         return "quotaExceeded";
     }
+
     const isBadKey =
         Array.isArray(details) &&
         details.some(

@@ -4,9 +4,8 @@ import {
     endOfMatch,
     findItem,
     readDocument,
-    type ItemType,
-    type NodeType,
 } from "../utils/json-document.util.js";
+import type { ItemType, NodeType } from "../utils/json-document.util.js";
 import type { EditJsonTextArgumentsType } from "./edit-json-text.type.js";
 
 /** How the text is laid out, so that what is written looks the same. */
@@ -139,6 +138,7 @@ function setValue(
     }
 
     const written = writeReplacement(text, node, value);
+
     return text.slice(0, node.start) + written + text.slice(node.end);
 }
 
@@ -210,6 +210,7 @@ function addItem(
     const indent = indentAt(text, last.start);
     const after = last.comma === undefined ? end : last.comma + 1;
     const lineEnd = endOfLine(text, after) ?? after;
+
     return (
         text.slice(0, end) +
         (last.comma === undefined ? "," : "") +
@@ -286,6 +287,7 @@ function cutItem(text: string, parent: NodeType, item: ItemType): string {
     }
 
     const before = text.slice(0, item.start).replace(/\r?\n[ \t]*$/, "");
+
     return (
         (comma === undefined
             ? before

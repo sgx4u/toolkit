@@ -33,6 +33,7 @@ export function sortByDistance<Item>({
             argument: "maximumDistance",
         });
     }
+
     const measured = measureItems(items, {
         functionName,
         from,

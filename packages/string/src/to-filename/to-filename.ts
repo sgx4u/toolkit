@@ -68,6 +68,14 @@ export function toFilename(input: string | ToFilenameArgumentsType): string {
     );
 }
 
+/** `text` without trailing ASCII spaces, periods or zero-width joiners. */
+function trimNameEnd(text: string): string {
+    let end = text.length;
+    while (end > 0 && ". \u200c\u200d".includes(text.charAt(end - 1))) end -= 1;
+
+    return text.slice(0, end);
+}
+
 /** The name, with `_` inserted after a reserved stem. */
 function suffixReservedDeviceName(text: string): string {
     const stem = text.split(".", 1)[0]!;
@@ -97,14 +105,6 @@ function limitFilenameBytes(text: string, maximumBytes: number): string {
     return repairStem(fitUtf8Graphemes(text, maximumBytes));
 }
 
-/** `text` without trailing ASCII spaces, periods or zero-width joiners. */
-function trimNameEnd(text: string): string {
-    let end = text.length;
-    while (end > 0 && ". \u200c\u200d".includes(text.charAt(end - 1))) end -= 1;
-
-    return text.slice(0, end);
-}
-
 /** Whether Windows reserves that device name. */
 function isReservedDeviceStem(stem: string): boolean {
     return reservedStemExpression.test(trimNameEnd(stem).toUpperCase());
@@ -120,5 +120,6 @@ function repairStem(cut: string): string {
     if (!isReservedDeviceStem(stem)) return stem;
 
     const head = splitIntoUnits(stem, "grapheme").slice(0, -1).join("");
+
     return `${head}_`;
 }

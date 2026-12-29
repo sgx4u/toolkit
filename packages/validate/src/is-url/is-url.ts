@@ -39,6 +39,7 @@ export function isUrl(input: string | IsUrlArgumentsType): boolean {
 
         return httpSchema.safeParse(text).success;
     }
+
     anySchema ??= url();
 
     return anySchema.safeParse(text).success;

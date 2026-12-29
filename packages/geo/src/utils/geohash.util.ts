@@ -65,6 +65,7 @@ export function writeCell({ x, y, length }: GeohashCellType): string {
             value = row >= rows ? 1 : 0;
             row -= value * rows;
         }
+
         digit = digit * 2 + value;
         if (bit % 5 === 4) {
             text += digits.charAt(digit);
@@ -92,6 +93,7 @@ export function readCell(geohash: string): GeohashCellType | undefined {
             const value = Math.floor(digit / place) % 2;
             if (bit % 2 === 0) x = x * 2 + value;
             else y = y * 2 + value;
+
             bit += 1;
         }
     }

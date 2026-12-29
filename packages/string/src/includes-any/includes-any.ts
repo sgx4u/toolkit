@@ -31,6 +31,7 @@ export function includesAny({
     const tags = readLocale(locale);
     const haystack = foldSearchText(text, ignoreCase, tags);
     const isBoundary = createBoundaryTest(text);
+
     return searches.some(
         (search) =>
             findWholeGraphemeMatch({

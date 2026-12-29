@@ -844,7 +844,7 @@ describe("extractFileFacts Nest facts on the Shelf fixture", () => {
     /** Each node's id and kind, with its route when it has one. */
     function kindsOf(
         file: string,
-    ): Array<{ id: string; kind: string; http?: unknown }> {
+    ): { id: string; kind: string; http?: unknown }[] {
         return fileFactsOf(file).nodes.map((node) =>
             node.kind !== "file" && node.http !== undefined
                 ? { id: node.id, kind: node.kind, http: node.http }

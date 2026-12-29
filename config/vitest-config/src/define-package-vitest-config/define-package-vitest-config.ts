@@ -1,4 +1,5 @@
-import { defineConfig, type ViteUserConfig } from "vitest/config";
+import { defineConfig } from "vitest/config";
+import type { ViteUserConfig } from "vitest/config";
 
 /**
  * Returns a Vitest config for package tests run on Node.

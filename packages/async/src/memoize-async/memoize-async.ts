@@ -70,6 +70,7 @@ export function memoizeAsync<Input = void, Result = unknown>({
         delete(input: Input): boolean {
             const key = getKey(input);
             const wasRunning = calls.delete(key);
+
             return store.delete(key) || wasRunning;
         },
         clear(): void {

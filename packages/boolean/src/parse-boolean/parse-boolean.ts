@@ -64,6 +64,7 @@ export function parseBoolean(input: unknown): boolean | undefined {
     if ([...englishTruthyWords, ...truthy, ...customTruthy].includes(text)) {
         return true;
     }
+
     const customFalsy = falsyWords.map(normalizeWord);
     if ([...englishFalsyWords, ...falsy, ...customFalsy].includes(text)) {
         return false;

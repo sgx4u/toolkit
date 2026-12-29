@@ -61,5 +61,6 @@ export function formatRfc2822Date(
               timeZone: "UTC",
           });
     const weekday = shortWeekdayNames[parts.weekday - 1] as string;
+
     return formatRfc2822Text({ ...parts, weekday });
 }

@@ -3,7 +3,7 @@ import { separateNodes } from "./separate-nodes.js";
 
 const box = { width: 100, height: 40 };
 
-function countOverlaps(points: Array<{ x: number; y: number }>): number {
+function countOverlaps(points: { x: number; y: number }[]): number {
     return points.flatMap((right, index) =>
         points
             .slice(0, index)

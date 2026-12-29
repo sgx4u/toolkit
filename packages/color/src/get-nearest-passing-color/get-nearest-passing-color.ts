@@ -8,7 +8,8 @@ import {
     roundColor,
     toDisplayColor,
 } from "../utils/display-color.util.js";
-import { type OklabValuesType, srgbToOklab } from "../utils/oklab.util.js";
+import { srgbToOklab } from "../utils/oklab.util.js";
+import type { OklabValuesType } from "../utils/oklab.util.js";
 import { dropGrayNoise } from "../utils/oklch.util.js";
 import { wcagThreshold } from "../utils/wcag-threshold.util.js";
 import type { GetNearestPassingColorArgumentsType } from "./get-nearest-passing-color.type.js";

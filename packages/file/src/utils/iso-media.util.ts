@@ -43,6 +43,7 @@ export function readIsoMediaType(bytes: Uint8Array): string | undefined {
         if (compatible.includes("avif") || compatible.includes("avis")) {
             return "image/avif";
         }
+
         const isHeic = compatible.some((brand) => heicBrands.includes(brand));
         return isHeic ? "image/heic" : "image/heif";
     }

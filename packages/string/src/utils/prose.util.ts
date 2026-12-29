@@ -1,7 +1,5 @@
-import {
-    sentenceAbbreviations,
-    type SentenceAbbreviationsType,
-} from "../data/sentence-abbreviations.data.js";
+import { sentenceAbbreviations } from "../data/sentence-abbreviations.data.js";
+import type { SentenceAbbreviationsType } from "../data/sentence-abbreviations.data.js";
 import { getSegmenter } from "./segmenter.util.js";
 
 // The word before the last period of a segment that goes on in the same line.
@@ -83,19 +81,10 @@ export function splitSentenceSegments(
         current += rest;
         previous = segment;
     }
+
     if (current.length > 0) sentences.push(current);
 
     return sentences;
-}
-
-/** The length of the opening marks that end a sentence but belong to the next. */
-function countTrailingOpeners(sentence: string): number {
-    // Only the end is read, which keeps the time linear.
-    const run = trailingOpenersExpression.exec(sentence.slice(-8))?.[0] ?? "";
-    // German and Czech close `„` with `“`, and `‚` with `‘`.
-    const closesEarlier = /^[“‘]/u.test(run) && /[„‚]/u.test(sentence);
-
-    return closesEarlier ? run.length - 1 : run.length;
 }
 
 /** Whether the break between `before` and `after` is inside a sentence. */
@@ -118,6 +107,16 @@ function isBrokenByAbbreviation(
         initialsExpression.test(word) ||
         abbreviations?.others.includes(word) === true
     );
+}
+
+/** The length of the opening marks that end a sentence but belong to the next. */
+function countTrailingOpeners(sentence: string): number {
+    // Only the end is read, which keeps the time linear.
+    const run = trailingOpenersExpression.exec(sentence.slice(-8))?.[0] ?? "";
+    // German and Czech close `„` with `“`, and `‚` with `‘`.
+    const closesEarlier = /^[“‘]/u.test(run) && /[„‚]/u.test(sentence);
+
+    return closesEarlier ? run.length - 1 : run.length;
 }
 
 /**

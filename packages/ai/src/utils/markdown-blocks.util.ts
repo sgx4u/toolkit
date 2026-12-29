@@ -134,12 +134,14 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
             while (continuesText(lines, lastIndex + 1)) {
                 lastIndex = skipEnclosed(lines, lastIndex + 1);
             }
+
             blocks.push({
                 kind: "text",
                 start: line.start,
                 end: lines[lastIndex]!.end,
             });
         }
+
         index = lastIndex + 1;
     }
 
@@ -196,6 +198,42 @@ function isBlank(line: LineType): boolean {
     return line.text.trim() === "";
 }
 
+/** Finds the line that closes a fence, or the last line of the document when none does. */
+function findFenceEnd(
+    lines: readonly LineType[],
+    openIndex: number,
+    fence: string,
+): number {
+    for (let index = openIndex + 1; index < lines.length; index += 1) {
+        if (closesFence(lines[index]!, fence)) return index;
+    }
+
+    return lines.length - 1;
+}
+
+/** Whether a line closes a fence: the same marker, at least as long, and nothing after it. */
+function closesFence(line: LineType, fence: string): boolean {
+    return closesMarker(line, fence) && fencePattern.test(line.text);
+}
+
+/** Whether two lines start a table: a row, then a separator row, both at the left margin. */
+function isTableStart(line: LineType, next: LineType): boolean {
+    return (
+        isTableRow(line) && next.text.includes("|") && isSeparatorRow(next.text)
+    );
+}
+
+/** Whether a line is a row of the table before it and starts no other block. */
+function continuesTable(line: LineType | undefined): boolean {
+    return (
+        line !== undefined &&
+        isTableRow(line) &&
+        !fencePattern.test(line.text) &&
+        !quoteOrListPattern.test(line.text) &&
+        readHeading(line.text) === undefined
+    );
+}
+
 /**
  * Finds the last line of the HTML comment, or of the fence on the line of a
  * list marker, that opens on the line at `index`, or gives `index` when that
@@ -237,24 +275,6 @@ function skipItemFence(lines: readonly LineType[], index: number): number {
     return last;
 }
 
-/** Finds the line that closes a fence, or the last line of the document when none does. */
-function findFenceEnd(
-    lines: readonly LineType[],
-    openIndex: number,
-    fence: string,
-): number {
-    for (let index = openIndex + 1; index < lines.length; index += 1) {
-        if (closesFence(lines[index]!, fence)) return index;
-    }
-
-    return lines.length - 1;
-}
-
-/** Whether a line closes a fence: the same marker, at least as long, and nothing after it. */
-function closesFence(line: LineType, fence: string): boolean {
-    return closesMarker(line, fence) && fencePattern.test(line.text);
-}
-
 /** Whether a line, however far it is indented, holds only a closing marker of the fence. */
 function closesMarker(line: LineType, fence: string): boolean {
     const marker = line.text.trim();
@@ -265,10 +285,12 @@ function closesMarker(line: LineType, fence: string): boolean {
     );
 }
 
-/** Whether two lines start a table: a row, then a separator row, both at the left margin. */
-function isTableStart(line: LineType, next: LineType): boolean {
+/** Whether a line can be a row of a table: it starts at the left margin and holds a `|`. */
+function isTableRow(line: LineType | undefined): boolean {
     return (
-        isTableRow(line) && next.text.includes("|") && isSeparatorRow(next.text)
+        line !== undefined &&
+        marginPattern.test(line.text) &&
+        line.text.includes("|")
     );
 }
 
@@ -283,26 +305,6 @@ function isSeparatorRow(text: string): boolean {
     return row
         .split("|")
         .every((cell) => separatorCellPattern.test(cell.trim()));
-}
-
-/** Whether a line can be a row of a table: it starts at the left margin and holds a `|`. */
-function isTableRow(line: LineType | undefined): boolean {
-    return (
-        line !== undefined &&
-        marginPattern.test(line.text) &&
-        line.text.includes("|")
-    );
-}
-
-/** Whether a line is a row of the table before it and starts no other block. */
-function continuesTable(line: LineType | undefined): boolean {
-    return (
-        line !== undefined &&
-        isTableRow(line) &&
-        !fencePattern.test(line.text) &&
-        !quoteOrListPattern.test(line.text) &&
-        readHeading(line.text) === undefined
-    );
 }
 
 /** Whether a line belongs to the text block before it: it is not blank and starts no fence, `#` heading or table. */

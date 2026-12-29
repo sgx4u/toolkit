@@ -58,10 +58,12 @@ export async function* iterateSentences(
             const sentence = segment.trim();
             if (sentence.length > 0) yield sentence;
         }
+
         pending = segments.slice(count).join("");
         mayEnd = terminatorExpression.test(pending);
         readLength = pending.length;
     }
+
     yield* splitSentenceTexts(pending, tags);
 }
 

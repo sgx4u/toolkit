@@ -56,6 +56,7 @@ export function planWalk<Node>(
             if (step.isEntered || step.holder?.node !== holder) return false;
 
             step.isEntered = true;
+
             return true;
         },
     };
@@ -70,6 +71,7 @@ export function hasLoop<Node>(
     if (!hasRepeats) return false;
 
     markLoops(steps.get(root)!);
+
     return [...steps.values()].some(({ isLinked }) => isLinked);
 }
 
@@ -142,6 +144,7 @@ function markLoops<Node>(root: StepType<Node>): void {
             const known = visits.get(child);
             if (known === undefined) route.push(open(child));
             else if (!known.isClosed) lower(visit, known.index);
+
             continue;
         }
 

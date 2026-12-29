@@ -88,6 +88,7 @@ async function readCommittedNotes(
         if (current === undefined) {
             continue;
         }
+
         const text = changedPaths.has(relativePath)
             ? await git(notesDirectory, [
                   "cat-file",
@@ -102,8 +103,10 @@ async function readCommittedNotes(
                 toNotesAbsolutePath(notesDirectory, relativePath),
             );
         }
+
         committed.push(...parseCommitted(notesDirectory, relativePath, text));
     }
+
     return committed;
 }
 
@@ -125,18 +128,9 @@ function parseCommitted(
         if (error instanceof CodemapNotesError) {
             return [];
         }
+
         throw error;
     }
-}
-
-/** Each entry's id with its agent-written fields as one comparable text. */
-function listEntries(notesFile: SourceNotesType): Array<[string, string]> {
-    const entries: Array<[string, NoteEntryType]> = [...notesFile.nodes];
-    if (notesFile.fileEntry !== undefined) {
-        entries.unshift([notesFile.file, notesFile.fileEntry]);
-    }
-
-    return entries.map(([id, entry]) => [id, toNoteText(entry)]);
 }
 
 /** A git command's output, or `undefined` when git fails or is not installed. */
@@ -153,4 +147,14 @@ async function git(
     } catch {
         return undefined;
     }
+}
+
+/** Each entry's id with its agent-written fields as one comparable text. */
+function listEntries(notesFile: SourceNotesType): [string, string][] {
+    const entries: [string, NoteEntryType][] = [...notesFile.nodes];
+    if (notesFile.fileEntry !== undefined) {
+        entries.unshift([notesFile.file, notesFile.fileEntry]);
+    }
+
+    return entries.map(([id, entry]) => [id, toNoteText(entry)]);
 }

@@ -5,8 +5,8 @@ import {
     isoWeekdayNumber,
     readUtcParts,
     utcEpochMilliseconds,
-    type GregorianPartsType,
 } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 
 /**
  * One formatter per time zone, created on first use.
@@ -93,6 +93,7 @@ export function readDateParts({
 }): DatePartsType {
     const offset = offsetMillisecondsAt({ epochMilliseconds, timeZone });
     const wallClock = readUtcParts(epochMilliseconds + offset);
+
     return {
         ...wallClock,
         weekday: isoWeekdayNumber(wallClock),
@@ -266,6 +267,7 @@ export function parseFixedOffsetMinutes(timeZone: string): number | undefined {
     if (hours > 23 || minutes > 59) return undefined;
 
     const magnitude = hours * 60 + minutes;
+
     return groups.sign === "-" && magnitude > 0 ? -magnitude : magnitude;
 }
 
@@ -334,6 +336,7 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat | undefined {
     if (dateTimeFormatCache.size >= maximumZoneCacheSize) {
         dateTimeFormatCache.clear();
     }
+
     dateTimeFormatCache.set(timeZone, formatter);
 
     return formatter;

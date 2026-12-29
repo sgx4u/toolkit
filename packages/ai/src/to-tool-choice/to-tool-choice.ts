@@ -128,6 +128,7 @@ function toAnthropicFields(
             tool_choice: { type: "tool", name: choice.name, ...parallel },
         };
     }
+
     const type = choice === "required" ? "any" : "auto";
 
     return { tool_choice: { type, ...parallel } };

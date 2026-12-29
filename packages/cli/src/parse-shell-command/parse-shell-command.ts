@@ -128,12 +128,14 @@ export function parseShellCommand(
                 commands.push(command);
                 command = createCommand();
             }
+
             index = start + 1;
         } else if (";&|".includes(character)) {
             const operator = readOperator(text, start);
             if (operator === undefined || isEmptyCommand(command)) {
                 return undefined;
             }
+
             command.operator = operator;
             commands.push(command);
             command = createCommand();
@@ -147,6 +149,7 @@ export function parseShellCommand(
             if (next === undefined) return undefined;
             index = next;
         }
+
         // A command ended by a line break is joined to the next one by `;`.
         const last = commands.at(-1);
         if (last && !last.operator && !isEmptyCommand(command)) {
@@ -312,6 +315,7 @@ function readCommandWord(
         if (word.hasAnsiQuote) return undefined;
         if (!word.isQuoted && reservedWords.has(word.value)) return undefined;
     }
+
     command.arguments.push(word.value);
 
     return word.next;
@@ -350,6 +354,7 @@ function readWord(text: string, from: number): WordType | undefined {
                 isQuoted = true;
                 hasAnsiQuote ||= character === "$";
             }
+
             value += piece.value;
             index = piece.next;
             hasExpansion ||= piece.hasExpansion;
@@ -450,6 +455,7 @@ function readDoubleQuoted(text: string, from: number): PieceType | undefined {
                 continue;
             }
         }
+
         value += character;
         index += 1;
     }

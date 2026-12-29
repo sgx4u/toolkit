@@ -22,7 +22,7 @@ export function suggestRenames(options: {
     facts: readonly FileFactsType[];
     notes: readonly NotesFileType[];
 }): {
-    renames: Array<{ from: string; to: string }>;
+    renames: { from: string; to: string }[];
     missing: NoteIssueType[];
     orphan: NoteIssueType[];
 } {
@@ -39,6 +39,7 @@ export function suggestRenames(options: {
             if (EMPTY_HASHES.has(hash)) {
                 continue;
             }
+
             const key = `${prefix}:${hash}`;
             currentHashes.set(node.id, key);
             nodeCounts.set(key, (nodeCounts.get(key) ?? 0) + 1);
@@ -52,10 +53,12 @@ export function suggestRenames(options: {
         if (notesFile.kind !== "file") {
             continue;
         }
+
         const file = notesFile.fileEntry?.reviewed.file;
         if (file !== undefined) {
             reviewedHashes.set(notesFile.file, `file:${file}`);
         }
+
         const isFileDeleted = !files.has(notesFile.file);
         for (const [id, entry] of notesFile.nodes) {
             if (isFileDeleted) {
@@ -73,7 +76,7 @@ export function suggestRenames(options: {
     );
     const orphanByHash = groupByHash(orphanIds, reviewedHashes);
 
-    const renames: Array<{ from: string; to: string }> = [];
+    const renames: { from: string; to: string }[] = [];
     const paired = new Set<string>();
     for (const [hash, missingIds] of missingByHash) {
         const sameHashOrphanIds = orphanByHash.get(hash) ?? [];
@@ -112,5 +115,6 @@ function groupByHash(
             groups.set(hash, [...(groups.get(hash) ?? []), id]);
         }
     }
+
     return groups;
 }

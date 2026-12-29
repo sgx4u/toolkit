@@ -1,9 +1,6 @@
 import type { AsyncItemsType } from "../types/async-source.type.js";
-import {
-    closeIterator,
-    openIterator,
-    type SourceIteratorType,
-} from "../utils/iterator.util.js";
+import { closeIterator, openIterator } from "../utils/iterator.util.js";
+import type { SourceIteratorType } from "../utils/iterator.util.js";
 
 /**
  * Reads an array, a stream or another source of items as an async iterable.

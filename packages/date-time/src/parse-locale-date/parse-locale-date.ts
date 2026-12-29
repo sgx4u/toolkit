@@ -96,6 +96,7 @@ export function parseLocaleDate(
     if (fields === undefined) return undefined;
 
     const { year, month, day } = fields;
+
     return dateFromWrittenWallTime({
         parts: {
             year,
@@ -168,6 +169,7 @@ function readOnlyDay({
         ) {
             return undefined;
         }
+
         found = fields;
     }
 
@@ -218,6 +220,7 @@ function readLocaleDateFields({
                 if (next === index) return undefined;
                 index = next;
             }
+
             continue;
         }
 
@@ -226,6 +229,7 @@ function readLocaleDateFields({
             if (text.startsWith(literal, afterSeparators)) {
                 index = afterSeparators + literal.length;
             }
+
             continue;
         }
 

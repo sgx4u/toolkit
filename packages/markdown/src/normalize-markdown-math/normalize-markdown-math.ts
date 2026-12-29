@@ -4,8 +4,8 @@ import {
     readAutolink,
     readCodeSpan,
     readHtmlInline,
-    type SearchesType,
 } from "../utils/inline-tokens.util.js";
+import type { SearchesType } from "../utils/inline-tokens.util.js";
 import {
     createLinkTargetState,
     readLinkTarget,
@@ -14,27 +14,24 @@ import {
     normalizeLinkLabel,
     readLinkAddresses,
 } from "../utils/link-label.util.js";
-import {
-    createExpansionBudget,
-    type ExpansionBudgetType,
-} from "../utils/expansion-budget.util.js";
+import { createExpansionBudget } from "../utils/expansion-budget.util.js";
+import type { ExpansionBudgetType } from "../utils/expansion-budget.util.js";
 import {
     findTomlFrontMatterEnd,
     findYamlFrontMatterEnd,
 } from "../utils/markdown-block.util.js";
-import {
-    readMarkdownBlocks,
-    type MarkdownBlocksType,
-    type MarkdownSegmentType,
+import { readMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import type {
+    MarkdownBlocksType,
+    MarkdownSegmentType,
 } from "../utils/markdown-blocks.util.js";
 import {
     applyEdits,
     createOffsetReader,
     findLineOffsets,
     findPosition,
-    type EditType,
-    type PositionType,
 } from "../utils/markdown-source.util.js";
+import type { EditType, PositionType } from "../utils/markdown-source.util.js";
 
 /** A line that holds only `\[`, after quote and list marks. */
 const openingLineExpression =
@@ -143,6 +140,7 @@ function replaceDisplayLines(
             for (const { row } of block.segments) literalRows.add(row);
         }
     }
+
     const written = splitLines(markdown.replace(/^\uFEFF/, ""));
     const first =
         findYamlFrontMatterEnd(lines) || findTomlFrontMatterEnd(lines);
@@ -169,9 +167,11 @@ function replaceDisplayLines(
                 const start = offsetOf({ row: at, column: 0 }) + column;
                 edits.push({ start, end: start + 2, text: "$$" });
             }
+
             for (let inner = opening; inner <= row; inner += 1) {
                 displayRows.add(inner);
             }
+
             opening = undefined;
         }
     }
@@ -194,6 +194,7 @@ function listProse(
                     prose.push({ segments: [cell], linePrefix: undefined });
                 }
             }
+
             continue;
         }
         if (block.kind !== "paragraph" && block.kind !== "heading") continue;
@@ -216,6 +217,7 @@ function listProse(
             if (segments.length > 0) prose.push({ segments, linePrefix });
             segments = [];
         }
+
         if (segments.length > 0) prose.push({ segments, linePrefix });
     }
 
@@ -333,6 +335,7 @@ function findPairs(
             index += 2;
             continue;
         }
+
         const close = findClosing(text, index + 2, next === "(" ? ")" : "]");
         if (
             close === undefined ||
@@ -342,29 +345,12 @@ function findPairs(
             index += 2;
             continue;
         }
+
         pairs.push({ open: index, close, isDisplay: next === "[" });
         index = close + 2;
     }
 
     return pairs;
-}
-
-/**
- * Whether the pair from `open` to `end` is all there is between the brackets
- * of a link: a shortcut or collapsed reference, or `[\[…\]]` in front of an
- * address or a label.
- */
-function isWholeLink(
-    text: string,
-    open: number,
-    end: number,
-    labels: ReadonlyMap<string, string>,
-): boolean {
-    if (text.charAt(open - 1) !== "[" || text.charAt(end) !== "]") return false;
-    if (labels.has(normalizeLinkLabel(text.slice(open, end)))) return true;
-    const after = text.charAt(end + 1);
-
-    return text.charAt(open + 1) === "[" && (after === "(" || after === "[");
 }
 
 /**
@@ -384,6 +370,7 @@ function findClosing(
             index += 1;
             continue;
         }
+
         const next = text.charAt(index + 1);
         if (next === closer) return index;
         if (next === "(" || next === "[") return undefined;
@@ -391,6 +378,24 @@ function findClosing(
     }
 
     return undefined;
+}
+
+/**
+ * Whether the pair from `open` to `end` is all there is between the brackets
+ * of a link: a shortcut or collapsed reference, or `[\[…\]]` in front of an
+ * address or a label.
+ */
+function isWholeLink(
+    text: string,
+    open: number,
+    end: number,
+    labels: ReadonlyMap<string, string>,
+): boolean {
+    if (text.charAt(open - 1) !== "[" || text.charAt(end) !== "]") return false;
+    if (labels.has(normalizeLinkLabel(text.slice(open, end)))) return true;
+    const after = text.charAt(end + 1);
+
+    return text.charAt(open + 1) === "[" && (after === "(" || after === "[");
 }
 
 /**

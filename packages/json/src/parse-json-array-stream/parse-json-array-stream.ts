@@ -5,8 +5,10 @@ import {
     createJsonScan,
     finishScan,
     scanJson,
-    type JsonScanHooksType,
-    type JsonScanType,
+} from "../utils/json-scan.util.js";
+import type {
+    JsonScanHooksType,
+    JsonScanType,
 } from "../utils/json-scan.util.js";
 import { readChunks } from "../utils/read-chunks.util.js";
 import type { ParseJsonArrayStreamArgumentsType } from "./parse-json-array-stream.type.js";
@@ -200,6 +202,7 @@ function createItemReader(
                 }
 
                 matched = Math.min(matched, depth);
+
                 return false;
             },
         },

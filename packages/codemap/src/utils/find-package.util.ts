@@ -14,6 +14,7 @@ export function findPackage<Package extends { path: string }>(
             found = candidate;
         }
     }
+
     return found;
 }
 

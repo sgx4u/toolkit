@@ -52,6 +52,7 @@ export async function updateNotes(options: {
         } else {
             await writeNewNotes({ notesFilePath, relativePath, text, texts });
         }
+
         texts.set(relativePath, text);
         counts.written += 1;
     }
@@ -62,6 +63,53 @@ export async function updateNotes(options: {
         ...counts,
         report: classifyNotes({ facts, notes, requiredKinds, packagePaths }),
     };
+}
+
+/**
+ * The stubs each notes file needs: per source file with a required node, per
+ * folder when required, and the project.
+ */
+function planStubs(options: {
+    facts: readonly FileFactsType[];
+    requiredKinds: readonly string[];
+    packagePaths: readonly string[];
+}): { target: NotesTargetType; fileStub?: boolean; nodeIds?: string[] }[] {
+    const { facts, requiredKinds, packagePaths } = options;
+    const plans: {
+        target: NotesTargetType;
+        fileStub?: boolean;
+        nodeIds?: string[];
+    }[] = [];
+
+    for (const fileFacts of facts) {
+        const required = fileFacts.nodes.filter((node) =>
+            isNoteRequired(node, requiredKinds),
+        );
+        if (required.length === 0) {
+            continue;
+        }
+
+        plans.push({
+            target: { kind: "file", file: fileFacts.file },
+            fileStub: required.some((node) => node.kind === "file"),
+            nodeIds: required
+                .filter((node) => node.kind !== "file")
+                .map((node) => node.id),
+        });
+    }
+
+    if (requiredKinds.includes("folder")) {
+        for (const folder of listFolders(
+            facts.map((fileFacts) => fileFacts.file),
+            packagePaths,
+        )) {
+            plans.push({ target: { kind: "folder", folder } });
+        }
+    }
+
+    plans.push({ target: { kind: "project" } });
+
+    return plans;
 }
 
 /**
@@ -82,6 +130,7 @@ async function writeNewNotes(options: {
         if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
             throw error;
         }
+
         const wanted = relativePath.toLowerCase();
         const found = [...texts.keys()].find(
             (other) => other.toLowerCase() === wanted,
@@ -91,49 +140,4 @@ async function writeNewNotes(options: {
             notesFilePath,
         );
     }
-}
-
-/**
- * The stubs each notes file needs: per source file with a required node, per
- * folder when required, and the project.
- */
-function planStubs(options: {
-    facts: readonly FileFactsType[];
-    requiredKinds: readonly string[];
-    packagePaths: readonly string[];
-}): Array<{ target: NotesTargetType; fileStub?: boolean; nodeIds?: string[] }> {
-    const { facts, requiredKinds, packagePaths } = options;
-    const plans: Array<{
-        target: NotesTargetType;
-        fileStub?: boolean;
-        nodeIds?: string[];
-    }> = [];
-
-    for (const fileFacts of facts) {
-        const required = fileFacts.nodes.filter((node) =>
-            isNoteRequired(node, requiredKinds),
-        );
-        if (required.length === 0) {
-            continue;
-        }
-        plans.push({
-            target: { kind: "file", file: fileFacts.file },
-            fileStub: required.some((node) => node.kind === "file"),
-            nodeIds: required
-                .filter((node) => node.kind !== "file")
-                .map((node) => node.id),
-        });
-    }
-
-    if (requiredKinds.includes("folder")) {
-        for (const folder of listFolders(
-            facts.map((fileFacts) => fileFacts.file),
-            packagePaths,
-        )) {
-            plans.push({ target: { kind: "folder", folder } });
-        }
-    }
-
-    plans.push({ target: { kind: "project" } });
-    return plans;
 }

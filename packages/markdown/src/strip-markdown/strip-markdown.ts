@@ -2,8 +2,8 @@ import { readLinkAddresses } from "../utils/link-label.util.js";
 import {
     nameAlerts,
     readMarkdownBlocks,
-    type MarkdownBlockType,
 } from "../utils/markdown-blocks.util.js";
+import type { MarkdownBlockType } from "../utils/markdown-blocks.util.js";
 import { stripInlineMarkdown } from "../utils/strip-inline-markdown.util.js";
 import { trimTextLine } from "../utils/lines.util.js";
 import { readTaskBox } from "../utils/markdown-task.util.js";
@@ -71,6 +71,7 @@ export function stripMarkdown(text: string): string {
                 // The indent of code is content; that of text is not.
                 if (!isVerbatim) part = part.trimStart();
             } else if (isAfterBlank) parts.push("");
+
             parts.push(part);
             isAfterBlank = false;
         }

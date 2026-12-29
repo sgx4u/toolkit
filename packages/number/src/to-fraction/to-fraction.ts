@@ -52,6 +52,7 @@ function findClosest(target: number, maximum: number): FractionType {
                 ? between
                 : current;
         }
+
         previous = current;
         current = next;
         if (current.numerator / current.denominator === target) return current;

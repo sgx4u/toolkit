@@ -52,6 +52,7 @@ export function getTimeZoneDifference(
     if (instant === undefined) return undefined;
 
     const epochMilliseconds = instant.getTime();
+
     return (
         readDateParts({ epochMilliseconds, timeZone: first }).offsetMinutes -
         readDateParts({ epochMilliseconds, timeZone: second }).offsetMinutes

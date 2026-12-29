@@ -1,20 +1,14 @@
 import type { WeeklyScheduleType } from "../types/schedule.type.js";
 import { readBusinessHours } from "./business-config.util.js";
-import {
-    createDayClock,
-    rangeSpanOnDay,
-    type ParsedRangeType,
-    type SpanType,
-} from "./civil-day.util.js";
+import { createDayClock, rangeSpanOnDay } from "./civil-day.util.js";
+import type { ParsedRangeType, SpanType } from "./civil-day.util.js";
 import {
     gregorianDayNumber,
     isRealGregorianDay,
     weekdayOfDay,
 } from "./gregorian.util.js";
-import {
-    createOpenTimeline,
-    type OpenTimelineType,
-} from "./open-timeline.util.js";
+import { createOpenTimeline } from "./open-timeline.util.js";
+import type { OpenTimelineType } from "./open-timeline.util.js";
 
 const searchDays = 400;
 
@@ -87,6 +81,7 @@ export function createOpeningHours({
                 if (closedDays.has(day)) return [];
 
                 const nextDayOpen = !closedDays.has(day + 1);
+
                 return (rangesByWeekday.get(weekdayOfDay(day)) ?? []).flatMap(
                     (range) => {
                         const span = rangeSpanOnDay({
@@ -95,6 +90,7 @@ export function createOpeningHours({
                             range,
                             nextDayOpen,
                         });
+
                         return span === undefined ? [] : [span];
                     },
                 );
@@ -147,27 +143,6 @@ export function createOpeningHours({
 type TimelineFromType = { timeline: OpenTimelineType; horizonEnd: number };
 
 /**
- * Follows open time that continues from one day into the next.
- *
- * @returns The first instant that is closed, or `undefined` when open time continues to the end of the search.
- */
-function stretchEnd({
-    timeline,
-    horizonEnd,
-    from,
-}: TimelineFromType & { from: number }): number | undefined {
-    let end = from;
-    while (end < horizonEnd) {
-        const next = timeline.spanFrom({ epochMilliseconds: end });
-        if (next?.start !== end) return end;
-
-        end = next.end;
-    }
-
-    return undefined;
-}
-
-/**
  * A schedule's ranges and closures.
  *
  * @returns The ranges and closed days, or `undefined` when a weekday, range, or closure is not valid.
@@ -193,6 +168,27 @@ function readSchedule({
     if (closedDays === undefined) return undefined;
 
     return { rangesByWeekday, closedDays };
+}
+
+/**
+ * Follows open time that continues from one day into the next.
+ *
+ * @returns The first instant that is closed, or `undefined` when open time continues to the end of the search.
+ */
+function stretchEnd({
+    timeline,
+    horizonEnd,
+    from,
+}: TimelineFromType & { from: number }): number | undefined {
+    let end = from;
+    while (end < horizonEnd) {
+        const next = timeline.spanFrom({ epochMilliseconds: end });
+        if (next?.start !== end) return end;
+
+        end = next.end;
+    }
+
+    return undefined;
 }
 
 /**

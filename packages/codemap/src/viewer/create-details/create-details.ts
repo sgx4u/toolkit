@@ -48,6 +48,20 @@ export function createDetails(
     };
 }
 
+/** Where a node is: a path, with the line of a declaration. */
+function findLocation({ id, kind, line }: GraphNodeType): string | undefined {
+    if (kind === "folder") {
+        return id.slice(FOLDER_NODE_ID_PREFIX.length);
+    }
+    if (kind === "file") {
+        return id;
+    }
+
+    return line === undefined
+        ? undefined
+        : `${id.slice(0, id.indexOf("#"))}:${line}`;
+}
+
 /** Why the node needs attention, in sentences. */
 function listNotice(
     node: GraphNodeType,
@@ -56,6 +70,7 @@ function listNotice(
     if (node.kind === "more" && node.attention !== undefined) {
         return ["A node folded in here needs attention."];
     }
+
     return node.attention === "missing"
         ? ["This has no note yet."]
         : (stale?.changes ?? []).map(({ reason }) => reason);
@@ -70,6 +85,7 @@ function listFields(node: GraphNodeType): DetailsFieldType[] {
         ({ name, type = "", optional, constraint }): DetailsFieldType => {
             const text = texts.get(name);
             texts.delete(name);
+
             return {
                 name,
                 type,
@@ -81,17 +97,4 @@ function listFields(node: GraphNodeType): DetailsFieldType[] {
     );
 
     return [...fields, ...[...texts].map(([name, text]) => ({ name, text }))];
-}
-
-/** Where a node is: a path, with the line of a declaration. */
-function findLocation({ id, kind, line }: GraphNodeType): string | undefined {
-    if (kind === "folder") {
-        return id.slice(FOLDER_NODE_ID_PREFIX.length);
-    }
-    if (kind === "file") {
-        return id;
-    }
-    return line === undefined
-        ? undefined
-        : `${id.slice(0, id.indexOf("#"))}:${line}`;
 }

@@ -3,7 +3,8 @@ import {
     measureDisplayWidth,
     splitDisplayPieces,
 } from "../utils/display-width.util.js";
-import { splitAnsiParts, type AnsiPartType } from "../utils/ansi.util.js";
+import { splitAnsiParts } from "../utils/ansi.util.js";
+import type { AnsiPartType } from "../utils/ansi.util.js";
 import { splitLineTexts } from "../utils/lines.util.js";
 import { isBreakingSpace } from "../utils/whitespace.util.js";
 import type { WrapTextArgumentsType } from "./wrap-text.type.js";
@@ -162,19 +163,6 @@ function splitWords(paragraph: string): string[] {
     return words;
 }
 
-/** Only the escape sequences of `text`, in order. */
-function readEscapes(text: string): string {
-    return splitAnsiParts(text)
-        .filter((part) => part.isEscape)
-        .map((part) => part.text)
-        .join("");
-}
-
-/** Whether `line` has anything but escape sequences. */
-function hasVisibleText(line: string): boolean {
-    return splitAnsiParts(line).some((part) => !part.isEscape);
-}
-
 /**
  * `line` without the whitespace a line may break on at its end. An escape
  * at the end stays.
@@ -204,4 +192,17 @@ function withoutTrailingBreaks(line: string): string {
     }
 
     return parts.map((part) => part.text).join("") + trailingEscapes;
+}
+
+/** Whether `line` has anything but escape sequences. */
+function hasVisibleText(line: string): boolean {
+    return splitAnsiParts(line).some((part) => !part.isEscape);
+}
+
+/** Only the escape sequences of `text`, in order. */
+function readEscapes(text: string): string {
+    return splitAnsiParts(text)
+        .filter((part) => part.isEscape)
+        .map((part) => part.text)
+        .join("");
 }

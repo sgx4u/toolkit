@@ -3,8 +3,8 @@ import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {
     assertOrderKeyBounds,
     createOrderKey,
-    type OrderKeyBoundsType,
 } from "../utils/order-key.util.js";
+import type { OrderKeyBoundsType } from "../utils/order-key.util.js";
 import { assertResultCount } from "../utils/result-limit.util.js";
 
 /**

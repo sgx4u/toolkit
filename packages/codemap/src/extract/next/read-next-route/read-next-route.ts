@@ -26,6 +26,7 @@ export function readNextRoute(options: {
         if (!filePath.startsWith(`${packagePath}/`)) {
             return undefined;
         }
+
         packageRelativePath = filePath.slice(packagePath.length + 1);
     }
 
@@ -57,5 +58,6 @@ export function readNextRoute(options: {
             !(folder.startsWith("(") && folder.endsWith(")")) &&
             !folder.startsWith("@"),
     );
+
     return { kind, route: `/${routeSegments.join("/")}` };
 }

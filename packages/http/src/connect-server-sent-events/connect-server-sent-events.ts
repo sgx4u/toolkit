@@ -127,6 +127,7 @@ export async function* connectServerSentEvents(
             if (!isEventStream(response)) {
                 throw createResponseError({ functionName, response });
             }
+
             attempt = 0;
             isEmptyConnection = true;
             try {
@@ -150,6 +151,7 @@ export async function* connectServerSentEvents(
             if (failure !== undefined) throw failure.error;
             return;
         }
+
         attempt += 1;
         // Only a failure can get here: an open stream set the count back to 0.
         if (attempt > maximumAttempts) throw failure?.error;
@@ -158,6 +160,7 @@ export async function* connectServerSentEvents(
         if (response !== undefined && !response.ok) {
             await response.body?.cancel().catch(() => undefined);
         }
+
         const delay = getDelay({
             attempt,
             retry,
@@ -194,6 +197,7 @@ function assertArguments({
     for (const [name, value] of Object.entries(durations)) {
         assertPositive({ functionName, name, value });
     }
+
     assertCount({
         functionName,
         name: "maximumAttempts",
@@ -314,6 +318,7 @@ function request({
     if (lastEventId !== "") {
         requestHeaders.set("last-event-id", toHeaderValue(lastEventId));
     }
+
     const init: RequestInit = {
         method,
         headers: requestHeaders,
@@ -369,6 +374,7 @@ async function* readConnection({
                 if (error instanceof RangeError) throw error;
                 return { error };
             }
+
             if (step.done === true) return undefined;
             onEvent();
             yield step.value;

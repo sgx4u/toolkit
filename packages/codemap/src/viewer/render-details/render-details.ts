@@ -25,6 +25,7 @@ export function renderDetails(
 ): HTMLElement {
     const { insideAddress, findNodeAddress } = options;
     const { fields, output } = details;
+
     return createElement(
         "article",
         { class: "details" },
@@ -100,24 +101,6 @@ export function renderDetails(
     );
 }
 
-/** A button that opens a dialog. */
-function createDialogButton(
-    text: string,
-    render: () => ModalType,
-): HTMLElement {
-    const button = createElement(
-        "button",
-        { type: "button", class: "quiet-button", "aria-haspopup": "dialog" },
-        text,
-    );
-
-    button.addEventListener("click", () => {
-        openModal(render());
-    });
-
-    return button;
-}
-
 /** Why the note needs attention, when it does. */
 function renderNotice({ notice, stale }: DetailsType): HTMLElement[] {
     return notice.length === 0
@@ -158,19 +141,6 @@ function renderSection(
 /** Text as code; nothing without text. */
 function renderCode(text: string | undefined): HTMLElement[] {
     return text === undefined ? [] : [createElement("code", {}, text)];
-}
-
-/** Each generic parameter as the source writes it: `T extends X = Y`. */
-function renderGenerics(generics: DetailsType["generics"]): HTMLElement[] {
-    return renderList(
-        generics.map(({ name, constraint, default: fallback }) => [
-            createElement(
-                "code",
-                {},
-                `${name}${constraint === undefined ? "" : ` extends ${constraint}`}${fallback === undefined ? "" : ` = ${fallback}`}`,
-            ),
-        ]),
-    );
 }
 
 /** The table of the first props or inputs. */
@@ -214,6 +184,37 @@ function renderFields(fields: readonly DetailsFieldType[]): HTMLElement {
     );
 }
 
+/** A button that opens a dialog. */
+function createDialogButton(
+    text: string,
+    render: () => ModalType,
+): HTMLElement {
+    const button = createElement(
+        "button",
+        { type: "button", class: "quiet-button", "aria-haspopup": "dialog" },
+        text,
+    );
+
+    button.addEventListener("click", () => {
+        openModal(render());
+    });
+
+    return button;
+}
+
+/** Each generic parameter as the source writes it: `T extends X = Y`. */
+function renderGenerics(generics: DetailsType["generics"]): HTMLElement[] {
+    return renderList(
+        generics.map(({ name, constraint, default: fallback }) => [
+            createElement(
+                "code",
+                {},
+                `${name}${constraint === undefined ? "" : ` extends ${constraint}`}${fallback === undefined ? "" : ` = ${fallback}`}`,
+            ),
+        ]),
+    );
+}
+
 /** The list of linked nodes, each a link when it has an address. */
 function renderUses(
     uses: readonly UseType[],
@@ -222,6 +223,7 @@ function renderUses(
     return renderList(
         uses.map(({ id, kind, label }) => {
             const address = findNodeAddress(id);
+
             return [
                 address === undefined
                     ? label
@@ -235,7 +237,7 @@ function renderUses(
 
 /** A list; nothing without items. */
 function renderList(
-    items: ReadonlyArray<ReadonlyArray<Node | string>>,
+    items: readonly (readonly (Node | string)[])[],
 ): HTMLElement[] {
     return items.length === 0
         ? []

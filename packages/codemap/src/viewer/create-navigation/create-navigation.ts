@@ -17,6 +17,7 @@ export function createNavigation(
 ): NavigationType {
     const listCrumbs = (id: string): CrumbType[] => {
         const home = members.get(id);
+
         return home === undefined
             ? [{ id: graph.project.root, label: graph.project.name }]
             : [...listCrumbs(home.layer), { id, label: home.node.label }];
@@ -54,6 +55,7 @@ export function createNavigation(
             if (id === currentLayer || hasContent !== true) {
                 return undefined;
             }
+
             return formatHash({
                 layer: id,
                 ...(node.ghost === true ? { from: currentLayer } : {}),

@@ -180,6 +180,7 @@ function assertLimits(settings: FetchSettingsType): void {
     for (const [name, value] of Object.entries({ timeout, totalTimeout })) {
         assertPositive({ functionName, name, value });
     }
+
     assertCount({
         functionName,
         name: "maximumAttempts",
@@ -273,13 +274,16 @@ function mergeHeaders(
                     values.push(value);
                     headers.append(name, value);
                 }
+
                 continue;
             }
+
             for (const [name, value] of Object.entries(source)) {
                 if (value === undefined) {
                     headers.delete(name);
                     continue;
                 }
+
                 values.push(value);
                 headers.set(name, value);
             }
@@ -386,37 +390,6 @@ function createRequestUrl({
     }
 }
 
-/** Adds `path` to `base`, or writes it as the whole URL when there is none. */
-function writeUrl({
-    base,
-    path,
-    pathParameters,
-    parts,
-}: {
-    base: string;
-    path: string;
-    pathParameters: AnyRequestType["pathParameters"];
-    parts: BuildUrlArgumentsType;
-}): string {
-    if (base !== "") {
-        return buildUrl({
-            ...parts,
-            base,
-            path,
-            ...(pathParameters === undefined ? {} : { pathParameters }),
-        });
-    }
-
-    const written =
-        pathParameters === undefined
-            ? path
-            : buildUrl({ path, pathParameters });
-
-    return Object.values(parts.query!).every((value) => value === undefined)
-        ? written
-        : buildUrl({ ...parts, base: written });
-}
-
 /** Whether a full URL has the scheme, host and port of `base`. */
 function hasSameOrigin(url: string, base: string): boolean {
     const origin = readUrl(url)?.origin;
@@ -447,6 +420,37 @@ function omitNamesOf(
                 ),
         ),
     );
+}
+
+/** Adds `path` to `base`, or writes it as the whole URL when there is none. */
+function writeUrl({
+    base,
+    path,
+    pathParameters,
+    parts,
+}: {
+    base: string;
+    path: string;
+    pathParameters: AnyRequestType["pathParameters"];
+    parts: BuildUrlArgumentsType;
+}): string {
+    if (base !== "") {
+        return buildUrl({
+            ...parts,
+            base,
+            path,
+            ...(pathParameters === undefined ? {} : { pathParameters }),
+        });
+    }
+
+    const written =
+        pathParameters === undefined
+            ? path
+            : buildUrl({ path, pathParameters });
+
+    return Object.values(parts.query!).every((value) => value === undefined)
+        ? written
+        : buildUrl({ ...parts, base: written });
 }
 
 /** Runs the tries of a call within its total time. */
@@ -543,6 +547,7 @@ async function sendOnce(
         if (refused !== undefined) {
             throw createStatusError({ call, response: refused });
         }
+
         call.timeouts.add(error);
         throw error;
     }
@@ -586,6 +591,7 @@ async function sendRequest(
     } catch (error) {
         throw redactUrlError(error, url);
     }
+
     let wantsResend = false;
     try {
         signal.throwIfAborted();
@@ -600,6 +606,7 @@ async function sendRequest(
         discardBody(response);
         throw error;
     }
+
     if (!wantsResend || call.hasResent || isStream) return response;
 
     call.hasResent = true;
@@ -617,6 +624,11 @@ function isAccepted(call: CallType, response: Response): boolean {
         discardBody(response);
         throw error;
     }
+}
+
+/** The default success statuses. */
+function isSuccess(status: number): boolean {
+    return status >= 200 && status <= 299;
 }
 
 /** Runs a callback of the caller and remembers what it throws. */
@@ -648,33 +660,29 @@ function discardBody(response: Response): void {
     response.body?.cancel().catch(() => undefined);
 }
 
-/** The default success statuses. */
-function isSuccess(status: number): boolean {
-    return status >= 200 && status <= 299;
-}
+/** The error for a status that is not accepted. */
+function createStatusError({
+    call: { method, url },
+    response: { status, statusText, headers },
+    details,
+}: {
+    call: CallType;
+    response: Response;
+    details?: unknown;
+}): HttpError {
+    // HTTP/2 has no reason phrase.
+    const phrase = statusText || (getStatusText(status) ?? "");
 
-/** Reads the body of an accepted response, unless it is asked for unread. */
-async function readAnswer(
-    call: CallType,
-    response: Response,
-    signal: AbortSignal,
-): Promise<AnswerType> {
-    const { as, maximumSize, onProgress } = call.settings;
-    if (as === "response") return { response, bytes: new Uint8Array(0) };
-
-    const bytes = await readBodyBytes({
-        body: response,
-        signal,
-        ...(maximumSize === undefined ? {} : { maximumSize }),
-        ...(onProgress === undefined
-            ? {}
-            : {
-                  onProgress: (progress) =>
-                      runCallback(call, () => onProgress(progress)),
-              }),
+    const error = new HttpError({
+        status,
+        statusText: phrase,
+        message: `${method} ${describeUrl(url)}: ${status} ${phrase}`.trim(),
+        headers,
+        details,
     });
 
-    return { response, bytes };
+    // Not enumerable, so it stays out of logs and comparisons.
+    return Object.defineProperty(error, upstreamErrorKey, { value: true });
 }
 
 /** The parsed JSON of an error body, else its text, else `undefined`. */
@@ -700,29 +708,28 @@ async function readErrorDetails(
     }
 }
 
-/** The error for a status that is not accepted. */
-function createStatusError({
-    call: { method, url },
-    response: { status, statusText, headers },
-    details,
-}: {
-    call: CallType;
-    response: Response;
-    details?: unknown;
-}): HttpError {
-    // HTTP/2 has no reason phrase.
-    const phrase = statusText || (getStatusText(status) ?? "");
+/** Reads the body of an accepted response, unless it is asked for unread. */
+async function readAnswer(
+    call: CallType,
+    response: Response,
+    signal: AbortSignal,
+): Promise<AnswerType> {
+    const { as, maximumSize, onProgress } = call.settings;
+    if (as === "response") return { response, bytes: new Uint8Array(0) };
 
-    const error = new HttpError({
-        status,
-        statusText: phrase,
-        message: `${method} ${describeUrl(url)}: ${status} ${phrase}`.trim(),
-        headers,
-        details,
+    const bytes = await readBodyBytes({
+        body: response,
+        signal,
+        ...(maximumSize === undefined ? {} : { maximumSize }),
+        ...(onProgress === undefined
+            ? {}
+            : {
+                  onProgress: (progress) =>
+                      runCallback(call, () => onProgress(progress)),
+              }),
     });
 
-    // Not enumerable, so it stays out of logs and comparisons.
-    return Object.defineProperty(error, upstreamErrorKey, { value: true });
+    return { response, bytes };
 }
 
 /** The wait before the next try, or `undefined` when there is none. */
@@ -786,6 +793,7 @@ function readServerWait(error: unknown): number {
     if (error.status === 429) {
         return getRateLimitReset({ headers: error.headers }) ?? 0;
     }
+
     const value = error.headers["retry-after"];
 
     return typeof value === "string" ? (getRetryAfter(value) ?? 0) : 0;
@@ -803,6 +811,7 @@ async function readResult(
             type: response.headers.get("content-type") ?? "",
         });
     }
+
     const text = new TextDecoder().decode(bytes);
     if (as === "text") return text;
 

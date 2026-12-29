@@ -146,6 +146,7 @@ export async function* readMultipart(
         if (length > limits.maximumTotalSize) {
             throw tooLarge("maximumTotalSize", limits.maximumTotalSize);
         }
+
         await body.skipContent();
 
         let parts = 0;
@@ -154,6 +155,7 @@ export async function* readMultipart(
             if (parts > limits.maximumParts) {
                 throw tooLarge("maximumParts", limits.maximumParts);
             }
+
             const head = readPartHead(await body.readHeaderBlock());
             const { name, filename, mimeType, headers } = head;
 
@@ -186,9 +188,11 @@ export async function* readMultipart(
                 body.throwFailure();
                 await body.skipContent();
             }
+
             // The rest of the body may be buffered, so no read would notice.
             signal?.throwIfAborted();
         }
+
         await body.skipEpilogue();
     } finally {
         stopListening();
@@ -326,6 +330,7 @@ function readRequest(request: ServerRequestType): {
                 resolve({ done: true, value: undefined });
                 return;
             }
+
             /** The error of a request that closed before its end. */
             const cutOff = (): Error =>
                 request.errored ??
@@ -442,6 +447,7 @@ function createBodyReader({
                 "readMultipart: source must give Uint8Array chunks, received a string",
             );
         }
+
         total += chunk.byteLength;
         if (total > limits.maximumTotalSize) {
             throw tooLarge(
@@ -450,6 +456,7 @@ function createBodyReader({
                 part?.name,
             );
         }
+
         buffer.append(chunk);
 
         return true;
@@ -486,6 +493,7 @@ function createBodyReader({
 
                 return undefined;
             }
+
             checkedPadding = found.padding;
             if (!(await readMore())) throw incomplete();
         }
@@ -563,6 +571,7 @@ function createBodyReader({
 
                     return view.subarray(0, end);
                 }
+
                 from = Math.max(0, view.length - 1);
                 if (!(await readMore())) throw incomplete();
             }
@@ -602,6 +611,7 @@ function createByteBuffer() {
                 start = 0;
                 end = kept;
             }
+
             data.set(bytes, end);
             end += bytes.length;
         },
@@ -641,6 +651,7 @@ function findDelimiter({
         ) {
             matched += 1;
         }
+
         if (matched < length) continue;
         const partial = { isFound: false, index, padding: 0 } as const;
         if (length < delimiter.length) return partial;
@@ -658,6 +669,7 @@ function findDelimiter({
                 isLast: true,
             };
         }
+
         let end = after + (index === 0 ? checkedPadding : 0);
         while (bytes[end] === space || bytes[end] === tab) end += 1;
         const padding = end - after;
@@ -681,6 +693,14 @@ function findDelimiter({
     return { isFound: false, index: bytes.length, padding: 0 };
 }
 
+/** The error for a body that ends too soon. */
+function incomplete(): Error {
+    return new MultipartError(
+        "The multipart body ended before its closing delimiter",
+        { details: { reason: "incomplete" } },
+    );
+}
+
 /** Where the empty line that ends a header block starts, or -1. */
 function findEmptyLine(bytes: Uint8Array, from: number): number {
     for (
@@ -696,6 +716,93 @@ function findEmptyLine(bytes: Uint8Array, from: number): number {
     }
 
     return -1;
+}
+
+/** The stream of a file, which reads a piece only when it is asked for one. */
+function createFileStream(
+    read: () => Promise<Uint8Array | undefined>,
+    onError: (error: unknown) => void,
+) {
+    let controller: ReadableStreamDefaultController<Uint8Array>;
+    let isOpen = true;
+    let isFinishing = false;
+    let pending = Promise.resolve();
+
+    /** Gives the stream one piece, or closes it. */
+    async function pullPiece(): Promise<void> {
+        try {
+            const piece = await read();
+            if (!isOpen) return;
+            if (piece === undefined) {
+                isOpen = false;
+                controller.close();
+            } else {
+                controller.enqueue(piece.slice());
+            }
+        } catch (error) {
+            // After a cancel nobody reads, and the loop has to know.
+            onError(error);
+            fail(error);
+        }
+    }
+
+    /** Fails the stream, when it has not ended. */
+    function fail(reason: unknown): void {
+        if (!isOpen) return;
+        isOpen = false;
+        controller.error(reason);
+    }
+
+    const stream = new ReadableStream<Uint8Array>(
+        {
+            /** Keeps the controller, to close or fail the stream later. */
+            start(given) {
+                controller = given;
+            },
+            /** Reads one piece, unless the next part has been asked for. */
+            pull() {
+                if (!isFinishing) pending = pullPiece();
+
+                return pending;
+            },
+            /** Stops giving pieces; the reader skips the rest of the file. */
+            cancel() {
+                isOpen = false;
+            },
+        },
+        // Nothing is read before it is asked for.
+        { highWaterMark: 0 },
+    );
+
+    return {
+        stream,
+        fail,
+        /** Waits for a read that is under way, then fails an unread stream. */
+        async finish(): Promise<void> {
+            isFinishing = true;
+            await pending;
+            fail(unreadError());
+        },
+    };
+}
+
+/** The error for a crossed limit. */
+function tooLarge(
+    limit: keyof MultipartLimitsType,
+    maximum: number,
+    name?: string,
+): Error {
+    return new MultipartError(
+        `The multipart body is over ${limit}, which is ${maximum}`,
+        {
+            details: {
+                reason: "too-large",
+                limit,
+                maximum,
+                ...(name === undefined ? {} : { name }),
+            },
+        },
+    );
 }
 
 /** What the header block of a part says, or a `malformed` error. */
@@ -716,6 +823,7 @@ function readPartHead(block: Uint8Array): PartHeadType {
             "A part has no Content-Disposition of form-data with a name",
         );
     }
+
     const encoding = headers["content-transfer-encoding"]?.toLowerCase();
     if (encoding && !["7bit", "8bit", "binary"].includes(encoding)) {
         throw malformed(
@@ -801,6 +909,7 @@ function readDispositionParameters(
             if (isBare && text.slice(start, index).trim()) {
                 throw cutValue();
             }
+
             start = index + 1;
             index = start;
             continue;
@@ -825,6 +934,7 @@ function readDispositionParameters(
                 written,
             });
         }
+
         start = end + 1;
         index = start;
     }
@@ -861,6 +971,7 @@ function readQuoted(
                 end: index + 1,
             };
         }
+
         const next = text[index + 1];
         closing.lastIndex = index + 2;
         if (
@@ -889,6 +1000,7 @@ async function readText(
     } catch {
         throw malformed("A field has a charset that is not known");
     }
+
     const content = createByteBuffer();
     for (
         let piece = await body.readPiece();
@@ -901,74 +1013,6 @@ async function readText(
     return decoder.decode(content.view());
 }
 
-/** The stream of a file, which reads a piece only when it is asked for one. */
-function createFileStream(
-    read: () => Promise<Uint8Array | undefined>,
-    onError: (error: unknown) => void,
-) {
-    let controller: ReadableStreamDefaultController<Uint8Array>;
-    let isOpen = true;
-    let isFinishing = false;
-    let pending = Promise.resolve();
-
-    /** Gives the stream one piece, or closes it. */
-    async function pullPiece(): Promise<void> {
-        try {
-            const piece = await read();
-            if (!isOpen) return;
-            if (piece === undefined) {
-                isOpen = false;
-                controller.close();
-            } else {
-                controller.enqueue(piece.slice());
-            }
-        } catch (error) {
-            // After a cancel nobody reads, and the loop has to know.
-            onError(error);
-            fail(error);
-        }
-    }
-
-    /** Fails the stream, when it has not ended. */
-    function fail(reason: unknown): void {
-        if (!isOpen) return;
-        isOpen = false;
-        controller.error(reason);
-    }
-
-    const stream = new ReadableStream<Uint8Array>(
-        {
-            /** Keeps the controller, to close or fail the stream later. */
-            start(given) {
-                controller = given;
-            },
-            /** Reads one piece, unless the next part has been asked for. */
-            pull() {
-                if (!isFinishing) pending = pullPiece();
-
-                return pending;
-            },
-            /** Stops giving pieces; the reader skips the rest of the file. */
-            cancel() {
-                isOpen = false;
-            },
-        },
-        // Nothing is read before it is asked for.
-        { highWaterMark: 0 },
-    );
-
-    return {
-        stream,
-        fail,
-        /** Waits for a read that is under way, then fails an unread stream. */
-        async finish(): Promise<void> {
-            isFinishing = true;
-            await pending;
-            fail(unreadError());
-        },
-    };
-}
-
 /** The error of a stream that was left unread. */
 function unreadError(): RangeError {
     return new RangeError(
@@ -976,34 +1020,7 @@ function unreadError(): RangeError {
     );
 }
 
-/** The error for a crossed limit. */
-function tooLarge(
-    limit: keyof MultipartLimitsType,
-    maximum: number,
-    name?: string,
-): Error {
-    return new MultipartError(
-        `The multipart body is over ${limit}, which is ${maximum}`,
-        {
-            details: {
-                reason: "too-large",
-                limit,
-                maximum,
-                ...(name === undefined ? {} : { name }),
-            },
-        },
-    );
-}
-
 /** The error for a part that cannot be used. */
 function malformed(message: string): Error {
     return new MultipartError(message, { details: { reason: "malformed" } });
-}
-
-/** The error for a body that ends too soon. */
-function incomplete(): Error {
-    return new MultipartError(
-        "The multipart body ended before its closing delimiter",
-        { details: { reason: "incomplete" } },
-    );
 }

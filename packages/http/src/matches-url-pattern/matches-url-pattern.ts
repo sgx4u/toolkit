@@ -109,32 +109,20 @@ function readPattern(pattern: string): UrlPatternType {
     };
 }
 
-/**
- * Whether a label of a pattern has a `*` that is not the whole label, or a
- * `%` or a space, which a browser accepts in a host and Node does not.
- */
-function isBadLabel(label: string): boolean {
-    return label !== "*" && /[*%\s]/.test(label);
-}
-
-/**
- * Whether the labels of a host fit those of a pattern, which has as many. In
- * an address such as `10.*.*.*`, a `*` is a number, never part of a name.
- */
-function matchesHost(pattern: string[], labels: string[]): boolean {
-    const wildcard = isAddress(pattern) ? /^\d+$/ : /./;
-
-    return pattern.every((label, index) =>
-        label === "*" ? wildcard.test(labels[index]!) : label === labels[index],
-    );
-}
-
 /** Whether the labels a pattern writes out are all numbers. */
 function isAddress(pattern: string[]): boolean {
     const written = pattern.filter((label) => label !== "*");
 
     // The empty label is the one a trailing dot makes.
     return written.length > 0 && written.every((label) => /^\d*$/.test(label));
+}
+
+/**
+ * Whether a label of a pattern has a `*` that is not the whole label, or a
+ * `%` or a space, which a browser accepts in a host and Node does not.
+ */
+function isBadLabel(label: string): boolean {
+    return label !== "*" && /[*%\s]/.test(label);
 }
 
 /** The segments of a path, without the one a trailing slash makes. */
@@ -151,6 +139,18 @@ function isHiddenParent(segment: string): boolean {
     const parts = segment.replaceAll(/%2e/gi, ".").split(/%2f|%5c|[/\\]/i);
 
     return parts.length > 1 && parts.includes("..");
+}
+
+/**
+ * Whether the labels of a host fit those of a pattern, which has as many. In
+ * an address such as `10.*.*.*`, a `*` is a number, never part of a name.
+ */
+function matchesHost(pattern: string[], labels: string[]): boolean {
+    const wildcard = isAddress(pattern) ? /^\d+$/ : /./;
+
+    return pattern.every((label, index) =>
+        label === "*" ? wildcard.test(labels[index]!) : label === labels[index],
+    );
 }
 
 /** Whether a segment fits a segment of a pattern, where `*` is any text. */

@@ -25,6 +25,7 @@ export function findProseIssues(options: {
     prose: CodemapConfigType["prose"];
 }): ProseIssueType[] {
     const { notes, prose } = options;
+
     return listNoteTexts(notes).flatMap(({ id, texts }) =>
         listFields(texts).flatMap(([field, text]) =>
             lintProse({ text, prose }).map((reason) => ({ id, field, reason })),
@@ -35,7 +36,7 @@ export function findProseIssues(options: {
 /** The texts of every note, with the node id each belongs to. */
 function listNoteTexts(
     notes: readonly NotesFileType[],
-): Array<{ id: string; texts: NoteTextsType }> {
+): { id: string; texts: NoteTextsType }[] {
     return notes.flatMap<{ id: string; texts: NoteTextsType }>((notesFile) => {
         if (notesFile.kind === "folder") {
             return [
@@ -54,7 +55,9 @@ function listNoteTexts(
                 })),
             ];
         }
+
         const { file, fileEntry, nodes } = notesFile;
+
         return [
             ...(fileEntry === undefined
                 ? []
@@ -67,7 +70,7 @@ function listNoteTexts(
 /**
  * Each text of a note with the field name a finding shows, such as `rules[0]`.
  */
-function listFields(texts: NoteTextsType): Array<[string, string]> {
+function listFields(texts: NoteTextsType): [string, string][] {
     return [
         ["summary", texts.summary],
         ...Object.entries(texts.inputs ?? {}).map(

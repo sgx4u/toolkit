@@ -29,5 +29,6 @@ export function getBackoffDelay({
     if (jitter === "none") return Math.round(delay);
 
     const fixed = jitter === "equal" ? delay / 2 : 0;
+
     return Math.round(toDelay(fixed + random() * (delay - fixed)));
 }

@@ -167,6 +167,7 @@ function assertNames(sheets: readonly CreateSpreadsheetSheetType[]): void {
             "createSpreadsheet: sheets must be at least one sheet, received 0",
         );
     }
+
     const names = new Set<string>();
     for (const { name } of sheets) {
         let requirement: string | undefined;
@@ -188,6 +189,7 @@ function assertNames(sheets: readonly CreateSpreadsheetSheetType[]): void {
                 `createSpreadsheet: name must be ${requirement}, received ${name}`,
             );
         }
+
         names.add(toNameKey(name));
     }
 }
@@ -235,6 +237,7 @@ function toTable(sheet: CreateSpreadsheetSheetType): TableType {
         });
         table = { columns, header, rows };
     }
+
     assertColumns(table.columns);
     assertColors(headerStyle);
 
@@ -278,6 +281,7 @@ function assertColumns(columns: readonly SpreadsheetColumnType[]): void {
         if (numberFormat === undefined || isNumberFormat(numberFormat)) {
             continue;
         }
+
         throw new RangeError(
             `createSpreadsheet: numberFormat must be a format code that Excel reads, of 1 to 255 characters and with its text in quotes, received ${numberFormat}`,
         );
@@ -293,6 +297,7 @@ function isNumberFormat(code: string): boolean {
     if (code === "" || code.length > 255 || forbiddenControls.test(code)) {
         return false;
     }
+
     const sections = [""];
     // The kinds of bracket the section holds, each of which it may hold once.
     const brackets = new Set<string>();
@@ -303,6 +308,7 @@ function isNumberFormat(code: string): boolean {
             brackets.clear();
             continue;
         }
+
         const symbol = toSymbol(token);
         if (symbol === undefined) return false;
         if (token.length > 1 && token.startsWith("[") && symbol === "") {
@@ -313,6 +319,7 @@ function isNumberFormat(code: string): boolean {
             if (kind === "condition" && sections.length > 2) return false;
             if (kind === "condition") conditional.add(sections.length - 1);
         }
+
         sections[sections.length - 1] += symbol;
     }
 
@@ -501,6 +508,7 @@ function writeSheet(table: TableType, book: BookType): Blob {
             book,
         });
     }
+
     for (const [index, row] of rows.entries()) {
         piece += writeRow(row, {
             name: table.name,
@@ -515,9 +523,45 @@ function writeSheet(table: TableType, book: BookType): Blob {
             piece = "";
         }
     }
+
     pieces.push(`${piece}</sheetData></worksheet>`);
 
     return new Blob(pieces);
+}
+
+/** The view of a sheet, which freezes the header when asked to. */
+function writeView({ header, headerStyle }: TableType): string {
+    if (header === undefined || headerStyle.isFrozen !== true) return "";
+
+    return '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews>';
+}
+
+/** The widths of the columns, given or fitted to what they show. */
+function writeColumns({ columns, header, rows }: TableType): string {
+    const widths: number[] = [];
+    for (const row of [header ?? [], ...rows.slice(0, 1000)]) {
+        const isHeader = row === header;
+        for (const [column, value] of row.entries()) {
+            const format = isHeader
+                ? undefined
+                : chooseFormat(value, columns[column]);
+            widths[column] = Math.max(
+                widths[column] ?? 0,
+                measure(value, format),
+            );
+        }
+    }
+
+    let output = "";
+    const count = Math.max(widths.length, columns.length);
+    for (let column = 0; column < count; column += 1) {
+        const width =
+            columns[column]?.width ??
+            Math.min(Math.max((widths[column] ?? 0) + 2, 8), 60);
+        output += `<col min="${column + 1}" max="${column + 1}" width="${width}" customWidth="1"/>`;
+    }
+
+    return output === "" ? "" : `<cols>${output}</cols>`;
 }
 
 /** The XML of one row, or nothing for a row without a value. */
@@ -548,40 +592,6 @@ function writeRow(
     }
 
     return cells === "" ? "" : `<row r="${rowIndex + 1}">${cells}</row>`;
-}
-
-/** The view of a sheet, which freezes the header when asked to. */
-function writeView({ header, headerStyle }: TableType): string {
-    if (header === undefined || headerStyle.isFrozen !== true) return "";
-
-    return '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews>';
-}
-
-/** The widths of the columns, given or fitted to what they show. */
-function writeColumns({ columns, header, rows }: TableType): string {
-    const widths: number[] = [];
-    for (const row of [header ?? [], ...rows.slice(0, 1000)]) {
-        const isHeader = row === header;
-        for (const [column, value] of row.entries()) {
-            const format = isHeader
-                ? undefined
-                : chooseFormat(value, columns[column]);
-            widths[column] = Math.max(
-                widths[column] ?? 0,
-                measure(value, format),
-            );
-        }
-    }
-    let output = "";
-    const count = Math.max(widths.length, columns.length);
-    for (let column = 0; column < count; column += 1) {
-        const width =
-            columns[column]?.width ??
-            Math.min(Math.max((widths[column] ?? 0) + 2, 8), 60);
-        output += `<col min="${column + 1}" max="${column + 1}" width="${width}" customWidth="1"/>`;
-    }
-
-    return output === "" ? "" : `<cols>${output}</cols>`;
 }
 
 /** The format of a cell in a column, or `undefined` for `General`. */
@@ -621,33 +631,6 @@ function measure(
     return longest;
 }
 
-/** The characters of a number under `General`, which shows at most 11. */
-function measureGeneral(value: number): number {
-    // The sign comes on top of the 11.
-    return Math.min(String(value).length, value < 0 ? 12 : 11);
-}
-
-/** The characters a text takes, a Chinese, Japanese or Korean one as two. */
-function countWidth(text: string): number {
-    const wide = text.match(
-        /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFF60]/g,
-    );
-
-    return text.length + (wide?.length ?? 0);
-}
-
-/** The tokens of each section of a format code. */
-function listSections(format: string): string[][] {
-    let section: string[] = [];
-    const sections = [section];
-    for (const token of format.match(formatToken) ?? []) {
-        if (token === ";") sections.push((section = []));
-        else section.push(token);
-    }
-
-    return sections;
-}
-
 /** About how many characters a date, a time or an elapsed time takes. */
 function measureDate(days: number, tokens: readonly string[]): number {
     let length = 0;
@@ -677,16 +660,16 @@ function measureDate(days: number, tokens: readonly string[]): number {
     return length;
 }
 
-/** How many characters a token that is not a number or date code shows. */
-function measureText(token: string): number {
-    if (token.startsWith('"')) return countWidth(token.slice(1, -1));
-    // Of a bracket, only the currency symbol of `[$€-407]` is shown.
-    if (token.startsWith("[")) {
-        return /^\[\$([^-\]]*)/.exec(token)?.[1]?.length ?? 0;
+/** The tokens of each section of a format code. */
+function listSections(format: string): string[][] {
+    let section: string[] = [];
+    const sections = [section];
+    for (const token of format.match(formatToken) ?? []) {
+        if (token === ";") sections.push((section = []));
+        else section.push(token);
     }
-    if (token.startsWith("*")) return 0;
 
-    return /^(?:[\\_]|a\/p$)/i.test(token) ? 1 : countWidth(token);
+    return sections;
 }
 
 /** About how many characters a number takes under a format. */
@@ -698,6 +681,7 @@ function measureNumber(value: number, format: string): number {
     let index = 0;
     if (value < 0 && sections.length > 1) index = 1;
     else if (value === 0 && sections.length > 2) index = 2;
+
     const tokens = sections[index] ?? [];
     // Only the first section puts the minus sign before the number itself.
     const sign = value < 0 && index === 0 ? 1 : 0;
@@ -712,6 +696,7 @@ function measureNumber(value: number, format: string): number {
         else if (/^general$/i.test(token)) isGeneral = true;
         else literals += measureText(token);
     }
+
     if (isGeneral || tokens.includes("@")) {
         return measureGeneral(sign ? value : Math.abs(value)) + literals;
     }
@@ -742,6 +727,33 @@ function measureNumber(value: number, format: string): number {
     return (
         shown.length + digits - whole + separators + literals + fraction + sign
     );
+}
+
+/** The characters of a number under `General`, which shows at most 11. */
+function measureGeneral(value: number): number {
+    // The sign comes on top of the 11.
+    return Math.min(String(value).length, value < 0 ? 12 : 11);
+}
+
+/** The characters a text takes, a Chinese, Japanese or Korean one as two. */
+function countWidth(text: string): number {
+    const wide = text.match(
+        /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFF60]/g,
+    );
+
+    return text.length + (wide?.length ?? 0);
+}
+
+/** How many characters a token that is not a number or date code shows. */
+function measureText(token: string): number {
+    if (token.startsWith('"')) return countWidth(token.slice(1, -1));
+    // Of a bracket, only the currency symbol of `[$€-407]` is shown.
+    if (token.startsWith("[")) {
+        return /^\[\$([^-\]]*)/.exec(token)?.[1]?.length ?? 0;
+    }
+    if (token.startsWith("*")) return 0;
+
+    return /^(?:[\\_]|a\/p$)/i.test(token) ? 1 : countWidth(token);
 }
 
 /** The XML of one cell with a value. */
@@ -777,10 +789,12 @@ function writeCell(
                 `createSpreadsheet: ${cell} must be a finite number, received ${value}`,
             );
         }
+
         stored = value;
     } else {
         stored = toSerial(cell, value);
     }
+
     const index = addStyle({ ...style, isQuoted }, book);
 
     return `<c r="${reference}"${index === 0 ? "" : ` s="${index}"`}${type}><v>${stored}</v></c>`;
@@ -793,6 +807,7 @@ function addString(cell: string, value: string, book: BookType): number {
             `createSpreadsheet: ${cell} must be a text of at most ${maximumTextLength} characters, received ${value.length}`,
         );
     }
+
     book.stringCount += 1;
 
     return addEntry(book.strings, value);
@@ -1004,11 +1019,6 @@ function writeStyles({ formats, fonts, fills, styles }: BookType): string {
     ].join("");
 }
 
-/** A list of the styles part, which states how many it holds. */
-function writeList(name: string, entries: readonly string[]): string {
-    return `<${name} count="${entries.length}">${entries.join("")}</${name}>`;
-}
-
 /** Escapes what means something else in XML. */
 function escapeXml(text: string): string {
     return text
@@ -1016,6 +1026,11 @@ function escapeXml(text: string): string {
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+}
+
+/** A list of the styles part, which states how many it holds. */
+function writeList(name: string, entries: readonly string[]): string {
+    return `<${name} count="${entries.length}">${entries.join("")}</${name}>`;
 }
 
 /** The shared strings part, in pieces of about a megabyte. */
@@ -1030,6 +1045,7 @@ function writeStrings({ strings, stringCount }: BookType): Blob {
             piece = "";
         }
     }
+
     pieces.push(`${piece}</sst>`);
 
     return new Blob(pieces);

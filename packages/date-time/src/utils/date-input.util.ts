@@ -2,10 +2,8 @@ import type { DateInputType } from "../types/date-input.type.js";
 import type { DisambiguationType } from "../types/options.type.js";
 import { isDateValue } from "./date-value.util.js";
 import { parseStrictDateString } from "./date-string.util.js";
-import {
-    utcEpochMilliseconds,
-    type GregorianPartsType,
-} from "./gregorian.util.js";
+import { utcEpochMilliseconds } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 import {
     instantFromWallTime,
     maximumEpochMilliseconds,
@@ -92,6 +90,7 @@ export function dateFromWrittenWallTime({
         epochMilliseconds: date.getTime(),
         timeZone,
     });
+
     return landed.day === parts.day ? date : undefined;
 }
 

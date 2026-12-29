@@ -52,6 +52,7 @@ export function readModule(options: {
         if (value === undefined) {
             continue;
         }
+
         const list = readConstValue(value);
         if (!Node.isArrayLiteralExpression(list)) {
             moduleFact[listName] = [
@@ -74,6 +75,7 @@ export function readModule(options: {
                           expression: element,
                           sourcePaths,
                       });
+
                 return id === undefined
                     ? {
                           text: formatWithoutFunctions(element),

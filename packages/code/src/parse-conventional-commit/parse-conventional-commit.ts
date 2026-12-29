@@ -107,6 +107,7 @@ function readFooters(lines: readonly string[]): ConventionalCommitFooterType[] {
             footers.at(-1)?.lines.push(line);
             continue;
         }
+
         const [, token = "", value = ""] = match;
         footers.push({ token, lines: [value] });
     }

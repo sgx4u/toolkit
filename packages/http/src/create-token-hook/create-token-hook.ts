@@ -59,6 +59,7 @@ export function createTokenHook({
             if (countBefore === refreshCount) {
                 refreshing ??= refresh(refreshToken);
             }
+
             await refreshing;
             token = await getToken();
         }
@@ -88,6 +89,7 @@ export function createTokenHook({
             } catch (error) {
                 throw redactError(error, [[token.trim(), "[hidden]"]]);
             }
+
             sent.set(headers, {
                 token,
                 header: headers.get("authorization")!,

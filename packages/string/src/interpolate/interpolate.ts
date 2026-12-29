@@ -65,6 +65,7 @@ function readValue(values: Record<string, unknown>, key: string): unknown {
         if (!isHolder || !Object.hasOwn(value as object, name)) {
             return undefined;
         }
+
         value = (value as Record<string, unknown>)[name];
     }
 

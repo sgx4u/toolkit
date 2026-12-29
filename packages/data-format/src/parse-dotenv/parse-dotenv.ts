@@ -129,6 +129,22 @@ type ExpansionType = {
     next: number;
 };
 
+/** The index of the `}` that closes each `{`, for those that are closed. */
+function findClosingBraces(text: string): Map<number, number> {
+    const closers = new Map<number, number>();
+    const open: number[] = [];
+    for (let index = 0; index < text.length; index += 1) {
+        const character = text.charAt(index);
+        if (character === "{") open.push(index);
+        else if (character === "}") {
+            const start = open.pop();
+            if (start !== undefined) closers.set(start, index);
+        }
+    }
+
+    return closers;
+}
+
 /** Reads the `$NAME` or `${...}` at `start`, if one is there. */
 function readExpansion(
     text: string,
@@ -161,6 +177,7 @@ function readBodyParts(body: string): Omit<ExpansionType, "next"> {
             index = end + 1;
             continue;
         }
+
         operatorPattern.lastIndex = index;
         const operator = operatorPattern.exec(body)?.[0];
         if (operator !== undefined) {
@@ -170,6 +187,7 @@ function readBodyParts(body: string): Omit<ExpansionType, "next"> {
                 fallback: body.slice(index + operator.length),
             };
         }
+
         index += 1;
     }
 
@@ -203,20 +221,4 @@ function resolveName(
     }
 
     return isAlternative ? "" : value;
-}
-
-/** The index of the `}` that closes each `{`, for those that are closed. */
-function findClosingBraces(text: string): Map<number, number> {
-    const closers = new Map<number, number>();
-    const open: number[] = [];
-    for (let index = 0; index < text.length; index += 1) {
-        const character = text.charAt(index);
-        if (character === "{") open.push(index);
-        else if (character === "}") {
-            const start = open.pop();
-            if (start !== undefined) closers.set(start, index);
-        }
-    }
-
-    return closers;
 }

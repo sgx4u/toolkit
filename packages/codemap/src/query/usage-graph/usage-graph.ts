@@ -53,6 +53,7 @@ export function buildUsageGraph(
                 ids.push(node.id);
             }
         }
+
         graph.declarations.set(file, ids);
     }
 
@@ -78,7 +79,9 @@ export function listGroup(graph: UsageGraphType, id: string): string[] {
     if (node === undefined) {
         return [id];
     }
+
     const declarations = graph.declarations.get(node.file) ?? [];
+
     return node.kind === "file"
         ? [id, ...declarations]
         : [id, ...declarations.filter((other) => other.startsWith(`${id}.`))];
@@ -106,11 +109,13 @@ export function listDependents(
     if (!isNamed && node?.kind !== "react-component") {
         return direct;
     }
+
     const importers = (graph.usedBy.get(node.file) ?? []).filter(
         ({ rel, dynamic }) =>
             (isNamed && (rel === "imports" || rel === "reexports")) ||
             dynamic === true,
     );
+
     return [...direct, ...importers];
 }
 
@@ -136,6 +141,7 @@ function addLink(
     if (from === to || !graph.nodes.has(from) || !graph.nodes.has(to)) {
         return;
     }
+
     for (const [links, key, id] of [
         [graph.uses, from, to],
         [graph.usedBy, to, from],
@@ -161,6 +167,7 @@ function addNestLinks(
             addLink(graph, node.id, from, "injects");
         }
     }
+
     const lists: ModuleFactType = node.module ?? {};
     for (const entry of Object.values(lists).flat()) {
         if ("id" in entry) {

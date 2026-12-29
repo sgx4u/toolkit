@@ -39,21 +39,21 @@ const sizeLimitConfig = [
         name: "parseMessage",
         path: "dist/index.js",
         import: "{ parseMessage }",
-        limit: "4.41 kB",
+        limit: "4.4 kB",
         brotli: true,
     },
     {
         name: "formatMessage",
         path: "dist/index.js",
         import: "{ formatMessage }",
-        limit: "5.38 kB",
+        limit: "5.39 kB",
         brotli: true,
     },
     {
         name: "formatMessageParts",
         path: "dist/index.js",
         import: "{ formatMessageParts }",
-        limit: "5.38 kB",
+        limit: "5.39 kB",
         brotli: true,
     },
     {
@@ -74,21 +74,21 @@ const sizeLimitConfig = [
         name: "createTranslator",
         path: "dist/index.js",
         import: "{ createTranslator }",
-        limit: "6.96 kB",
+        limit: "6.95 kB",
         brotli: true,
     },
     {
         name: "checkTranslations",
         path: "dist/index.js",
         import: "{ checkTranslations }",
-        limit: "5.56 kB",
+        limit: "5.57 kB",
         brotli: true,
     },
     {
         name: "pseudolocalize",
         path: "dist/index.js",
         import: "{ pseudolocalize }",
-        limit: "4.65 kB",
+        limit: "4.66 kB",
         brotli: true,
     },
     {
@@ -192,7 +192,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "93.95 kB",
+        limit: "93.81 kB",
         brotli: true,
     },
 ];

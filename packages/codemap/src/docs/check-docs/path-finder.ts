@@ -12,8 +12,10 @@ export function createPathFinder(
         if (known !== undefined) {
             return known;
         }
+
         const listing = listNames(directory);
         listings.set(directory, listing);
+
         return listing;
     };
 
@@ -28,6 +30,7 @@ export function createPathFinder(
             if (name !== ".." && !(await list(directory)).has(name)) {
                 return false;
             }
+
             directory = path.join(directory, name);
         }
 

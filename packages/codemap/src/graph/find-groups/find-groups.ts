@@ -33,6 +33,7 @@ export function findGroups(options: {
                 : names.get(named);
         groups.set(id, group ?? id);
     }
+
     return groups;
 }
 

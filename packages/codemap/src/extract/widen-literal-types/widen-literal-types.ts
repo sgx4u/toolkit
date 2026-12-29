@@ -30,8 +30,10 @@ export function widenLiteralTypes(text: string): string {
                     text: base,
                 });
             }
+
             return;
         }
+
         ts.forEachChild(node, visit);
     };
     ts.forEachChild(sourceFile, visit);
@@ -42,6 +44,7 @@ export function widenLiteralTypes(text: string): string {
         result += text.slice(copiedUpTo, replacement.start) + replacement.text;
         copiedUpTo = replacement.end;
     }
+
     return result + text.slice(copiedUpTo);
 }
 

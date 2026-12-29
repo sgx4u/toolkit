@@ -99,7 +99,35 @@ export async function runBuildCommand(
     stdout.write(
         `codemap build: ${isCurrent ? "the view is up to date, " : ""}${results.join(", ")}, ${layerCount} layers.\n`,
     );
+
     return 0;
+}
+
+/** The first view file that is not the one `build` would write. */
+async function findOutdatedFile(options: {
+    viewDirectory: string;
+    graph: GraphType;
+    inputsHash: string;
+    script: string;
+}): Promise<string | undefined> {
+    const { viewDirectory, graph, inputsHash, script } = options;
+    const committed = await readViewFile({
+        viewDirectory,
+        name: GRAPH_JSON_FILE,
+    });
+    if (
+        committed === undefined ||
+        !isSameGraphJson({ committed, graph, inputsHash })
+    ) {
+        return GRAPH_JSON_FILE;
+    }
+
+    const html = renderPage(committed, script);
+
+    return (await readViewFile({ viewDirectory, name: VIEW_HTML_FILE })) ===
+        html
+        ? undefined
+        : VIEW_HTML_FILE;
 }
 
 /**
@@ -127,33 +155,8 @@ async function readGraphText(options: {
     // Loaded here, so only a real build loads Cytoscape.
     const { layoutGraph } =
         await import("../../graph/layout-graph/layout-graph.js");
+
     return formatGraphJson({ graph: layoutGraph(graph), inputsHash });
-}
-
-/** The first view file that is not the one `build` would write. */
-async function findOutdatedFile(options: {
-    viewDirectory: string;
-    graph: GraphType;
-    inputsHash: string;
-    script: string;
-}): Promise<string | undefined> {
-    const { viewDirectory, graph, inputsHash, script } = options;
-    const committed = await readViewFile({
-        viewDirectory,
-        name: GRAPH_JSON_FILE,
-    });
-    if (
-        committed === undefined ||
-        !isSameGraphJson({ committed, graph, inputsHash })
-    ) {
-        return GRAPH_JSON_FILE;
-    }
-
-    const html = renderPage(committed, script);
-    return (await readViewFile({ viewDirectory, name: VIEW_HTML_FILE })) ===
-        html
-        ? undefined
-        : VIEW_HTML_FILE;
 }
 
 /** The page of a `graph.json`, always read from its text, so `build` and `--check` agree. */

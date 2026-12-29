@@ -1,9 +1,9 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import {
-    parseCommandLine,
-    type CommandLineDefinitionType,
-    type CommandLineResultType,
-    type CommandPathType,
+import { parseCommandLine } from "../index.js";
+import type {
+    CommandLineDefinitionType,
+    CommandLineResultType,
+    CommandPathType,
 } from "../index.js";
 
 const definition = {

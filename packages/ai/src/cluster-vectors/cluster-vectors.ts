@@ -117,6 +117,7 @@ function pickCentres(
             distances[at] = Math.min(distances[at]!, distance);
             total += distances[at]!;
         }
+
         if (total === 0) break;
 
         let remaining = random() * total;
@@ -127,6 +128,7 @@ function pickCentres(
             remaining -= distances[at]!;
             if (remaining <= 0) break;
         }
+
         centres.push(units[picked]!);
     }
 

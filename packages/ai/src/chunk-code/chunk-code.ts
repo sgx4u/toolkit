@@ -1,18 +1,14 @@
 import type { ChunkType } from "../types/chunk.type.js";
 import {
-    type AtomType,
     keepTogetherRank,
     listAtoms,
     packTextAtoms,
     paragraphRank,
 } from "../utils/atoms.util.js";
+import type { AtomType } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
-import {
-    createChunk,
-    createFits,
-    type RangeType,
-    trimRange,
-} from "../utils/range.util.js";
+import { createChunk, createFits, trimRange } from "../utils/range.util.js";
+import type { RangeType } from "../utils/range.util.js";
 import type { ChunkCodeArgumentsType } from "./chunk-code.type.js";
 
 /** The rank of a piece that starts at a line, as `listAtoms` gives it. */
@@ -157,90 +153,6 @@ function listCodeAtoms({
 }
 
 /**
- * Makes each closing line that starts an atom an atom of its own that stays
- * with the line above it, and cuts that line from the atom it ends.
- */
-function keepClosingLines(text: string, atoms: AtomType[]): AtomType[] {
-    const kept: AtomType[] = [];
-    for (const atom of atoms) {
-        const previous = kept.at(-1);
-        if (previous === undefined || !startsAtClosingLine(text, atom.start)) {
-            kept.push(atom);
-            continue;
-        }
-        kept.pop();
-        kept.push(
-            ...cutBeforeLastLine(text, previous),
-            ...cutAfterClosingLines(text, atom),
-        );
-    }
-
-    return kept;
-}
-
-/** Cuts an atom before its last line that does not close a block, and before each closing line after it. */
-function cutBeforeLastLine(text: string, atom: AtomType): AtomType[] {
-    const lines = listCodeLines(text, atom);
-    let last = lines.length - 1;
-    while (last >= 0 && (lines[last]!.blank || lines[last]!.closer)) last -= 1;
-    const cuts = lines
-        .slice(last + 1)
-        .filter((line) => line.closer)
-        .map(({ start }) => ({ start, rank: keepTogetherRank }));
-    if (last > 0) cuts.unshift({ start: lines[last]!.start, rank: lineRank });
-
-    return cutAtom(text, atom, cuts);
-}
-
-/** Cuts an atom that starts at a closing line before each closing line at its start, and after the last of them. */
-function cutAfterClosingLines(text: string, atom: AtomType): AtomType[] {
-    const cuts: { start: number; rank: number }[] = [];
-    let afterBlank = false;
-    for (const { start, blank, closer } of listCodeLines(text, atom)) {
-        if (closer) cuts.push({ start, rank: keepTogetherRank });
-        else if (!blank) {
-            cuts.push({ start, rank: afterBlank ? paragraphRank : lineRank });
-            break;
-        }
-        afterBlank = blank;
-    }
-
-    return cutAtom(text, { ...atom, rank: keepTogetherRank }, cuts);
-}
-
-/** Splits an atom at the cuts that have text before them, which give the rank of the piece they start. */
-function cutAtom(
-    text: string,
-    atom: AtomType,
-    cuts: { start: number; rank: number }[],
-): AtomType[] {
-    const pieces: AtomType[] = [];
-    let piece = atom;
-    for (const { start, rank } of cuts) {
-        if (text.slice(piece.start, start).trim() === "") continue;
-        pieces.push({ ...piece, end: start });
-        piece = { start, end: atom.end, rank };
-    }
-    pieces.push(piece);
-
-    return pieces;
-}
-
-/** Tells whether the first text at or after `index` is a whole closing line. */
-function startsAtClosingLine(text: string, index: number): boolean {
-    let start = index;
-    while (/\s/.test(text.charAt(start))) start += 1;
-    let before = start - 1;
-    while (/[^\S\r\n]/.test(text.charAt(before))) before -= 1;
-    if (before >= 0 && !/[\r\n]/.test(text.charAt(before))) return false;
-
-    let end = start;
-    while (end < text.length && !/[\r\n]/.test(text.charAt(end))) end += 1;
-
-    return isClosingLine(text.slice(start, end).trim());
-}
-
-/**
  * Splits a span before a line with no indentation that follows a blank line. A
  * closing line such as `}` stays with the piece above it. The blank lines stay
  * with the piece before the cut.
@@ -275,6 +187,7 @@ function splitAtIndentReturn(text: string, range: RangeType): RangeType[] {
     for (const line of content) {
         if (line.indent < smallest) smallest = line.indent;
     }
+
     const cuts: number[] = [];
     let seenContent = false;
     for (const line of lines) {
@@ -282,21 +195,96 @@ function splitAtIndentReturn(text: string, range: RangeType): RangeType[] {
         if (seenContent && line.indent === smallest && !line.closer) {
             cuts.push(line.start);
         }
+
         seenContent = true;
     }
 
     return splitAtCuts(range, cuts);
 }
 
-/** Splits `range` at each cut index, keeping the cuts inside the span. */
-function splitAtCuts(range: RangeType, cuts: number[]): RangeType[] {
-    const pieces: RangeType[] = [];
-    let start = range.start;
-    for (const cut of cuts) {
-        pieces.push({ start, end: cut });
-        start = cut;
+/**
+ * Makes each closing line that starts an atom an atom of its own that stays
+ * with the line above it, and cuts that line from the atom it ends.
+ */
+function keepClosingLines(text: string, atoms: AtomType[]): AtomType[] {
+    const kept: AtomType[] = [];
+    for (const atom of atoms) {
+        const previous = kept.at(-1);
+        if (previous === undefined || !startsAtClosingLine(text, atom.start)) {
+            kept.push(atom);
+            continue;
+        }
+
+        kept.pop();
+        kept.push(
+            ...cutBeforeLastLine(text, previous),
+            ...cutAfterClosingLines(text, atom),
+        );
     }
-    pieces.push({ start, end: range.end });
+
+    return kept;
+}
+
+/** Tells whether the first text at or after `index` is a whole closing line. */
+function startsAtClosingLine(text: string, index: number): boolean {
+    let start = index;
+    while (/\s/.test(text.charAt(start))) start += 1;
+    let before = start - 1;
+    while (/[^\S\r\n]/.test(text.charAt(before))) before -= 1;
+    if (before >= 0 && !/[\r\n]/.test(text.charAt(before))) return false;
+
+    let end = start;
+    while (end < text.length && !/[\r\n]/.test(text.charAt(end))) end += 1;
+
+    return isClosingLine(text.slice(start, end).trim());
+}
+
+/** Cuts an atom before its last line that does not close a block, and before each closing line after it. */
+function cutBeforeLastLine(text: string, atom: AtomType): AtomType[] {
+    const lines = listCodeLines(text, atom);
+    let last = lines.length - 1;
+    while (last >= 0 && (lines[last]!.blank || lines[last]!.closer)) last -= 1;
+    const cuts = lines
+        .slice(last + 1)
+        .filter((line) => line.closer)
+        .map(({ start }) => ({ start, rank: keepTogetherRank }));
+    if (last > 0) cuts.unshift({ start: lines[last]!.start, rank: lineRank });
+
+    return cutAtom(text, atom, cuts);
+}
+
+/** Cuts an atom that starts at a closing line before each closing line at its start, and after the last of them. */
+function cutAfterClosingLines(text: string, atom: AtomType): AtomType[] {
+    const cuts: { start: number; rank: number }[] = [];
+    let afterBlank = false;
+    for (const { start, blank, closer } of listCodeLines(text, atom)) {
+        if (closer) cuts.push({ start, rank: keepTogetherRank });
+        else if (!blank) {
+            cuts.push({ start, rank: afterBlank ? paragraphRank : lineRank });
+            break;
+        }
+
+        afterBlank = blank;
+    }
+
+    return cutAtom(text, { ...atom, rank: keepTogetherRank }, cuts);
+}
+
+/** Splits an atom at the cuts that have text before them, which give the rank of the piece they start. */
+function cutAtom(
+    text: string,
+    atom: AtomType,
+    cuts: { start: number; rank: number }[],
+): AtomType[] {
+    const pieces: AtomType[] = [];
+    let piece = atom;
+    for (const { start, rank } of cuts) {
+        if (text.slice(piece.start, start).trim() === "") continue;
+        pieces.push({ ...piece, end: start });
+        piece = { start, end: atom.end, rank };
+    }
+
+    pieces.push(piece);
 
     return pieces;
 }
@@ -325,6 +313,20 @@ function listCodeLines(text: string, range: RangeType): CodeLineType[] {
     }
 
     return lines;
+}
+
+/** Splits `range` at each cut index, keeping the cuts inside the span. */
+function splitAtCuts(range: RangeType, cuts: number[]): RangeType[] {
+    const pieces: RangeType[] = [];
+    let start = range.start;
+    for (const cut of cuts) {
+        pieces.push({ start, end: cut });
+        start = cut;
+    }
+
+    pieces.push({ start, end: range.end });
+
+    return pieces;
 }
 
 /** Counts the leading spaces and tabs of a line. */

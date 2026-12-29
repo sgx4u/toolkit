@@ -42,6 +42,7 @@ export function isAlphaComponent(alpha: string): boolean {
     if (alpha.endsWith("%")) return isPercentage(alpha);
 
     const amount = readDecimal(alpha);
+
     return amount !== undefined && amount >= 0 && amount <= 1;
 }
 
@@ -50,6 +51,7 @@ export function isPercentage(text: string): boolean {
     if (!text.endsWith("%")) return false;
 
     const amount = readDecimal(text.slice(0, -1));
+
     return amount !== undefined && amount >= 0 && amount <= 100;
 }
 
@@ -66,6 +68,7 @@ export function readDecimal(text: string): number | undefined {
     if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text)) return undefined;
 
     const amount = Number(text);
+
     return Number.isFinite(amount) ? amount : undefined;
 }
 

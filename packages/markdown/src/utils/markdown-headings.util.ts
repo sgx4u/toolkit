@@ -2,10 +2,8 @@ import { readLinkAddresses } from "./link-label.util.js";
 import { stripInlineMarkdown } from "./strip-inline-markdown.util.js";
 import type { MarkdownHeadingType } from "../extract-headings/extract-headings.type.js";
 import { uniqueGithubAnchor } from "./github-slug.util.js";
-import {
-    readMarkdownBlocks,
-    type MarkdownBlocksType,
-} from "./markdown-blocks.util.js";
+import { readMarkdownBlocks } from "./markdown-blocks.util.js";
+import type { MarkdownBlocksType } from "./markdown-blocks.util.js";
 import { joinTextLines } from "./markdown-source.util.js";
 
 /**

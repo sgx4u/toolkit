@@ -22,6 +22,7 @@ export function writeSortedJson(
               .map((key) => {
                   const item = (value as Record<string, unknown>)[key];
                   const written = writeSortedJson(item, indent, inner);
+
                   return `${JSON.stringify(key)}:${indent && " "}${written}`;
               });
     const [open, close] = isArray ? ["[", "]"] : ["{", "}"];

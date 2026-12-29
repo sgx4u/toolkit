@@ -1,4 +1,5 @@
-import { roundNumber, type RoundingModeType } from "@sgx4u/number";
+import { roundNumber } from "@sgx4u/number";
+import type { RoundingModeType } from "@sgx4u/number";
 import type { CalculateLoanPaymentArgumentsType } from "../calculate-loan-payment/calculate-loan-payment.type.js";
 import type { MoneyType } from "../types/money.type.js";
 import { divideRounded, readRatio } from "./decimal.util.js";
@@ -39,6 +40,7 @@ export function getExactGrowth(
     if (String(whole + interest).length * periods > maximumExactDigits) {
         return undefined;
     }
+
     const count = BigInt(periods);
 
     return {
@@ -121,6 +123,7 @@ export function getLoanPayment(
             functionName,
         );
     }
+
     const exact = getExactGrowth(rate, paymentsPerYear, payments);
     if (exact !== undefined) {
         return toMoney(

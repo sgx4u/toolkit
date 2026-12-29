@@ -41,6 +41,7 @@ export async function findDocFiles(docsDirectory: string): Promise<{
     }
 
     files.sort((left, right) => compareCodeUnits(left.path, right.path));
+
     return { files, findings };
 }
 
@@ -80,6 +81,7 @@ async function visitModule(options: {
             files.push({ kind: "module", path: filePath, modulePath });
             continue;
         }
+
         const taskNumber = readTaskNumber(name);
         if (taskNumber === undefined) {
             findings.push({
@@ -89,6 +91,7 @@ async function visitModule(options: {
             });
             continue;
         }
+
         files.push({ kind: "task", path: filePath, modulePath, taskNumber });
     }
 
@@ -106,6 +109,7 @@ async function visitModule(options: {
 function readTaskNumber(fileName: string): string | undefined {
     const [, taskNumber, slug = ""] =
         /^T-(\d{3})-(.+)\.md$/u.exec(fileName) ?? [];
+
     return KEBAB_CASE.test(slug) ? taskNumber : undefined;
 }
 
@@ -126,6 +130,7 @@ async function listFolders(directory: string): Promise<string[]> {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return [];
         }
+
         throw error;
     }
 }

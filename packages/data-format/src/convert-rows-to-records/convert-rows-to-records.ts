@@ -60,6 +60,7 @@ export function convertRowsToRecords({
             `convertRowsToRecords: headerIndex must be a whole number from 0, received ${headerIndex}`,
         );
     }
+
     assertLimit("convertRowsToRecords: maximumCells", maximumCells);
     // A Map keeps the place of the first of two equal headers and the column
     // of the last.
@@ -68,6 +69,7 @@ export function convertRowsToRecords({
         const name = toHeader(value);
         if (name !== "") columns.set(name, index);
     }
+
     const header = [...columns];
     const keyed = new Set(columns.values());
 
@@ -86,6 +88,7 @@ export function convertRowsToRecords({
                 `convertRowsToRecords: rows must be at most ${maximumCells} values as records (maximumCells), received more`,
             );
         }
+
         // `fromEntries` defines own keys, `__proto__` among them.
         records.push(
             Object.fromEntries(

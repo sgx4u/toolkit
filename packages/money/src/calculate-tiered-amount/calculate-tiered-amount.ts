@@ -7,10 +7,10 @@ import type {
 import {
     addRatios,
     divideRounded,
-    type RatioType,
     readRatio,
     requireRatio,
 } from "../utils/decimal.util.js";
+import type { RatioType } from "../utils/decimal.util.js";
 import { assertCurrencyCode, toMoney } from "../utils/money.util.js";
 
 /** The most tiers in one price. */
@@ -100,8 +100,10 @@ function assertTiers(quantity: number, tiers: readonly PriceTierType[]): void {
                 `calculateTieredAmount: tiers[${index}].upTo must be a number above ${previous}, received ${upTo}`,
             );
         }
+
         previous = upTo;
     }
+
     if (quantity > previous) {
         throw new RangeError(
             `calculateTieredAmount: quantity must be at most ${previous}, the end of the last tier, received ${quantity}`,

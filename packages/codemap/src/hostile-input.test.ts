@@ -44,9 +44,10 @@ const aliasBomb = [
     ),
 ].join("\n");
 
-const hostileFiles: ReadonlyArray<
-    readonly [string, Readonly<Record<string, string>>]
-> = [
+const hostileFiles: readonly (readonly [
+    string,
+    Readonly<Record<string, string>>,
+])[] = [
     ["a config that is not JSON", { "docs/graph/codemap.config.json": "{" }],
     [
         "notes with an alias bomb",

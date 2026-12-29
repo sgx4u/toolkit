@@ -10,6 +10,7 @@ export async function readTextIfExists(
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return undefined;
         }
+
         throw error;
     }
 }

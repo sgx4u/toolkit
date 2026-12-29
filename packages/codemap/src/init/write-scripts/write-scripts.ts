@@ -19,6 +19,7 @@ export function createScripts(options: {
             "codemap:ci": chain(["check --strict", "build --check"]),
         };
     }
+
     return {
         codemap: chain([
             "update",
@@ -56,6 +57,7 @@ export function writeScripts(
             `package.json already has a different ${differing.join(" and ")} script. Run it with --force to replace ${differing.length === 1 ? "it" : "them"}.`,
         );
     }
+
     const indentation = /^[{]\r?\n([ \t]+)/u.exec(content)?.[1] ?? "    ";
 
     const json = JSON.stringify(
@@ -66,6 +68,7 @@ export function writeScripts(
 
     const finalNewline = /\r?\n$/u.exec(text)?.[0] ?? "";
     const mark = content === text ? "" : "\uFEFF";
+
     return `${mark}${text.includes("\r\n") ? json.replaceAll("\n", "\r\n") : json}${finalNewline}`;
 }
 
@@ -80,12 +83,14 @@ function parsePackageJson(text: string): Record<string, unknown> {
             { cause: error },
         );
     }
+
     if (!isPlainObject(value)) {
         throw new Error("package.json must hold a JSON object.");
     }
     if ("scripts" in value && !isPlainObject(value["scripts"])) {
         throw new Error('"scripts" in package.json must be an object.');
     }
+
     return value;
 }
 

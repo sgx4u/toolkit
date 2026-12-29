@@ -5,8 +5,8 @@ import {
     fixedLengthMilliseconds,
     isDurationValue,
     isNegativeDuration,
-    type DurationFieldNameType,
 } from "./duration.util.js";
+import type { DurationFieldNameType } from "./duration.util.js";
 
 const unitAliases: Readonly<Record<string, DurationFieldNameType>> = {
     ms: "milliseconds",
@@ -96,6 +96,7 @@ export function parseDurationWords(value: string): DurationType | undefined {
         if (clock.groups.hours !== undefined) {
             duration.hours = sign * Number(clock.groups.hours) + 0;
         }
+
         duration.minutes = sign * Number(clock.groups.minutes) + 0;
         duration.seconds = sign * Number(clock.groups.seconds) + 0;
 
@@ -302,6 +303,19 @@ export function formatCompactText({
     return parts.join(separator);
 }
 
+/** Splits a length into days and clock fields, without binary noise. */
+function millisecondsToRoughDuration(milliseconds: number): DurationType {
+    // Only a length split into larger units gains noise from the subtraction.
+    if (Math.abs(milliseconds) < 1_000) return { milliseconds };
+
+    const duration = millisecondsToDuration(toMicrosecond(milliseconds)) ?? {};
+    if (duration.milliseconds !== undefined) {
+        duration.milliseconds = toMicrosecond(duration.milliseconds);
+    }
+
+    return duration;
+}
+
 /**
  * A finite number in plain decimal digits, never with an exponent, so a
  * tiny or a huge field reads as `0.0000001` or `1` followed by zeros.
@@ -332,17 +346,4 @@ function toMicrosecond(milliseconds: number): number {
               Math.round(Math.abs(milliseconds) * 1_000)) /
               1_000
         : milliseconds;
-}
-
-/** Splits a length into days and clock fields, without binary noise. */
-function millisecondsToRoughDuration(milliseconds: number): DurationType {
-    // Only a length split into larger units gains noise from the subtraction.
-    if (Math.abs(milliseconds) < 1_000) return { milliseconds };
-
-    const duration = millisecondsToDuration(toMicrosecond(milliseconds)) ?? {};
-    if (duration.milliseconds !== undefined) {
-        duration.milliseconds = toMicrosecond(duration.milliseconds);
-    }
-
-    return duration;
 }

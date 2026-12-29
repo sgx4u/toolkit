@@ -25,7 +25,7 @@ describe("getContrastRatio", () => {
     });
 
     it("matches the WCAG reference pairs", () => {
-        const references: ReadonlyArray<readonly [string, string, number]> = [
+        const references: readonly (readonly [string, string, number])[] = [
             ["#767676", "#ffffff", 4.5422],
             ["#777777", "#ffffff", 4.4781],
             ["#ff0000", "#ffffff", 3.9985],

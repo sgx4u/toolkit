@@ -186,6 +186,7 @@ function mergeDiffParts(
             last.text += part.text;
             continue;
         }
+
         merged.push({ type: part.type, text: part.text });
     }
 

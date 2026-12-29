@@ -7,10 +7,8 @@ import {
     intersectionOf,
     readIntervalOrUndefined,
 } from "../utils/interval.util.js";
-import {
-    createOpeningHours,
-    type OpeningHoursType,
-} from "../utils/opening-hours.util.js";
+import { createOpeningHours } from "../utils/opening-hours.util.js";
+import type { OpeningHoursType } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import type { FindCommonWorkingHoursArgumentsType } from "./find-common-working-hours.type.js";
 

@@ -6,7 +6,8 @@ import type {
     PromptUserMessageType,
 } from "../types/prompt-message.type.js";
 import { parseArguments } from "../utils/json.util.js";
-import { isNode, type NodeType } from "../utils/node.util.js";
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import {
     createReadError,
     keepFields,
@@ -56,6 +57,7 @@ export function fromOpenAiMessages(
             messages,
         );
     }
+
     const callNames = new Map<string, string>();
 
     return messages.map((value, index) => {
@@ -85,6 +87,7 @@ export function fromOpenAiMessages(
                 ...keepFields("openai-chat", message, ["role", "content"]),
             } as PromptUserMessageType;
         }
+
         throw createReadError(
             "fromOpenAiMessages",
             `messages[${index}].role`,
@@ -107,6 +110,7 @@ function readAssistant(
             message["function_call"],
         );
     }
+
     const content = message["content"] ?? "";
     const calls = message["tool_calls"] ?? [];
     const refusal = message["refusal"];
@@ -118,6 +122,7 @@ function readAssistant(
             calls,
         );
     }
+
     let result = readContent(content);
     if (calls.length > 0 || typeof refusal === "string") {
         const parts: PromptPartType[] =
@@ -133,6 +138,7 @@ function readAssistant(
                 value: { type: "refusal", refusal },
             });
         }
+
         for (const call of calls) parts.push(readToolCall(call, callNames));
         result = parts;
     }
@@ -269,6 +275,7 @@ function readToolCall(
             type,
         );
     }
+
     const isCustom = type === "custom";
     const key = isCustom ? "custom" : "function";
     const body = requireNode("fromOpenAiMessages", key, call[key]);

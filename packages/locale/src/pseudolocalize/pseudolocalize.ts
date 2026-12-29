@@ -49,6 +49,7 @@ function accent(text: string): string {
     return text.replace(/[A-Za-z]/g, (letter) => {
         const code = letter.charCodeAt(0);
         const mark = accented[code >= 97 ? code - 97 : code - 65 + 26]!;
+
         return /[aeiou]/i.test(letter) ? mark + mark : mark;
     });
 }

@@ -64,6 +64,7 @@ function addValue({
         for (const item of value) {
             addValue({ name: written, value: item, settings });
         }
+
         return;
     }
     if (settings.nested !== "bracket") {

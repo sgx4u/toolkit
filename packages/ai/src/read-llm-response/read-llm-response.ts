@@ -290,6 +290,7 @@ function readResponses(response: NodeType): PartsType | undefined {
     const parts = createParts(
         readUsage(response["usage"], (usage) => {
             const input = toNode(usage["input_tokens_details"]);
+
             return {
                 inputTokens: toCount(usage["input_tokens"]),
                 cachedInputTokens: toCount(input["cached_tokens"]),
@@ -335,6 +336,7 @@ function readResponses(response: NodeType): PartsType | undefined {
             }
         }
     }
+
     if (status === "completed") {
         parts.finishReason = isRefused ? "contentFilter" : "stop";
     } else if (status === "incomplete") {
@@ -342,6 +344,7 @@ function readResponses(response: NodeType): PartsType | undefined {
     } else if (status === "failed") {
         parts.finishReason = "error";
     }
+
     const last = toNodes(output).at(-1);
     markCutOff(
         parts,
@@ -350,6 +353,33 @@ function readResponses(response: NodeType): PartsType | undefined {
     );
 
     return parts;
+}
+
+/** The parts of a reply before anything is read into them. */
+function createParts(usage: LlmUsageType | undefined): PartsType {
+    return {
+        texts: [],
+        reasonings: [],
+        sources: [],
+        cites: [],
+        toolCalls: [],
+        finishReason: "other",
+        usage,
+        turn: undefined,
+    };
+}
+
+/** Counts the usage object of a reply, when it has one. */
+function readUsage(
+    usage: unknown,
+    count: (usage: NodeType) => LlmUsageType,
+): LlmUsageType | undefined {
+    return isNode(usage) ? count(usage) : undefined;
+}
+
+/** The count, or 0: Gemini and others leave a zero count out. */
+function toCount(value: unknown): number {
+    return typeof value === "number" ? value : 0;
 }
 
 /** Whether a Responses API item waits for the app to answer it. */
@@ -387,6 +417,7 @@ function readChatCompletion(response: NodeType): PartsType | undefined {
     const parts = createParts(
         readUsage(response["usage"], (usage) => {
             const input = toNode(usage["prompt_tokens_details"]);
+
             return {
                 inputTokens: toCount(usage["prompt_tokens"]),
                 cachedInputTokens: toCount(input["cached_tokens"]),
@@ -422,12 +453,14 @@ function readChatCompletion(response: NodeType): PartsType | undefined {
             );
         }
     }
+
     const legacy = message["function_call"];
     if (isNode(legacy)) {
         parts.toolCalls.push(
             readJsonCall(undefined, legacy["name"], legacy["arguments"]),
         );
     }
+
     const reason = readFinishReason(choice["finish_reason"]);
     parts.finishReason =
         refusal && reason === "stop" ? "contentFilter" : reason;
@@ -514,12 +547,26 @@ function toOffsets(
     return offsets;
 }
 
-/** How many bytes of UTF-8 one code point takes. */
-function countBytes(codePoint: number): number {
-    if (codePoint < 0x80) return 1;
-    if (codePoint < 0x800) return 2;
+/** Adds and gives a source from the fields that hold text, when there is one. */
+function addSource(
+    parts: PartsType,
+    fields: Partial<Record<keyof LlmSourceType, unknown>>,
+): LlmSourceType | undefined {
+    const source: LlmSourceType = {
+        url: toOptionalText(fields.url),
+        title: toOptionalText(fields.title),
+        citedText: toOptionalText(fields.citedText),
+        documentId: toOptionalText(fields.documentId),
+        documentIndex:
+            typeof fields.documentIndex === "number"
+                ? fields.documentIndex
+                : undefined,
+    };
+    const isEmpty = Object.values(source).every((value) => value === undefined);
+    if (isEmpty) return undefined;
+    parts.sources.push(source);
 
-    return codePoint < 0x10000 ? 3 : 4;
+    return source;
 }
 
 /** The string range of a provider's range, or `undefined` when it does not fit. */
@@ -544,6 +591,77 @@ function addCite(
     base: number,
 ): void {
     parts.cites.push({ source, start: base + start, end: base + end });
+}
+
+/** The text, or `undefined` when there is none. */
+function toOptionalText(value: unknown): string | undefined {
+    return toText(value) || undefined;
+}
+
+/** Reads a `message` object of the Anthropic Messages API. */
+function readMessage(response: NodeType): PartsType | undefined {
+    const { type, content } = response;
+    if (type !== "message" || !Array.isArray(content)) return undefined;
+
+    const parts = createParts(
+        readUsage(response["usage"], (usage) => {
+            // The top-level counts leave a compaction out, which is billed.
+            const billed = [
+                usage,
+                ...toNodes(usage["iterations"]).filter(
+                    (iteration) => iteration["type"] === "compaction",
+                ),
+            ];
+            const sum = (key: string): number =>
+                billed.reduce((total, one) => total + toCount(one[key]), 0);
+            // Anthropic counts cached tokens apart from `input_tokens`.
+            const cached = sum("cache_read_input_tokens");
+            const written = sum("cache_creation_input_tokens");
+
+            return {
+                inputTokens: sum("input_tokens") + cached + written,
+                cachedInputTokens: cached,
+                cacheWriteTokens: written,
+                outputTokens: sum("output_tokens"),
+                reasoningTokens: toCount(
+                    toNode(usage["output_tokens_details"])["thinking_tokens"],
+                ),
+            };
+        }),
+    );
+    parts.turn = content;
+    let offset = 0;
+    for (const block of toNodes(content)) {
+        if (block["type"] === "text") {
+            const text = toText(block["text"]);
+            const end = offset + text.length;
+            parts.texts.push(text);
+            for (const citation of toNodes(block["citations"])) {
+                const source = readCitation(citation, parts);
+                if (source && text) {
+                    parts.cites.push({ source, start: offset, end });
+                }
+            }
+
+            offset = end;
+        } else if (block["type"] === "thinking") {
+            parts.reasonings.push(toText(block["thinking"]));
+        } else if (block["type"] === "tool_use") {
+            parts.toolCalls.push(
+                createCall(block["id"], block["name"], block["input"]),
+            );
+        }
+    }
+
+    parts.finishReason = readFinishReason(response["stop_reason"]);
+    const last = toNodes(content).at(-1);
+    markCutOff(
+        parts,
+        last?.["type"] === "tool_use" &&
+            Object.keys(toNode(last["input"])).length === 0,
+    );
+
+    return parts;
 }
 
 /** Reads one citation of an Anthropic text block, and gives its source. */
@@ -575,6 +693,62 @@ function readCitation(
     return undefined;
 }
 
+/** Reads a `GenerateContentResponse` of Gemini. */
+function readGenerateContent(response: NodeType): PartsType | undefined {
+    const { candidates, promptFeedback } = response;
+    const isBlocked = isNode(promptFeedback) && "blockReason" in promptFeedback;
+    const candidate = toNodes(candidates)[0];
+    if (candidate === undefined && !isBlocked) return undefined;
+
+    const parts = createParts(
+        readUsage(response["usageMetadata"], (usage) => {
+            // Thought and tool-use prompt tokens are counted apart.
+            const thoughts = toCount(usage["thoughtsTokenCount"]);
+
+            return {
+                inputTokens:
+                    toCount(usage["promptTokenCount"]) +
+                    toCount(usage["toolUsePromptTokenCount"]),
+                cachedInputTokens: toCount(usage["cachedContentTokenCount"]),
+                cacheWriteTokens: 0,
+                outputTokens: toCount(usage["candidatesTokenCount"]) + thoughts,
+                reasoningTokens: thoughts,
+            };
+        }),
+    );
+    if (candidate === undefined) {
+        parts.finishReason = "contentFilter";
+        return parts;
+    }
+
+    const turn = toNode(candidate["content"])["parts"];
+    parts.turn = turn;
+    const answers = new Map<unknown, AnswerType>();
+    let offset = 0;
+    // `partIndex` counts every entry of the list.
+    for (const [index, entry] of (Array.isArray(turn) ? turn : []).entries()) {
+        const part = toNode(entry);
+        const call = part["functionCall"];
+        if (isNode(call)) {
+            parts.toolCalls.push(
+                createCall(call["id"], call["name"], call["args"] ?? {}),
+            );
+        } else if (part["thought"]) {
+            parts.reasonings.push(toText(part["text"]));
+        } else {
+            const text = toText(part["text"]);
+            parts.texts.push(text);
+            answers.set(index, { text, start: offset });
+            offset += text.length;
+        }
+    }
+
+    readGrounding(candidate["groundingMetadata"], parts, answers);
+    parts.finishReason = readFinishReason(candidate["finishReason"]);
+
+    return parts;
+}
+
 /**
  * Reads the grounding chunks of a Gemini candidate, and the ranges of
  * `answers`, its answer parts by part index, that the chunks support.
@@ -594,6 +768,7 @@ function readGrounding(
         const image = toNode(chunk["image"]);
         const context = toNode(chunk["retrievedContext"]);
         const page = toNode(chunk["web"] ?? chunk["maps"]);
+
         return addSource(parts, {
             url: page["uri"] ?? context["uri"] ?? image["sourceUri"],
             title: page["title"] ?? context["title"] ?? image["title"],
@@ -621,6 +796,7 @@ function readGrounding(
         if (typeof text === "string" && answer.text.slice(...range) !== text) {
             continue;
         }
+
         const indices = support["groundingChunkIndices"];
         for (const index of Array.isArray(indices) ? indices : []) {
             const source = sources[index as number];
@@ -629,161 +805,19 @@ function readGrounding(
     }
 }
 
-/** Adds and gives a source from the fields that hold text, when there is one. */
-function addSource(
-    parts: PartsType,
-    fields: Partial<Record<keyof LlmSourceType, unknown>>,
-): LlmSourceType | undefined {
-    const source: LlmSourceType = {
-        url: toOptionalText(fields.url),
-        title: toOptionalText(fields.title),
-        citedText: toOptionalText(fields.citedText),
-        documentId: toOptionalText(fields.documentId),
-        documentIndex:
-            typeof fields.documentIndex === "number"
-                ? fields.documentIndex
-                : undefined,
-    };
-    const isEmpty = Object.values(source).every((value) => value === undefined);
-    if (isEmpty) return undefined;
-    parts.sources.push(source);
+/** How many bytes of UTF-8 one code point takes. */
+function countBytes(codePoint: number): number {
+    if (codePoint < 0x80) return 1;
+    if (codePoint < 0x800) return 2;
 
-    return source;
+    return codePoint < 0x10000 ? 3 : 4;
 }
 
-/** The text, or `undefined` when there is none. */
-function toOptionalText(value: unknown): string | undefined {
-    return toText(value) || undefined;
-}
-
-/** Reads a `message` object of the Anthropic Messages API. */
-function readMessage(response: NodeType): PartsType | undefined {
-    const { type, content } = response;
-    if (type !== "message" || !Array.isArray(content)) return undefined;
-
-    const parts = createParts(
-        readUsage(response["usage"], (usage) => {
-            // The top-level counts leave a compaction out, which is billed.
-            const billed = [
-                usage,
-                ...toNodes(usage["iterations"]).filter(
-                    (iteration) => iteration["type"] === "compaction",
-                ),
-            ];
-            const sum = (key: string): number =>
-                billed.reduce((total, one) => total + toCount(one[key]), 0);
-            // Anthropic counts cached tokens apart from `input_tokens`.
-            const cached = sum("cache_read_input_tokens");
-            const written = sum("cache_creation_input_tokens");
-            return {
-                inputTokens: sum("input_tokens") + cached + written,
-                cachedInputTokens: cached,
-                cacheWriteTokens: written,
-                outputTokens: sum("output_tokens"),
-                reasoningTokens: toCount(
-                    toNode(usage["output_tokens_details"])["thinking_tokens"],
-                ),
-            };
-        }),
-    );
-    parts.turn = content;
-    let offset = 0;
-    for (const block of toNodes(content)) {
-        if (block["type"] === "text") {
-            const text = toText(block["text"]);
-            const end = offset + text.length;
-            parts.texts.push(text);
-            for (const citation of toNodes(block["citations"])) {
-                const source = readCitation(citation, parts);
-                if (source && text) {
-                    parts.cites.push({ source, start: offset, end });
-                }
-            }
-            offset = end;
-        } else if (block["type"] === "thinking") {
-            parts.reasonings.push(toText(block["thinking"]));
-        } else if (block["type"] === "tool_use") {
-            parts.toolCalls.push(
-                createCall(block["id"], block["name"], block["input"]),
-            );
-        }
-    }
-    parts.finishReason = readFinishReason(response["stop_reason"]);
-    const last = toNodes(content).at(-1);
-    markCutOff(
-        parts,
-        last?.["type"] === "tool_use" &&
-            Object.keys(toNode(last["input"])).length === 0,
-    );
-
-    return parts;
-}
-
-/** Reads a `GenerateContentResponse` of Gemini. */
-function readGenerateContent(response: NodeType): PartsType | undefined {
-    const { candidates, promptFeedback } = response;
-    const isBlocked = isNode(promptFeedback) && "blockReason" in promptFeedback;
-    const candidate = toNodes(candidates)[0];
-    if (candidate === undefined && !isBlocked) return undefined;
-
-    const parts = createParts(
-        readUsage(response["usageMetadata"], (usage) => {
-            // Thought and tool-use prompt tokens are counted apart.
-            const thoughts = toCount(usage["thoughtsTokenCount"]);
-            return {
-                inputTokens:
-                    toCount(usage["promptTokenCount"]) +
-                    toCount(usage["toolUsePromptTokenCount"]),
-                cachedInputTokens: toCount(usage["cachedContentTokenCount"]),
-                cacheWriteTokens: 0,
-                outputTokens: toCount(usage["candidatesTokenCount"]) + thoughts,
-                reasoningTokens: thoughts,
-            };
-        }),
-    );
-    if (candidate === undefined) {
-        parts.finishReason = "contentFilter";
-        return parts;
-    }
-    const turn = toNode(candidate["content"])["parts"];
-    parts.turn = turn;
-    const answers = new Map<unknown, AnswerType>();
-    let offset = 0;
-    // `partIndex` counts every entry of the list.
-    for (const [index, entry] of (Array.isArray(turn) ? turn : []).entries()) {
-        const part = toNode(entry);
-        const call = part["functionCall"];
-        if (isNode(call)) {
-            parts.toolCalls.push(
-                createCall(call["id"], call["name"], call["args"] ?? {}),
-            );
-        } else if (part["thought"]) {
-            parts.reasonings.push(toText(part["text"]));
-        } else {
-            const text = toText(part["text"]);
-            parts.texts.push(text);
-            answers.set(index, { text, start: offset });
-            offset += text.length;
-        }
-    }
-    readGrounding(candidate["groundingMetadata"], parts, answers);
-    parts.finishReason = readFinishReason(candidate["finishReason"]);
-
-    return parts;
-}
-
-/** The parts of a reply before anything is read into them. */
-function createParts(usage: LlmUsageType | undefined): PartsType {
-    return {
-        texts: [],
-        reasonings: [],
-        sources: [],
-        cites: [],
-        toolCalls: [],
-        finishReason: "other",
-        usage,
-        turn: undefined,
-    };
+/** The shared name of a provider's finish reason. */
+function readFinishReason(reason: unknown): LlmFinishReasonType {
+    return typeof reason === "string" && Object.hasOwn(finishReasons, reason)
+        ? finishReasons[reason]!
+        : "other";
 }
 
 /**
@@ -802,24 +836,4 @@ function markCutOff(parts: PartsType, hasNoArguments: boolean): void {
 /** Whether no arguments, or free text, of a call arrived. */
 function isUnsent(sent: unknown): boolean {
     return (sent ?? "") === "";
-}
-
-/** Counts the usage object of a reply, when it has one. */
-function readUsage(
-    usage: unknown,
-    count: (usage: NodeType) => LlmUsageType,
-): LlmUsageType | undefined {
-    return isNode(usage) ? count(usage) : undefined;
-}
-
-/** The shared name of a provider's finish reason. */
-function readFinishReason(reason: unknown): LlmFinishReasonType {
-    return typeof reason === "string" && Object.hasOwn(finishReasons, reason)
-        ? finishReasons[reason]!
-        : "other";
-}
-
-/** The count, or 0: Gemini and others leave a zero count out. */
-function toCount(value: unknown): number {
-    return typeof value === "number" ? value : 0;
 }

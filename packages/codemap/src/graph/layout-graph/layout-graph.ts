@@ -131,6 +131,7 @@ function runForces({ nodes, edges }: GraphLayerType): PointType[] {
 function createStart(index: number, count: number): PointType {
     const radius = (count * GRAPH_NODE_WIDTH) / Math.PI;
     const angle = index * GOLDEN_ANGLE;
+
     return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) };
 }
 
@@ -143,6 +144,7 @@ function centrePoints(points: readonly PointType[]): PointType[] {
             low = Math.min(low, value);
             high = Math.max(high, value);
         }
+
         return (low + high) / 2;
     };
 

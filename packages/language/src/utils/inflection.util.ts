@@ -181,6 +181,7 @@ function splitRest(word: string): PartsType | undefined {
         ) {
             end -= 1;
         }
+
         const last = word.slice(word.lastIndexOf(" ", end - 1) + 1, end);
         if (word.charAt(end) === "." && last.includes(".")) return undefined;
     }
@@ -218,6 +219,7 @@ function splitHeadCompound(word: string): PartsType | undefined {
         );
         end -= tail?.length ?? 0;
     } while (tail !== undefined);
+
     if (headCompounds.test(lower)) end = lower.lastIndexOf("-");
     if (end === lower.length) return undefined;
 
@@ -254,11 +256,6 @@ function splitName(word: string): PartsType | undefined {
     }
 
     return { head: word.slice(0, -last.length), noun: last, tail: "" };
-}
-
-/** Whether the singular and plural of `word` are the same. */
-function isUncountable(word: string): boolean {
-    return uncountableSet.has(word) || unchangedEndingExpression.test(word);
 }
 
 /**
@@ -362,6 +359,11 @@ function toSingularLower(word: string): string {
     }
 
     return withoutS;
+}
+
+/** Whether the singular and plural of `word` are the same. */
+function isUncountable(word: string): boolean {
+    return uncountableSet.has(word) || unchangedEndingExpression.test(word);
 }
 
 /**

@@ -31,6 +31,7 @@ export function chunkBy<Item>({
         } else {
             groups.push([item]);
         }
+
         previousKey = key;
     });
 

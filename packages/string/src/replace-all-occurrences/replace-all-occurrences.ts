@@ -43,5 +43,6 @@ function replaceWithExpression(
         ? pattern.flags
         : `${pattern.flags}g`;
     const copy = new RegExp(pattern.source, flags);
+
     return text.replace(copy, () => replacement);
 }

@@ -53,6 +53,7 @@ export function readPrerelease(text: string): (string | number)[] | undefined {
             identifiers.push(part);
             continue;
         }
+
         const value = readNumber(part);
         if (value === undefined) return undefined;
         identifiers.push(value);
@@ -99,6 +100,7 @@ export function comparePrereleases(
 
         return first.length === 0 ? 1 : -1;
     }
+
     for (const [index, value] of first.entries()) {
         const other = second[index];
         if (other === undefined) return 1;

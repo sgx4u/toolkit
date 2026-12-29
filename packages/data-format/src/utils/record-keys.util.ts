@@ -28,6 +28,7 @@ export function setOwnKey<Value>(
         target[key] = value;
         return;
     }
+
     Object.defineProperty(target, key, {
         value,
         writable: true,

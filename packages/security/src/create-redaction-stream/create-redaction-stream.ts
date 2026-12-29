@@ -116,6 +116,7 @@ export function createRedactionStream(
             isInKey = true;
             cut = buffer.length;
         }
+
         const spans = found
             .filter((span) => span.end > offset)
             .map((span) => ({ ...span, start: Math.max(span.start, offset) }));
@@ -187,6 +188,7 @@ function findCut(buffer: string, offset: number): number {
     while (tokenStart > earliest && !/\s/.test(buffer[tokenStart - 1]!)) {
         tokenStart -= 1;
     }
+
     if (tokenStart === 0 || /\s/.test(buffer[tokenStart - 1]!)) {
         cut = tokenStart;
     } else {
@@ -203,9 +205,15 @@ function findCut(buffer: string, offset: number): number {
     for (const footer of tail.matchAll(keyFooters)) {
         from = footer.index + footer[0].length;
     }
+
     const keyStart = tail.slice(from).search(keyHeader);
 
     return keyStart === -1 ? cut : Math.min(cut, earliest + from + keyStart);
+}
+
+/** Whether a private key block has no END line. */
+function isOpenKey(value: string): boolean {
+    return /^-----begin/i.test(value) && !keyFooter.test(value);
 }
 
 /**
@@ -243,9 +251,4 @@ function findTailStart(buffer: string, earliest: number): number {
 /** Whether a character is a space or a tab. */
 function isBlank(character: string): boolean {
     return character === " " || character === "\t";
-}
-
-/** Whether a private key block has no END line. */
-function isOpenKey(value: string): boolean {
-    return /^-----begin/i.test(value) && !keyFooter.test(value);
 }

@@ -18,21 +18,21 @@ const sizeLimitConfig = [
         name: "formatDate",
         path: "dist/index.js",
         import: "{ formatDate }",
-        limit: "3.8 kB",
+        limit: "3.81 kB",
         brotli: true,
     },
     {
         name: "getNextCronRuns",
         path: "dist/index.js",
         import: "{ getNextCronRuns }",
-        limit: "5.2 kB",
+        limit: "5.22 kB",
         brotli: true,
     },
     {
         name: "getComparisonInterval",
         path: "dist/index.js",
         import: "{ getComparisonInterval }",
-        limit: "3.36 kB",
+        limit: "3.37 kB",
         brotli: true,
     },
     {
@@ -52,7 +52,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "61.4 kB",
+        limit: "61.44 kB",
         brotli: true,
     },
 ];

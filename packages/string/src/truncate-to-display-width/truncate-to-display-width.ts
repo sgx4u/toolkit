@@ -2,8 +2,8 @@ import { toCount } from "../utils/count.util.js";
 import {
     measureDisplayWidth,
     splitDisplayPieces,
-    type DisplayPieceType,
 } from "../utils/display-width.util.js";
+import type { DisplayPieceType } from "../utils/display-width.util.js";
 import type { TruncateToDisplayWidthArgumentsType } from "./truncate-to-display-width.type.js";
 
 /**
@@ -79,27 +79,29 @@ export function truncateToDisplayWidth({
     );
 }
 
-/**
- * The codes among the cut pieces that still apply to the text after them.
- * A code that ends a style or link matters only when text is kept before the
- * cut.
- */
-function reopenCodes(
-    dropped: readonly DisplayPieceType[],
-    keepsHead: boolean,
-): string {
-    let styles: string[] = [];
-    let link = "";
-    for (const piece of dropped) {
-        if (isStyleCode(piece)) {
-            if (!isStyleReset(piece.text)) styles.push(piece.text);
-            else styles = keepsHead ? [piece.text] : [];
-        } else if (isLinkCode(piece)) {
-            link = keepsHead || isLinkStart(piece.text) ? piece.text : "";
-        }
+/** Adds up the columns of `pieces`. */
+function totalWidth(pieces: readonly DisplayPieceType[]): number {
+    let total = 0;
+    for (const piece of pieces) total += piece.width;
+
+    return total;
+}
+
+/** Takes pieces from the start while their width stays within `budget`. */
+function piecesThatFit(
+    pieces: readonly DisplayPieceType[],
+    budget: number,
+): DisplayPieceType[] {
+    let width = 0;
+    let end = 0;
+    for (const piece of pieces) {
+        width += piece.width;
+        if (width > budget) break;
+
+        end += 1;
     }
 
-    return styles.join("") + link;
+    return pieces.slice(0, end);
 }
 
 /**
@@ -130,44 +132,42 @@ function closeOpenCodes(
     return closed;
 }
 
-/** Takes pieces from the start while their width stays within `budget`. */
-function piecesThatFit(
-    pieces: readonly DisplayPieceType[],
-    budget: number,
-): DisplayPieceType[] {
-    let width = 0;
-    let end = 0;
-    for (const piece of pieces) {
-        width += piece.width;
-        if (width > budget) break;
-
-        end += 1;
-    }
-
-    return pieces.slice(0, end);
-}
-
-/** Adds up the columns of `pieces`. */
-function totalWidth(pieces: readonly DisplayPieceType[]): number {
-    let total = 0;
-    for (const piece of pieces) total += piece.width;
-
-    return total;
-}
-
 /** Puts `pieces` back into one string. */
 function joinPieces(pieces: readonly DisplayPieceType[]): string {
     return pieces.map((piece) => piece.text).join("");
 }
 
-/** Whether `piece` is a code that sets or ends a colour or style. */
-function isStyleCode(piece: DisplayPieceType): boolean {
-    return piece.isEscape && piece.text.endsWith("m");
+/**
+ * The codes among the cut pieces that still apply to the text after them.
+ * A code that ends a style or link matters only when text is kept before the
+ * cut.
+ */
+function reopenCodes(
+    dropped: readonly DisplayPieceType[],
+    keepsHead: boolean,
+): string {
+    let styles: string[] = [];
+    let link = "";
+    for (const piece of dropped) {
+        if (isStyleCode(piece)) {
+            if (!isStyleReset(piece.text)) styles.push(piece.text);
+            else styles = keepsHead ? [piece.text] : [];
+        } else if (isLinkCode(piece)) {
+            link = keepsHead || isLinkStart(piece.text) ? piece.text : "";
+        }
+    }
+
+    return styles.join("") + link;
 }
 
 /** Whether a style code ends every colour and style. */
 function isStyleReset(code: string): boolean {
     return /\[0?m$/u.test(code);
+}
+
+/** Whether `piece` is a code that sets or ends a colour or style. */
+function isStyleCode(piece: DisplayPieceType): boolean {
+    return piece.isEscape && piece.text.endsWith("m");
 }
 
 /**

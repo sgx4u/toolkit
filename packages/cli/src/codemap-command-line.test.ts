@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseCommandLine, type CommandLineDefinitionType } from "./index.js";
+import { parseCommandLine } from "./index.js";
+import type { CommandLineDefinitionType } from "./index.js";
 
 /**
  * The whole command line of `codemap`, the repository mapper of this

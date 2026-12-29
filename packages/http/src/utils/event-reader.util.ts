@@ -93,6 +93,7 @@ export function createEventReader({
                 if (start === text.length) isAfterCarriageReturn = true;
                 else if (text[start] === "\n") start += 1;
             }
+
             lineEnd.lastIndex = start;
             readLine(line, push);
         }
@@ -151,6 +152,7 @@ export function createEventReader({
                 id: committedId,
             });
         }
+
         dataLines = [];
         dataLength = 0;
         eventName = "";

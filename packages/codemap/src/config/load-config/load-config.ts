@@ -39,7 +39,13 @@ export async function loadConfig(
     const text = await readConfigText(absoluteConfigPath);
     const data = parseConfigJson(text, absoluteConfigPath);
     const parsed = validateConfig(data, absoluteConfigPath);
+
     return resolveConfig(parsed, absoluteConfigPath);
+}
+
+/** A path with every `\` written as `/`. */
+function toSlashes(value: string): string {
+    return value.replaceAll("\\", "/");
 }
 
 /** Reads the config file, and names it when it cannot be read. */
@@ -104,6 +110,7 @@ function toConfigIssues(issue: z.core.$ZodIssue): ConfigIssueType[] {
     if (issue.path.length === 0 && issue.code === "invalid_type") {
         return [{ path: "config", message: "must be a JSON object" }];
     }
+
     return [{ path: formatKeyPath(issue.path), message: issue.message }];
 }
 
@@ -124,6 +131,7 @@ function formatIssues(
     issues: readonly ConfigIssueType[],
 ): string {
     const lines = issues.map((issue) => `  ${issue.path}: ${issue.message}`);
+
     return `Config ${configPath} is invalid:\n${lines.join("\n")}`;
 }
 
@@ -193,9 +201,4 @@ function resolvePackage(options: {
         directory: path.resolve(root, repoPath),
         tsconfig: path.resolve(root, repoPath, toSlashes(tsconfig)),
     };
-}
-
-/** A path with every `\` written as `/`. */
-function toSlashes(value: string): string {
-    return value.replaceAll("\\", "/");
 }

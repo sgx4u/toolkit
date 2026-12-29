@@ -8,6 +8,7 @@ import type { ModalType } from "../open-modal/open-modal.type.js";
  */
 export function renderFieldsDialog(details: DetailsType): ModalType {
     const { title, fields, generics } = details;
+
     return {
         title: `${fields.heading} of ${title}`,
         content: [
@@ -46,7 +47,7 @@ function code(text: string | undefined): HTMLElement | string {
 /** A table whose first cell of each row is its heading. */
 function renderTable(
     headings: readonly string[],
-    rows: ReadonlyArray<ReadonlyArray<HTMLElement | string>>,
+    rows: readonly (readonly (HTMLElement | string)[])[],
 ): HTMLElement {
     return createElement(
         "table",

@@ -30,7 +30,7 @@ const step1bEndings = ["eedly", "ingly", "edly", "eed", "ing", "ed"];
 const keepsIngExpression = /^(?:inn|out|cann|herr|earr|even)$/u;
 
 /** The endings of step 2 and what replaces them. A longer one comes first. */
-const step2Endings: ReadonlyArray<readonly [string, string]> = [
+const step2Endings: readonly (readonly [string, string])[] = [
     ["ization", "ize"],
     ["ational", "ate"],
     ["fulness", "ful"],
@@ -59,7 +59,7 @@ const step2Endings: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** The endings of step 3 and what replaces them. A longer one comes first. */
-const step3Endings: ReadonlyArray<readonly [string, string]> = [
+const step3Endings: readonly (readonly [string, string])[] = [
     ["ational", "ate"],
     ["tional", "tion"],
     ["alize", "al"],

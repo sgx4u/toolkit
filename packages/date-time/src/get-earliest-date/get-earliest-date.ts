@@ -30,6 +30,7 @@ export function getEarliestDate(
     )
         ? input
         : { dates: input };
+
     return extremeDate({
         timeZone,
         dates,

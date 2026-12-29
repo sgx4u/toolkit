@@ -25,5 +25,6 @@ export function parseYamlDocuments(
 ): ParseYamlDocumentsResultType {
     const { text, hasMergeKeys = false } =
         readTextArguments<ParseYamlArgumentsType>(input);
+
     return readYaml({ text, hasMergeKeys, isSingle: false });
 }

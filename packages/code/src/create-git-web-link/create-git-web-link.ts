@@ -172,11 +172,6 @@ function writeTarget(
     return `${folder}/${reference}/${path}${query}${lines}`;
 }
 
-/** Reports whether an address that ends in `name` opens a raw patch. */
-function isRawDiff(provider: GitWebProviderType, name: string): boolean {
-    return provider !== "bitbucket" && rawDiffSuffix.test(name);
-}
-
 /**
  * Encodes a branch, a tag or a commit, and gives `""` for one with a part that
  * is `.` or `..`, which a browser resolves to another page. Bitbucket reads the
@@ -191,6 +186,11 @@ function writeReference(
     const encoded = encodePart(reference);
 
     return provider === "bitbucket" ? encoded : encoded.replaceAll("%2F", "/");
+}
+
+/** Reports whether an address that ends in `name` opens a raw patch. */
+function isRawDiff(provider: GitWebProviderType, name: string): boolean {
+    return provider !== "bitbucket" && rawDiffSuffix.test(name);
 }
 
 /** Encodes a path from the root of the repository. */
@@ -226,6 +226,7 @@ function writeLines(
     if (provider === "bitbucket") {
         return `#lines-${startLine}${isRange ? `:${endLine}` : ""}`;
     }
+
     const end = provider === "gitlab" ? endLine : `L${endLine}`;
 
     return `#L${startLine}${isRange ? `-${end}` : ""}`;

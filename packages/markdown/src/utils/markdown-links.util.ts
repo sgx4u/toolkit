@@ -4,18 +4,18 @@ import { findInlineLinks } from "./inline-links.util.js";
 import { decodeMarkdown, findLastCodeFences } from "./inline-tokens.util.js";
 import { normalizeLinkLabel } from "./link-label.util.js";
 import type { LinkTargetType } from "./link-target.util.js";
-import {
-    readMarkdownBlocks,
-    type MarkdownBlocksType,
-    type MarkdownBlockType,
-    type MarkdownSegmentType,
+import { readMarkdownBlocks } from "./markdown-blocks.util.js";
+import type {
+    MarkdownBlocksType,
+    MarkdownBlockType,
+    MarkdownSegmentType,
 } from "./markdown-blocks.util.js";
 import {
     createOffsetReader,
     findLineOffsets,
     findPosition,
-    type PositionType,
 } from "./markdown-source.util.js";
+import type { PositionType } from "./markdown-source.util.js";
 
 /** Links and images found inside one link or image, at most. */
 const maximumLinkNesting = 32;
@@ -96,6 +96,7 @@ export function locateMarkdownLinks(
                 });
                 continue;
             }
+
             const { isImage, textStart, close, next, target } = item;
             if (!isImage) linkEnd = next;
             const isInline = "address" in target;
@@ -107,6 +108,7 @@ export function locateMarkdownLinks(
                 if (used.has(target.definition) && !budget.take(size)) continue;
                 used.add(target.definition);
             }
+
             result.push({
                 link: {
                     kind: isImage ? "image" : "link",

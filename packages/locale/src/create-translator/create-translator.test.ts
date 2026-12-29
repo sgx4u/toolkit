@@ -1,9 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import {
-    createTranslator,
-    type MessageKeyType,
-    type TranslationProblemType,
-} from "../index.js";
+import { createTranslator } from "../index.js";
+import type { MessageKeyType, TranslationProblemType } from "../index.js";
 
 const english = {
     hi: "Hi {name}",

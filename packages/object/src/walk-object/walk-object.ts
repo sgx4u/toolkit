@@ -22,6 +22,7 @@ import type { WalkObjectArgumentsType } from "./walk-object.type.js";
 export function walkObject({ object, visit }: WalkObjectArgumentsType): void {
     walkValues(object, (value, path) => {
         visit(value, path);
+
         return false;
     });
 }

@@ -29,6 +29,7 @@ export function getLatestDate(
     )
         ? input
         : { dates: input };
+
     return extremeDate({
         timeZone,
         dates,

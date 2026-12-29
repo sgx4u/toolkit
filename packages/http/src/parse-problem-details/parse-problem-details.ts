@@ -35,6 +35,7 @@ export function parseProblemDetails(
         if (!Object.hasOwn(memberKinds, name)) return true;
         const isRightKind = typeof member === memberKinds[name];
         hasStandardMember ||= isRightKind;
+
         return isRightKind;
     });
 

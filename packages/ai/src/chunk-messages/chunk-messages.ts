@@ -103,6 +103,7 @@ export function chunkMessages<MessageType extends object>({
         while (first < last && countUnits(first, last + 1) > maxTokens) {
             first += 1;
         }
+
         const next = findLastFit(
             last,
             unitCount,

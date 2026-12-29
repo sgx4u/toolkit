@@ -12,6 +12,7 @@ export function collectReferences(
                 doc.frontmatter.kind === "frontmatter"
                     ? doc.frontmatter.values
                     : {};
+
             return {
                 path: doc.path,
                 ...(doc.kind === "task"

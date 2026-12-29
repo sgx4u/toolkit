@@ -81,7 +81,9 @@ export function getCountdownParts(
         parts[`${unit}s` as "days" | "hours" | "minutes" | "seconds"] = count;
         remaining -= count * size;
     }
+
     parts.milliseconds = remaining;
+
     return {
         ...parts,
         totalMilliseconds,

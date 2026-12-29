@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-    formatCommandHelp,
-    parseCommandLine,
-    type CommandLineDefinitionType,
-} from "./index.js";
+import { formatCommandHelp, parseCommandLine } from "./index.js";
+import type { CommandLineDefinitionType } from "./index.js";
 
 /**
  * Cases ported from the tests of commander.js,

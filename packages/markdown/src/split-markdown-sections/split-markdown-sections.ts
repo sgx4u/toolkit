@@ -60,6 +60,7 @@ export function splitMarkdownSections(
             : [text];
         current = { level, text, anchor, path };
     }
+
     endSection(lines.length);
 
     return sections;

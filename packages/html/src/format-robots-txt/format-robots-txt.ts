@@ -50,6 +50,7 @@ export function formatRobotsTxt({
     if (sitemaps.length > 0) {
         blocks.push(sitemaps.map(writeSitemapLine).join("\n"));
     }
+
     const text = blocks.length === 0 ? "" : `${blocks.join("\n\n")}\n`;
     if (text.length > maximumRobotsTxtLength) {
         throw new RangeError(
@@ -69,6 +70,7 @@ function writeGroup(group: RobotsTxtGroupType, index: number): string {
             `formatRobotsTxt: ${argument}.userAgents must be a list of at least one user agent, received an empty list`,
         );
     }
+
     const lines = userAgents.map((userAgent) => {
         if (!isUserAgentToken(userAgent)) {
             throw new RangeError(
@@ -81,6 +83,7 @@ function writeGroup(group: RobotsTxtGroupType, index: number): string {
     if (crawlDelay !== undefined) {
         lines.push(writeCrawlDelay(crawlDelay, argument));
     }
+
     for (const rule of rules) lines.push(writeRule(rule, argument));
     if (rules.length === 0) lines.push("Disallow:");
 
@@ -109,6 +112,7 @@ function writeRule(
             `formatRobotsTxt: ${argument}.rules must have paths that start with "/" or "*" and hold no "#" or control character, received ${JSON.stringify(path)}`,
         );
     }
+
     const field = type === "allow" ? "Allow" : "Disallow";
 
     const written = normalizeRobotsTxtRulePath(path);

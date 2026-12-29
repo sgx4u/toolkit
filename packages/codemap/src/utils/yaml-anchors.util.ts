@@ -10,6 +10,7 @@ export function hasAnchorOrAlias(document: Document): boolean {
     visit(document, {
         Alias() {
             found = true;
+
             return visit.BREAK;
         },
         Node(_key, node) {
@@ -17,6 +18,7 @@ export function hasAnchorOrAlias(document: Document): boolean {
                 found = true;
                 return visit.BREAK;
             }
+
             return undefined;
         },
         Pair(_key, pair) {
@@ -28,8 +30,10 @@ export function hasAnchorOrAlias(document: Document): boolean {
                 found = true;
                 return visit.BREAK;
             }
+
             return undefined;
         },
     });
+
     return found;
 }

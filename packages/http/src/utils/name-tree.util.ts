@@ -83,6 +83,7 @@ function readName({
         if (key === "") {
             return position === name.length ? { path, isList: true } : whole;
         }
+
         path.push(key);
     }
 
@@ -108,6 +109,7 @@ function addValues<Value>({
             next = new Map();
             branch.set(key, next);
         }
+
         branch = next;
     }
 
@@ -117,6 +119,7 @@ function addValues<Value>({
         branch.set(last, { values, isList });
         return;
     }
+
     for (const value of values) leaf.values.push(value);
     leaf.isList = true;
 }

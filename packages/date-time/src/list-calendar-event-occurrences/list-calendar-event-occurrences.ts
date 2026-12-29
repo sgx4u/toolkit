@@ -153,6 +153,7 @@ export function listCalendarEventOccurrences({
             }
         }
     }
+
     if (found.length > limit) return undefined;
 
     return found.sort(
@@ -231,6 +232,7 @@ function groupReplacements(
             group = new Map();
             groups.set(item.event.uid, group);
         }
+
         group.set(item.recurrenceId, item);
     }
 

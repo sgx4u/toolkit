@@ -23,9 +23,11 @@ export function createSearch(nodes: Iterable<GraphNodeType>): SearchType {
         if (words.length === 0) {
             return [];
         }
+
         return entries
             .flatMap(({ result, texts }) => {
                 const cost = measureCost(texts, words);
+
                 return cost === undefined ? [] : [{ result, cost }];
             })
             .sort(
@@ -41,6 +43,7 @@ export function createSearch(nodes: Iterable<GraphNodeType>): SearchType {
 /** Prepares one node for the search. */
 function createEntry(node: GraphNodeType): EntryType {
     const { id, kind, label, summary = "", rules = [] } = node;
+
     return {
         result: { id, kind, label },
         texts: [
@@ -64,6 +67,7 @@ function measureCost(
         if (cost === undefined) {
             return undefined;
         }
+
         const label = texts[0];
         total += label === word ? 0 : label.startsWith(word) ? 1 : cost;
     }

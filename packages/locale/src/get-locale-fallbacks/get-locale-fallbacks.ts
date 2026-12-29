@@ -86,6 +86,7 @@ export function getLocaleFallbacks(locale: string): string[] {
         if (script === likelyScript(language, region)) {
             locales.add(`${language}-${region}`);
         }
+
         const key =
             script === usualScript
                 ? `${language}-${region}`
@@ -107,6 +108,7 @@ export function getLocaleFallbacks(locale: string): string[] {
 /** The script a language is most likely written in, here or anywhere. */
 function likelyScript(language: string, region?: string): string | undefined {
     const tag = region === undefined ? language : `${language}-${region}`;
+
     return new Intl.Locale(tag).maximize().script;
 }
 

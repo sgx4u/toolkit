@@ -118,6 +118,7 @@ export function searchItems<Item>({
             scored.push({ item, index, score });
         }
     }
+
     // The sort is stable, so equal scores keep the order of the items.
     scored.sort((left, right) => right.score - left.score);
 
@@ -175,6 +176,7 @@ function scoreItem<Item>(
                 best = Math.max(best, matchWord(query, word).quality * factor);
             }
         }
+
         // Most items fail at once, however long the query is.
         if (best === 0) return 0;
         parts.push(best);

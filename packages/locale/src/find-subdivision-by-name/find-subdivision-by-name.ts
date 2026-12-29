@@ -72,6 +72,7 @@ function readNames(
                 if (!names.has(key)) names.set(key, subdivision);
             }
         }
+
         namesRead.set(country, names);
     }
 

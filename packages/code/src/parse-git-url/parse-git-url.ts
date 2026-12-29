@@ -77,32 +77,6 @@ export function parseGitUrl(url: string): GitUrlType | undefined {
         : readSchemeUrl(text);
 }
 
-/** The parts of a URL that starts with a scheme. */
-function readSchemeUrl(text: string): GitUrlType | undefined {
-    // `new URL` skips extra slashes and would read the path as the host.
-    const afterScheme = text.charAt(text.indexOf("://") + 3);
-    if (afterScheme === "/" || afterScheme === "\\") return undefined;
-    let url: URL;
-    try {
-        url = new URL(text);
-    } catch {
-        return undefined;
-    }
-    const protocol = protocols.get(url.protocol);
-    if (protocol === undefined) return undefined;
-
-    return buildGitUrl({
-        protocol,
-        host: url.hostname,
-        port:
-            url.port === "" || url.port === defaultPorts[protocol]
-                ? undefined
-                : Number(url.port),
-        user: url.username === "" ? undefined : url.username,
-        path: url.pathname,
-    });
-}
-
 /** The parts of the scp form, `user@host:path`. */
 function readScpUrl(text: string): GitUrlType | undefined {
     const match =
@@ -123,6 +97,33 @@ function readScpUrl(text: string): GitUrlType | undefined {
         port: undefined,
         user,
         path,
+    });
+}
+
+/** The parts of a URL that starts with a scheme. */
+function readSchemeUrl(text: string): GitUrlType | undefined {
+    // `new URL` skips extra slashes and would read the path as the host.
+    const afterScheme = text.charAt(text.indexOf("://") + 3);
+    if (afterScheme === "/" || afterScheme === "\\") return undefined;
+    let url: URL;
+    try {
+        url = new URL(text);
+    } catch {
+        return undefined;
+    }
+
+    const protocol = protocols.get(url.protocol);
+    if (protocol === undefined) return undefined;
+
+    return buildGitUrl({
+        protocol,
+        host: url.hostname,
+        port:
+            url.port === "" || url.port === defaultPorts[protocol]
+                ? undefined
+                : Number(url.port),
+        user: url.username === "" ? undefined : url.username,
+        path: url.pathname,
     });
 }
 

@@ -48,6 +48,7 @@ export function createRange(
             throw numberError({ functionName, name, value }, "a number");
         }
     }
+
     if (step === 0) {
         throw numberError(
             { functionName, name: "step", value: step },

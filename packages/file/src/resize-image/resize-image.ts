@@ -101,6 +101,7 @@ export async function resizeImage({
             `resizeImage: quality must be a number from 0 to 1, received ${quality}`,
         );
     }
+
     const box = {
         ...(boxWidth !== undefined && { boxWidth }),
         ...(boxHeight !== undefined && { boxHeight }),
@@ -168,6 +169,7 @@ async function readPicture(image: Blob): Promise<DrawableType | undefined> {
     if (isRead && width > 0 && height > 0) {
         return { source: element, width, height, free };
     }
+
     free();
 
     return undefined;
@@ -209,11 +211,13 @@ function drawInSteps({
                 drawing.fillRect(0, 0, step.width, step.height);
             }
         }
+
         drawing.imageSmoothingQuality = "high";
         drawing.drawImage(source, 0, 0, step.width, step.height);
         if (step.width === size.width && step.height === size.height) {
             return canvas;
         }
+
         source = canvas;
         ({ width, height } = step);
     }

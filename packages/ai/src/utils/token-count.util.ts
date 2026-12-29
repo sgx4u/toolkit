@@ -11,7 +11,8 @@ import type {
 } from "../types/prompt-message.type.js";
 import { assertNonNegativeInteger } from "./assert.util.js";
 import { getParts } from "./message.util.js";
-import { isNode, type NodeType } from "./node.util.js";
+import { isNode } from "./node.util.js";
+import type { NodeType } from "./node.util.js";
 import { readDataUrl } from "./read.util.js";
 
 /** The tokens a message costs beside its content, when not given. */
@@ -65,6 +66,7 @@ export function countOneMessage(
     if (isNode(audio) && typeof audio["id"] === "string") {
         total += countMediaTokens({ type: "file", url: audio["id"] });
     }
+
     for (const part of getParts(message.content)) {
         if (part.type === "image" || part.type === "file") {
             const document = readPlainText(part);
@@ -78,6 +80,7 @@ export function countOneMessage(
                 const media = isNode(node) ? readMedia(node) : undefined;
                 if (media === undefined) return node;
                 total += countMediaTokens(media);
+
                 return undefined;
             }) as string | undefined;
             if (text !== undefined) total += countTokens(text);

@@ -160,6 +160,7 @@ function pickCode128Symbols(text: string): number[] {
             if (readCode128Symbol(text, index, set) === undefined) {
                 return Number.POSITIVE_INFINITY;
             }
+
             const next = costs[index + (set === 2 ? 2 : 1)]!;
 
             // The rest goes on in this set, or in the best one after a switch.
@@ -177,6 +178,7 @@ function pickCode128Symbols(text: string): number[] {
             set = current.indexOf(best);
             symbols.push(code128Sets[set]!.code);
         }
+
         symbols.push(readCode128Symbol(text, index, set)!);
     }
 

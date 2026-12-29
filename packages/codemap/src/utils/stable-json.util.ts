@@ -13,8 +13,10 @@ function sortKeys(_key: string, value: unknown): unknown {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         return value;
     }
+
     const entries = Object.entries(value).sort(([left], [right]) =>
         compareCodeUnits(left, right),
     );
+
     return Object.fromEntries(entries);
 }

@@ -74,6 +74,7 @@ function readNumber(text: string): bigint | undefined {
             pieceValue =
                 pieceValue * 62 + ID_ALPHABETS.base62.indexOf(character);
         }
+
         value = value * 62n ** BigInt(piece.length) + BigInt(pieceValue);
     }
 

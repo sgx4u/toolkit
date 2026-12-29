@@ -17,20 +17,24 @@ export function replaceBlock(options: {
     if (place === undefined) {
         return undefined;
     }
+
     const block = wrapBlock(content);
     const current = text.slice(place.start, place.end);
     if (toLf(current) === block) {
         return text;
     }
+
     const written = usesWindowsEndings(text)
         ? block.replaceAll("\n", "\r\n")
         : block;
+
     return text.slice(0, place.start) + written + text.slice(place.end);
 }
 
 /** Whether the first line break of the page is `\r\n`. */
 function usesWindowsEndings(text: string): boolean {
     const first = text.indexOf("\n");
+
     return first > 0 && text[first - 1] === "\r";
 }
 

@@ -11,7 +11,8 @@ import {
     getToolCalls,
     readArgumentsObject,
 } from "../utils/message.util.js";
-import { isNode, type NodeType } from "../utils/node.util.js";
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import { parseExactJson } from "../utils/json.util.js";
 import type {
     GeminiContentType,
@@ -69,6 +70,7 @@ export function toGeminiContents(
         for (const call of getToolCalls(message)) {
             if (call.id !== undefined) callNames.set(call.id, call.name);
         }
+
         const parts =
             message.role === "tool"
                 ? [toFunctionResponse(message, callNames)]
@@ -97,19 +99,6 @@ export function toGeminiContents(
         : { systemInstruction: { parts: system }, contents };
 }
 
-/**
- * Whether a part is worth sending: an empty text is, only when it carries a
- * signature or fields of Gemini.
- */
-function hasContent(part: PromptPartType): boolean {
-    return (
-        part.type !== "text" ||
-        part.text !== "" ||
-        part.thoughtSignature !== undefined ||
-        part.providerFields?.gemini !== undefined
-    );
-}
-
 /** The `functionResponse` part of a tool message. */
 function toFunctionResponse(
     message: PromptToolMessageType,
@@ -123,17 +112,32 @@ function toFunctionResponse(
             "toGeminiContents: name of a tool result must be given, received undefined",
         );
     }
+
     const texts: string[] = [];
     const media: GeminiPartType[] = [];
     for (const part of getParts(message.content)) {
         if (part.type === "text") texts.push(part.text);
         else media.push(toPart(part, "tool"));
     }
+
     const response: NodeType = { name, response: toResponse(texts, message) };
     if (id !== undefined) response["id"] = id;
     if (media.length > 0) response["parts"] = media;
 
     return addProviderFields({ functionResponse: response }, message, "gemini");
+}
+
+/**
+ * Whether a part is worth sending: an empty text is, only when it carries a
+ * signature or fields of Gemini.
+ */
+function hasContent(part: PromptPartType): boolean {
+    return (
+        part.type !== "text" ||
+        part.text !== "" ||
+        part.thoughtSignature !== undefined ||
+        part.providerFields?.gemini !== undefined
+    );
 }
 
 /** The `response` object of a tool result. */

@@ -87,6 +87,7 @@ function readHost(url: string): string | undefined {
     if (host === undefined || host.length > maximumHostLength) return undefined;
 
     const labels = host.split(".");
+
     // `URL` writes every IPv4 address with a number as its last label, and
     // IPv6 in brackets.
     return labels.every((label) => /^[a-z\d_-]+$/.test(label)) &&
@@ -105,6 +106,7 @@ function readRules(data: string): Set<string> {
             const ending = parent ? `.${parent}` : "";
             for (const name of names.split(",")) rules.add(`${name}${ending}`);
         }
+
         ruleSets.set(data, rules);
     }
 

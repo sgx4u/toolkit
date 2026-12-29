@@ -142,6 +142,7 @@ function findCallIndexes(chat: PromptMessageType[]): number[] {
         for (const { id, name } of getToolCalls(message)) {
             calls.set(getCallKey(id, name), index);
         }
+
         if (message.role === "tool") {
             answer(getCallKey(message.toolCallId, message.name));
         }

@@ -1,14 +1,9 @@
 // eslint-disable-next-line no-restricted-imports -- the listeners of a signal
 import { getEventListeners } from "node:events";
 // eslint-disable-next-line no-restricted-imports -- these tests need a real server
-import {
-    createServer,
-    get,
-    request,
-    type ClientRequest,
-    type IncomingMessage,
-    type ServerResponse,
-} from "node:http";
+import { createServer, get, request } from "node:http";
+// eslint-disable-next-line no-restricted-imports -- these tests need a real server
+import type { ClientRequest, IncomingMessage, ServerResponse } from "node:http";
 // eslint-disable-next-line no-restricted-imports -- these tests need a real server
 import type { AddressInfo } from "node:net";
 // eslint-disable-next-line no-restricted-imports -- a Node stream as a source
@@ -16,11 +11,8 @@ import { Readable } from "node:stream";
 // eslint-disable-next-line no-restricted-imports -- waits for a drained request
 import { finished } from "node:stream/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import {
-    MultipartError,
-    readMultipart,
-    type ReadMultipartArgumentsType,
-} from "./index.js";
+import { MultipartError, readMultipart } from "./index.js";
+import type { ReadMultipartArgumentsType } from "./index.js";
 
 /**
  * Every way a reading can end, with every kind of source. Each must settle at

@@ -44,6 +44,7 @@ export function getCompassDirection({
             `getCompassDirection: bearing must be a finite number, received ${String(bearing)}`,
         );
     }
+
     const turned = wrapNumber({
         value: bearing,
         lower: 0,

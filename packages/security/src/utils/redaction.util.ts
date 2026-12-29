@@ -189,6 +189,7 @@ export function createSpanWriter({
             number += 1;
             placeholder = `[${label}_${number}]`;
         } while (taken.has(placeholder) || Object.hasOwn(vault, placeholder));
+
         lastNumbers.set(label, number);
         placeholdersByValue.set(key, placeholder);
         vault[placeholder] = value;
@@ -214,6 +215,7 @@ export function createSpanWriter({
                 } else {
                     substitute = replacement(kind, value);
                 }
+
                 written += text.slice(cursor, start) + substitute;
                 cursor = end;
                 findings.push({ kind, start, end, replacement: substitute });

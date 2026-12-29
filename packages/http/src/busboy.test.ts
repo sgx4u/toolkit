@@ -24,11 +24,8 @@
  * IN THE SOFTWARE.
  */
 import { describe, expect, it } from "vitest";
-import {
-    MultipartError,
-    readMultipart,
-    type MultipartLimitsType,
-} from "./index.js";
+import { MultipartError, readMultipart } from "./index.js";
+import type { MultipartLimitsType } from "./index.js";
 
 /**
  * Every case is read whole and one byte at a time. Where the result differs

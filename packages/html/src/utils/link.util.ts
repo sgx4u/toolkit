@@ -28,6 +28,7 @@ export function collectLinks(
         if (name === "base" && attributes.href !== undefined) {
             found.baseHref ??= attributes.href;
         }
+
         const isLink = name === "a" || name === "area";
         if (isLink && attributes.href !== undefined) found.links.push(node);
         collectLinks(children, found);
@@ -45,6 +46,7 @@ export function readLinkAddress(
     if (base !== undefined && URL.canParse(base)) {
         return URL.canParse(href, base) ? new URL(href, base).href : undefined;
     }
+
     // Without a base that can be read, only a full address can be judged.
     const isReadable = getUrlScheme(href) === undefined || URL.canParse(href);
 

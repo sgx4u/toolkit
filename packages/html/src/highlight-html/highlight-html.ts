@@ -1,10 +1,9 @@
 import { splitByMatches } from "@sgx4u/string";
 import { escapeHtml } from "../escape-html/escape-html.js";
-import { applyHtmlEdits, type HtmlEditType } from "../utils/html-edits.util.js";
-import {
-    type HtmlSegmentType,
-    readHtmlSegments,
-} from "../utils/html-segments.util.js";
+import { applyHtmlEdits } from "../utils/html-edits.util.js";
+import type { HtmlEditType } from "../utils/html-edits.util.js";
+import { readHtmlSegments } from "../utils/html-segments.util.js";
+import type { HtmlSegmentType } from "../utils/html-segments.util.js";
 import type { HighlightHtmlArgumentsType } from "./highlight-html.type.js";
 
 /** A part of the HTML to put inside one element. */
@@ -98,9 +97,11 @@ function collectRanges(
                         end: character.end,
                     });
                 }
+
                 run = character.run;
             }
         }
+
         index = end;
     }
 }

@@ -71,11 +71,6 @@ export function formatJsonFeed(feed: FeedType): string {
     return JSON.stringify(document, null, 2);
 }
 
-/** The list, or `undefined` when it is empty. */
-function writeList<Value>(values: Value[]): Value[] | undefined {
-    return values.length === 0 ? undefined : values;
-}
-
 /** The authors that have something JSON Feed can hold. */
 function writeAuthors(
     authors: FeedAuthorType[] = [],
@@ -94,11 +89,17 @@ function writeAuthors(
                 `${field}.avatar`,
                 author.avatar,
             );
+
             return author.name || url || avatar
                 ? [{ name: author.name || undefined, url, avatar }]
                 : [];
         }),
     );
+}
+
+/** The list, or `undefined` when it is empty. */
+function writeList<Value>(values: Value[]): Value[] | undefined {
+    return values.length === 0 ? undefined : values;
 }
 
 /** One item. */

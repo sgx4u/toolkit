@@ -19,6 +19,7 @@ export function pushHeapEntry<Entry>(
         heap[index] = parent;
         index = parentIndex;
     }
+
     heap[index] = entry;
 }
 
@@ -40,11 +41,13 @@ export function replaceFirstHeapEntry<Entry>(
         ) {
             childIndex = right;
         }
+
         const child = heap[childIndex] as Entry;
         if (compare(entry, child) <= 0) break;
 
         heap[index] = child;
         index = childIndex;
     }
+
     heap[index] = entry;
 }

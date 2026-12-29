@@ -1,7 +1,5 @@
-import {
-    isRealGregorianDay,
-    type GregorianPartsType,
-} from "./gregorian.util.js";
+import { isRealGregorianDay } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 import { parseOffsetText } from "./offset-text.util.js";
 
 /**

@@ -40,6 +40,7 @@ export function createPublicLookup({
                 callback(error, []);
                 return;
             }
+
             const addresses =
                 typeof answer === "string"
                     ? [{ address: answer, family: family! }]

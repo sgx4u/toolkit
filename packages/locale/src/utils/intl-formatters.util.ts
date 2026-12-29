@@ -71,6 +71,7 @@ function getCached<Value>(parts: unknown[], create: () => Value): Value {
         if (cache.size >= cacheLimit) {
             cache.delete(cache.keys().next().value!);
         }
+
         cache.set(key, value);
     }
 

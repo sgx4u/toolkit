@@ -66,6 +66,7 @@ export function refuseUnreadable(
  */
 export function readsAsNotes(text: string, meant: unknown): boolean {
     const document = parseDocument(text, { schema: "failsafe" });
+
     return (
         document.errors.length === 0 &&
         isDeepStrictEqual(document.toJS(), meant)
@@ -92,6 +93,7 @@ export function lineStart(text: string, offset: number): number {
 /** The offset after the newline of the line holding `offset`. */
 export function lineEnd(text: string, offset: number): number {
     const newline = text.indexOf("\n", offset);
+
     return newline === -1 ? text.length + 1 : newline + 1;
 }
 
@@ -108,7 +110,9 @@ export function endOfMap(text: string, map: YAMLMap): number {
             ? valueEnd + 1
             : valueEnd;
     }
+
     const lastCharacter = text.slice(0, valueEnd).trimEnd().length;
+
     return lineEnd(text, Math.max(lastCharacter - 1, 0));
 }
 
@@ -118,7 +122,9 @@ function endsInKeptBlock(text: string, node: unknown): boolean {
         const last: unknown = node.items.at(-1);
         return endsInKeptBlock(text, isPair(last) ? last.value : last);
     }
+
     const start = isScalar(node) ? node.range?.[0] : undefined;
+
     return (
         start !== undefined &&
         /^[|>][1-9]?\+/u.test(text.slice(start, start + 3))

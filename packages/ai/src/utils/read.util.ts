@@ -2,7 +2,8 @@ import type {
     PromptProviderFieldsType,
     PromptProviderType,
 } from "../types/prompt-message.type.js";
-import { isNode, type NodeType } from "./node.util.js";
+import { isNode } from "./node.util.js";
+import type { NodeType } from "./node.util.js";
 
 /** The data and media type of a `data:` URL with Base64. */
 const dataUrlPattern = /^data:([^;,]+);base64,/;

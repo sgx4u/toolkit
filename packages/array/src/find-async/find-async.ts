@@ -50,6 +50,7 @@ export async function findAsync<Item>({
                     foundIndex = index;
                     found = item;
                 }
+
                 outcomes[index] = { status: "fulfilled", value: undefined };
             } catch (reason) {
                 if (index > foundIndex) return;

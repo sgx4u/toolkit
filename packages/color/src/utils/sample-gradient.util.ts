@@ -1,9 +1,7 @@
 import type { RgbColorType } from "../types/color.type.js";
 import type { InterpolationSpaceType } from "../types/interpolation.type.js";
-import {
-    type MixableColorType,
-    mixMixableColors,
-} from "./interpolate-colors.util.js";
+import { mixMixableColors } from "./interpolate-colors.util.js";
+import type { MixableColorType } from "./interpolate-colors.util.js";
 
 /** The most colors a list result can hold. */
 const colorCountLimit = 10_000;
@@ -27,6 +25,7 @@ export function sampleGradient(
     while (after < positions.length && positions[after]! <= position) {
         after += 1;
     }
+
     if (after === 0 || after === positions.length) {
         return mixMixableColors([stops[Math.max(after - 1, 0)]!], [1], space);
     }

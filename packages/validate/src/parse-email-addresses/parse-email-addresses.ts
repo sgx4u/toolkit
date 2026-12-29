@@ -115,6 +115,7 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
                 entry.words = `${surname.words.trim()}, ${entry.words.trim()}`;
                 surname = undefined;
             }
+
             flushSurname();
             const isSurname =
                 separator === "," &&
@@ -135,6 +136,7 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
         } else if (separator !== "\n") {
             flushSurname();
         }
+
         entry = startEntry(end + 1);
     }
 
@@ -187,6 +189,7 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
                 // Only an indented line continues `Doe,` of the line above.
                 if (!isSpace(text[index + 1])) flushSurname();
             }
+
             continue;
         } else if (
             character === ":" &&
@@ -210,6 +213,7 @@ export function parseEmailAddresses(text: string): ParsedEmailAddressesType {
                 } else if (isLineStart && label.toLowerCase() !== "mailto") {
                     group = undefined;
                 }
+
                 entry = startEntry(index + 1);
                 continue;
             }
@@ -241,88 +245,6 @@ function startEntry(start: number): EntryType {
     };
 }
 
-/** The address and name of an entry, or `undefined` when it holds no accepted address. */
-function readEntry(
-    entry: EntryType,
-    group: string | undefined,
-): ParsedEmailAddressType | undefined {
-    const isBare = entry.angle === undefined;
-    const address = (isBare ? entry.words : entry.angle!)
-        .trim()
-        .replace(/^mailto:/i, "");
-    if (entry.hasRest || !isEmail(address)) return undefined;
-    if (!isBare && entry.hasAt && holdsOtherAddress(entry.unquoted, address)) {
-        return undefined;
-    }
-
-    const name = cleanName(isBare ? removeEscapes(entry.comment) : entry.words);
-    const found: ParsedEmailAddressType =
-        name === "" || name.toLowerCase() === address.toLowerCase()
-            ? { address }
-            : { name, address };
-
-    return group === undefined ? found : { ...found, group };
-}
-
-/** The text of a quoted part or a comment without the `\` of each escape. */
-function removeEscapes(text: string): string {
-    return text.replace(/\\(.)/gs, "$1");
-}
-
-/** Whether an unquoted word of the name is an address too, as when a comma is missing. */
-function holdsOtherAddress(words: string, address: string): boolean {
-    return words.split(/\s+/).some((word) => {
-        const other = word.replace(/^'|'$/g, "");
-
-        return other.toLowerCase() !== address.toLowerCase() && isEmail(other);
-    });
-}
-
-/** Adds text outside angle brackets to the entry. */
-function addWords(entry: EntryType, words: string, unquoted = words): void {
-    const hasText = words.trim() !== "";
-    entry.words += words;
-    entry.unquoted += unquoted;
-    entry.hasWords ||= hasText;
-    entry.hasRest ||= entry.angle !== undefined && hasText;
-}
-
-/** The index of the quote that closes the one at `start`, or -1. */
-function findQuoteEnd(text: string, start: number): number {
-    for (let index = start + 1; index < text.length; index += 1) {
-        if (text[index] === "\\") index += 1;
-        else if (text[index] === '"') return index;
-    }
-
-    return -1;
-}
-
-/**
- * Whether the quote at `end` can close the one at `start`: only an indented
- * line break is inside the pair, and what follows can end a name.
- */
-function isClosingQuote(text: string, start: number, end: number): boolean {
-    const quoted = text.slice(start, end);
-    if (/\n(?![^\S\r\n])|\r(?!\n|[^\S\r\n])/.test(quoted)) return false;
-
-    const next = skipSpaces(text, end + 1);
-
-    return next >= text.length || "<,;:(\r\n".includes(text[next]!);
-}
-
-/** The index of the first character from `start` that is not a space in a line. */
-function skipSpaces(text: string, start: number): number {
-    let index = start;
-    while (isSpace(text[index])) index += 1;
-
-    return index;
-}
-
-/** Whether a character is white space other than a line break, such as a no-break space. */
-function isSpace(character: string | undefined): boolean {
-    return character !== undefined && /[^\S\r\n]/.test(character);
-}
-
 /**
  * The index of the closing `)` for the index of each `(` that opens a comment.
  * A comment goes on to another line only when that line is indented.
@@ -350,6 +272,83 @@ function findComments(text: string): Map<number, number> {
     return comments;
 }
 
+/** The address and name of an entry, or `undefined` when it holds no accepted address. */
+function readEntry(
+    entry: EntryType,
+    group: string | undefined,
+): ParsedEmailAddressType | undefined {
+    const isBare = entry.angle === undefined;
+    const address = (isBare ? entry.words : entry.angle!)
+        .trim()
+        .replace(/^mailto:/i, "");
+    if (entry.hasRest || !isEmail(address)) return undefined;
+    if (!isBare && entry.hasAt && holdsOtherAddress(entry.unquoted, address)) {
+        return undefined;
+    }
+
+    const name = cleanName(isBare ? removeEscapes(entry.comment) : entry.words);
+    const found: ParsedEmailAddressType =
+        name === "" || name.toLowerCase() === address.toLowerCase()
+            ? { address }
+            : { name, address };
+
+    return group === undefined ? found : { ...found, group };
+}
+
+/** The index of the quote that closes the one at `start`, or -1. */
+function findQuoteEnd(text: string, start: number): number {
+    for (let index = start + 1; index < text.length; index += 1) {
+        if (text[index] === "\\") index += 1;
+        else if (text[index] === '"') return index;
+    }
+
+    return -1;
+}
+
+/**
+ * Whether the quote at `end` can close the one at `start`: only an indented
+ * line break is inside the pair, and what follows can end a name.
+ */
+function isClosingQuote(text: string, start: number, end: number): boolean {
+    const quoted = text.slice(start, end);
+    if (/\n(?![^\S\r\n])|\r(?!\n|[^\S\r\n])/.test(quoted)) return false;
+
+    const next = skipSpaces(text, end + 1);
+
+    return next >= text.length || "<,;:(\r\n".includes(text[next]!);
+}
+
+/** The text of a quoted part or a comment without the `\` of each escape. */
+function removeEscapes(text: string): string {
+    return text.replace(/\\(.)/gs, "$1");
+}
+
+/** Whether an unquoted word of the name is an address too, as when a comma is missing. */
+function holdsOtherAddress(words: string, address: string): boolean {
+    return words.split(/\s+/).some((word) => {
+        const other = word.replace(/^'|'$/g, "");
+
+        return other.toLowerCase() !== address.toLowerCase() && isEmail(other);
+    });
+}
+
+/** Adds text outside angle brackets to the entry. */
+function addWords(entry: EntryType, words: string, unquoted = words): void {
+    const hasText = words.trim() !== "";
+    entry.words += words;
+    entry.unquoted += unquoted;
+    entry.hasWords ||= hasText;
+    entry.hasRest ||= entry.angle !== undefined && hasText;
+}
+
+/** The index of the first character from `start` that is not a space in a line. */
+function skipSpaces(text: string, start: number): number {
+    let index = start;
+    while (isSpace(text[index])) index += 1;
+
+    return index;
+}
+
 /** The index of the `>` that closes the `<` at `start`, or -1 when another `<` comes first. */
 function findAngleEnd(text: string, start: number): number {
     for (let index = start + 1; index < text.length; index += 1) {
@@ -371,6 +370,11 @@ function isFolded(text: string, index: number, entry: EntryType): boolean {
         !entry.hasAt &&
         entry.angle === undefined
     );
+}
+
+/** Whether a character is white space other than a line break, such as a no-break space. */
+function isSpace(character: string | undefined): boolean {
+    return character !== undefined && /[^\S\r\n]/.test(character);
 }
 
 /**

@@ -173,6 +173,7 @@ export function refuseCharacter(
 export function isAtLineEnd(cursor: YamlCursorType): boolean {
     skipSpaces(cursor);
     const character = cursor.text[cursor.position];
+
     return character === "#" || character === "\n" || character === undefined;
 }
 

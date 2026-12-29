@@ -70,6 +70,7 @@ function takeJson(value: unknown, key: string): unknown {
     if (value instanceof Date) return value;
 
     const toJSON = (value as { toJSON?: unknown } | null | undefined)?.toJSON;
+
     return typeof toJSON === "function" ? toJSON.call(value, key) : value;
 }
 
@@ -115,6 +116,7 @@ function toNode(value: unknown, ancestors: Set<object>): NodeType {
             }
         }
     }
+
     ancestors.delete(value);
 
     return node;
@@ -123,6 +125,7 @@ function toNode(value: unknown, ancestors: Set<object>): NodeType {
 /** Returns text as it is, or throws for a lone surrogate. */
 function checkText(text: string): string {
     if (surrogatePattern.test(text)) throw new TypeError("a lone surrogate");
+
     return text;
 }
 
@@ -133,6 +136,7 @@ function writeNumber(value: number): string {
     if (Object.is(value, -0)) return "-0.0";
 
     const text = String(value);
+
     // A large whole number with only digits would be an integer.
     return Number.isSafeInteger(value) || !/^-?\d+$/.test(text)
         ? text
@@ -170,6 +174,7 @@ function writeTable(
         if (lines.length > 0) lines.push("");
         lines.push(`${brackets}${path}${brackets === "[" ? "]" : "]]"}`);
     }
+
     for (const [name, node] of entries) writeEntry(lines, name, node);
 
     for (const [section, node] of sections) {
@@ -181,6 +186,11 @@ function writeTable(
             }
         }
     }
+}
+
+/** Writes a key, quoted unless it may stand bare. */
+function writeKey(key: string): string {
+    return bareKeyPattern.test(key) ? key : writeString(key);
 }
 
 /** Reports whether a value is written under a header of its own. */
@@ -215,31 +225,6 @@ function writeEntry(lines: string[], name: string, node: NodeType): void {
     lines.push("]");
 }
 
-/** Writes a value on one line. */
-function writeInline(node: NodeType): string {
-    if (typeof node === "string") return writeString(node);
-    if (Array.isArray(node)) return `[${node.map(writeInline).join(", ")}]`;
-    if (!(node instanceof Map)) return node.bare;
-    if (node.size === 0) return "{}";
-
-    const entries = Array.from(
-        node,
-        ([key, item]) => `${writeKey(key)} = ${writeInline(item)}`,
-    );
-    return `{ ${entries.join(", ")} }`;
-}
-
-/** Writes a key, quoted unless it may stand bare. */
-function writeKey(key: string): string {
-    return bareKeyPattern.test(key) ? key : writeString(key);
-}
-
-/** Writes a basic string on one line. */
-function writeString(text: string): string {
-    // `JSON.stringify` leaves U+007F as it is, which TOML does not allow.
-    return JSON.stringify(text).replaceAll("\x7F", "\\u007f");
-}
-
 /** Writes text that has line breaks as a `"""` string. */
 function writeBlock(text: string): string {
     const escaped = text
@@ -255,4 +240,25 @@ function writeBlock(text: string): string {
         .replaceAll('"""', '""\\"');
 
     return `"""\n${escaped}"""`;
+}
+
+/** Writes a value on one line. */
+function writeInline(node: NodeType): string {
+    if (typeof node === "string") return writeString(node);
+    if (Array.isArray(node)) return `[${node.map(writeInline).join(", ")}]`;
+    if (!(node instanceof Map)) return node.bare;
+    if (node.size === 0) return "{}";
+
+    const entries = Array.from(
+        node,
+        ([key, item]) => `${writeKey(key)} = ${writeInline(item)}`,
+    );
+
+    return `{ ${entries.join(", ")} }`;
+}
+
+/** Writes a basic string on one line. */
+function writeString(text: string): string {
+    // `JSON.stringify` leaves U+007F as it is, which TOML does not allow.
+    return JSON.stringify(text).replaceAll("\x7F", "\\u007f");
 }

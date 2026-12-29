@@ -2,16 +2,15 @@ import { extendWordSet } from "../utils/word-set.util.js";
 import { slugify } from "@sgx4u/string";
 import { hiddenElements } from "../constants/html-elements.constant.js";
 import { escapeHtml } from "../escape-html/escape-html.js";
-import {
-    type HtmlStartTagType,
-    readHtmlSource,
-} from "../parse-html/parse-html.js";
+import { readHtmlSource } from "../parse-html/parse-html.js";
+import type { HtmlStartTagType } from "../parse-html/parse-html.js";
 import type {
     HtmlElementNodeType,
     HtmlNodeType,
 } from "../parse-html/parse-html.type.js";
 import { collapseSpaces } from "../utils/collapse-spaces.util.js";
-import { applyHtmlEdits, type HtmlEditType } from "../utils/html-edits.util.js";
+import { applyHtmlEdits } from "../utils/html-edits.util.js";
+import type { HtmlEditType } from "../utils/html-edits.util.js";
 import { readHtmlText } from "../utils/html-text.util.js";
 import type {
     AddHtmlHeadingIdsResultType,
@@ -75,6 +74,7 @@ export function addHtmlHeadingIds(html: string): AddHtmlHeadingIdsResultType {
             id = takeId(slugify(text) || "heading", taken, counts);
             edits.push(writeId(tags.get(element)!, id));
         }
+
         headings.push({ level: Number(element.name.charAt(1)), text, id });
     }
 
@@ -108,6 +108,7 @@ function takeId(
         count += 1;
         id = `${slug}-${count}`;
     }
+
     counts.set(slug, count);
     taken.add(id);
 
@@ -127,6 +128,7 @@ function writeId(
             text: ` id="${escapeHtml(id)}"`,
         };
     }
+
     const { start, end, before, after } = span;
 
     return { start, end, text: `${before}${escapeHtml(id)}${after}` };

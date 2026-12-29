@@ -5,9 +5,8 @@ import {
     isUnchanged,
     listDiffLines,
     writeBody,
-    type DiffLineType,
-    type SectionType,
 } from "../utils/diff-lines.util.js";
+import type { DiffLineType, SectionType } from "../utils/diff-lines.util.js";
 import { findLastFit } from "../utils/last-fit.util.js";
 import type {
     DiffTruncationOmittedType,
@@ -149,6 +148,7 @@ function listFiles(diff: string, countTokens: CountTokensType): FileType[] {
             block = [];
             files.at(-1)!.blocks.push({ lines: block, tokens: 0 });
         }
+
         block.push(line);
     }
     for (const file of files) {
@@ -159,6 +159,50 @@ function listFiles(diff: string, countTokens: CountTokensType): FileType[] {
     }
 
     return files;
+}
+
+/** Writes the kept files as a diff, in the order of the input. */
+function writeKept(files: readonly FileType[], kept: KeptType): string {
+    return files
+        .flatMap((file) => {
+            const parts = kept.get(file);
+
+            return parts ? [file.section.header, ...parts.map(writeBody)] : [];
+        })
+        .join("");
+}
+
+/** Tells whether lines were left out, and from which files. */
+function listLosses(
+    files: readonly FileType[],
+    kept: KeptType,
+): { isLossy: boolean; cutPaths: string[]; omittedPaths: string[] } {
+    let isLossy = false;
+    const present = new Set<string>();
+    const lossy = new Set<string>();
+    for (const file of files) {
+        const { header, path } = file.section;
+        const parts = kept.get(file);
+        const keptCount = parts?.reduce((sum, part) => sum + part.length, 0);
+        const count = file.blocks.reduce(
+            (sum, block) => sum + block.lines.length,
+            0,
+        );
+        const isWhole = keptCount === count;
+        isLossy ||= !isWhole;
+        if (path === undefined) continue;
+        if (!isWhole) lossy.add(path);
+        if (parts && (header !== "" || parts.length > 0)) present.add(path);
+    }
+
+    // A path can be in more than one commit of `git log -p`.
+    const paths = [...lossy];
+
+    return {
+        isLossy,
+        cutPaths: paths.filter((path) => present.has(path)),
+        omittedPaths: paths.filter((path) => !present.has(path)),
+    };
 }
 
 /**
@@ -263,49 +307,6 @@ function cutBlock(
     }
 
     return lines.slice(0, end);
-}
-
-/** Writes the kept files as a diff, in the order of the input. */
-function writeKept(files: readonly FileType[], kept: KeptType): string {
-    return files
-        .flatMap((file) => {
-            const parts = kept.get(file);
-
-            return parts ? [file.section.header, ...parts.map(writeBody)] : [];
-        })
-        .join("");
-}
-
-/** Tells whether lines were left out, and from which files. */
-function listLosses(
-    files: readonly FileType[],
-    kept: KeptType,
-): { isLossy: boolean; cutPaths: string[]; omittedPaths: string[] } {
-    let isLossy = false;
-    const present = new Set<string>();
-    const lossy = new Set<string>();
-    for (const file of files) {
-        const { header, path } = file.section;
-        const parts = kept.get(file);
-        const keptCount = parts?.reduce((sum, part) => sum + part.length, 0);
-        const count = file.blocks.reduce(
-            (sum, block) => sum + block.lines.length,
-            0,
-        );
-        const isWhole = keptCount === count;
-        isLossy ||= !isWhole;
-        if (path === undefined) continue;
-        if (!isWhole) lossy.add(path);
-        if (parts && (header !== "" || parts.length > 0)) present.add(path);
-    }
-    // A path can be in more than one commit of `git log -p`.
-    const paths = [...lossy];
-
-    return {
-        isLossy,
-        cutPaths: paths.filter((path) => present.has(path)),
-        omittedPaths: paths.filter((path) => !present.has(path)),
-    };
 }
 
 /** Writes the default note: what was left out, in square brackets. */

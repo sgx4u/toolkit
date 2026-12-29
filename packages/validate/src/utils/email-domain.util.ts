@@ -14,6 +14,7 @@ export function readEmailDomain(text: string): string | undefined {
     if (!isEmail(text)) return undefined;
 
     const at = text.lastIndexOf("@");
+
     return toAsciiLowerCase(text.slice(at + 1));
 }
 

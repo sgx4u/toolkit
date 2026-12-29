@@ -2,11 +2,8 @@ import type { ColorInputType, RgbColorType } from "../types/color.type.js";
 import type { InterpolationSpaceType } from "../types/interpolation.type.js";
 import { mapOklabToSrgb } from "./gamut.util.js";
 import { fromOklch, toOklch, wrapHue } from "./oklch.util.js";
-import {
-    type ReadColorType,
-    readOklabColor,
-    toSrgbChannels,
-} from "./read-oklab.util.js";
+import { readOklabColor, toSrgbChannels } from "./read-oklab.util.js";
+import type { ReadColorType } from "./read-oklab.util.js";
 
 /** A color ready to mix: the three values of a space, with the hue last in `oklch`, and its alpha. */
 export type MixableColorType = {
@@ -47,6 +44,7 @@ export function mixMixableColors(
     for (const [index, color] of colors.entries()) {
         alpha += color.alpha * weights[index]!;
     }
+
     // Divided once, so opaque colors mix to exactly 1.
     alpha /= total;
 
@@ -59,6 +57,7 @@ export function mixMixableColors(
             values[channel]! += color.values[channel]! * factor;
         }
     }
+
     if (space === "oklch") values[2] = mixHues(colors, weights);
 
     return toSrgb(values, alpha, space);
@@ -75,6 +74,7 @@ function toValues(
 
         return [red, green, blue];
     }
+
     const { lightness, chroma, hue } = toOklch(color);
 
     return [lightness, chroma, hue];
@@ -101,6 +101,7 @@ function mixHues(
         let turn = next - hue;
         if (turn > 180 + hueNoiseLimit) turn -= 360;
         else if (turn < -180 - hueNoiseLimit) turn += 360;
+
         hue = total === weight ? next : wrapHue(hue + turn * (weight / total));
     }
 
@@ -122,6 +123,7 @@ function toSrgb(
             alpha,
         };
     }
+
     const oklab =
         space === "oklab"
             ? { lightness: first, a: second, b: third }

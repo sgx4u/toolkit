@@ -30,17 +30,17 @@ export function isRoleEmail(text: string): boolean {
     return readLocalParts().has(local);
 }
 
-/** The local-part set, built on the first call. */
-function readLocalParts(): Set<string> {
-    localParts ??= new Set(roleEmailLocalParts.split("\n"));
-
-    return localParts;
-}
-
 /** `local` without a `+tag`. A leading `+` is kept, because it is the name. */
 function stripTag(local: string): string {
     const tag = local.indexOf("+");
     if (tag <= 0) return local;
 
     return local.slice(0, tag);
+}
+
+/** The local-part set, built on the first call. */
+function readLocalParts(): Set<string> {
+    localParts ??= new Set(roleEmailLocalParts.split("\n"));
+
+    return localParts;
 }

@@ -1,11 +1,12 @@
 // eslint-disable-next-line no-restricted-imports -- Node makes the keys and checks the result as a second implementation
 import {
-    type KeyObject,
     constants,
     createHmac,
     generateKeyPairSync,
     verify,
 } from "node:crypto";
+// eslint-disable-next-line no-restricted-imports -- Node makes the keys and checks the result as a second implementation
+import type { KeyObject } from "node:crypto";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { decodeJwt } from "../decode-jwt/decode-jwt.js";
 import type { JwtAlgorithmType, JwtKeyType } from "../types/jwt.type.js";

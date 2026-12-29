@@ -41,5 +41,6 @@ export async function runDocsCheckCommand(
             ...findings.map((finding) => formatDocsFinding(folder, finding)),
         ].join(""),
     );
+
     return findings.length > 0 ? 1 : 0;
 }

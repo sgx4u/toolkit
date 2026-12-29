@@ -124,7 +124,7 @@ async function readHashes(
             path.join(factsDirectory(project), "src", "price.ts.json"),
             "utf8",
         ),
-    ) as { nodes: Array<{ id: string; factsHash: string; bodyHash: string }> };
+    ) as { nodes: { id: string; factsHash: string; bodyHash: string }[] };
     const node = facts.nodes.find((candidate) => candidate.id === id);
     if (node === undefined) {
         throw new Error(`no node ${id}`);

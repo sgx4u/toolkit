@@ -7,9 +7,8 @@ import {
     readInlinePieces,
     strikeMark,
     writeText,
-    type InlineLinkType,
-    type InlinePieceType,
 } from "./read-inline.js";
+import type { InlineLinkType, InlinePieceType } from "./read-inline.js";
 import type { ExpansionBudgetType } from "../utils/expansion-budget.util.js";
 import type { RenderContextType } from "./render-context.js";
 
@@ -80,6 +79,7 @@ export function renderParagraphs(
         }
         if (breaks.length > 1) paragraphs.push([]);
         else if (breaks.length === 1) paragraphs.at(-1)!.push(breaks[0]!);
+
         paragraphs.at(-1)!.push(piece);
         breaks = [];
     }
@@ -114,6 +114,7 @@ function limitRepeatedLinks(
                 written.add(link);
                 continue;
             }
+
             for (const piece of pieces) {
                 if (piece.link === link) piece.link = undefined;
             }
@@ -139,16 +140,6 @@ export function renderCell(
         .replaceAll("|", "\\|");
 }
 
-/** Escapes a line that would read as a heading, quote, list, rule or table. */
-function escapeLineStart(line: string): string {
-    // One test for a `-` and one for the rest, which stays linear.
-    const isDivider = line.includes("-") && /^[-:| ]+$/.test(line);
-
-    return isDivider || /^(?:#{1,6}(?: |$)|>|[-+*](?: |$)|=+$)/.test(line)
-        ? `\\${line}`
-        : line.replace(/^(\d{1,9})([.)])(?= |$)/, "$1\\$2");
-}
-
 /** Writes pieces as Markdown. */
 function writePieces(pieces: InlinePieceType[], lineBreak: string): string {
     const line: LineType = {
@@ -164,11 +155,13 @@ function writePieces(pieces: InlinePieceType[], lineBreak: string): string {
         if (piece.kind === "text" && tildes < 2) {
             tildes += piece.text.split("~", 3).length - 1;
         }
+
         const isSameLink = pieces[index - 1]?.link === piece.link;
         line.linkStarts[index] = isSameLink
             ? line.linkStarts[index - 1]!
             : index;
     }
+
     line.isTildePaired = tildes > 1;
     for (let index = pieces.length - 1; index >= 0; index -= 1) {
         const piece = pieces[index]!;
@@ -194,6 +187,16 @@ function writePieces(pieces: InlinePieceType[], lineBreak: string): string {
         before: "",
         after: "",
     });
+}
+
+/** Escapes a line that would read as a heading, quote, list, rule or table. */
+function escapeLineStart(line: string): string {
+    // One test for a `-` and one for the rest, which stays linear.
+    const isDivider = line.includes("-") && /^[-:| ]+$/.test(line);
+
+    return isDivider || /^(?:#{1,6}(?: |$)|>|[-+*](?: |$)|=+$)/.test(line)
+        ? `\\${line}`
+        : line.replace(/^(\d{1,9})([.)])(?= |$)/, "$1\\$2");
 }
 
 /**
@@ -254,6 +257,7 @@ function writeRange({
                 needsComment,
             });
         }
+
         const last = parts.length - 1;
         // Whether `part` now goes on inside the code span before it.
         let isInCode = false;
@@ -284,6 +288,7 @@ function writeRange({
         } else if (!isInCode && /^~(?!~)/.test(part) && tail.endsWith("~~")) {
             part = `\\${part}`;
         }
+
         parts.push(part);
         // Long enough for the longest character reference.
         tail = `${tail}${part}`.slice(-40);
@@ -291,6 +296,137 @@ function writeRange({
     }
 
     return parts.join("");
+}
+
+/** The link or mark that starts at `index` and reaches furthest. */
+function findWrapper(
+    line: LineType,
+    index: number,
+    to: number,
+    open: number,
+    isInLink: boolean,
+): WrapperType | undefined {
+    const piece = line.pieces[index]!;
+    let found: WrapperType | undefined =
+        piece.link === undefined || isInLink
+            ? undefined
+            : {
+                  mark: 0,
+                  delimiter: "[",
+                  end: Math.min(line.linkEnds[index]!, to),
+              };
+    for (const [mark, delimiter] of marks) {
+        if ((piece.marks & ~open & mark) === 0) continue;
+        let end = Math.min(line.markEnds.get(mark)![index]!, to);
+        // A mark cannot end inside a link that it does not start in.
+        const next = line.pieces[end];
+        if (
+            !isInLink &&
+            next?.link !== undefined &&
+            next.link !== piece.link &&
+            line.pieces[end - 1]!.link === next.link
+        ) {
+            end = line.linkStarts[end]!;
+            while (end > index && isGap(line.pieces[end - 1])) end -= 1;
+            if (end === index) continue;
+        }
+        if (found === undefined || end > found.end) {
+            found = { mark, delimiter, end };
+        }
+    }
+
+    return found;
+}
+
+/** How the Markdown at `index` starts, as far as a mark before it cares. */
+function peek(
+    line: LineType,
+    index: number,
+    open: number,
+    isInLink: boolean,
+): string {
+    const piece = line.pieces[index]!;
+    if (piece.link !== undefined && !isInLink) return "[";
+    let start = "";
+    for (const [mark, delimiter] of marks) {
+        if ((piece.marks & ~open & mark) !== 0) start += delimiter;
+    }
+
+    return `${start}${writePiece(line, index, isInLink).slice(0, 2)}`;
+}
+
+/**
+ * Whether two code spans, or a mark in `reopened` that closes and opens again,
+ * would be read as one run at the seam of `tail` and `part`. An empty comment,
+ * which shows nothing, keeps them apart.
+ */
+function isGlued(
+    tail: string,
+    part: string,
+    { reopened, isAfterCode }: { reopened: number; isAfterCode: boolean },
+): boolean {
+    const first = part.charAt(0);
+    if (!tail.endsWith(first)) return false;
+    // In code, a `\` before the closing backtick is text.
+    if (first === "`") return isAfterCode || !isEscaped(tail, tail.length - 1);
+
+    return (
+        reopened !== 0 &&
+        /[*~]/.test(first) &&
+        !isEscaped(tail, tail.length - 1)
+    );
+}
+
+/**
+ * Whether `tail` and `part` would together spell a character reference, such
+ * as `&copy;`, which neither of them holds alone.
+ */
+function isReference(tail: string, part: string): boolean {
+    const end = /^#?[a-z\d]{0,32};/i.exec(part)?.[0];
+    if (end === undefined) return false;
+    const start = /(?<!\\)&#?[a-z\d]{0,32}$/i.exec(tail)?.[0];
+
+    return start !== undefined && /^&#?[a-z\d]+;$/i.test(`${start}${end}`);
+}
+
+/**
+ * Whether the mark that ends `tail` has punctuation in front of it, such as
+ * another mark, and `part` would stop it from closing, which happens when the
+ * mark expected after it is left out.
+ */
+function isUnclosed(tail: string, part: string): boolean {
+    const isBeforeWord = /^[^\s\p{P}\p{S}]/u.test(part);
+    if (tail.endsWith("~~")) {
+        return isBeforeWord && /[\p{P}\p{S}]~~$/u.test(tail);
+    }
+
+    return (
+        (isBeforeWord || part.startsWith("*")) &&
+        /(?:\\[*~]|(?![\\*~])[\p{P}\p{S}])\*+$/u.test(tail)
+    );
+}
+
+/** Writes one piece without its marks and link. */
+function writePiece(line: LineType, index: number, isInLink: boolean): string {
+    const { kind, text } = line.pieces[index]!;
+    if (kind === "break") return line.lineBreak;
+    if (kind === "image") return text;
+    if (kind === "code" && !(isInLink && isDefinition(line, index))) {
+        return writeCode(text);
+    }
+    if (kind === "space") return " ";
+    // What stands around the text decides what has to be escaped.
+    const piece = line.pieces[index]!;
+    const before = isSpaceBeside(piece, line.pieces[index - 1]) ? " " : "";
+    const after = isSpaceBeside(piece, line.pieces[index + 1]) ? " " : "";
+    const next = line.pieces[index + 1];
+    const isFollowed = next !== undefined && next.kind !== "space";
+    const spaced = `${before}${text}${after}`;
+    const escaped = isInLink
+        ? escapePlainText(spaced, line.isTildePaired, isFollowed)
+        : writeText(spaced, line.isTildePaired, isFollowed);
+
+    return escaped.slice(before.length, escaped.length - after.length);
 }
 
 /**
@@ -353,6 +489,7 @@ function writeMarked({
             while (inner < to && (line.pieces[inner]!.marks & other) === 0) {
                 inner += 1;
             }
+
             wrapped = wrapInside({
                 length: run.length,
                 shared: run.written > size ? inner : undefined,
@@ -365,224 +502,6 @@ function writeMarked({
         wrapped ??
         writeRange({ ...range, open, openRun, before: tail, after: right })
     );
-}
-
-/**
- * The run of `*` that opens `part`: its length with the marks of `tail` that
- * it joins, how much of it is in `part`, and whether it
- * could also close a mark: then CommonMark pairs it with an open run, unless
- * their lengths add up to a multiple of three.
- */
-function readOpeningRun(
-    tail: string,
-    part: string,
-): { length: number; written: number; canClose: boolean } {
-    const outside = /^(?:\\[^]|[^*\\])*/.exec(part)![0];
-    const head = `${tail}${outside}`;
-    const before = head.slice(0, findRunStart(head, "*"));
-    const opened = part.slice(outside.length);
-    const after = opened.replace(/^\*+/, "");
-    const canClose =
-        wordEndExpression.test(before) ||
-        (punctuationEndExpression.test(before) &&
-            !wordStartExpression.test(after));
-
-    const written = opened.length - after.length;
-
-    return {
-        length: head.length - before.length + written,
-        written,
-        canClose,
-    };
-}
-
-/**
- * Whether two code spans, or a mark in `reopened` that closes and opens again,
- * would be read as one run at the seam of `tail` and `part`. An empty comment,
- * which shows nothing, keeps them apart.
- */
-function isGlued(
-    tail: string,
-    part: string,
-    { reopened, isAfterCode }: { reopened: number; isAfterCode: boolean },
-): boolean {
-    const first = part.charAt(0);
-    if (!tail.endsWith(first)) return false;
-    // In code, a `\` before the closing backtick is text.
-    if (first === "`") return isAfterCode || !isEscaped(tail, tail.length - 1);
-
-    return (
-        reopened !== 0 &&
-        /[*~]/.test(first) &&
-        !isEscaped(tail, tail.length - 1)
-    );
-}
-
-/**
- * Whether an address starts across the seam of `tail` and `part`, as when a
- * `.` moves out of a mark to stand after `www`. Each was escaped without the
- * other, so GitHub could link them up to a `\` that follows and free what it
- * escapes.
- */
-function isSplitAddress(tail: string, part: string): boolean {
-    // Most seams are beside a space, which this ends before the search below.
-    if (/[\s<>]$/.test(tail) || /^[\s<>]/.test(part)) return false;
-    const head = /[^\s<>]*$/.exec(tail)![0];
-    const joined = `${head}${/^[^\s<>]*/.exec(part)![0]}`;
-
-    return [...joined.matchAll(addressStartExpression)].some(
-        ({ 0: start, index }) => {
-            // The start ends with its `.` or `://`.
-            const length = start.length + (/^www$/i.test(start) ? 1 : 3);
-
-            return index < head.length && index + length > head.length;
-        },
-    );
-}
-
-/**
- * Whether `tail` and `part` would together spell a character reference, such
- * as `&copy;`, which neither of them holds alone.
- */
-function isReference(tail: string, part: string): boolean {
-    const end = /^#?[a-z\d]{0,32};/i.exec(part)?.[0];
-    if (end === undefined) return false;
-    const start = /(?<!\\)&#?[a-z\d]{0,32}$/i.exec(tail)?.[0];
-
-    return start !== undefined && /^&#?[a-z\d]+;$/i.test(`${start}${end}`);
-}
-
-/**
- * Whether the mark that ends `tail` has punctuation in front of it, such as
- * another mark, and `part` would stop it from closing, which happens when the
- * mark expected after it is left out.
- */
-function isUnclosed(tail: string, part: string): boolean {
-    const isBeforeWord = /^[^\s\p{P}\p{S}]/u.test(part);
-    if (tail.endsWith("~~")) {
-        return isBeforeWord && /[\p{P}\p{S}]~~$/u.test(tail);
-    }
-
-    return (
-        (isBeforeWord || part.startsWith("*")) &&
-        /(?:\\[*~]|(?![\\*~])[\p{P}\p{S}])\*+$/u.test(tail)
-    );
-}
-
-/** The link or mark that starts at `index` and reaches furthest. */
-function findWrapper(
-    line: LineType,
-    index: number,
-    to: number,
-    open: number,
-    isInLink: boolean,
-): WrapperType | undefined {
-    const piece = line.pieces[index]!;
-    let found: WrapperType | undefined =
-        piece.link === undefined || isInLink
-            ? undefined
-            : {
-                  mark: 0,
-                  delimiter: "[",
-                  end: Math.min(line.linkEnds[index]!, to),
-              };
-    for (const [mark, delimiter] of marks) {
-        if ((piece.marks & ~open & mark) === 0) continue;
-        let end = Math.min(line.markEnds.get(mark)![index]!, to);
-        // A mark cannot end inside a link that it does not start in.
-        const next = line.pieces[end];
-        if (
-            !isInLink &&
-            next?.link !== undefined &&
-            next.link !== piece.link &&
-            line.pieces[end - 1]!.link === next.link
-        ) {
-            end = line.linkStarts[end]!;
-            while (end > index && isGap(line.pieces[end - 1])) end -= 1;
-            if (end === index) continue;
-        }
-        if (found === undefined || end > found.end) {
-            found = { mark, delimiter, end };
-        }
-    }
-
-    return found;
-}
-
-/** How the Markdown at `index` starts, as far as a mark before it cares. */
-function peek(
-    line: LineType,
-    index: number,
-    open: number,
-    isInLink: boolean,
-): string {
-    const piece = line.pieces[index]!;
-    if (piece.link !== undefined && !isInLink) return "[";
-    let start = "";
-    for (const [mark, delimiter] of marks) {
-        if ((piece.marks & ~open & mark) !== 0) start += delimiter;
-    }
-
-    return `${start}${writePiece(line, index, isInLink).slice(0, 2)}`;
-}
-
-/** Writes one piece without its marks and link. */
-function writePiece(line: LineType, index: number, isInLink: boolean): string {
-    const { kind, text } = line.pieces[index]!;
-    if (kind === "break") return line.lineBreak;
-    if (kind === "image") return text;
-    if (kind === "code" && !(isInLink && isDefinition(line, index))) {
-        return writeCode(text);
-    }
-    if (kind === "space") return " ";
-    // What stands around the text decides what has to be escaped.
-    const piece = line.pieces[index]!;
-    const before = isSpaceBeside(piece, line.pieces[index - 1]) ? " " : "";
-    const after = isSpaceBeside(piece, line.pieces[index + 1]) ? " " : "";
-    const next = line.pieces[index + 1];
-    const isFollowed = next !== undefined && next.kind !== "space";
-    const spaced = `${before}${text}${after}`;
-    const escaped = isInLink
-        ? escapePlainText(spaced, line.isTildePaired, isFollowed)
-        : writeText(spaced, line.isTildePaired, isFollowed);
-
-    return escaped.slice(before.length, escaped.length - after.length);
-}
-
-/**
- * Whether the code at `index` holds `]:`, alone or with the code it is joined
- * to, which can turn the line of a link into a link definition.
- */
-function isDefinition({ pieces }: LineType, index: number): boolean {
-    const { text, link } = pieces[index]!;
-    const next = pieces[index + 1];
-    const isJoined =
-        next?.kind === "code" && next.link === link && next.text[0] === ":";
-
-    return text.includes("]:") || (text.endsWith("]") && isJoined);
-}
-
-/** Whether a piece is a space or a line break. */
-function isGap(piece: InlinePieceType | undefined): boolean {
-    return piece?.kind === "space" || piece?.kind === "break";
-}
-
-/** Whether a space, with no mark between, stands beside a piece. */
-function isSpaceBeside(
-    piece: InlinePieceType,
-    other: InlinePieceType | undefined,
-): boolean {
-    return other?.kind === "space" && other.marks === piece.marks;
-}
-
-/** Writes a code span whose fence is not in the code. */
-function writeCode(code: string): string {
-    const runs = new Set(code.match(/`+/g) ?? []);
-    let fence = "`";
-    while (runs.has(fence)) fence += "`";
-    const gap = code.startsWith("`") || code.endsWith("`") ? " " : "";
-
-    return `${fence}${gap}${code}${gap}${fence}`;
 }
 
 /**
@@ -659,15 +578,90 @@ function wrap(
 }
 
 /**
- * Escapes a literal `*` run at either edge of emphasis, which would join its
- * marks. Only a literal one has a space, or nothing, on its inner side.
+ * The run of `*` that opens `part`: its length with the marks of `tail` that
+ * it joins, how much of it is in `part`, and whether it
+ * could also close a mark: then CommonMark pairs it with an open run, unless
+ * their lengths add up to a multiple of three.
  */
-function escapeEdgeAsterisks(text: string): string {
-    const escape = (run: string): string => "\\*".repeat(run.length);
+function readOpeningRun(
+    tail: string,
+    part: string,
+): { length: number; written: number; canClose: boolean } {
+    const outside = /^(?:\\[^]|[^*\\])*/.exec(part)![0];
+    const head = `${tail}${outside}`;
+    const before = head.slice(0, findRunStart(head, "*"));
+    const opened = part.slice(outside.length);
+    const after = opened.replace(/^\*+/, "");
+    const canClose =
+        wordEndExpression.test(before) ||
+        (punctuationEndExpression.test(before) &&
+            !wordStartExpression.test(after));
 
-    return text
-        .replace(/^\*+(?=\s|$)/, escape)
-        .replace(/(?<=^|\s)\*+$/, escape);
+    const written = opened.length - after.length;
+
+    return {
+        length: head.length - before.length + written,
+        written,
+        canClose,
+    };
+}
+
+/**
+ * Whether an address starts across the seam of `tail` and `part`, as when a
+ * `.` moves out of a mark to stand after `www`. Each was escaped without the
+ * other, so GitHub could link them up to a `\` that follows and free what it
+ * escapes.
+ */
+function isSplitAddress(tail: string, part: string): boolean {
+    // Most seams are beside a space, which this ends before the search below.
+    if (/[\s<>]$/.test(tail) || /^[\s<>]/.test(part)) return false;
+    const head = /[^\s<>]*$/.exec(tail)![0];
+    const joined = `${head}${/^[^\s<>]*/.exec(part)![0]}`;
+
+    return [...joined.matchAll(addressStartExpression)].some(
+        ({ 0: start, index }) => {
+            // The start ends with its `.` or `://`.
+            const length = start.length + (/^www$/i.test(start) ? 1 : 3);
+
+            return index < head.length && index + length > head.length;
+        },
+    );
+}
+
+/**
+ * Whether the code at `index` holds `]:`, alone or with the code it is joined
+ * to, which can turn the line of a link into a link definition.
+ */
+function isDefinition({ pieces }: LineType, index: number): boolean {
+    const { text, link } = pieces[index]!;
+    const next = pieces[index + 1];
+    const isJoined =
+        next?.kind === "code" && next.link === link && next.text[0] === ":";
+
+    return text.includes("]:") || (text.endsWith("]") && isJoined);
+}
+
+/** Whether a piece is a space or a line break. */
+function isGap(piece: InlinePieceType | undefined): boolean {
+    return piece?.kind === "space" || piece?.kind === "break";
+}
+
+/** Writes a code span whose fence is not in the code. */
+function writeCode(code: string): string {
+    const runs = new Set(code.match(/`+/g) ?? []);
+    let fence = "`";
+    while (runs.has(fence)) fence += "`";
+    const gap = code.startsWith("`") || code.endsWith("`") ? " " : "";
+
+    return `${fence}${gap}${code}${gap}${fence}`;
+}
+
+/** Whether a space, with no mark between, stands beside a piece. */
+function isSpaceBeside(
+    piece: InlinePieceType,
+    other: InlinePieceType | undefined,
+): boolean {
+    return other?.kind === "space" && other.marks === piece.marks;
 }
 
 /** Escapes a `~` at either edge of struck text, as `~~~` strikes nothing. */
@@ -675,23 +669,6 @@ function escapeEdgeTildes(text: string): string {
     const escaped = text.replace(/^~/, "\\~");
 
     return endsWithBareTilde(escaped) ? `${escaped.slice(0, -1)}\\~` : escaped;
-}
-
-/** Whether `text` ends with a `~` that no backslash escapes. */
-function endsWithBareTilde(text: string): boolean {
-    return text.endsWith("~") && !isEscaped(text, text.length - 1);
-}
-
-/** Whether an odd number of backslashes stands before `index`. */
-function isEscaped(text: string, index: number): boolean {
-    const start = findRunStart(text.slice(0, index), "\\");
-
-    return (index - start) % 2 === 1;
-}
-
-/** Whether `marked` holds a mark of another character than `mark`. */
-function hasOtherMark(marked: string, mark: string): boolean {
-    return marked.replaceAll(mark.charAt(0), "") !== "";
 }
 
 /**
@@ -706,6 +683,11 @@ function findRunStart(text: string, character: string): number {
     return isFirstEscaped && start < text.length ? start + 1 : start;
 }
 
+/** Whether `marked` holds a mark of another character than `mark`. */
+function hasOtherMark(marked: string, mark: string): boolean {
+    return marked.replaceAll(mark.charAt(0), "") !== "";
+}
+
 /** The `*` and `~~` marks that end `text`. */
 function readEndMarks(text: string): string {
     let start = text.length;
@@ -714,4 +696,28 @@ function readEndMarks(text: string): string {
         else if (text.slice(start - 2, start) === "~~") start -= 2;
         else return text.slice(start);
     }
+}
+
+/**
+ * Escapes a literal `*` run at either edge of emphasis, which would join its
+ * marks. Only a literal one has a space, or nothing, on its inner side.
+ */
+function escapeEdgeAsterisks(text: string): string {
+    const escape = (run: string): string => "\\*".repeat(run.length);
+
+    return text
+        .replace(/^\*+(?=\s|$)/, escape)
+        .replace(/(?<=^|\s)\*+$/, escape);
+}
+
+/** Whether `text` ends with a `~` that no backslash escapes. */
+function endsWithBareTilde(text: string): boolean {
+    return text.endsWith("~") && !isEscaped(text, text.length - 1);
+}
+
+/** Whether an odd number of backslashes stands before `index`. */
+function isEscaped(text: string, index: number): boolean {
+    const start = findRunStart(text.slice(0, index), "\\");
+
+    return (index - start) % 2 === 1;
 }

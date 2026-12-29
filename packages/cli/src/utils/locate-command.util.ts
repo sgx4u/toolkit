@@ -42,8 +42,10 @@ export async function locateCommand({
                 if (found === "file") return { path: file };
                 if (found === "denied" && isPath) hasNonExecutable = true;
             }
+
             continue;
         }
+
         const stats = await stat(candidate).catch((error: unknown) => {
             // A path below a locked folder; a `PATH` search passes it by.
             if (isPath && isDenied(error)) hasNonExecutable = true;
@@ -56,6 +58,7 @@ export async function locateCommand({
             hasNonExecutable = true;
         }
     }
+
     return { reason: hasNonExecutable ? "notExecutable" : "commandNotFound" };
 }
 
@@ -69,6 +72,7 @@ function listSearchFolders(
     const value = readVariable(environment, "PATH") ?? "";
     if (value === "") return [];
     if (process.platform !== "win32") return value.split(":");
+
     return value
         .split(";")
         .map((folder) => folder.replaceAll('"', ""))
@@ -83,6 +87,7 @@ function listExtensions(
         .toLowerCase()
         .split(";")
         .filter((extension) => windowsExtensions.includes(extension));
+
     return listed.length > 0 ? listed : windowsExtensions;
 }
 
@@ -93,6 +98,7 @@ function listWindowsNames(
 ): string[] {
     const lower = candidate.toLowerCase();
     const added = extensions.map((extension) => candidate + extension);
+
     return windowsExtensions.some((extension) => lower.endsWith(extension))
         ? [candidate, ...added]
         : added;
@@ -119,5 +125,6 @@ async function checkWindowsFile(
 /** Whether an error of the file system is a lack of permission. */
 function isDenied(error: unknown): boolean {
     const { code } = error as NodeJS.ErrnoException;
+
     return code === "EACCES" || code === "EPERM";
 }

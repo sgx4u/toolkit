@@ -513,6 +513,11 @@ function listSecretPatterns(): SecretPatternType[] {
     ];
 }
 
+/** Whether what follows the prefix holds a digit, as a random key does. */
+function hasDigit(match: string): boolean {
+    return /\.[\w-]*\d/.test(match);
+}
+
 /**
  * The credentials of an `Authorization` header: after a known scheme,
  * whatever their shape, after another word when they look like a key, and
@@ -580,16 +585,6 @@ function listHeaderPatterns(): SecretPatternType[] {
     ];
 }
 
-/** Whether what follows the prefix holds a digit, as a random key does. */
-function hasDigit(match: string): boolean {
-    return /\.[\w-]*\d/.test(match);
-}
-
-/** Whether a password is more than the name of a variable. */
-function isNotVariable(password: string): boolean {
-    return !/^\$(?:\{[\w.]{1,100}\}|[A-Z_][A-Z\d_]{0,100})$/.test(password);
-}
-
 /**
  * Whether `value` is Base64 of UTF-8 text `name:password`. Both parts must be
  * filled: words such as `Only` and `Once` decode to text that starts with `:`.
@@ -606,4 +601,9 @@ function isBasicCredentials(value: string): boolean {
     } catch {
         return false;
     }
+}
+
+/** Whether a password is more than the name of a variable. */
+function isNotVariable(password: string): boolean {
+    return !/^\$(?:\{[\w.]{1,100}\}|[A-Z_][A-Z\d_]{0,100})$/.test(password);
 }

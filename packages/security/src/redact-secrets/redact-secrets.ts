@@ -1,7 +1,8 @@
 import { readTextArguments } from "../utils/text-arguments.util.js";
 import { findNamedSecrets } from "../utils/named-secret.util.js";
 import { separateRanges } from "../utils/range.util.js";
-import { findSecrets, type SecretMatchType } from "../utils/secret.util.js";
+import { findSecrets } from "../utils/secret.util.js";
+import type { SecretMatchType } from "../utils/secret.util.js";
 import { normalizeName } from "../utils/sensitive-name.util.js";
 import type { RedactSecretsArgumentsType } from "./redact-secrets.type.js";
 

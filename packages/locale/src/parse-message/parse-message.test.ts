@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseMessage, type MessageNodeType } from "../index.js";
+import { parseMessage } from "../index.js";
+import type { MessageNodeType } from "../index.js";
 
 /** The nodes of a message that must be read. */
 function nodes(message: string): MessageNodeType[] {

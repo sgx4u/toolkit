@@ -27,6 +27,7 @@ export function findPath({
         if (!predicate(value, path)) return false;
 
         found = formatObjectPath(path);
+
         return true;
     });
 

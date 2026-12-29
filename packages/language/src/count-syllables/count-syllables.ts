@@ -52,6 +52,7 @@ function countWordSyllables(word: string): number {
     const spoken = word
         .replace(/(?<=[qg])ue(?:\u0300|\u0301|\u0302)/g, "a")
         .replace(/e(?:\u0300|\u0301|\u0302)/g, "a");
+
     return estimateSyllables(spoken.replace(/\p{M}/gu, ""));
 }
 

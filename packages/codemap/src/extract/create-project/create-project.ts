@@ -55,6 +55,7 @@ export function createProject(options: {
         project.addSourceFilesFromTsConfig(tsConfigFilePath);
         project.resolveSourceFileDependencies();
     }
+
     return project;
 }
 
@@ -66,6 +67,7 @@ function assertTsconfigFile(
     if (ts.sys.fileExists(sourcePackage.tsconfig)) {
         return;
     }
+
     throw tsconfigError(
         config,
         `${sourcePackage.tsconfig} does not exist for package ${sourcePackage.id}`,
@@ -99,6 +101,7 @@ function readTsconfigPaths(
         );
         throw tsconfigError(config, `${tsconfig} is not valid: ${reason}`);
     }
+
     const base = String(options.baseUrl ?? options["pathsBasePath"] ?? "");
     const paths: PathsType = Object.fromEntries(
         Object.entries(options.paths ?? {}).map(([pattern, targets]) => [
@@ -112,6 +115,7 @@ function readTsconfigPaths(
     if (Object.keys(paths).length > 0) {
         return { paths, referencedPaths };
     }
+
     for (const reference of projectReferences) {
         const referenced = path.resolve(
             ts.resolveProjectReferencePath(reference),
@@ -122,6 +126,7 @@ function readTsconfigPaths(
             Object.assign(referencedPaths, found.referencedPaths, found.paths);
         }
     }
+
     return { paths, referencedPaths };
 }
 
@@ -140,6 +145,7 @@ function readTsconfig(config: CodemapConfigType, tsconfig: string): object {
     ) {
         return json as object;
     }
+
     const reason =
         error === undefined
             ? "it must be a JSON object"

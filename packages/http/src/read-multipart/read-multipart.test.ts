@@ -1,12 +1,11 @@
 // eslint-disable-next-line no-restricted-imports -- a Node stream as a source
 import { Readable } from "node:stream";
 import { describe, expect, it } from "vitest";
-import {
-    MultipartError,
-    readMultipart,
-    type MultipartErrorDetailsType,
-    type MultipartPartType,
-    type ReadMultipartArgumentsType,
+import { MultipartError, readMultipart } from "../index.js";
+import type {
+    MultipartErrorDetailsType,
+    MultipartPartType,
+    ReadMultipartArgumentsType,
 } from "../index.js";
 
 const contentType = "multipart/form-data; boundary=b";

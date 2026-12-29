@@ -43,9 +43,11 @@ export function createOutputBuffer({
             if (total <= limit) {
                 return Buffer.concat([head, tail]).toString("utf8");
             }
+
             const wholeHead = head.subarray(0, findBoundary(head));
             const wholeTail = tail.subarray(countContinuationBytes(tail));
             const leftOut = total - wholeHead.length - wholeTail.length;
+
             return `${wholeHead.toString("utf8")}\n[... ${leftOut} bytes left out ...]\n${wholeTail.toString("utf8")}`;
         },
         readBytes: () => new Uint8Array(start.read()),
@@ -68,6 +70,7 @@ function createBlockList(capacity: number): {
                     blocks.push(Buffer.allocUnsafe(blockSize));
                     used = 0;
                 }
+
                 const copied = bytes.copy(
                     blocks.at(-1) as Buffer,
                     used,
@@ -82,6 +85,7 @@ function createBlockList(capacity: number): {
         },
         read() {
             const length = (blocks.length - 1) * blockSize + used;
+
             return Buffer.concat(blocks, length).subarray(
                 Math.max(length - capacity, 0),
             );
@@ -97,6 +101,7 @@ function findBoundary(bytes: Buffer): number {
         const size = byte >= 0xf0 ? 4 : byte >= 0xe0 ? 3 : byte >= 0xc0 ? 2 : 1;
         return size > back ? bytes.length - back : bytes.length;
     }
+
     return bytes.length;
 }
 
@@ -104,5 +109,6 @@ function findBoundary(bytes: Buffer): number {
 function countContinuationBytes(bytes: Buffer): number {
     let count = 0;
     while (count < 3 && ((bytes[count] ?? 0) & 0xc0) === 0x80) count += 1;
+
     return count;
 }

@@ -13,6 +13,7 @@ export function aggregateEdges(
         if (from === to) {
             continue;
         }
+
         const key = JSON.stringify([from, to, rel]);
         const total = (joined.get(key)?.count ?? 0) + count;
         joined.set(key, { from, to, rel, count: total });

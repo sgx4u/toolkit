@@ -68,6 +68,7 @@ function readMergeRanks(): Map<string, number> {
         offset += length;
         rank += 1;
     }
+
     mergeRanks = ranks;
 
     return ranks;
@@ -89,6 +90,14 @@ function countPiece(piece: string, ranks: Map<string, number>): number {
 /** Writes `text` as UTF-8 bytes, with a lone surrogate as the replacement character. */
 function utf8Bytes(text: string): Uint8Array {
     return new TextEncoder().encode(text);
+}
+
+/** A binary string of `bytes`, used as a map key. */
+function bytesToKey(bytes: Uint8Array): string {
+    let key = "";
+    for (const byte of bytes) key += String.fromCharCode(byte);
+
+    return key;
 }
 
 /**
@@ -153,45 +162,6 @@ function pushPair(
     pushHeap(heap, rank, left);
 }
 
-/** The rank of the bytes of the part at `left` and the part after it. */
-function pairRank(
-    bytes: Uint8Array,
-    next: Int32Array,
-    ranks: Map<string, number>,
-    left: number,
-): number | undefined {
-    const right = next[left]!;
-    const end = next[right]! < 0 ? bytes.length : next[right]!;
-
-    return ranks.get(bytesToKey(bytes.subarray(left, end)));
-}
-
-/** A binary string of `bytes`, used as a map key. */
-function bytesToKey(bytes: Uint8Array): string {
-    let key = "";
-    for (const byte of bytes) key += String.fromCharCode(byte);
-
-    return key;
-}
-
-/** Pushes a pair onto the min-heap, lowest rank first and leftmost on a tie. */
-function pushHeap(
-    heap: { rank: number; left: number }[],
-    rank: number,
-    left: number,
-): void {
-    heap.push({ rank, left });
-    let index = heap.length - 1;
-    while (index > 0) {
-        const parent = (index - 1) >> 1;
-        if (!heapLess(heap[index]!, heap[parent]!)) break;
-        const swap = heap[index]!;
-        heap[index] = heap[parent]!;
-        heap[parent] = swap;
-        index = parent;
-    }
-}
-
 /** Removes the lowest pair from the min-heap. */
 function popHeap(heap: { rank: number; left: number }[]): {
     rank: number;
@@ -221,6 +191,37 @@ function popHeap(heap: { rank: number; left: number }[]): {
     }
 
     return top;
+}
+
+/** The rank of the bytes of the part at `left` and the part after it. */
+function pairRank(
+    bytes: Uint8Array,
+    next: Int32Array,
+    ranks: Map<string, number>,
+    left: number,
+): number | undefined {
+    const right = next[left]!;
+    const end = next[right]! < 0 ? bytes.length : next[right]!;
+
+    return ranks.get(bytesToKey(bytes.subarray(left, end)));
+}
+
+/** Pushes a pair onto the min-heap, lowest rank first and leftmost on a tie. */
+function pushHeap(
+    heap: { rank: number; left: number }[],
+    rank: number,
+    left: number,
+): void {
+    heap.push({ rank, left });
+    let index = heap.length - 1;
+    while (index > 0) {
+        const parent = (index - 1) >> 1;
+        if (!heapLess(heap[index]!, heap[parent]!)) break;
+        const swap = heap[index]!;
+        heap[index] = heap[parent]!;
+        heap[parent] = swap;
+        index = parent;
+    }
 }
 
 /** Tells whether pair `a` should merge before pair `b`. */

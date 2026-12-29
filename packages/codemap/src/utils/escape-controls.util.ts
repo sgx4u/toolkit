@@ -5,6 +5,7 @@
 export function escapeControls(text: string): string {
     return text.replaceAll(/\p{Cc}/gu, (character) => {
         const code = character.codePointAt(0) ?? 0;
+
         return code < 0x20
             ? JSON.stringify(character).slice(1, -1)
             : `\\u${code.toString(16).padStart(4, "0")}`;

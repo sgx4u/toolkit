@@ -1,7 +1,5 @@
-import {
-    findAddresses,
-    type AddressKindType,
-} from "../utils/addresses.util.js";
+import { findAddresses } from "../utils/addresses.util.js";
+import type { AddressKindType } from "../utils/addresses.util.js";
 import { readTextArguments } from "../utils/arguments.util.js";
 import type {
     SplitByLinksArgumentsType,
@@ -43,9 +41,11 @@ export function splitByLinks(
         if (start > cursor) {
             parts.push({ kind: "text", text: text.slice(cursor, start) });
         }
+
         parts.push(toLinkPart(kind, text.slice(start, end)));
         cursor = end;
     }
+
     if (cursor < text.length) {
         parts.push({ kind: "text", text: text.slice(cursor) });
     }

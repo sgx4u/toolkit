@@ -11,5 +11,6 @@ export function degrees(radiansValue: number): number {
 /** An angle wrapped into 0 through 360. */
 export function wrap360(degreesValue: number): number {
     const wrapped = degreesValue % 360;
+
     return wrapped < 0 ? wrapped + 360 : wrapped;
 }

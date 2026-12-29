@@ -78,6 +78,7 @@ function assertCommand(
             inherited,
         );
     }
+
     assertPositionals(place, Object.entries(positionals));
 
     const siblings = new Set<string>();
@@ -90,13 +91,16 @@ function assertCommand(
                 name,
             );
         }
+
         for (const word of [name, ...(child.aliases ?? [])]) {
             assertName({ ...place, path }, word);
             if (siblings.has(word)) {
                 fail({ ...place, path }, "a name used once", word);
             }
+
             siblings.add(word);
         }
+
         assertCommand(
             { ...place, path },
             child,
@@ -144,6 +148,7 @@ function assertOption(
     ) {
         fail(place, "a name that no --no- form takes", name);
     }
+
     taken.options.set(name, option);
 
     const { short } = option;
@@ -155,8 +160,10 @@ function assertOption(
         if (taken.shorts.has(short)) {
             fail({ ...place, path }, "a letter used once", short);
         }
+
         taken.shorts.add(short);
     }
+
     assertValue(place, option);
 }
 
@@ -187,6 +194,7 @@ function assertPositionals(
         if (positional.multiple === true && index < entries.length - 1) {
             fail(at, "the last positional to be multiple", name);
         }
+
         assertValue(at, positional);
     }
 }

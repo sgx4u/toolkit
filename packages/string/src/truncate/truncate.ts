@@ -67,6 +67,33 @@ export function truncate({
 }
 
 /**
+ * Trims `head`, the start of `text` that fits, back to the last separator that
+ * sits on a grapheme boundary. A separator right after `head` keeps all of it,
+ * and so does one at the start of `text`, which would leave nothing.
+ */
+function trimToSeparator({
+    text,
+    head,
+    separator,
+}: {
+    text: string;
+    head: string;
+    separator: string;
+}): string {
+    if (separator.length === 0) return head;
+
+    const index = findWholeGraphemeMatch({
+        haystack: text,
+        search: separator,
+        fromIndex: head.length,
+        fromEnd: true,
+        isBoundary: createBoundaryTest(text),
+    });
+
+    return index <= 0 ? head : text.slice(0, index);
+}
+
+/**
  * Truncates unit arrays without cutting a unit.
  */
 function truncateUnits(
@@ -99,31 +126,4 @@ function truncateUnits(
     }
 
     return units.slice(0, contentLength).join("") + omission.join("");
-}
-
-/**
- * Trims `head`, the start of `text` that fits, back to the last separator that
- * sits on a grapheme boundary. A separator right after `head` keeps all of it,
- * and so does one at the start of `text`, which would leave nothing.
- */
-function trimToSeparator({
-    text,
-    head,
-    separator,
-}: {
-    text: string;
-    head: string;
-    separator: string;
-}): string {
-    if (separator.length === 0) return head;
-
-    const index = findWholeGraphemeMatch({
-        haystack: text,
-        search: separator,
-        fromIndex: head.length,
-        fromEnd: true,
-        isBoundary: createBoundaryTest(text),
-    });
-
-    return index <= 0 ? head : text.slice(0, index);
 }

@@ -72,6 +72,7 @@ export function getGeodesicLength(
     if (onEquator && target <= (1 - wgs84Flattening) * Math.PI) {
         return wgs84Radius * target;
     }
+
     const [firstSine, firstCosine] = getReduced(sign * firstLatitude);
     const [secondSine, secondCosine] = getReduced(
         sign * readLatitude(second.latitude),
@@ -178,6 +179,7 @@ function findHeading(ends: EndsType, target: number): number {
             highError = error;
             if (wasShort === false) lowError /= 2;
         }
+
         wasShort = isShort;
     }
 

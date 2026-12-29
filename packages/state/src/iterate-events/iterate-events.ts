@@ -106,6 +106,7 @@ export function iterateEvents(
             if (drop === "newest") return;
             take();
         }
+
         buffer.push(value);
     }
 
@@ -151,6 +152,7 @@ function subscribeSource(
 
         return () => target.removeEventListener(name, handleEvent);
     }
+
     const emitter = source as {
         on: (name: string, listener: (value: unknown) => void) => () => void;
     };

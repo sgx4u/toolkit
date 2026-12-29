@@ -159,6 +159,7 @@ function createCall(
             `fetchPublicUrl: maximumRedirects must be a whole number of 0 or more, received ${maximumRedirects}`,
         );
     }
+
     assertNotNegative({
         functionName: "fetchPublicUrl",
         name: "maximumSize",
@@ -222,6 +223,7 @@ function createRequestHeaders(
         // Node refuses the other control characters.
         if (/[^\t\x20-\x7e\x80-\xff]/.test(value)) throw invalid;
     }
+
     if (!headers.has("accept-encoding")) {
         headers.set("accept-encoding", "gzip, deflate, br");
     }
@@ -276,6 +278,7 @@ async function followRedirects(
                     url,
                 );
             }
+
             // Node reads header bytes as Latin-1; a URL in them is UTF-8.
             const next = checkUrl(
                 call,
@@ -300,6 +303,7 @@ async function followRedirects(
                     if (!isKept) headers.delete(name);
                 }
             }
+
             url = next;
         } finally {
             agent.destroy();
@@ -321,6 +325,7 @@ function checkUrl(call: CallType, text: string, base?: URL): URL {
             readUrl(absolute),
         );
     }
+
     const { url } = result;
     url.hash = "";
     // A copy, so that the callback cannot change what is fetched.
@@ -333,24 +338,6 @@ function checkUrl(call: CallType, text: string, base?: URL): URL {
     }
 
     return url;
-}
-
-/** A refusal that names the host and nothing else of the URL. */
-function createRefusal(
-    reason: PublicUrlErrorReasonType,
-    message: string,
-    url: URL | undefined,
-    cause?: unknown,
-): Error {
-    return new PublicUrlError(message, {
-        details: {
-            reason,
-            ...(url === undefined || url.hostname === ""
-                ? {}
-                : { hostname: url.hostname }),
-        },
-        ...(cause === undefined ? {} : { cause }),
-    });
 }
 
 /**
@@ -434,6 +421,7 @@ async function readResponse(
             incoming.destroy();
             throw createTooLargeError(maximumSize);
         }
+
         const bytes = await readBodyBytes({
             body: new Response(Readable.toWeb(incoming) as ReadableStream),
             maximumSize,
@@ -464,6 +452,24 @@ async function readResponse(
             error,
         );
     }
+}
+
+/** A refusal that names the host and nothing else of the URL. */
+function createRefusal(
+    reason: PublicUrlErrorReasonType,
+    message: string,
+    url: URL | undefined,
+    cause?: unknown,
+): Error {
+    return new PublicUrlError(message, {
+        details: {
+            reason,
+            ...(url === undefined || url.hostname === ""
+                ? {}
+                : { hostname: url.hostname }),
+        },
+        ...(cause === undefined ? {} : { cause }),
+    });
 }
 
 /** The content codings of a response, in the order they were applied. */
@@ -508,6 +514,7 @@ async function decodeBody(
             ) {
                 throw createTooLargeError(maximumSize);
             }
+
             throw createRefusal(
                 "invalid-response",
                 "The compressed body cannot be decoded",
@@ -538,6 +545,7 @@ function decode(
             finishFlush: zlibConstants.BROTLI_OPERATION_FLUSH,
         });
     }
+
     const options = {
         maxOutputLength,
         finishFlush: zlibConstants.Z_SYNC_FLUSH,

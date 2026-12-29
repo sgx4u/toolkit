@@ -25,25 +25,6 @@ export function cloneDeep<Value>(value: Value): Value {
     }) as Value;
 }
 
-/** Copies the contents of one object into the copy `createCopy` made. */
-function fillCopy(
-    value: object,
-    target: object,
-    copy: (value: unknown) => unknown,
-): void {
-    if (target instanceof Map) {
-        for (const [key, item] of value as Map<unknown, unknown>) {
-            target.set(copy(key), copy(item));
-        }
-    } else if (target instanceof Set) {
-        for (const item of value as Set<unknown>) target.add(copy(item));
-    } else if (isContainer(target)) {
-        for (const [key, item] of Object.entries(value)) {
-            defineKey(target, key, copy(item));
-        }
-    }
-}
-
 /** Makes the copy of one object before its contents, or nothing for a kind that is not copied. */
 function createCopy(value: object): object | undefined {
     if (Array.isArray(value)) return new Array<unknown>(value.length);
@@ -63,4 +44,23 @@ function createCopy(value: object): object | undefined {
     }
 
     return undefined;
+}
+
+/** Copies the contents of one object into the copy `createCopy` made. */
+function fillCopy(
+    value: object,
+    target: object,
+    copy: (value: unknown) => unknown,
+): void {
+    if (target instanceof Map) {
+        for (const [key, item] of value as Map<unknown, unknown>) {
+            target.set(copy(key), copy(item));
+        }
+    } else if (target instanceof Set) {
+        for (const item of value as Set<unknown>) target.add(copy(item));
+    } else if (isContainer(target)) {
+        for (const [key, item] of Object.entries(value)) {
+            defineKey(target, key, copy(item));
+        }
+    }
 }

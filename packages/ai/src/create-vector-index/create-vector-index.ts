@@ -52,6 +52,7 @@ export function createVectorIndex(): VectorIndexType {
             if (!isAlone) {
                 assertSameLength("createVectorIndex", dimensions, unit.length);
             }
+
             dimensions = unit.length;
             vectors.set(id, Float32Array.from(unit));
         },
@@ -135,6 +136,7 @@ function readVectors(text: string): Map<string, Float32Array> | undefined {
     } catch {
         return undefined;
     }
+
     const { version, items } = (data ?? {}) as Record<string, unknown>;
     if (version !== formatVersion || !Array.isArray(items)) return undefined;
 
@@ -146,6 +148,7 @@ function readVectors(text: string): Map<string, Float32Array> | undefined {
         if (typeof id !== "string" || typeof encoded !== "string") {
             return undefined;
         }
+
         const vector = decodeVector(encoded);
         if (vector === undefined || vectors.has(id)) return undefined;
         dimensions ??= vector.length;

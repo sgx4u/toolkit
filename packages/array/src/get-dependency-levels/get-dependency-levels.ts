@@ -52,6 +52,7 @@ export function getDependencyLevels<Item>({
                 if (waitingFor[index] === 0) next.push(index);
             }
         }
+
         ready = next.sort((left, right) => left - right);
     }
 

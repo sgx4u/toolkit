@@ -7,10 +7,8 @@ import type { XmlElementNodeType } from "../parse-xml/parse-xml.type.js";
 import { readZip } from "../read-zip/read-zip.js";
 import type { SpreadsheetValueType } from "../types/spreadsheet.type.js";
 import { assertLimit } from "../utils/arguments.util.js";
-import {
-    classifyNumberFormat,
-    type NumberFormatKindType,
-} from "../utils/number-format.util.js";
+import { classifyNumberFormat } from "../utils/number-format.util.js";
+import type { NumberFormatKindType } from "../utils/number-format.util.js";
 import type {
     ReadSpreadsheetArgumentsType,
     ReadSpreadsheetResultType,
@@ -164,6 +162,7 @@ export async function readSpreadsheet({
         if (error instanceof Refusal) {
             return { isValid: false, reason: error.reason };
         }
+
         throw error;
     }
 }
@@ -217,6 +216,7 @@ function hasUtf16Name(bytes: Uint8Array, name: string): boolean {
         ) {
             index += 1;
         }
+
         if (index === name.length) return true;
     }
 
@@ -230,6 +230,7 @@ async function readWorkbook(archive: ArchiveType): Promise<WorkbookType> {
     if (!packageRelationships.has("_rels/.rels")) {
         throw new Refusal("unsupported");
     }
+
     const main = [
         ...readRelationships(packageRelationships, "_rels/.rels", "").values(),
     ].find(({ type }) => type.endsWith("/officeDocument"));
@@ -245,6 +246,7 @@ async function readWorkbook(archive: ArchiveType): Promise<WorkbookType> {
     if (getLocalName(root.name) !== "workbook") {
         throw new Refusal("unsupported");
     }
+
     const relationships = readRelationships(parts, relationshipsPath, folder);
     const properties = findChildren(root, "workbookPr")[0];
     const linked = [...relationships.values()];
@@ -290,6 +292,7 @@ async function readParts(
         parts.set(name, content);
         archive.remaining -= content.length;
     }
+
     if (archive.remaining < 0) throw new Refusal("tooLarge");
 
     return parts;
@@ -312,6 +315,7 @@ function readRelationships(
         if (Id === undefined || Type === undefined || Target === undefined) {
             throw new Refusal("damaged");
         }
+
         relationships.set(Id, {
             type: Type,
             path: resolvePath(folder, Target),
@@ -508,6 +512,7 @@ function readItems(
         if (match === null) throw new Refusal("damaged");
         end = match.index;
     }
+
     const shell = parseText(text.slice(0, start) + text.slice(end));
     if (getLocalName(shell.name) !== root) throw new Refusal("damaged");
 
@@ -565,6 +570,7 @@ function findMarkup(
         else if (found === "<?") closing = "?>";
         else if (match.index >= minimum) return match;
         else continue;
+
         const closed = text.indexOf(closing, match.index + found.length);
         if (closed === -1) break;
         landmark.lastIndex = closed + closing.length;
@@ -683,6 +689,7 @@ function readPosition(
         for (const letter of letters) {
             column = column * 26 + letter.charCodeAt(0) - 64;
         }
+
         position = { row: Number(digits) - 1, column: column - 1 };
     }
     if (
@@ -707,6 +714,7 @@ function readValue(
 
         return inline === undefined ? null : readRichText(inline);
     }
+
     const stored = findChildren(cell, "v")[0];
     if (stored === undefined) return null;
     const text = getText(stored);
@@ -724,6 +732,7 @@ function readValue(
         if (trimmed === "0" || trimmed === "false") return false;
         throw new Refusal("damaged");
     }
+
     // `Number` also reads `0x10`, which a sheet does not hold.
     const number = /^0[box]/i.test(trimmed) ? Number.NaN : Number(trimmed);
     if (type === "s") {
@@ -765,10 +774,12 @@ function readIsoValue(
 
         return milliseconds / millisecondsPerDay;
     }
+
     const value = readIsoDate(text);
     if (typeof value === "number" || (kind !== "date" && kind !== "clock")) {
         return value;
     }
+
     const start = isDate1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
     const serial = (value.getTime() - start) / millisecondsPerDay;
 
@@ -793,6 +804,7 @@ function readIsoDate(text: string): Date | number {
     if (Number(hours) > 23 || Number(minutes) > 59 || Number(seconds) >= 60) {
         throw new Refusal("damaged");
     }
+
     const time =
         Number(hours) * 3_600_000 +
         Number(minutes) * 60_000 +
@@ -840,6 +852,7 @@ function readNumber(
         if (days < 1 || (days >= 60 && days < 61)) return serial;
         epoch = Date.UTC(1899, 11, days < 60 ? 31 : 30);
     }
+
     const time = epoch + milliseconds;
 
     return time < Date.UTC(10_000, 0, 1) ? new Date(time) : serial;

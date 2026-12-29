@@ -1,8 +1,8 @@
 import {
     phoneFormatByCountry,
     phoneFormatByNonGeographicCode,
-    type PhoneFormatRuleType,
 } from "../data/phone-number-format.data.js";
+import type { PhoneFormatRuleType } from "../data/phone-number-format.data.js";
 import {
     addNationalPrefix,
     findFormatRegion,

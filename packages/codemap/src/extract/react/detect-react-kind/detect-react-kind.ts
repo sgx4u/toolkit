@@ -27,6 +27,7 @@ export function detectReactKind(options: {
     if (HOOK_NAME.test(name)) {
         return "hook";
     }
+
     return isJsxFile && COMPONENT_NAME.test(name) && returnsJsx(fn)
         ? "react-component"
         : undefined;
@@ -41,6 +42,7 @@ function returnsJsx(fn: FunctionLikeType): boolean {
     if (!Node.isBlock(body)) {
         return containsJsx(body);
     }
+
     return body
         .getDescendants()
         .some(
@@ -60,9 +62,11 @@ function returnsJsxVariable(
     while (Node.isParenthesizedExpression(expression)) {
         expression = expression.getExpression();
     }
+
     if (!Node.isIdentifier(expression)) {
         return false;
     }
+
     const declaration = expression.getSymbol()?.getValueDeclaration();
     if (
         !Node.isVariableDeclaration(declaration) ||
@@ -70,11 +74,13 @@ function returnsJsxVariable(
     ) {
         return false;
     }
+
     const initializer = declaration.getInitializer();
     // A function held in a variable returns its JSX only when called.
     if (initializer !== undefined && isFunctionLike(initializer)) {
         return false;
     }
+
     return (
         (initializer !== undefined && containsJsx(initializer)) ||
         fn

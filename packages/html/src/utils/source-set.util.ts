@@ -33,6 +33,7 @@ export function readSourceSet(value: string): SourceItemType[] {
             descriptors.exec(value);
             index = descriptors.lastIndex;
         }
+
         items.push({ url, start, end: index });
     }
 }

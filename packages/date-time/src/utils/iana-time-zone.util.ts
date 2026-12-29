@@ -29,6 +29,7 @@ export function readCountryByZone(): ReadonlyMap<string, string> {
             }
         }
     }
+
     countryByZone = countries;
 
     return countries;
@@ -58,6 +59,7 @@ export function readCurrentTimeZones(): ReadonlyMap<string, string> {
     for (const zone of [...zones.values()].flat()) {
         names.set(zone.toLowerCase(), zone);
     }
+
     currentZones = names;
 
     return names;

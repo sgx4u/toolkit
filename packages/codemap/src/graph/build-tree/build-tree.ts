@@ -12,8 +12,8 @@ import type { GraphTreeType } from "./build-tree.type.js";
 /** Places every file and declaration of the facts in one tree. */
 export function buildTree(options: {
     facts: readonly FileFactsType[];
-    packages: ReadonlyArray<Pick<ResolvedPackageType, "id" | "path">>;
-    routes: ReadonlyArray<Pick<GraphRouteType, "id" | "file">>;
+    packages: readonly Pick<ResolvedPackageType, "id" | "path">[];
+    routes: readonly Pick<GraphRouteType, "id" | "file">[];
 }): GraphTreeType {
     const { facts, packages, routes } = options;
     const parents = new Map<string, string>();

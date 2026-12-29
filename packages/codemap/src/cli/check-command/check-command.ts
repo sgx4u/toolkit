@@ -71,6 +71,7 @@ function parseCheckArguments(
             parsed.strict = true;
             continue;
         }
+
         let value: string | undefined;
         if (argument === "--format") {
             index += 1;
@@ -83,7 +84,9 @@ function parseCheckArguments(
         if (value !== "text" && value !== "markdown") {
             return `--format must be "text" or "markdown".`;
         }
+
         parsed.format = value;
     }
+
     return parsed;
 }

@@ -6,8 +6,8 @@ import {
     listDotenvEntries,
     normalizeDotenv,
     readDotenv,
-    type DotenvEntryType,
 } from "../utils/dotenv.util.js";
+import type { DotenvEntryType } from "../utils/dotenv.util.js";
 import type { UpdateDotenvArgumentsType } from "./update-dotenv.type.js";
 
 /** One key to set, or to remove when `value` is `undefined`. */
@@ -90,9 +90,11 @@ function applyChanges(text: string, changes: readonly ChangeType[]): string {
         } else {
             continue;
         }
+
         result += text.slice(copied, textIndexes[start]) + written;
         copied = textIndexes[end]!;
     }
+
     result += text.slice(copied);
 
     const lineEnding = /\r\n|\r|\n/u.exec(text)?.[0] ?? "\n";
@@ -169,6 +171,7 @@ function readsAs(
         if (value === undefined) expected.delete(key);
         else expected.set(key, value);
     }
+
     const read = Object.entries(readDotenv(text));
 
     return (

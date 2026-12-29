@@ -58,6 +58,7 @@ export async function* chunkAsyncIterable<Item>({
                     isFinished = true;
                     break;
                 }
+
                 if (step === "time up") break;
 
                 read = undefined;

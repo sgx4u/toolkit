@@ -100,6 +100,7 @@ function rebuildError(
             setProperty(error, key, value, true);
         }
     }
+
     state.open.delete(data);
 
     return error;

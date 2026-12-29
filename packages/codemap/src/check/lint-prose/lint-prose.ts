@@ -43,9 +43,11 @@ function isFound(text: string, forbidden: string): boolean {
         // Not the end of a word, as in "a motif (colour)".
         return /(?<![\p{L}\p{M}\p{N}_])if \(/u.test(text);
     }
+
     const searched =
         forbidden === ";"
             ? text.replaceAll(/(?<=\p{L}); (?=\p{L})/gu, " ")
             : text;
+
     return searched.includes(forbidden);
 }

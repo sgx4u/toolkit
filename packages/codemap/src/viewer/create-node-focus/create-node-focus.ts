@@ -37,6 +37,7 @@ export function createNodeFocus(options: {
         buttons.set(node.id(), button);
         layer.append(button);
     }
+
     container.append(layer);
 
     const visibleIds = (): string[] =>
@@ -91,6 +92,7 @@ export function createNodeFocus(options: {
             if (button === undefined) {
                 continue;
             }
+
             const { x, y } = node.renderedPosition();
             button.hidden = node.hasClass("hidden");
             button.style.left = `${x}px`;
@@ -109,6 +111,7 @@ export function createNodeFocus(options: {
                 String(!selected.empty() && selected.id() === id),
             );
         }
+
         const stop =
             selected.empty() || selected.hasClass("hidden")
                 ? visibleIds()[0]

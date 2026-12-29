@@ -21,5 +21,6 @@ import { parseHttpDateText } from "../utils/http-date.util.js";
  */
 export function parseHttpDate(value: string): Date | undefined {
     const instant = parseHttpDateText({ value, now: Date.now() });
+
     return instant === undefined ? undefined : new Date(instant);
 }

@@ -198,6 +198,7 @@ export function createWebSocketClient<
                 );
             }
         }
+
         // Last, so that an abort listener finds the client in its new state.
         connecting?.abort(createAbortError("reconnect"));
     }
@@ -226,6 +227,7 @@ export function createWebSocketClient<
             endConnection({ end: toAbnormalEnd(error), isFinal: true });
             return false;
         }
+
         if (previous === "waiting") {
             deliver(() => emitter.emit("state", "connecting"));
         }
@@ -243,6 +245,7 @@ export function createWebSocketClient<
             startConnectTimer();
             return;
         }
+
         startConnectTimer();
         pending = new AbortController();
         const context = { attempt: attempts, signal: pending.signal };
@@ -337,8 +340,10 @@ export function createWebSocketClient<
             } catch (error) {
                 reportUncaught(error);
             }
+
             index += 1;
         }
+
         // One cut at the end: taking them one by one costs the square.
         queue.splice(0, index);
     }
@@ -353,6 +358,7 @@ export function createWebSocketClient<
             deliver(() => emitter.emit("invalidMessage", { data, error }));
             return;
         }
+
         if (message !== undefined) {
             deliver(() =>
                 emitter.emit("message", ...([message] as [Events["message"]])),
@@ -431,6 +437,7 @@ export function createWebSocketClient<
             } catch (error) {
                 ending = { ...end, error };
             }
+
             deciding = undefined;
             // `shouldReconnect` closed or reconnected the client itself.
             if (mine !== turn) return;
@@ -440,6 +447,7 @@ export function createWebSocketClient<
             announceEnd(ending, undefined);
             return;
         }
+
         attempts += 1;
         const delay = getBackoffDelay({
             attempt: attempts,
@@ -478,6 +486,7 @@ export function createWebSocketClient<
         for (let index = 0; index < deliveries.length; index += 1) {
             deliveries[index]!();
         }
+
         deliveries.length = 0;
         isDelivering = false;
     }
@@ -500,20 +509,11 @@ function assertDurations(durations: Record<string, number>): void {
     }
 }
 
-/** Adds a listener that reads the fields of its event. */
-function listen(
-    socket: WebSocketLikeType,
-    type: "open" | "message" | "error" | "close",
-    listener: (event: SocketEventType) => void,
-): void {
-    socket.addEventListener(type, (event) =>
-        listener(event as SocketEventType),
-    );
-}
-
-/** The end of a connection that gave no close frame. */
-function toAbnormalEnd(error: unknown): WebSocketEndType {
-    return { code: abnormalCode, reason: "", error };
+/** Throws the error on its own, as `EventTarget` does for a listener. */
+function reportUncaught(error: unknown): void {
+    queueMicrotask(() => {
+        throw error;
+    });
 }
 
 /** The reason a `url` function gets when the caller gives a connection up. */
@@ -524,9 +524,18 @@ function createAbortError(method: string): DOMException {
     );
 }
 
-/** Throws the error on its own, as `EventTarget` does for a listener. */
-function reportUncaught(error: unknown): void {
-    queueMicrotask(() => {
-        throw error;
-    });
+/** The end of a connection that gave no close frame. */
+function toAbnormalEnd(error: unknown): WebSocketEndType {
+    return { code: abnormalCode, reason: "", error };
+}
+
+/** Adds a listener that reads the fields of its event. */
+function listen(
+    socket: WebSocketLikeType,
+    type: "open" | "message" | "error" | "close",
+    listener: (event: SocketEventType) => void,
+): void {
+    socket.addEventListener(type, (event) =>
+        listener(event as SocketEventType),
+    );
 }

@@ -27,5 +27,6 @@ export function detectNestKind(options: {
     if (names.has("Injectable")) {
         return "nest-provider";
     }
+
     return nestDtoIds?.has(id) === true ? "nest-dto" : undefined;
 }

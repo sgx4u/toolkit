@@ -77,6 +77,7 @@ function listHunkRows(
             secondIndex += 1;
         }
     }
+
     addBlock();
 
     return rows;

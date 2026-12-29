@@ -31,6 +31,7 @@ export function findXmlElements({
                 }
             }
         }
+
         found = matches;
         if (found.length === 0) break;
     }

@@ -35,6 +35,7 @@ export function renderMessage(context: RenderArgumentsType): unknown[] {
 
     const parts: unknown[] = [];
     renderNodes(context, readNodes(functionName, message), undefined, parts);
+
     return parts;
 }
 
@@ -102,51 +103,16 @@ function renderNodes(
     }
 }
 
-/** Picks the branch of a plural: an exact `=n`, then the rule, then `other`. */
-function renderPlural(
-    context: RenderArgumentsType,
-    node: PluralNodeType,
-    parts: unknown[],
-): void {
-    const value = readNumber(context, node.name);
-    const exact = node.branches.find(
-        ({ key }) =>
-            key.startsWith("=") && Number(key.slice(1)) === Number(value),
-    );
-    const shown =
-        typeof value === "bigint"
-            ? value - BigInt(node.offset)
-            : value - node.offset;
-    const nodes =
-        exact?.nodes ??
-        findBranch(
-            node.branches,
-            getPluralRules(context.locale, node.isOrdinal).select(
-                Number(shown),
-            ),
-        );
+/** Adds a part, joining text to text and leaving empty text out. */
+function addPart(parts: unknown[], part: unknown): void {
+    if (part === "") return;
 
-    renderNodes(context, nodes, shown, parts);
-}
-
-/** Adds what a tag handler gives for the parts inside its tag. */
-function renderTag(
-    context: RenderArgumentsType,
-    node: Extract<MessageNodeType, { type: "tag" }>,
-    count: number | bigint | undefined,
-    parts: unknown[],
-): void {
-    const handler = readOwn(context.tags, node.name) as
-        ((children: unknown) => unknown) | undefined;
-    if (handler === undefined) {
-        throw new RangeError(
-            `${context.functionName}: tags.${node.name} must be a function, received undefined`,
-        );
+    const last = parts.length - 1;
+    if (typeof part === "string" && typeof parts[last] === "string") {
+        parts[last] += part;
+    } else {
+        parts.push(part);
     }
-
-    const children: unknown[] = [];
-    renderNodes(context, node.children, count, children);
-    addPart(parts, handler(context.isTextOnly ? children.join("") : children));
 }
 
 /** A plain `{x}`: text as it is, a date short, any other object as a part. */
@@ -165,13 +131,25 @@ function renderPlain(context: RenderArgumentsType, name: string): unknown {
         : readText(context, name);
 }
 
-/** A value as text, which an object such as `{ name: "Ada" }` does not have. */
-function readText(context: RenderArgumentsType, name: string): string {
+/** Multiplies by the scale of a skeleton, keeping a bigint exact when it can. */
+function applyScale(value: number | bigint, scale: number): number | bigint {
+    if (scale === 1) return value;
+
+    return typeof value === "bigint" && Number.isInteger(scale)
+        ? value * BigInt(scale)
+        : multiplyDecimal(Number(value), scale);
+}
+
+/** A value that a number or plural can use. */
+function readNumber(
+    context: RenderArgumentsType,
+    name: string,
+): number | bigint {
     const value = readValue(context, name);
-    if (typeof value !== "object") return String(value);
+    if (typeof value === "number" || typeof value === "bigint") return value;
 
     throw new RangeError(
-        `${context.functionName}: values.${name} must be text, a number or a boolean, received an object`,
+        `${context.functionName}: values.${name} must be a number, received ${typeof value === "object" ? "an object" : JSON.stringify(value)}`,
     );
 }
 
@@ -207,17 +185,73 @@ function renderDate(
         : text;
 }
 
-/** A value that a number or plural can use. */
-function readNumber(
-    context: RenderArgumentsType,
-    name: string,
-): number | bigint {
+/** A value as text, which an object such as `{ name: "Ada" }` does not have. */
+function readText(context: RenderArgumentsType, name: string): string {
     const value = readValue(context, name);
-    if (typeof value === "number" || typeof value === "bigint") return value;
+    if (typeof value !== "object") return String(value);
 
     throw new RangeError(
-        `${context.functionName}: values.${name} must be a number, received ${typeof value === "object" ? "an object" : JSON.stringify(value)}`,
+        `${context.functionName}: values.${name} must be text, a number or a boolean, received an object`,
     );
+}
+
+/** Picks the branch of a plural: an exact `=n`, then the rule, then `other`. */
+function renderPlural(
+    context: RenderArgumentsType,
+    node: PluralNodeType,
+    parts: unknown[],
+): void {
+    const value = readNumber(context, node.name);
+    const exact = node.branches.find(
+        ({ key }) =>
+            key.startsWith("=") && Number(key.slice(1)) === Number(value),
+    );
+    const shown =
+        typeof value === "bigint"
+            ? value - BigInt(node.offset)
+            : value - node.offset;
+    const nodes =
+        exact?.nodes ??
+        findBranch(
+            node.branches,
+            getPluralRules(context.locale, node.isOrdinal).select(
+                Number(shown),
+            ),
+        );
+
+    renderNodes(context, nodes, shown, parts);
+}
+
+/** The nodes of the branch with this key, or of `other`. */
+function findBranch(
+    branches: readonly MessageBranchType[],
+    key: string,
+): readonly MessageNodeType[] {
+    const branch =
+        branches.find((candidate) => candidate.key === key) ??
+        branches.find((candidate) => candidate.key === "other");
+
+    return branch?.nodes ?? [];
+}
+
+/** Adds what a tag handler gives for the parts inside its tag. */
+function renderTag(
+    context: RenderArgumentsType,
+    node: Extract<MessageNodeType, { type: "tag" }>,
+    count: number | bigint | undefined,
+    parts: unknown[],
+): void {
+    const handler = readOwn(context.tags, node.name) as
+        ((children: unknown) => unknown) | undefined;
+    if (handler === undefined) {
+        throw new RangeError(
+            `${context.functionName}: tags.${node.name} must be a function, received undefined`,
+        );
+    }
+
+    const children: unknown[] = [];
+    renderNodes(context, node.children, count, children);
+    addPart(parts, handler(context.isTextOnly ? children.join("") : children));
 }
 
 /** A value the message uses, which must be there. */
@@ -230,25 +264,6 @@ function readValue(context: RenderArgumentsType, name: string): unknown {
     );
 }
 
-/** Multiplies by the scale of a skeleton, keeping a bigint exact when it can. */
-function applyScale(value: number | bigint, scale: number): number | bigint {
-    if (scale === 1) return value;
-    return typeof value === "bigint" && Number.isInteger(scale)
-        ? value * BigInt(scale)
-        : multiplyDecimal(Number(value), scale);
-}
-
-/** The nodes of the branch with this key, or of `other`. */
-function findBranch(
-    branches: readonly MessageBranchType[],
-    key: string,
-): readonly MessageNodeType[] {
-    const branch =
-        branches.find((candidate) => candidate.key === key) ??
-        branches.find((candidate) => candidate.key === "other");
-    return branch?.nodes ?? [];
-}
-
 /** An own property, so that `constructor` is not found by accident. */
 function readOwn(
     record: Readonly<Record<string, unknown>> | undefined,
@@ -257,16 +272,4 @@ function readOwn(
     return record !== undefined && Object.hasOwn(record, key)
         ? record[key]
         : undefined;
-}
-
-/** Adds a part, joining text to text and leaving empty text out. */
-function addPart(parts: unknown[], part: unknown): void {
-    if (part === "") return;
-
-    const last = parts.length - 1;
-    if (typeof part === "string" && typeof parts[last] === "string") {
-        parts[last] += part;
-    } else {
-        parts.push(part);
-    }
 }

@@ -188,6 +188,7 @@ export function findProfanity(
             next = phrase.next;
             continue;
         }
+
         for (const { word, start, end } of matchParts(token[0], search)) {
             matches.push({
                 word: extra.get(word) ?? word,
@@ -210,6 +211,21 @@ function toPlainForm(word: string, language: string): string {
     return hasDotlessI(language)
         ? lower.split("ı").map(removeDiacritics).join("ı")
         : removeDiacritics(lower);
+}
+
+/** Groups `words` by their squeezed form. */
+function buildIndex(words: Iterable<string>): WordIndexType {
+    const index: WordIndexType = new Map();
+    for (const word of words) addToIndex(index, word);
+
+    return index;
+}
+
+/** The index of the built-in list, built on the first call. */
+function readEnglishIndex(): WordIndexType {
+    englishIndex ??= buildIndex(englishProfanity.trim().split(/\s+/u));
+
+    return englishIndex;
 }
 
 /** The plain form, with one space for each run of spaces and hyphens. */
@@ -239,6 +255,7 @@ function buildPhraseTree({
         if (pieces.length < 3 || pieces.includes("") || allowed.has(form)) {
             continue;
         }
+
         let node = root;
         for (let position = 0; position < pieces.length; position += 2) {
             const joint = pieces[position - 1];
@@ -253,8 +270,10 @@ function buildPhraseTree({
                 branch.next.set(plain, child);
                 addToIndex(branch.words, plain);
             }
+
             node = child;
         }
+
         node.word = toLowerCaseOf(word, language);
     }
 
@@ -269,27 +288,12 @@ function createPhraseNode(): PhraseTreeType {
     };
 }
 
-/** Groups `words` by their squeezed form. */
-function buildIndex(words: Iterable<string>): WordIndexType {
-    const index: WordIndexType = new Map();
-    for (const word of words) addToIndex(index, word);
-
-    return index;
-}
-
 /** Puts `word` in the group of its squeezed form. */
 function addToIndex(index: WordIndexType, word: string): void {
     const key = squeeze(word);
     const group = index.get(key);
     if (group === undefined) index.set(key, [word]);
     else group.push(word);
-}
-
-/** The index of the built-in list, built on the first call. */
-function readEnglishIndex(): WordIndexType {
-    englishIndex ??= buildIndex(englishProfanity.trim().split(/\s+/u));
-
-    return englishIndex;
 }
 
 /**
@@ -322,6 +326,7 @@ function matchPhrase({
             else if (gap === "'" || gap === "’") branch = node.quoted;
             else break;
         }
+
         const part = matchPart(token[0], branch, language);
         if (part === undefined) break;
         node = part.node;
@@ -405,9 +410,11 @@ function matchSegments(part: string, search: SearchType): ProfanityMatchType[] {
             if (!search.allowed.has(word)) {
                 found.push({ word, start: index, end });
             }
+
             next = end;
             continue;
         }
+
         const match = matchToken(segment, search);
         if (match === undefined) continue;
         found.push({

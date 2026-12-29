@@ -21,6 +21,7 @@ export function addAbortListener(
         if (!entry.listeners.delete(listener) || entry.listeners.size > 0) {
             return;
         }
+
         signal.removeEventListener("abort", entry.dispatch);
         listenersBySignal.delete(signal);
     };

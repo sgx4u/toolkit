@@ -9,8 +9,8 @@ import {
     addressFieldByLetter,
     findByCountry,
     readAddressFormat,
-    type AddressFieldNameType,
 } from "../utils/address-format.util.js";
+import type { AddressFieldNameType } from "../utils/address-format.util.js";
 import type {
     AddressFieldType,
     GetAddressFieldsArgumentsType,

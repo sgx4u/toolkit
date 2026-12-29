@@ -20,6 +20,7 @@ export function isSameGraphJson(options: {
             positionCount += 1;
             return undefined;
         }
+
         return value;
     });
 
@@ -34,14 +35,6 @@ export function isSameGraphJson(options: {
     );
 }
 
-/** Writes a value in the format of `graph.json`. */
-function toText(
-    content: unknown,
-    replacer?: (key: string, value: unknown) => unknown,
-): string {
-    return `${JSON.stringify(content, replacer, "\t")}\n`;
-}
-
 /** Parses JSON; `undefined` when it is not valid. */
 function parseJson(text: string): unknown {
     try {
@@ -49,4 +42,12 @@ function parseJson(text: string): unknown {
     } catch {
         return undefined;
     }
+}
+
+/** Writes a value in the format of `graph.json`. */
+function toText(
+    content: unknown,
+    replacer?: (key: string, value: unknown) => unknown,
+): string {
+    return `${JSON.stringify(content, replacer, "\t")}\n`;
 }

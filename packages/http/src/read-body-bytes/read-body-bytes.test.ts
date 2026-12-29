@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { readBodyBytes, type BodyProgressType } from "../index.js";
+import { readBodyBytes } from "../index.js";
+import type { BodyProgressType } from "../index.js";
 
 /** A response whose body arrives in the given chunks. */
 function chunked(

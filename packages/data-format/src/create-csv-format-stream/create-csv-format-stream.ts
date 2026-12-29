@@ -58,8 +58,10 @@ export function createCsvFormatStream({
                     header = columns ?? Object.keys(row);
                     text = formatCsvLine(header, options);
                 }
+
                 text += formatCsvLine(listCsvValues(row, header), options);
             }
+
             controller.enqueue(
                 isAtStart ? protectByteOrderMark(text, options) : text,
             );

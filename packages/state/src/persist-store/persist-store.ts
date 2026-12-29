@@ -128,6 +128,7 @@ export function persistStore<State extends object>({
 
             return;
         }
+
         writer.write(text);
     };
     const unsubscribe = store.subscribe(() => {
@@ -165,6 +166,7 @@ export function persistStore<State extends object>({
 
             return;
         }
+
         let saved: Partial<State>;
         try {
             const data = readState<State>({
@@ -179,6 +181,7 @@ export function persistStore<State extends object>({
                     "persistStore: the saved state is not of the kind of the state",
                 );
             }
+
             saved = isPlainObject(data) ? pickFields(data, fields) : data;
         } catch (error) {
             failLoad(error, text);
@@ -208,12 +211,14 @@ export function persistStore<State extends object>({
 
             return undefined;
         }
+
         if (isThenable(text)) {
             return Promise.resolve(text).then(finishLoad, (error: unknown) => {
                 // After `clear` or `stop` the answer does not matter.
                 if (isLoading) failLoad(error);
             });
         }
+
         finishLoad(text);
 
         return undefined;
@@ -272,6 +277,7 @@ function createTextWriter({
 
                 return;
             }
+
             running = Promise.resolve(result)
                 .then(() => {
                     stored = text;
@@ -332,6 +338,7 @@ function readState<State extends object>({
     if (typeof saved?.version !== "number") {
         throw new Error("persistStore: the saved text is not a saved state");
     }
+
     let data = saved.state;
     if (saved.version !== version) {
         if (migrate === undefined) {
@@ -339,6 +346,7 @@ function readState<State extends object>({
                 `persistStore: the saved state has version ${saved.version}, not ${version}, and there is no migrate`,
             );
         }
+
         data = migrate({ data, version: saved.version });
     }
     if (validate !== undefined) data = validate(data);

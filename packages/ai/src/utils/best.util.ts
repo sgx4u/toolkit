@@ -19,6 +19,7 @@ export function createBestList(count: number): {
                 siftUp(heap);
                 return;
             }
+
             const worst = heap[0]!;
             // Positions only grow, so an equal score never replaces one.
             if (score <= worst.score) return;
@@ -27,14 +28,6 @@ export function createBestList(count: number): {
         },
         take: () => heap.sort(compareBestFirst),
     };
-}
-
-/** Sorts the better candidate first. */
-function compareBestFirst(first: CandidateType, second: CandidateType): number {
-    if (first.score !== second.score)
-        return first.score > second.score ? -1 : 1;
-
-    return first.position - second.position;
 }
 
 /** Moves the last entry up until its parent is worse. */
@@ -61,8 +54,17 @@ function siftDown(heap: CandidateType[]): void {
                 worst = child;
             }
         }
+
         if (worst === index) return;
         [heap[index], heap[worst]] = [heap[worst]!, heap[index]!];
         index = worst;
     }
+}
+
+/** Sorts the better candidate first. */
+function compareBestFirst(first: CandidateType, second: CandidateType): number {
+    if (first.score !== second.score)
+        return first.score > second.score ? -1 : 1;
+
+    return first.position - second.position;
 }

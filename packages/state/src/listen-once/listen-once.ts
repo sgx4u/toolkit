@@ -46,6 +46,7 @@ export function listenOnce<EventType extends Event = Event>({
             for (const type of failureNames) {
                 target.removeEventListener(type, handleFailure);
             }
+
             signal?.removeEventListener("abort", handleAbort);
         };
         /** Resolves the wait with an event that passes `filter`. */
@@ -73,6 +74,7 @@ export function listenOnce<EventType extends Event = Event>({
         for (const type of failureNames) {
             target.addEventListener(type, handleFailure);
         }
+
         signal?.addEventListener("abort", handleAbort, { once: true });
     });
 }

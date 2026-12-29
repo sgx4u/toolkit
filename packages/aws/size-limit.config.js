@@ -60,7 +60,7 @@ const sizeLimitConfig = [
         name: "decodeDynamoDbItem",
         path: "dist/index.js",
         import: "{ decodeDynamoDbItem }",
-        limit: "1.39 kB",
+        limit: "1.38 kB",
         brotli: true,
     },
     {

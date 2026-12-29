@@ -100,6 +100,7 @@ function assertFiles(files: readonly CreateZipFileType[]): void {
                 `createZip: path must be used by one file only, received ${JSON.stringify(path)} twice`,
             );
         }
+
         paths.add(path);
         if (modifiedAt === undefined) continue;
 
@@ -110,6 +111,7 @@ function assertFiles(files: readonly CreateZipFileType[]): void {
             );
         }
     }
+
     const fileFolder = findFileFolderPath(paths);
     if (fileFolder !== undefined) {
         throw new RangeError(
@@ -160,29 +162,6 @@ async function packFile({
     };
 }
 
-/** Refuses a size that only ZIP64 could hold. */
-function assertSize(size: number): void {
-    if (size <= largestSize) return;
-
-    throw new RangeError(
-        `createZip: files must give an archive under 4 GB, received at least ${size} bytes`,
-    );
-}
-
-/** The date and time fields of a ZIP header, from the local time. */
-function toDosTime(value: Date): { time: number; date: number } {
-    return {
-        time:
-            (value.getHours() << 11) |
-            (value.getMinutes() << 5) |
-            (value.getSeconds() >> 1),
-        date:
-            ((value.getFullYear() - 1980) << 9) |
-            ((value.getMonth() + 1) << 5) |
-            value.getDate(),
-    };
-}
-
 /** The header written before the data of a file, with its name. */
 function buildLocalHeader(file: PackedFileType): Uint8Array {
     const header = new Uint8Array(30 + file.name.length);
@@ -207,6 +186,29 @@ function buildCentralHeader(file: PackedFileType, offset: number): Uint8Array {
     header.set(file.name, 46);
 
     return header;
+}
+
+/** Refuses a size that only ZIP64 could hold. */
+function assertSize(size: number): void {
+    if (size <= largestSize) return;
+
+    throw new RangeError(
+        `createZip: files must give an archive under 4 GB, received at least ${size} bytes`,
+    );
+}
+
+/** The date and time fields of a ZIP header, from the local time. */
+function toDosTime(value: Date): { time: number; date: number } {
+    return {
+        time:
+            (value.getHours() << 11) |
+            (value.getMinutes() << 5) |
+            (value.getSeconds() >> 1),
+        date:
+            ((value.getFullYear() - 1980) << 9) |
+            ((value.getMonth() + 1) << 5) |
+            value.getDate(),
+    };
 }
 
 /** Writes the fields both headers of a file share, from the flags on. */

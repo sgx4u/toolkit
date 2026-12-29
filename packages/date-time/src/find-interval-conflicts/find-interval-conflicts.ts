@@ -67,6 +67,7 @@ export function findIntervalConflicts(
                 kept += 1;
             }
         }
+
         active.length = kept;
 
         for (const open of active) {
@@ -90,5 +91,6 @@ export function findIntervalConflicts(
             left.firstIndex - right.firstIndex ||
             left.secondIndex - right.secondIndex,
     );
+
     return conflicts;
 }

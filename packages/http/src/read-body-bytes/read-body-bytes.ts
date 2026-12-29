@@ -79,10 +79,12 @@ export async function readBodyBytes({
                     "readBodyBytes: body must give Uint8Array chunks, received a string",
                 );
             }
+
             loaded += chunk.byteLength;
             if (loaded > maximumSize) {
                 throw createTooLargeError(maximumSize);
             }
+
             chunks.push(chunk);
             // A browser can hide the encoding of another origin's response.
             if (total !== undefined && loaded > total) total = undefined;

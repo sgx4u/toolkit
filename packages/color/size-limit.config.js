@@ -18,7 +18,7 @@ const sizeLimitConfig = [
         name: "findConfusableColors",
         path: "dist/index.js",
         import: "{ findConfusableColors }",
-        limit: "4.64 kB",
+        limit: "4.67 kB",
         brotli: true,
     },
     {
@@ -73,7 +73,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "9.5 kB",
+        limit: "9.52 kB",
         brotli: true,
     },
 ];
