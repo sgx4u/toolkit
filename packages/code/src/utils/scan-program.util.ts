@@ -307,7 +307,7 @@ function findNestedCommentEnd(code: string, start: number): number {
     return code.length;
 }
 
-/** Scans what a `#` starts: an attribute, a directive or a private name. */
+/** Scans what a `#` starts: an attribute or a directive. */
 function scanHash(program: ProgramType, isLineStart: boolean): boolean {
     const { cursor, rules } = program;
     const { code, index } = cursor;
