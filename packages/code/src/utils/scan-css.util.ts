@@ -17,7 +17,7 @@ const gapPatterns: CodePatternType[] = [
 ];
 const sharedPatterns: CodePatternType[] = [
     ["string", /"(?:\\[^]|[^"\\\n])*"?|'(?:\\[^]|[^'\\\n])*'?/y],
-    ["variable", /(?:\$|--)[\p{L}\p{N}_-]+/uy],
+    ["variable", /(?:\$|--)[\p{L}\p{N}_-]+|#\{[^{}]*\}/uy],
 ];
 const patternsByPlace: Record<PlaceType, CodePatternType[]> = {
     start: [],
@@ -75,7 +75,7 @@ export function scanCss(cursor: CodeCursorType): void {
  */
 function findPlace(code: string, index: number): PlaceType {
     if (code.charAt(index) === "@") return "value";
-    const end = matchAt(code, index, /[^{};]*[{};]?/y) ?? "";
+    const end = matchAt(code, index, /(?:#\{[^{}]*\}|[^{};])*[{};]?/y) ?? "";
     if (end.endsWith("{")) return "selector";
 
     // Text that is cut off, or has no `;`, is a declaration once it has a `:`.

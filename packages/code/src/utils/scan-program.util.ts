@@ -10,6 +10,7 @@ import {
     indexOrEnd,
     matchAt,
     pushCharacter,
+    pushHereDocument,
     pushMatch,
     pushSpan,
     type CodeCursorType,
@@ -36,6 +37,8 @@ type ProgramType = {
     frames: FrameType[];
     /** The brackets that are open. Those of a code frame start at its `base`. */
     brackets: string[];
+    /** Where the open `{` are in `brackets`. */
+    braces: number[];
     /** The last character that is not white space or a comment. */
     previous: string;
     /** The word `previous` belongs to, or `""`. */
@@ -51,9 +54,9 @@ type ProgramType = {
 };
 
 const wordPattern = /[\p{L}_$][\p{L}\p{N}\p{M}_$]*/uy;
+/** The `5` of `..5` is a number, because the dots end a range. */
 const numberPattern =
-    /(?:0[xXbBoO][\da-fA-F_']+|(?:\d(?:[\d_]|'(?=\d))*)?(?:\.\d[\d_]*|\.(?![.\p{L}_]))?(?:[eE][+-]?\d+)?)[\p{L}\d_]*/uy;
-const asciiWordPattern = /[a-zA-Z_$][\w$]*/y;
+    /(?:0[xXbBoO][\da-fA-F_']+|(?:\d(?:[\d_]|'(?=\d))*(?:\.(?![.\p{L}_]))?|(?<!\.)(?=\.\d))(?:(?<!\.)\.\d)?[\d_]*(?:[eE][+-]?\d+)?)[\p{L}\d_]*/uy;
 const spacePattern = /\s+/y;
 const spacesPattern = /[ \t]*/y;
 const variablePattern = /\$(?:\{[^}\n]*\}?|[\p{L}_]\w*|\d+)/uy;
@@ -62,11 +65,21 @@ const directivePattern = /#[ \t]*[a-zA-Z]+/y;
 const includePattern = /<[^>\n]*>/y;
 const lifetimePattern = /'[\p{L}_]\w*(?!')/uy;
 const rustCharacterPattern = /'(?:\\[^\n][^'\n]{0,10}|[^'\\\n])'/uy;
-const genericPattern = /<[\w$]+\s*(?:,|extends\b)|<[A-Z]\d?>\s*\(/y;
+const hereDocumentPattern = /<<<[ \t]*(["']?)[a-zA-Z_]\w*\1/y;
+/** A generic and not an element: `<T,>`, or `<T>(` with no `</T>` near. */
+const genericPattern =
+    /<(?:const\s+)?[\w$]+\s*(?:[,=]|extends\b)|<([A-Z][\w$]*)>\s*\((?![^]{0,500}?<\/\1\s*>)/y;
 const regexPattern =
     /\/(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^[/\\\n])+\/[a-z]*/y;
 const blockCommentPattern = /\/\*[^]*?(?:\*\/|$)/y;
 const tagNamePattern = /[^\s=>/{}"'<]+/y;
+const typeArgumentsPattern = /<[^<>\n]*>/y;
+/**
+ * The `\'` of a raw string that does not end it, as in the `'it\'s'` of MySQL.
+ * It ends the string in `ESCAPE '\'` and in `'c:\' AS path`.
+ */
+const quoteEscapePattern =
+    /\\'(?![ \t]*(?:[,);|=\r\n]|$|escape\b|[A-Z]{2,}\b))/y;
 const childrenPattern = /[^<{]+/y;
 const jsxStartPattern = /<[\p{L}_$>]/uy;
 const nextWordPattern = /[\w$"'`{[*]/;
@@ -106,6 +119,7 @@ export function scanProgram(
         ...getLanguage(name),
         frames: [{ kind: "code", base: 0 }],
         brackets: [],
+        braces: [],
         previous: "",
         previousWord: "",
         afterValue: false,
@@ -162,7 +176,9 @@ function scanCodePart(
     // The most common pieces first: a word, then white space.
     const word =
         // Only JavaScript starts a name with a `$`.
-        character === "$" && !rules.regex ? undefined : readWord(code, index);
+        character === "$" && !rules.regex
+            ? undefined
+            : matchAt(code, index, wordPattern);
     if (word !== undefined) {
         program.atLineStart = false;
         scanWord(program, word);
@@ -170,9 +186,7 @@ function scanCodePart(
         return;
     }
     if (pushMatch(cursor, "plain", spacePattern)) {
-        if (code.slice(index, cursor.index).includes("\n")) {
-            program.atLineStart = true;
-        }
+        program.atLineStart ||= code.slice(index, cursor.index).includes("\n");
 
         return;
     }
@@ -180,8 +194,7 @@ function scanCodePart(
     const isLineStart = program.atLineStart;
     if (scanComment(program)) return;
     program.atLineStart = false;
-    if (isNumberStart(program, character)) {
-        if (!pushMatch(cursor, "number", numberPattern)) pushCharacter(cursor);
+    if (pushMatch(cursor, "number", numberPattern)) {
         setPrevious(program, "0", true);
 
         return;
@@ -200,7 +213,12 @@ function scanCodePart(
         cursor,
         "+-*/%=<>!&|^~?".includes(character) ? "operator" : "plain",
     );
-    setPrevious(program, character, ")]}".includes(character));
+    setPrevious(
+        program,
+        character,
+        // A `!` after a value of TypeScript says that it is not null.
+        ")]}".includes(character) || (character === "!" && program.afterValue),
+    );
 }
 
 /**
@@ -208,51 +226,33 @@ function scanCodePart(
  * string or JSX, which it then passes.
  */
 function scanBracket(
-    { cursor, frames, brackets }: ProgramType,
+    { cursor, frames, brackets, braces }: ProgramType,
     { base }: Extract<FrameType, { kind: "code" }>,
     character: string,
 ): boolean {
-    if ("([{".includes(character)) brackets.push(character);
-    else if (character === "}") {
-        const open = brackets.lastIndexOf("{");
+    if ("([{".includes(character)) {
+        if (character === "{") braces.push(brackets.length);
+        brackets.push(character);
+    } else if (character === "}") {
+        const open = braces.at(-1) ?? -1;
         // Drops what was left open inside the braces too.
         brackets.length = Math.max(open, base);
-        if (open < base && frames.length > 1) {
+        if (open >= base) braces.pop();
+        else if (frames.length > 1) {
             pushSpan(cursor, "plain", cursor.index + 1);
             frames.pop();
 
             return true;
         }
-    } else if (")]".includes(character) && brackets.length > base) {
+    } else if (
+        ")]".includes(character) &&
+        brackets.length > base &&
+        brackets.at(-1) !== "{"
+    ) {
         brackets.pop();
     }
 
     return false;
-}
-
-/** The word at `index`, or `undefined`. */
-function readWord(code: string, index: number): string | undefined {
-    const first = code.charCodeAt(index);
-    if (first < 128) {
-        const word = matchAt(code, index, asciiWordPattern);
-        const next = code.charCodeAt(index + (word?.length ?? 0));
-        if (word === undefined || !(next > 127)) return word;
-    }
-
-    return matchAt(code, index, wordPattern);
-}
-
-/** Whether a number starts here. `..5` ends a range, so its number is `5`. */
-function isNumberStart(
-    { cursor, previous }: ProgramType,
-    character: string,
-): boolean {
-    const digit =
-        character === "." && previous !== "."
-            ? cursor.code.charAt(cursor.index + 1)
-            : character;
-
-    return digit >= "0" && digit <= "9";
 }
 
 /** Records the last thing that was read. */
@@ -268,7 +268,7 @@ function setPrevious(
 }
 
 /** Scans a comment. Says whether there was one. */
-function scanComment({ cursor, rules, stop }: ProgramType): boolean {
+function scanComment({ cursor, frames, rules, stop }: ProgramType): boolean {
     const { code, index } = cursor;
     if (rules.blockComments && code.startsWith("/*", index)) {
         if (!rules.nestedComments) {
@@ -281,6 +281,8 @@ function scanComment({ cursor, rules, stop }: ProgramType): boolean {
     if (!rules.lineComments.some((mark) => code.startsWith(mark, index))) {
         return false;
     }
+    // The `#` of `f"{n:#x}"` is part of a format.
+    if (code[index] === "#" && frames.length > 1) return false;
     if (rules.hashAttributes && code.startsWith("#[", index)) return false;
 
     let end = findLineEnd(code, index);
@@ -350,6 +352,16 @@ function findBracketEnd(code: string, start: number): number {
 /** Enters a string. Says whether one starts here. */
 function scanStringStart(program: ProgramType): boolean {
     const { cursor, rules } = program;
+    const mark = rules.hereDocuments
+        ? matchAt(cursor.code, cursor.index, hereDocumentPattern)
+        : undefined;
+    if (mark !== undefined) {
+        pushSpan(cursor, "operator", cursor.index + mark.length);
+        pushHereDocument(cursor, mark.replace(/\W+/g, ""), "(?!\\w)");
+        setPrevious(program, '"', true);
+
+        return true;
+    }
     const rule = rules.strings.find(({ open }) =>
         cursor.code.startsWith(open, cursor.index),
     );
@@ -401,7 +413,10 @@ function scanString(
     let index = cursor.index;
     for (; index < code.length; index += 1) {
         const character = code.charAt(index);
-        if (character === "\\" && !rule.raw) {
+        if (
+            character === "\\" &&
+            (!rule.raw || matchAt(code, index, quoteEscapePattern))
+        ) {
             index += code.startsWith("\r\n", index + 1) ? 2 : 1;
         } else if (code.startsWith(close, index)) {
             if (!rule.doubled || !code.startsWith(close, index + 1)) {
@@ -654,6 +669,7 @@ function scanTag(
 ): void {
     const { cursor, frames } = program;
     const { code, index } = cursor;
+    if (scanComment(program)) return;
     const character = code.charAt(index);
     if (character === ">" || code.startsWith("/>", index)) {
         pushSpan(cursor, "plain", index + (character === ">" ? 1 : 2));
@@ -678,6 +694,7 @@ function scanTag(
     }
     if (pushMatch(cursor, "plain", spacePattern)) return;
     if (pushMatch(cursor, frame.named ? "attribute" : "tag", tagNamePattern)) {
+        if (!frame.named) pushMatch(cursor, "type", typeArgumentsPattern);
         frame.named = true;
     } else pushCharacter(cursor);
 }

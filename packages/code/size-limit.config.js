@@ -74,14 +74,14 @@ const sizeLimitConfig = [
         name: "highlightCode",
         path: "dist/index.js",
         import: "{ highlightCode }",
-        limit: "8.13 kB",
+        limit: "8.17 kB",
         brotli: true,
     },
     {
         name: "tokenizeCode",
         path: "dist/index.js",
         import: "{ tokenizeCode }",
-        limit: "8.15 kB",
+        limit: "8.18 kB",
         brotli: true,
     },
     {
@@ -213,7 +213,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "27.61 kB",
+        limit: "27.57 kB",
         brotli: true,
     },
 ];

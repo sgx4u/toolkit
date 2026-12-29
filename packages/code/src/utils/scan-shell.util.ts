@@ -3,6 +3,7 @@ import {
     indexOrEnd,
     matchAt,
     pushCharacter,
+    pushHereDocument,
     pushMatch,
     pushSpan,
     type CodeCursorType,
@@ -12,7 +13,9 @@ const spacePattern = /[^\S\n]+|\\\r?\n/y;
 const variablePattern = /\$(?:\{[^}\n]*\}?|[\p{L}_]\w*|[\d@*#?$!-])/uy;
 const wordPattern = /(?:[^\s'"`$|&;()<>\\]|\\[^\n])+/y;
 const assignmentPattern = /[\p{L}_]\w*(?:\[[^\]\s]*\])?(?=\+?=)/uy;
-const hereDocumentPattern = /<<-?[ \t]*(["']?)([\w.-]+)\1/y;
+const hereDocumentPattern = /<<-?[ \t]*(?:(["'])[\w-]+\1|\\?[\w-]+)/y;
+const hereStringPattern = /<<</y;
+const escapedStringPattern = /\$'(?:\\[^]|[^'\\])*'?/y;
 const stringTextPattern = /(?:[^"\\$]|\\[^])+/y;
 const keywordPattern =
     /^(?:case|do|done|elif|else|esac|fi|for|function|if|in|select|then|time|until|while|!|\[\[|\]\]|[{}])$/;
@@ -29,6 +32,8 @@ export function scanShell(cursor: CodeCursorType): void {
     /** The words that end the texts started by `<<` on this line. */
     let hereDocuments: string[] = [];
     let isCommand = true;
+    /** Inside `((`, where `<<` moves bits. */
+    let isArithmetic = false;
     while (cursor.index < code.length) {
         const { index } = cursor;
         const frame = frames.at(-1)!;
@@ -49,12 +54,20 @@ export function scanShell(cursor: CodeCursorType): void {
             if (character === '"') frames.pop();
             continue;
         }
-        if (pushMatch(cursor, "plain", spacePattern)) continue;
+        if (
+            pushMatch(cursor, "plain", spacePattern) ||
+            pushMatch(cursor, "string", escapedStringPattern) ||
+            pushMatch(cursor, "operator", hereStringPattern)
+        ) {
+            continue;
+        }
         const hereDocument = matchAt(code, index, hereDocumentPattern);
         if (character === "\n") {
             pushSpan(cursor, "plain", index + 1);
-            for (const word of hereDocuments) scanHereDocument(cursor, word);
+            for (const word of hereDocuments)
+                pushHereDocument(cursor, word, "\\r?$");
             hereDocuments = [];
+            isArithmetic = false;
             isCommand = true;
         } else if (
             character === "#" &&
@@ -68,13 +81,15 @@ export function scanShell(cursor: CodeCursorType): void {
             pushSpan(cursor, "string", index + 1);
             frames.push("string");
             isCommand = false;
-        } else if (hereDocument !== undefined && code[index + 2] !== "<") {
+        } else if (hereDocument !== undefined && !isArithmetic) {
             pushSpan(cursor, "operator", index + hereDocument.length);
-            hereDocuments.push(hereDocument.replace(/^<<-?[ \t]*|["']/g, ""));
+            hereDocuments.push(hereDocument.replace(/^<<-?[ \t]*|["'\\]/g, ""));
         } else if (character === "(" || character === ")") {
             pushSpan(cursor, "plain", index + 1);
-            if (character === "(") frames[frames.length - 1] = frame + 1;
-            else if (frame > 0) frames[frames.length - 1] = frame - 1;
+            if (character === "(") {
+                frames[frames.length - 1] = frame + 1;
+                isArithmetic ||= code[index - 1] === "(";
+            } else if (frame > 0) frames[frames.length - 1] = frame - 1;
             else if (frames.length > 1) frames.pop();
             isCommand = character === "(";
         } else if ("|&;<>`".includes(character)) {
@@ -82,23 +97,6 @@ export function scanShell(cursor: CodeCursorType): void {
             isCommand = !"<>".includes(character);
         } else isCommand = scanWord(cursor, isCommand);
     }
-}
-
-/** Scans the lines of a `<<` text up to the line that holds only `word`. */
-function scanHereDocument(cursor: CodeCursorType, word: string): void {
-    const { code } = cursor;
-    let start = cursor.index;
-    while (start < code.length) {
-        const end = findLineEnd(code, start);
-        if (code.slice(start, end).trim() === word) {
-            pushSpan(cursor, "string", start);
-            pushSpan(cursor, "operator", end);
-
-            return;
-        }
-        start = indexOrEnd(code, "\n", start) + 1;
-    }
-    pushSpan(cursor, "string", code.length);
 }
 
 /**

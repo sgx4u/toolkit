@@ -20,11 +20,13 @@ const patterns: CodePatternType[] = [
 ];
 const blockPattern =
     /[|>][+-]?\d?[+-]?(?=[ \t]*(?:#[^\n]*)?(?:\r?\n|$))[^\r\n]*/y;
+/** What stands before the key of a line, with the `-` of a list item. */
+const keyIndentPattern = /[ \t]*(?:-[ \t]+)*(?=[^\s|>-])|[ \t]*/y;
 const quotedPattern = /"(?:\\[^]|[^"\\])*"?|'(?:''|[^'])*'?/y;
 const keyEndPattern = /[ \t]*:(?=\s|$)/y;
 const constantPattern = /^(?:true|false|null|yes|no|on|off|~)$/i;
 const numberPattern =
-    /^[+-]?(?:0x[\da-f]+|0o[0-7]+|\d[\d_]*(?:\.\d*)?(?:e[+-]?\d+)?|\.\d+|\.inf)$|^\.nan$|^\d{4}-\d\d-\d\d/i;
+    /^[+-]?(?:0x[\da-f]+|\d[\d_]*(?:\.\d*)?(?:e[+-]?\d+)?)$|^\d{4}-\d\d-\d\d/i;
 
 /** Scans YAML line by line, without checking its structure. */
 export function scanYaml(cursor: CodeCursorType): void {
@@ -54,7 +56,7 @@ export function scanYaml(cursor: CodeCursorType): void {
 /** Scans the lines of a `|` or `>` text: those deeper than its key. */
 function scanBlockText(cursor: CodeCursorType, lineStart: number): void {
     const { code } = cursor;
-    const parent = countIndent(code, lineStart);
+    const parent = matchAt(code, lineStart, keyIndentPattern)?.length ?? 0;
     const first = code.indexOf("\n", cursor.index) + 1;
     let last = 0;
     for (let start = first; start > 0; start = code.indexOf("\n", start) + 1) {

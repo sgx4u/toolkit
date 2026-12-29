@@ -109,3 +109,19 @@ export function findLineEnd(code: string, index: number): number {
 
     return end > index && code.charAt(end - 1) === "\r" ? end - 1 : end;
 }
+
+/**
+ * Passes the text after a `<<` mark: the lines before the one that starts
+ * with `word`, and that word. `after` is a pattern of what may follow it.
+ */
+export function pushHereDocument(
+    cursor: CodeCursorType,
+    word: string,
+    after: string,
+): void {
+    const pattern = new RegExp(`^[ \\t]*${word}${after}`, "gm");
+    pattern.lastIndex = cursor.index;
+    const end = pattern.exec(cursor.code);
+    pushSpan(cursor, "string", end?.index ?? cursor.code.length);
+    if (end) pushSpan(cursor, "operator", pattern.lastIndex);
+}

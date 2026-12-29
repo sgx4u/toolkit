@@ -124,6 +124,42 @@ describe("JavaScript and TypeScript", () => {
         expect(getType("ts", "const a = <Foo>b; 1", "1")).toBe("number");
     });
 
+    it("reads a generic function type and a comment in a tag", () => {
+        expect(
+            listPieces("tsx", "type F = <Item>(a: Item) => void; let b = 'c'"),
+        ).toContain("string:'c'");
+        expect(
+            listPieces("tsx", "f = <T = unknown>(a: T) => a; let b"),
+        ).toContain("keyword:let");
+        expect(
+            listPieces("tsx", "<a\n // don't > b\n c={1} /* it's */ />; let d"),
+        ).toEqual([
+            "tag:a",
+            "comment:// don't > b",
+            "attribute:c",
+            "number:1",
+            "comment:/* it's */",
+            "keyword:let",
+        ]);
+    });
+
+    it.each([
+        "f = <const T extends string[]>(a: T) => a",
+        "<Select<Option> value={v} />",
+        "a ? <b>x</b> : <Text>(none)</Text>",
+        "<Trans>(it's)</Trans>",
+    ])("goes on after %s", (start) => {
+        expect(
+            listPieces("tsx", `x = ${start}; let b = 'c'`).slice(-2),
+        ).toEqual(["keyword:let", "string:'c'"]);
+    });
+
+    it("divides after a value that is said not to be null", () => {
+        expect(listPieces("ts", "a! / b; c / d; e !== /f/")).toEqual([
+            "regex:/f/",
+        ]);
+    });
+
     it("tells words that are sometimes keywords by their place", () => {
         expect(getType("ts", 'import type { A } from "a"', "type")).toBe(
             "keyword",
@@ -220,6 +256,21 @@ it("reads HTML with its scripts and styles", () => {
     ]);
 });
 
+it("reads the interpolation of SCSS", () => {
+    expect(
+        listPieces("scss", ".a-#{$b} { width: calc(100% - #{$c}); d: 1 }"),
+    ).toEqual([
+        "type:.a-",
+        "variable:#{$b}",
+        "property:width",
+        "function:calc",
+        "number:100%",
+        "variable:#{$c}",
+        "property:d",
+        "number:1",
+    ]);
+});
+
 it("reads CSS selectors, declarations and nesting", () => {
     expect(
         listPieces(
@@ -282,6 +333,14 @@ it("reads Python strings with prefixes and soft keywords", () => {
     ]);
 });
 
+it("reads the format of a Python string", () => {
+    expect(listPieces("py", 'f"{n:#x}" + 1')).toEqual([
+        'string:f"',
+        'string:"',
+        "number:1",
+    ]);
+});
+
 describe("Bash", () => {
     it("reads commands, flags, variables and nested strings", () => {
         expect(
@@ -329,6 +388,16 @@ describe("Bash", () => {
             "meta:$",
             "function:npm",
         ]);
+        for (const code of [
+            'a <<< "b"',
+            "((a << b))",
+            "c=$((1<<b))",
+            "a $'it\\'s'",
+            "a <<END-B\nit's\nEND-B",
+            "a <<\\END\nit's\nEND of\nEND",
+        ]) {
+            expect(listPieces("sh", `${code}\nif`).at(-1)).toBe("keyword:if");
+        }
         expect(listPieces("sh", "cat <<A\nx\ny")).toEqual([
             "function:cat",
             "string:x",
@@ -353,6 +422,25 @@ it("reads SQL in any case", () => {
         "keyword:and",
         "variable:$1",
         "comment:-- c",
+    ]);
+    for (const text of [
+        "'the users\\' data'",
+        "'O\\'Brien\\''",
+        "'c:\\' AS a",
+        "('c:\\')",
+    ]) {
+        expect(listPieces("sql", `${text};\nselect`).at(-1)).toBe(
+            "keyword:select",
+        );
+    }
+    expect(
+        listPieces("sql", "'it\\'s' ESCAPE '\\' FROM #a # don't\n1"),
+    ).toEqual([
+        "string:'it\\'s'",
+        "string:'\\'",
+        "keyword:FROM",
+        "comment:# don't",
+        "number:1",
     ]);
 });
 
@@ -393,6 +481,16 @@ describe("YAML", () => {
     });
 
     it("ends a block text at the indent of its key", () => {
+        expect(
+            listPieces("yml", "- run: |\n    a: b\n  env: 1\n- |\n  c\n- d"),
+        ).toEqual([
+            "property:run",
+            "string:    a: b",
+            "property:env",
+            "number:1",
+            "string:  c",
+            "string:d",
+        ]);
         expect(
             listPieces("yml", "a:\n  run: |-\n    x: 1\n\n    # y\n  b: 2"),
         ).toEqual([
@@ -546,6 +644,14 @@ it("reads PHP inside a page and on its own", () => {
         "comment:// c ",
         "meta:?>",
         "tag:a",
+    ]);
+    expect(
+        listPieces("php", "$a = <<<SQL\n it's\n SQL . 'b';\nreturn"),
+    ).toEqual(["variable:$a", "string: it's", "string:'b'", "keyword:return"]);
+    expect(listPieces("php", "$a = <<<'HTML'\n it's\n HTML;\nreturn")).toEqual([
+        "variable:$a",
+        "string: it's",
+        "keyword:return",
     ]);
     expect(listPieces("php", "echo $a;")).toEqual([
         "keyword:echo",

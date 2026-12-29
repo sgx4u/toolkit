@@ -59,7 +59,9 @@ describe.each(languages)("hostile input in %s", (language) => {
                 true,
             );
         }
+        const nested = `{${"(".repeat(hostileLength / 2)}${"`${}`".repeat(hostileLength / 10)}`;
         const started = performance.now();
+        tokenizeCode({ code: nested, language });
         highlightCode({ code: "<&".repeat(hostileLength / 2), language });
         expect(performance.now() - started).toBeLessThan(timeLimitMs);
     }, 60_000);
