@@ -42,6 +42,9 @@ export function highlightCode({
 
 /** Escapes the characters that mean something in the text of an element. */
 function escapeCode(text: string): string {
+    // Few pieces hold one, and one test is quicker than three replacements.
+    if (!/[&<>]/.test(text)) return text;
+
     return text
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")

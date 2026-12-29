@@ -24,7 +24,7 @@ const blockPattern =
 /** What stands before the key of a line, with the `-` of a list item. */
 const keyIndentPattern = /^[ \t]*(?:-[ \t]+)*(?=[^\s|>-])|^[ \t]*/;
 const quotedPattern = /"(?:\\[^]|[^"\\])*"?|'(?:''|[^'])*'?/y;
-const keyEndPattern = /^[ \t]*:(?:\s|$)/;
+const keyEndPattern = /^[ \t]*:(?:\s|$)/y;
 const constantPattern = /^(?:true|false|null|yes|no|on|off|~)$/i;
 const numberPattern =
     /^[+-]?(?:0x[\da-f]+|\d[\d_]*(?:\.\d*)?(?:e[+-]?\d+)?)$|^\d{4}-\d\d-\d\d/i;

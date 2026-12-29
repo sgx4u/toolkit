@@ -70,7 +70,7 @@ const hereDocumentPattern = /<<<[ \t]*(["']?)[a-zA-Z_]\w*\1/y;
 const genericPattern =
     /<(?:const\s+)?[\w$]+\s*(?:[,=]|extends\b)|<([A-Z][\w$]*)>\s*\((?![^]{0,500}?<\/\1\s*>)/y;
 const regexPattern =
-    /^\/(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^[/\\\n])+\/[a-z]*/;
+    /^\/(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^[/\\\n])+\/[a-z]*/y;
 const blockCommentPattern = /\/\*[^]*?(?:\*\/|$)/y;
 const tagNamePattern = /[^\s=>/{}"'<]+/y;
 const typeArgumentsPattern = /<[^<>\n]*>/y;
@@ -199,8 +199,15 @@ function scanCodePart(
 
         return;
     }
-    if (character === "#" && scanHash(program, isLineStart)) return;
-    if (scanStringStart(program) || scanSigil(program, character)) return;
+    // Most punctuation starts none of these, so it skips the search.
+    if (
+        "\"'`#$@<".includes(character) &&
+        ((character === "#" && scanHash(program, isLineStart)) ||
+            scanStringStart(program) ||
+            scanSigil(program, character))
+    ) {
+        return;
+    }
     if (character === "<" && rules.jsx && isJsxStart(program)) {
         pushSpan(cursor, "plain", index + 1);
         program.frames.push({ kind: "tag", closing: false, named: false });
@@ -489,15 +496,11 @@ function scanWord(program: ProgramType, word: string): void {
 function scanPrefixedString(program: ProgramType, word: string): boolean {
     const { cursor, rules } = program;
     const { code, index } = cursor;
-    const prefix = word.toLowerCase();
     const start = index + word.length;
-    if (
-        rules.stringPrefixes === undefined ||
-        !/["'#]/.test(code.charAt(start)) ||
-        !rules.stringPrefixes.split(" ").includes(prefix)
-    ) {
+    if (!rules.stringPrefixes || !/["'#]/.test(code.charAt(start)))
         return false;
-    }
+    const prefix = word.toLowerCase();
+    if (!rules.stringPrefixes.split(" ").includes(prefix)) return false;
 
     const isRaw = prefix.includes("r");
     if (isRaw && (rules.rust || rules.directives)) {

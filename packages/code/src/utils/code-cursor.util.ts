@@ -96,17 +96,17 @@ export function matchAt(
 ): string | undefined {
     pattern.lastIndex = index;
 
-    return pattern.exec(code)?.[0];
+    return pattern.test(code)
+        ? code.slice(index, pattern.lastIndex)
+        : undefined;
 }
-
-const spacesPattern = /[ \t]*/y;
 
 /** The index of the next character that is not a space or a tab. */
 export function skipSpaces(code: string, index: number): number {
-    spacesPattern.lastIndex = index;
-    spacesPattern.test(code);
+    let next = index;
+    while (code[next] === " " || code[next] === "\t") next += 1;
 
-    return spacesPattern.lastIndex;
+    return next;
 }
 
 /** The index of `text` from `index` on, or the end of the code. */

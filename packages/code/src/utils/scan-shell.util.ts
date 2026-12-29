@@ -12,7 +12,7 @@ import {
 const spacePattern = /[^\S\n]+|\\\r?\n/y;
 const variablePattern = /\$(?:\{[^}\n]*\}?|[\p{L}_]\w*|[\d@*#?$!-])/uy;
 const wordPattern = /(?:[^\s'"`$|&;()<>\\]|\\[^\n])+/y;
-const assignmentPattern = /^[\p{L}_]\w*(?:\[[^\]\s]*\])?(?=\+?=)/u;
+const assignmentPattern = /^[\p{L}_]\w*(?:\[[^\]\s]*\])?(?=\+?=)/uy;
 const hereDocumentPattern = /<<-?[ \t]*(?:(["'])[\w-]+\1|\\?[\w-]+)/y;
 const hereStringPattern = /<<</y;
 const escapedStringPattern = /\$'(?:\\[^]|[^'\\])*'?/y;
