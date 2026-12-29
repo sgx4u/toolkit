@@ -1,0 +1,87 @@
+{
+    "name": "@sgx4u/toolkit",
+    "version": "1.1.0",
+    "description": "Installs every @sgx4u library with one command. It has no code of its own.",
+    "keywords": [
+        "sgx4u",
+        "toolkit",
+        "typescript",
+        "utilities",
+        "helpers"
+    ],
+    "license": "MIT",
+    "author": "Subhajit Ghosh",
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "scripts": {
+        "check:package": "publint"
+    },
+    "dependencies": {
+        "@sgx4u/ai": "workspace:^",
+        "@sgx4u/array": "workspace:^",
+        "@sgx4u/async": "workspace:^",
+        "@sgx4u/aws": "workspace:^",
+        "@sgx4u/boolean": "workspace:^",
+        "@sgx4u/browser": "workspace:^",
+        "@sgx4u/cli": "workspace:^",
+        "@sgx4u/code": "workspace:^",
+        "@sgx4u/codemap": "workspace:^",
+        "@sgx4u/color": "workspace:^",
+        "@sgx4u/data-format": "workspace:^",
+        "@sgx4u/date-time": "workspace:^",
+        "@sgx4u/error": "workspace:^",
+        "@sgx4u/file": "workspace:^",
+        "@sgx4u/geo": "workspace:^",
+        "@sgx4u/html": "workspace:^",
+        "@sgx4u/http": "workspace:^",
+        "@sgx4u/id": "workspace:^",
+        "@sgx4u/json": "workspace:^",
+        "@sgx4u/language": "workspace:^",
+        "@sgx4u/locale": "workspace:^",
+        "@sgx4u/logger": "workspace:^",
+        "@sgx4u/markdown": "workspace:^",
+        "@sgx4u/money": "workspace:^",
+        "@sgx4u/number": "workspace:^",
+        "@sgx4u/object": "workspace:^",
+        "@sgx4u/qr-code": "workspace:^",
+        "@sgx4u/search": "workspace:^",
+        "@sgx4u/security": "workspace:^",
+        "@sgx4u/state": "workspace:^",
+        "@sgx4u/string": "workspace:^",
+        "@sgx4u/types": "workspace:^",
+        "@sgx4u/validate": "workspace:^"
+    },
+    "devDependencies": {
+        "publint": "catalog:"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/sgx4u/toolkit.git",
+        "directory": "packages/toolkit"
+    },
+    "homepage": "https://github.com/sgx4u/toolkit/tree/production/packages/toolkit",
+    "bugs": "https://github.com/sgx4u/toolkit/issues",
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/sgx4u"
+        },
+        {
+            "type": "individual",
+            "url": "https://razorpay.me/@sgx4u"
+        }
+    ],
+    "engines": {
+        "node": ">=22.12"
+    }
+}

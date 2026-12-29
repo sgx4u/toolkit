@@ -233,3 +233,32 @@ test("an export without a source condition is a layout finding", () => {
         ],
     );
 });
+
+test("the toolkit package installs and lists exactly the published libraries", () => {
+    const manifestFile = "packages/toolkit/package.json";
+    const readmeFile = "packages/toolkit/README.md";
+
+    assert.deepEqual(
+        check({
+            [manifestFile]: JSON.stringify({
+                name: "@sgx4u/toolkit",
+                dependencies: { "@sgx4u/fixture": "workspace:^" },
+            }),
+            [readmeFile]: "- [`@sgx4u/fixture`](https://example.com) — Parses.",
+        }),
+        [],
+    );
+    assert.deepEqual(
+        check({
+            [manifestFile]: JSON.stringify({
+                name: "@sgx4u/toolkit",
+                dependencies: { "@sgx4u/gone": "workspace:^" },
+            }),
+        }).map(({ file, message }) => `${file} ${message}`),
+        [
+            `${manifestFile} dependencies needs "@sgx4u/fixture": "workspace:^"`,
+            `${manifestFile} @sgx4u/gone is not a published library`,
+            `${readmeFile} @sgx4u/fixture is not in the list of libraries`,
+        ],
+    );
+});
