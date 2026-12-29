@@ -88,7 +88,7 @@ const sizeLimitConfig = [
         name: "loadCodeTheme",
         path: "dist/index.js",
         import: "{ loadCodeTheme }",
-        limit: "2.01 kB",
+        limit: "2.02 kB",
         brotli: true,
     },
     {

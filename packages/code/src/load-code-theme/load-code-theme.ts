@@ -2,7 +2,10 @@ import {
     formatThemeCss,
     type CodeThemeType,
 } from "../utils/format-theme-css.util.js";
-import type { CodeThemeNameType } from "./load-code-theme.type.js";
+import type {
+    CodeThemeNameType,
+    LoadCodeThemeArgumentsType,
+} from "./load-code-theme.type.js";
 
 /** How to load each theme. A bundler makes a file of every `import()`. */
 const themeLoaders: Record<CodeThemeNameType, () => Promise<CodeThemeType>> = {
@@ -36,10 +39,13 @@ const themeLoaders: Record<CodeThemeNameType, () => Promise<CodeThemeType>> = {
  * `@media (prefers-color-scheme: dark) { … }`.
  *
  * @throws Rejects when the file of the theme cannot be loaded.
+ * @decision The theme is a named field although it is the only one, so that a call says what the value is and an editor lists the themes.
  * @example
- * await loadCodeTheme("midnight") // ".code-block{background:#0d1323;…"
+ * await loadCodeTheme({ theme: "midnight" }) // ".code-block{background:#0d1323;…"
  * @see {@link highlightCode} Writes the HTML this CSS colours.
  */
-export async function loadCodeTheme(name: CodeThemeNameType): Promise<string> {
-    return formatThemeCss(await themeLoaders[name]());
+export async function loadCodeTheme({
+    theme,
+}: LoadCodeThemeArgumentsType): Promise<string> {
+    return formatThemeCss(await themeLoaders[theme]());
 }

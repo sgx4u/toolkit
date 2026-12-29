@@ -58,7 +58,10 @@ export { isGitBranchName } from "./is-git-branch-name/is-git-branch-name.js";
 export { isGitIgnored } from "./is-git-ignored/is-git-ignored.js";
 export type { IsGitIgnoredArgumentsType } from "./is-git-ignored/is-git-ignored.type.js";
 export { loadCodeTheme } from "./load-code-theme/load-code-theme.js";
-export type { CodeThemeNameType } from "./load-code-theme/load-code-theme.type.js";
+export type {
+    CodeThemeNameType,
+    LoadCodeThemeArgumentsType,
+} from "./load-code-theme/load-code-theme.type.js";
 export { matchesGlob } from "./matches-glob/matches-glob.js";
 export type { MatchesGlobArgumentsType } from "./matches-glob/matches-glob.type.js";
 export { parseConventionalCommit } from "./parse-conventional-commit/parse-conventional-commit.js";

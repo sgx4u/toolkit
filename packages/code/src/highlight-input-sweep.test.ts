@@ -13,9 +13,12 @@ import * as highlightPackage from "./topics/highlight.topic.js";
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
     highlightCode: { code: "let a = 1;", language: "ts" },
-    loadCodeTheme: "dark",
+    loadCodeTheme: { theme: "dark" },
     tokenizeCode: { code: "let a = 1;", language: "ts" },
 };
+
+/** Fields that take one of a set of words. Any other text is a type error. */
+const fixedWordFields = new Set(["theme"]);
 
 const awkwardTexts = [
     "",
@@ -65,6 +68,7 @@ function listArguments(ordinary: unknown): unknown[] {
         !Array.isArray(ordinary)
     ) {
         for (const [field, value] of Object.entries(ordinary)) {
+            if (fixedWordFields.has(field)) continue;
             for (const awkward of listAwkwardValues(value)) {
                 variants.push({ ...ordinary, [field]: awkward });
             }

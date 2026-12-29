@@ -19,7 +19,7 @@ const kinds =
 
 describe.each(names)("the theme %s", (name) => {
     it("colours the block and every kind of piece", async () => {
-        const css = await loadCodeTheme(name);
+        const css = await loadCodeTheme({ theme: name });
 
         expect(css).toMatch(/^\.code-block\{background:#[\da-f]{6};color:/);
         for (const kind of kinds) {
@@ -30,7 +30,7 @@ describe.each(names)("the theme %s", (name) => {
     });
 
     it("has a readable contrast in every colour", async () => {
-        const css = await loadCodeTheme(name);
+        const css = await loadCodeTheme({ theme: name });
         const [background = "", ...colours] = css.match(/#[\da-f]{6}/g) ?? [];
 
         expect(colours).toHaveLength(14);
@@ -43,7 +43,7 @@ describe.each(names)("the theme %s", (name) => {
     });
 
     it("gives what stands side by side a colour of its own", async () => {
-        const css = await loadCodeTheme(name);
+        const css = await loadCodeTheme({ theme: name });
         const colours = kinds
             .filter((kind) => !["constant", "attribute"].includes(kind))
             .filter((kind) => !["annotation", "meta"].includes(kind))
