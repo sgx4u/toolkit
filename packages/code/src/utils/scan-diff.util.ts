@@ -1,9 +1,6 @@
 import type { CodeTokenKindType } from "../tokenize-code/tokenize-code.type.js";
-import {
-    indexOrEnd,
-    pushSpan,
-    type CodeCursorType,
-} from "./code-cursor.util.js";
+import { indexOrEnd, pushSpan } from "./code-cursor.util.js";
+import type { CodeCursorType } from "./code-cursor.util.js";
 
 /** Scans a unified diff, one line at a time. */
 export function scanDiff(cursor: CodeCursorType): void {

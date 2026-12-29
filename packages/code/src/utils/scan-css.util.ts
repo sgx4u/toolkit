@@ -4,9 +4,8 @@ import {
     pushFirstMatch,
     pushMatch,
     pushSpan,
-    type CodeCursorType,
-    type CodePatternType,
 } from "./code-cursor.util.js";
+import type { CodeCursorType, CodePatternType } from "./code-cursor.util.js";
 
 /** What stands here: a selector, a property name, or a value or at-rule. */
 type PlaceType = "start" | "selector" | "name" | "value";
@@ -62,6 +61,7 @@ export function scanCss(cursor: CodeCursorType): void {
         ) {
             continue;
         }
+
         pushCharacter(
             cursor,
             ">+~*/=|&".includes(character) ? "operator" : "plain",

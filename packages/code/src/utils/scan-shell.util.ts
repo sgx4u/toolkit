@@ -6,8 +6,8 @@ import {
     pushHereDocument,
     pushMatch,
     pushSpan,
-    type CodeCursorType,
 } from "./code-cursor.util.js";
+import type { CodeCursorType } from "./code-cursor.util.js";
 
 const spacePattern = /[^\S\n]+|\\\r?\n/y;
 const variablePattern = /\$(?:\{[^}\n]*\}?|[\p{L}_]\w*|[\d@*#?$!-])/uy;
@@ -61,11 +61,13 @@ export function scanShell(cursor: CodeCursorType): void {
         ) {
             continue;
         }
+
         const hereDocument = matchAt(code, index, hereDocumentPattern);
         if (character === "\n") {
             pushSpan(cursor, "plain", index + 1);
             for (const word of hereDocuments)
                 pushHereDocument(cursor, word, "\\r?$");
+
             hereDocuments = [];
             isArithmetic = false;
             isCommand = true;
@@ -91,6 +93,7 @@ export function scanShell(cursor: CodeCursorType): void {
                 isArithmetic ||= code[index - 1] === "(";
             } else if (frame > 0) frames[frames.length - 1] = frame - 1;
             else if (frames.length > 1) frames.pop();
+
             isCommand = character === "(";
         } else if ("|&;<>`".includes(character)) {
             pushSpan(cursor, "operator", index + 1);
@@ -111,6 +114,7 @@ function scanWord(cursor: CodeCursorType, isCommand: boolean): boolean {
 
         return true;
     }
+
     const name = matchAt(code.slice(index, index + 200), 0, assignmentPattern);
     if (name !== undefined) {
         pushSpan(cursor, "variable", index + name.length);
@@ -119,12 +123,14 @@ function scanWord(cursor: CodeCursorType, isCommand: boolean): boolean {
 
         return isCommand;
     }
+
     const word = matchAt(code, index, wordPattern);
     if (word === undefined) {
         pushCharacter(cursor);
 
         return isCommand;
     }
+
     const end = index + word.length;
     if (
         word === "in" ||

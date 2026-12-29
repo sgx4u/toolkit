@@ -1,5 +1,6 @@
 import type { ProgramNameType } from "../data/program-rules.data.js";
-import { createCodeCursor, type CodeSpanType } from "./code-cursor.util.js";
+import { createCodeCursor } from "./code-cursor.util.js";
+import type { CodeSpanType } from "./code-cursor.util.js";
 import { scanCss } from "./scan-css.util.js";
 import { scanDiff } from "./scan-diff.util.js";
 import { scanMarkup, scanPhp } from "./scan-markup.util.js";

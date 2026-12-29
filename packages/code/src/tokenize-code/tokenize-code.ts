@@ -47,6 +47,7 @@ export function tokenizeCode({
                 line = [];
                 lines.push(line);
             }
+
             start = isLast ? end : lineBreak + 1;
         }
     }

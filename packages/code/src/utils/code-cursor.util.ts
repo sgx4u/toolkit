@@ -32,6 +32,7 @@ export function pushSpan(
     const last = cursor.spans.at(-1);
     if (last?.type === type) last.end = stop;
     else cursor.spans.push({ type, end: stop });
+
     cursor.index = stop;
 }
 

@@ -129,24 +129,9 @@ export const programRules: Record<ProgramNameType, () => ProgramRulesType> = {
     matlab: createMatlabRules,
 };
 
-/** The rules of JavaScript, with JSX. */
-function createJavascriptRules(): ProgramRulesType {
-    return {
-        keywords: [coreKeywords, classKeywords, javascriptKeywords],
-        softKeywords: "as from get of set using",
-        constants: "true false null undefined NaN Infinity",
-        lineComments: ["//"],
-        blockComments: true,
-        strings: [
-            doubleQuoted,
-            singleQuoted,
-            { open: "`", multiline: true, interpolation: ["${"] },
-        ],
-        regex: true,
-        jsx: true,
-        fields: true,
-        annotations: true,
-    };
+/** The rules of TypeScript. */
+function createTypescriptRules(): ProgramRulesType {
+    return { ...createTsxRules(), jsx: false };
 }
 
 /** The rules of TypeScript with JSX. */
@@ -166,9 +151,24 @@ function createTsxRules(): ProgramRulesType {
     };
 }
 
-/** The rules of TypeScript. */
-function createTypescriptRules(): ProgramRulesType {
-    return { ...createTsxRules(), jsx: false };
+/** The rules of JavaScript, with JSX. */
+function createJavascriptRules(): ProgramRulesType {
+    return {
+        keywords: [coreKeywords, classKeywords, javascriptKeywords],
+        softKeywords: "as from get of set using",
+        constants: "true false null undefined NaN Infinity",
+        lineComments: ["//"],
+        blockComments: true,
+        strings: [
+            doubleQuoted,
+            singleQuoted,
+            { open: "`", multiline: true, interpolation: ["${"] },
+        ],
+        regex: true,
+        jsx: true,
+        fields: true,
+        annotations: true,
+    };
 }
 
 /** The rules of JSON, with comments. */
@@ -247,21 +247,6 @@ const cKeywords =
     "auto constexpr extern goto inline register restrict sizeof struct typedef typeof union volatile";
 const cTypes = "bool char double float int long short signed unsigned void";
 
-/** The rules of C. */
-function createCRules(): ProgramRulesType {
-    return {
-        keywords: [coreKeywords, cKeywords],
-        constants: "true false NULL nullptr",
-        types: cTypes,
-        sizedTypes: true,
-        lineComments: ["//"],
-        blockComments: true,
-        strings: [doubleQuoted, singleQuoted],
-        stringPrefixes: "l u u8",
-        directives: true,
-    };
-}
-
 /** The rules of C++. */
 function createCppRules(): ProgramRulesType {
     return {
@@ -275,6 +260,21 @@ function createCppRules(): ProgramRulesType {
         softKeywords: "final import module override",
         types: cTypes,
         stringPrefixes: "l u u8 r lr ur u8r",
+    };
+}
+
+/** The rules of C. */
+function createCRules(): ProgramRulesType {
+    return {
+        keywords: [coreKeywords, cKeywords],
+        constants: "true false NULL nullptr",
+        types: cTypes,
+        sizedTypes: true,
+        lineComments: ["//"],
+        blockComments: true,
+        strings: [doubleQuoted, singleQuoted],
+        stringPrefixes: "l u u8",
+        directives: true,
     };
 }
 
@@ -405,6 +405,25 @@ function createRubyRules(): ProgramRulesType {
     };
 }
 
+/** The rules of Swift. */
+function createSwiftRules(): ProgramRulesType {
+    return {
+        ...createModernRules(),
+        keywords: [
+            coreKeywords,
+            "actor as associatedtype async await catch class defer deinit extension fallthrough fileprivate func guard import in init inout internal is let mutating open operator override private protocol public repeat rethrows some struct subscript super throw throws try typealias var weak where",
+        ],
+        softKeywords: "any final lazy nonisolated unowned",
+        constants: "true false nil self",
+        strings: [
+            { open: '"""', multiline: true, interpolation: ["\\("] },
+            { open: '#"', close: '"#', escape: "" },
+            { open: '"', interpolation: ["\\("] },
+        ],
+        directives: true,
+    };
+}
+
 /** What Swift, Kotlin, Dart and Scala share. */
 function createModernRules(): Omit<ProgramRulesType, "keywords"> {
     return {
@@ -422,25 +441,6 @@ function createModernRules(): Omit<ProgramRulesType, "keywords"> {
             singleQuoted,
         ],
         annotations: true,
-    };
-}
-
-/** The rules of Swift. */
-function createSwiftRules(): ProgramRulesType {
-    return {
-        ...createModernRules(),
-        keywords: [
-            coreKeywords,
-            "actor as associatedtype async await catch class defer deinit extension fallthrough fileprivate func guard import in init inout internal is let mutating open operator override private protocol public repeat rethrows some struct subscript super throw throws try typealias var weak where",
-        ],
-        softKeywords: "any final lazy nonisolated unowned",
-        constants: "true false nil self",
-        strings: [
-            { open: '"""', multiline: true, interpolation: ["\\("] },
-            { open: '#"', close: '"#', escape: "" },
-            { open: '"', interpolation: ["\\("] },
-        ],
-        directives: true,
     };
 }
 

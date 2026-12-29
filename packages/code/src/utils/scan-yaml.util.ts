@@ -6,9 +6,8 @@ import {
     pushMatch,
     pushSpan,
     skipSpaces,
-    type CodeCursorType,
-    type CodePatternType,
 } from "./code-cursor.util.js";
+import type { CodeCursorType, CodePatternType } from "./code-cursor.util.js";
 
 const spacePattern = /\s+/y;
 const patterns: CodePatternType[] = [
@@ -70,6 +69,7 @@ function scanBlockText(cursor: CodeCursorType, lineStart: number): void {
         if (textStart - start <= parent) break;
         last = end;
     }
+
     if (last > 0) {
         pushSpan(cursor, "plain", first);
         pushSpan(cursor, "string", last);

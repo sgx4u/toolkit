@@ -1,7 +1,5 @@
-import {
-    formatThemeCss,
-    type CodeThemeType,
-} from "../utils/format-theme-css.util.js";
+import { formatThemeCss } from "../utils/format-theme-css.util.js";
+import type { CodeThemeType } from "../utils/format-theme-css.util.js";
 import type {
     CodeThemeNameType,
     LoadCodeThemeArgumentsType,

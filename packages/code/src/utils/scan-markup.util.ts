@@ -7,9 +7,8 @@ import {
     pushFirstMatch,
     pushMatch,
     pushSpan,
-    type CodeCursorType,
-    type CodePatternType,
 } from "./code-cursor.util.js";
+import type { CodeCursorType, CodePatternType } from "./code-cursor.util.js";
 import { scanCss } from "./scan-css.util.js";
 import { scanProgram } from "./scan-program.util.js";
 
@@ -47,6 +46,7 @@ export function scanMarkup(cursor: CodeCursorType, hasPhp = false): void {
         ) {
             continue;
         }
+
         scanTag(cursor, hasPhp);
     }
 }
@@ -69,6 +69,7 @@ function scanTag(cursor: CodeCursorType, hasPhp: boolean): void {
 
         return;
     }
+
     pushSpan(cursor, "plain", cursor.index + open.length);
     const name = matchAt(code, cursor.index, tagNamePattern) ?? "";
     pushSpan(cursor, "tag", cursor.index + name.length);
@@ -98,6 +99,22 @@ function scanTag(cursor: CodeCursorType, hasPhp: boolean): void {
     }
 }
 
+/** Scans the content of a script or a style up to its closing tag. */
+function scanRawContent(
+    cursor: CodeCursorType,
+    name: string,
+    attributes: string,
+): void {
+    if (name !== "script" && name !== "style") return;
+    const closing = new RegExp(`</${name}`, "gi");
+    closing.lastIndex = cursor.index;
+    const end = closing.exec(cursor.code)?.index ?? cursor.code.length;
+    pushEmbedded(cursor, end, (inner) => {
+        if (name === "style") scanCss(inner);
+        else scanProgram(inner, getScriptLanguage(attributes));
+    });
+}
+
 /** Scans the `=` and the value after the name of an attribute. */
 function scanAttributeValue(cursor: CodeCursorType, hasPhp: boolean): void {
     const { code } = cursor;
@@ -118,23 +135,8 @@ function scanAttributeValue(cursor: CodeCursorType, hasPhp: boolean): void {
         scanPhpPart(cursor);
         end = indexOrEnd(code, quote, cursor.index) + 1;
     }
-    pushSpan(cursor, "string", end);
-}
 
-/** Scans the content of a script or a style up to its closing tag. */
-function scanRawContent(
-    cursor: CodeCursorType,
-    name: string,
-    attributes: string,
-): void {
-    if (name !== "script" && name !== "style") return;
-    const closing = new RegExp(`</${name}`, "gi");
-    closing.lastIndex = cursor.index;
-    const end = closing.exec(cursor.code)?.index ?? cursor.code.length;
-    pushEmbedded(cursor, end, (inner) => {
-        if (name === "style") scanCss(inner);
-        else scanProgram(inner, getScriptLanguage(attributes));
-    });
+    pushSpan(cursor, "string", end);
 }
 
 /** The language of a script, from its `type` or `lang` attribute. */

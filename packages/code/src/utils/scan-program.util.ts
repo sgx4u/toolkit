@@ -1,8 +1,8 @@
-import {
-    programRules,
-    type ProgramNameType,
-    type ProgramRulesType,
-    type StringRuleType,
+import { programRules } from "../data/program-rules.data.js";
+import type {
+    ProgramNameType,
+    ProgramRulesType,
+    StringRuleType,
 } from "../data/program-rules.data.js";
 import type { CodeTokenKindType } from "../tokenize-code/tokenize-code.type.js";
 import {
@@ -15,8 +15,8 @@ import {
     pushMatch,
     pushSpan,
     skipSpaces,
-    type CodeCursorType,
 } from "./code-cursor.util.js";
+import type { CodeCursorType } from "./code-cursor.util.js";
 
 /** What the scanner is inside of: code, a string, or a part of JSX. */
 type FrameType =
@@ -136,6 +136,7 @@ export function scanProgram(
             ) {
                 return;
             }
+
             scanCodePart(program, frame);
         } else if (frame.kind === "string") scanString(program, frame);
         else if (frame.kind === "tag") scanTag(program, frame);
@@ -159,6 +160,7 @@ function getLanguage(name: ProgramNameType): LanguageType {
     for (const [list, kind] of lists) {
         for (const word of list?.split(" ") ?? []) words.set(word, kind);
     }
+
     const language = { rules, words };
     languages.set(name, language);
 
@@ -179,10 +181,12 @@ function scanCodePart(
             const isWord = type === "keyword" || type === "operator";
             setPrevious(program, "a", !isWord || character === "'");
         }
+
         program.atLineStart = false;
 
         return;
     }
+
     // The most common pieces first: a word, then white space.
     const word =
         // Only JavaScript starts a name with a `$`.
@@ -238,41 +242,6 @@ function scanCodePart(
     );
 }
 
-/**
- * Counts a bracket. Says whether it is the `}` that ends the code inside a
- * string or JSX, which it then passes.
- */
-function scanBracket(
-    { cursor, frames, brackets, braces }: ProgramType,
-    { base, close }: Extract<FrameType, { kind: "code" }>,
-    character: string,
-): boolean {
-    if ("([{".includes(character)) {
-        if (character === "{") braces.push(brackets.length);
-        brackets.push(character);
-    } else if (character === "}") {
-        const open = braces.at(-1) ?? -1;
-        // Drops what was left open inside the braces too.
-        brackets.length = Math.max(open, base);
-        if (open >= base) braces.pop();
-        else if (close === "}") return leaveCode(cursor, frames);
-    } else if (")]".includes(character)) {
-        if (brackets.length > base) {
-            if (brackets.at(-1) !== "{") brackets.pop();
-        } else if (close === character) return leaveCode(cursor, frames);
-    }
-
-    return false;
-}
-
-/** Passes the bracket that ends the code inside a string or JSX. */
-function leaveCode(cursor: CodeCursorType, frames: FrameType[]): true {
-    pushSpan(cursor, "plain", cursor.index + 1);
-    frames.pop();
-
-    return true;
-}
-
 /** Records the last thing that was read. */
 function setPrevious(
     program: ProgramType,
@@ -285,6 +254,25 @@ function setPrevious(
     program.afterValue = afterValue;
 }
 
+/** Scans a word: a keyword, a type, a function or a plain name. */
+function scanWord(program: ProgramType, word: string): void {
+    const { cursor, rules } = program;
+    const { code, index } = cursor;
+    const end = index + word.length;
+    if (scanPrefixedString(program, word)) return;
+
+    const type = getWordType(program, word, end);
+    const isMacro =
+        rules.rust && matchAt(code, end, macroPattern) !== undefined;
+    pushSpan(cursor, isMacro ? "function" : type, isMacro ? end + 1 : end);
+    setPrevious(
+        program,
+        "a",
+        type !== "keyword" || word === "this" || word === "super",
+        word,
+    );
+}
+
 /** Scans a comment. Says whether there was one. */
 function scanComment({ cursor, frames, rules, stop }: ProgramType): boolean {
     const { code, index } = cursor;
@@ -292,6 +280,7 @@ function scanComment({ cursor, frames, rules, stop }: ProgramType): boolean {
         if (!rules.nestedComments) {
             return pushMatch(cursor, "comment", blockCommentPattern);
         }
+
         pushSpan(cursor, "comment", findNestedEnd(code, index, /\/\*|\*\//g));
 
         return true;
@@ -309,24 +298,10 @@ function scanComment({ cursor, frames, rules, stop }: ProgramType): boolean {
         const tag = code.slice(index, end).indexOf(stop);
         if (tag >= 0) end = index + tag;
     }
+
     pushSpan(cursor, "comment", end);
 
     return true;
-}
-
-/**
- * The end of the comment or the `[` that opens at or after `start` and may hold
- * others. `marks` finds what opens and closes one.
- */
-function findNestedEnd(code: string, start: number, marks: RegExp): number {
-    marks.lastIndex = start;
-    let depth = 0;
-    for (let mark = marks.exec(code); mark; mark = marks.exec(code)) {
-        depth += mark[0] === "/*" || mark[0] === "[" ? 1 : -1;
-        if (depth === 0) return marks.lastIndex;
-    }
-
-    return code.length;
 }
 
 /** Scans what a `#` starts: an attribute or a directive. */
@@ -369,6 +344,7 @@ function scanStringStart(program: ProgramType): boolean {
 
         return true;
     }
+
     const rule = rules.strings.find(({ open }) =>
         cursor.code.startsWith(open, cursor.index),
     );
@@ -383,6 +359,113 @@ function scanStringStart(program: ProgramType): boolean {
     return true;
 }
 
+/** Scans what `$`, `@` and `'` start in the languages that use them. */
+function scanSigil(
+    program: ProgramType,
+    character: string,
+    isLineStart: boolean,
+): boolean {
+    const { cursor, rules, afterValue } = program;
+    const isFound =
+        (character === "$" &&
+            !!rules.variables &&
+            pushMatch(cursor, "variable", variablePattern)) ||
+        (character === "@" &&
+            !!rules.annotations &&
+            // After a value it joins two, unless a line starts here.
+            (isLineStart || !afterValue) &&
+            pushMatch(cursor, "annotation", annotationPattern)) ||
+        (character === "'" &&
+            !!rules.rust &&
+            (pushMatch(cursor, "string", rustCharacterPattern) ||
+                pushMatch(cursor, "type", lifetimePattern)));
+    if (isFound) setPrevious(program, character, character !== "@");
+
+    return isFound;
+}
+
+/** Whether the `<` here opens a JSX element and not a comparison or a generic. */
+function isJsxStart({ cursor, afterValue }: ProgramType): boolean {
+    const { code, index } = cursor;
+
+    return (
+        !afterValue &&
+        matchAt(code, index, jsxStartPattern) !== undefined &&
+        matchAt(code, index, genericPattern) === undefined
+    );
+}
+
+/** Scans a regular expression. Says whether the `/` here starts one. */
+function scanRegex(program: ProgramType): boolean {
+    const { cursor } = program;
+    const { code, index } = cursor;
+    if (program.afterValue || index < program.noRegexBefore) return false;
+
+    const lineEnd = findLineEnd(code, index);
+    const text = matchAt(code.slice(index, lineEnd), 0, regexPattern);
+    if (text !== undefined) {
+        pushSpan(cursor, "regex", index + text.length);
+        setPrevious(program, "/", true);
+
+        return true;
+    }
+
+    // One failed search is enough for the line, so a line of `/` stays quick.
+    program.noRegexBefore = lineEnd;
+
+    return false;
+}
+
+/**
+ * Counts a bracket. Says whether it is the `}` that ends the code inside a
+ * string or JSX, which it then passes.
+ */
+function scanBracket(
+    { cursor, frames, brackets, braces }: ProgramType,
+    { base, close }: Extract<FrameType, { kind: "code" }>,
+    character: string,
+): boolean {
+    if ("([{".includes(character)) {
+        if (character === "{") braces.push(brackets.length);
+        brackets.push(character);
+    } else if (character === "}") {
+        const open = braces.at(-1) ?? -1;
+        // Drops what was left open inside the braces too.
+        brackets.length = Math.max(open, base);
+        if (open >= base) braces.pop();
+        else if (close === "}") return leaveCode(cursor, frames);
+    } else if (")]".includes(character)) {
+        if (brackets.length > base) {
+            if (brackets.at(-1) !== "{") brackets.pop();
+        } else if (close === character) return leaveCode(cursor, frames);
+    }
+
+    return false;
+}
+
+/** Passes the bracket that ends the code inside a string or JSX. */
+function leaveCode(cursor: CodeCursorType, frames: FrameType[]): true {
+    pushSpan(cursor, "plain", cursor.index + 1);
+    frames.pop();
+
+    return true;
+}
+
+/**
+ * The end of the comment or the `[` that opens at or after `start` and may hold
+ * others. `marks` finds what opens and closes one.
+ */
+function findNestedEnd(code: string, start: number, marks: RegExp): number {
+    marks.lastIndex = start;
+    let depth = 0;
+    for (let mark = marks.exec(code); mark; mark = marks.exec(code)) {
+        depth += mark[0] === "/*" || mark[0] === "[" ? 1 : -1;
+        if (depth === 0) return marks.lastIndex;
+    }
+
+    return code.length;
+}
+
 /** Whether the name of a field may stand here. */
 function isFieldPosition({ brackets, previous, rules }: ProgramType): boolean {
     return (
@@ -391,14 +474,6 @@ function isFieldPosition({ brackets, previous, rules }: ProgramType): boolean {
         !!previous &&
         "{,;".includes(previous)
     );
-}
-
-/** Whether `:`, or `?:` of an optional field, is next on the line. */
-function isFollowedByColon(code: string, index: number): boolean {
-    const next = skipSpaces(code, index);
-    const colon = code.charAt(next) === "?" ? next + 1 : next;
-
-    return code.charAt(colon) === ":" && code.charAt(colon + 1) !== ":";
 }
 
 /** Reads a string up to its end or to code inside it. */
@@ -439,6 +514,7 @@ function scanString(
                 pushSpan(cursor, "string", index + close.length);
                 break;
             }
+
             index += 1;
         } else if (
             !rule.multiline &&
@@ -448,10 +524,12 @@ function scanString(
             break;
         }
     }
+
     pushSpan(cursor, "string", index);
     if (isField && isFollowedByColon(code, cursor.index)) {
         cursor.spans.at(-1)!.type = "property";
     }
+
     frames.pop();
     setPrevious(program, '"', true);
 }
@@ -467,48 +545,12 @@ function enterCode(program: ProgramType, end: number): void {
     setPrevious(program, "{", false);
 }
 
-/** Scans what `$`, `@` and `'` start in the languages that use them. */
-function scanSigil(
-    program: ProgramType,
-    character: string,
-    isLineStart: boolean,
-): boolean {
-    const { cursor, rules, afterValue } = program;
-    const isFound =
-        (character === "$" &&
-            !!rules.variables &&
-            pushMatch(cursor, "variable", variablePattern)) ||
-        (character === "@" &&
-            !!rules.annotations &&
-            // After a value it joins two, unless a line starts here.
-            (isLineStart || !afterValue) &&
-            pushMatch(cursor, "annotation", annotationPattern)) ||
-        (character === "'" &&
-            !!rules.rust &&
-            (pushMatch(cursor, "string", rustCharacterPattern) ||
-                pushMatch(cursor, "type", lifetimePattern)));
-    if (isFound) setPrevious(program, character, character !== "@");
+/** Whether `:`, or `?:` of an optional field, is next on the line. */
+function isFollowedByColon(code: string, index: number): boolean {
+    const next = skipSpaces(code, index);
+    const colon = code.charAt(next) === "?" ? next + 1 : next;
 
-    return isFound;
-}
-
-/** Scans a word: a keyword, a type, a function or a plain name. */
-function scanWord(program: ProgramType, word: string): void {
-    const { cursor, rules } = program;
-    const { code, index } = cursor;
-    const end = index + word.length;
-    if (scanPrefixedString(program, word)) return;
-
-    const type = getWordType(program, word, end);
-    const isMacro =
-        rules.rust && matchAt(code, end, macroPattern) !== undefined;
-    pushSpan(cursor, isMacro ? "function" : type, isMacro ? end + 1 : end);
-    setPrevious(
-        program,
-        "a",
-        type !== "keyword" || word === "this" || word === "super",
-        word,
-    );
+    return code.charAt(colon) === ":" && code.charAt(colon + 1) !== ":";
 }
 
 /** Scans a string with letters before its quote, such as `f"{x}"`. */
@@ -518,6 +560,7 @@ function scanPrefixedString(program: ProgramType, word: string): boolean {
     const start = index + word.length;
     if (!rules.stringPrefixes || !/["'#]/.test(code.charAt(start)))
         return false;
+
     const prefix = word.toLowerCase();
     if (!rules.stringPrefixes.split(" ").includes(prefix)) return false;
 
@@ -547,6 +590,7 @@ function scanPrefixedString(program: ProgramType, word: string): boolean {
 
         return true;
     }
+
     pushSpan(cursor, "string", start + quote.open.length);
     // A `\` before the quote keeps a raw Python string open too.
     program.frames.push({
@@ -641,37 +685,6 @@ function isAfterMemberMark({ cursor, previous }: ProgramType): boolean {
     return previous === ">" && code.startsWith("->", index - 2);
 }
 
-/** Whether the `<` here opens a JSX element and not a comparison or a generic. */
-function isJsxStart({ cursor, afterValue }: ProgramType): boolean {
-    const { code, index } = cursor;
-
-    return (
-        !afterValue &&
-        matchAt(code, index, jsxStartPattern) !== undefined &&
-        matchAt(code, index, genericPattern) === undefined
-    );
-}
-
-/** Scans a regular expression. Says whether the `/` here starts one. */
-function scanRegex(program: ProgramType): boolean {
-    const { cursor } = program;
-    const { code, index } = cursor;
-    if (program.afterValue || index < program.noRegexBefore) return false;
-
-    const lineEnd = findLineEnd(code, index);
-    const text = matchAt(code.slice(index, lineEnd), 0, regexPattern);
-    if (text !== undefined) {
-        pushSpan(cursor, "regex", index + text.length);
-        setPrevious(program, "/", true);
-
-        return true;
-    }
-    // One failed search is enough for the line, so a line of `/` stays quick.
-    program.noRegexBefore = lineEnd;
-
-    return false;
-}
-
 /** Scans a piece of a JSX tag, after its `<` or `</`. */
 function scanTag(
     program: ProgramType,
@@ -717,6 +730,7 @@ function scanChildren(program: ProgramType): void {
 
         return;
     }
+
     const closing = code.startsWith("</", index);
     if (closing) frames.pop();
     pushSpan(cursor, "plain", index + (closing ? 2 : 1));
