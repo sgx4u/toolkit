@@ -141,17 +141,17 @@ function encodeG(letters: string, index: number): StepType {
     return step(isSilent ? "" : /^[EIY]/u.test(rest) ? "J" : "K");
 }
 
+/** Whether `letter` is a vowel. The empty text past an end is not one. */
+function isVowel(letter: string): boolean {
+    return letter !== "" && "AEIOU".includes(letter);
+}
+
 /** Whether `IA` or `IO` follows the letter at `index`. */
 function isBeforeIaOrIo(letters: string, index: number): boolean {
     return (
         letters.startsWith("IA", index + 1) ||
         letters.startsWith("IO", index + 1)
     );
-}
-
-/** Whether `letter` is a vowel. The empty text past an end is not one. */
-function isVowel(letter: string): boolean {
-    return letter !== "" && "AEIOU".includes(letter);
 }
 
 /** Builds one encoding step. */

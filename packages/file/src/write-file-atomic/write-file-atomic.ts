@@ -1,14 +1,9 @@
 import { createKeyedMutex } from "@sgx4u/async";
 import { randomBytes } from "node:crypto";
-import { constants, type Stats } from "node:fs";
-import {
-    access,
-    open,
-    rename,
-    stat,
-    unlink,
-    type FileHandle,
-} from "node:fs/promises";
+import { constants } from "node:fs";
+import type { Stats } from "node:fs";
+import { access, open, rename, stat, unlink } from "node:fs/promises";
+import type { FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { createSystemError, hasCode } from "../utils/error.util.js";
@@ -78,6 +73,7 @@ export async function writeFileAtomic({
                 "writeFileAtomic: data must be a stream that was not read to its end, received an ended stream",
             );
         }
+
         // Read before the wait, in case the current folder changes during it.
         const absolute = toAbsolutePath(file);
 
@@ -123,12 +119,14 @@ async function replaceFile({
         } finally {
             await handle.close();
         }
+
         await retryOnWindows(() => rename(temporary, target));
     } catch (error) {
         // The first error is the one to report.
         await unlink(temporary).catch(() => undefined);
         throw error;
     }
+
     if (isFlushed) await flushFolder(folder);
 }
 
@@ -146,6 +144,7 @@ async function readExisting(target: string): Promise<Stats | undefined> {
         if (!stats.isFile()) {
             throw new Error(`writeFileAtomic: ${target} is not a file`);
         }
+
         // A rename would also replace a file that may not be written.
         await access(target, constants.W_OK);
 
@@ -183,6 +182,7 @@ async function setPermissions(
             kept = existing.mode & 0o7777 & ~lost;
         }
     }
+
     const wanted = mode ?? kept;
     // After `chown`, which clears the set-ID bits.
     if (wanted !== undefined) await handle.chmod(wanted);

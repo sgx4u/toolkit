@@ -47,6 +47,7 @@ function readBindingName(nameNode: Node): string {
             const name = readBindingName(element.getNameNode());
             const property = element.getPropertyNameNode();
             const isNested = !Node.isIdentifier(element.getNameNode());
+
             return isNested && isPlainKey(property)
                 ? `${property.getText()}: ${name}`
                 : name;
@@ -63,6 +64,7 @@ function readBindingName(nameNode: Node): string {
             );
         return `[${names.join(", ")}]`;
     }
+
     return nameNode.getText();
 }
 

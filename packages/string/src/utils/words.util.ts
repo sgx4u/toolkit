@@ -118,6 +118,7 @@ export function splitIntoWords(
                 current = "";
                 currentClass = undefined;
             }
+
             words.push(grapheme);
             continue;
         }
@@ -151,11 +152,6 @@ export function splitIntoWords(
     return words;
 }
 
-/** Whether the grapheme is `'` or `’`. */
-function isApostrophe(grapheme: string): boolean {
-    return grapheme === "'" || grapheme === "\u2019";
-}
-
 /** Classifies one grapheme for the word splitter. */
 function classifyGrapheme(grapheme: string): GraphemeClassType {
     if (grapheme.length === 1) {
@@ -174,15 +170,6 @@ function classifyGrapheme(grapheme: string): GraphemeClassType {
     return "otherLetter";
 }
 
-/** Classifies one ASCII code unit. Every non-alphanumeric ASCII unit separates. */
-function classifyAscii(code: number): GraphemeClassType {
-    if (code >= 65 && code <= 90) return "upper";
-    if (code >= 97 && code <= 122) return "lower";
-    if (code >= 48 && code <= 57) return "digit";
-
-    return "separator";
-}
-
 /** Whether `graphemeClass` is a letter of any case. */
 function isLetterClass(graphemeClass: GraphemeClassType | undefined): boolean {
     return (
@@ -190,6 +177,20 @@ function isLetterClass(graphemeClass: GraphemeClassType | undefined): boolean {
         graphemeClass === "lower" ||
         graphemeClass === "otherLetter"
     );
+}
+
+/** Whether the grapheme is `'` or `’`. */
+function isApostrophe(grapheme: string): boolean {
+    return grapheme === "'" || grapheme === "\u2019";
+}
+
+/** Classifies one ASCII code unit. Every non-alphanumeric ASCII unit separates. */
+function classifyAscii(code: number): GraphemeClassType {
+    if (code >= 65 && code <= 90) return "upper";
+    if (code >= 97 && code <= 122) return "lower";
+    if (code >= 48 && code <= 57) return "digit";
+
+    return "separator";
 }
 
 /** Whether `graphemeClass` is a letter or a digit. */

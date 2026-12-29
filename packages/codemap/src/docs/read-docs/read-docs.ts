@@ -18,6 +18,7 @@ export async function readDocs(
             const text = await readPage(
                 path.join(docsDirectory, ...file.path.split("/")),
             );
+
             return {
                 ...file,
                 text,
@@ -27,5 +28,6 @@ export async function readDocs(
             };
         }),
     );
+
     return { docs, docsPath, findings };
 }

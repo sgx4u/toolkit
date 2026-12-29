@@ -58,6 +58,7 @@ export function addNoteStubs(options: {
         if (!fileStub && ids.length === 0) {
             return undefined;
         }
+
         const fileText = fileStub ? `file:\n${NOTES_INDENT}summary:\n` : "";
         const nodesText =
             ids.length === 0
@@ -129,27 +130,40 @@ export function addNoteStubs(options: {
     return result;
 }
 
-/** The values a notes file should read as once it has its stubs. */
-function withStubs(options: {
-    notes: Record<string, unknown>;
-    fileStub: boolean;
-    ids: readonly string[];
-}): Record<string, unknown> {
-    const { notes, fileStub, ids } = options;
-    const meant = { ...notes };
-    if (fileStub && meant["file"] === undefined) {
-        meant["file"] = { summary: "" };
+/** The empty note of one declaration. */
+function nodeStub(id: string, indent: string): string {
+    const inner = indent + NOTES_INDENT;
+
+    // JSON's double-quoted strings are valid YAML double-quoted scalars.
+    return `${indent}${JSON.stringify(id)}:\n${inner}summary:\n${inner}inputs: {}\n${inner}outputs:\n${inner}rules: []\n`;
+}
+
+/** Where text goes at the end of the file, after its final newline. */
+function endOfText(text: string): number {
+    return text.endsWith("\n") ? text.length : text.length + 1;
+}
+
+/**
+ * The start of the line holding a pair's key, moved up over the comment lines
+ * right above it. A line of the value before it is no comment, also when it
+ * starts with `#`, as a line of a `|` or `>` note can.
+ */
+function blockStart(text: string, map: YAMLMap, pair: Pair): number {
+    const valueEnd = contentEnd(map.items[map.items.indexOf(pair) - 1]);
+    let start = lineStart(text, keyStart(pair));
+    while (start > 0) {
+        const previousStart = lineStart(text, start - 1);
+        if (
+            previousStart < valueEnd ||
+            !text.slice(previousStart, start).trimStart().startsWith("#")
+        ) {
+            break;
+        }
+
+        start = previousStart;
     }
-    if (ids.length > 0) {
-        const nodes = meant["nodes"];
-        const stub = { summary: "", inputs: {}, outputs: "", rules: [] };
-        meant["nodes"] = {
-            ...Object.fromEntries(ids.map((id) => [id, stub])),
-            // A `nodes:` left empty reads as text, which holds no notes.
-            ...(typeof nodes === "object" ? nodes : {}),
-        };
-    }
-    return meant;
+
+    return start;
 }
 
 /**
@@ -237,20 +251,28 @@ function nodeInsertions(options: {
     return insertions;
 }
 
-/** The spaces the line that starts at `start` begins with. */
-function readLineIndent(text: string, start: number): string {
-    let end = start;
-    while (text[end] === " ") {
-        end += 1;
+/** The values a notes file should read as once it has its stubs. */
+function withStubs(options: {
+    notes: Record<string, unknown>;
+    fileStub: boolean;
+    ids: readonly string[];
+}): Record<string, unknown> {
+    const { notes, fileStub, ids } = options;
+    const meant = { ...notes };
+    if (fileStub && meant["file"] === undefined) {
+        meant["file"] = { summary: "" };
     }
-    return text.slice(start, end);
-}
+    if (ids.length > 0) {
+        const nodes = meant["nodes"];
+        const stub = { summary: "", inputs: {}, outputs: "", rules: [] };
+        meant["nodes"] = {
+            ...Object.fromEntries(ids.map((id) => [id, stub])),
+            // A `nodes:` left empty reads as text, which holds no notes.
+            ...(typeof nodes === "object" ? nodes : {}),
+        };
+    }
 
-/** The empty note of one declaration. */
-function nodeStub(id: string, indent: string): string {
-    const inner = indent + NOTES_INDENT;
-    // JSON's double-quoted strings are valid YAML double-quoted scalars.
-    return `${indent}${JSON.stringify(id)}:\n${inner}summary:\n${inner}inputs: {}\n${inner}outputs:\n${inner}rules: []\n`;
+    return meant;
 }
 
 /** Whether a value of `nodes` says nothing: left out, `~` or `null`. */
@@ -263,25 +285,14 @@ function isEmptyValue(scalar: Scalar): boolean {
     );
 }
 
-/**
- * The start of the line holding a pair's key, moved up over the comment lines
- * right above it. A line of the value before it is no comment, also when it
- * starts with `#`, as a line of a `|` or `>` note can.
- */
-function blockStart(text: string, map: YAMLMap, pair: Pair): number {
-    const valueEnd = contentEnd(map.items[map.items.indexOf(pair) - 1]);
-    let start = lineStart(text, keyStart(pair));
-    while (start > 0) {
-        const previousStart = lineStart(text, start - 1);
-        if (
-            previousStart < valueEnd ||
-            !text.slice(previousStart, start).trimStart().startsWith("#")
-        ) {
-            break;
-        }
-        start = previousStart;
+/** The spaces the line that starts at `start` begins with. */
+function readLineIndent(text: string, start: number): string {
+    let end = start;
+    while (text[end] === " ") {
+        end += 1;
     }
-    return start;
+
+    return text.slice(start, end);
 }
 
 /** The offset where the last written text of a node ends, or 0 for no text. */
@@ -295,12 +306,9 @@ function contentEnd(node: unknown): number {
             0,
         );
     }
+
     // An empty value's range can lie past the comments that follow it.
     const [start, end] = (isScalar(node) ? node.range : undefined) ?? [0, 0];
-    return end > start ? end : 0;
-}
 
-/** Where text goes at the end of the file, after its final newline. */
-function endOfText(text: string): number {
-    return text.endsWith("\n") ? text.length : text.length + 1;
+    return end > start ? end : 0;
 }

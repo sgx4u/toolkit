@@ -6,8 +6,8 @@ import {
     createReader,
     finishReader,
     readText,
-    type JsonReaderType,
 } from "./json-reader.util.js";
+import type { JsonReaderType } from "./json-reader.util.js";
 import { createSkip, skipValue } from "./skip-value.util.js";
 
 /** One reading from a `{` or `[`. */
@@ -143,6 +143,20 @@ export function* readBrackets(text: string): Generator<BracketReadType> {
 }
 
 /**
+ * Reports whether the text ended inside a single-quoted string before any item
+ * or key was read, as after the apostrophe of `[’90s]`.
+ */
+function isQuoteOfProse({ frames, string }: JsonReaderType): boolean {
+    const [frame] = frames;
+
+    return (
+        string?.closers.includes("'") === true &&
+        Object.keys(frame!.value).length === 0 &&
+        frame!.key === ""
+    );
+}
+
+/**
  * Reports whether a value goes on after the bracket that closed it at `end`, so
  * that what was read is only a part of it. `item` is where the next item starts.
  */
@@ -248,18 +262,4 @@ function isValue(
     if (reader.isFailed) return reader.frames.length >= maximumDepth;
 
     return reader.isDone || (!isProse && text.slice(0, start).trim() === "");
-}
-
-/**
- * Reports whether the text ended inside a single-quoted string before any item
- * or key was read, as after the apostrophe of `[’90s]`.
- */
-function isQuoteOfProse({ frames, string }: JsonReaderType): boolean {
-    const [frame] = frames;
-
-    return (
-        string?.closers.includes("'") === true &&
-        Object.keys(frame!.value).length === 0 &&
-        frame!.key === ""
-    );
 }

@@ -43,6 +43,7 @@ export function uniqueGithubAnchor(
         occurrences.set(original, next);
         result = `${original}-${String(next)}`;
     }
+
     occurrences.set(result, 0);
 
     return result;

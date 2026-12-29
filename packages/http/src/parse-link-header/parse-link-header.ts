@@ -109,6 +109,7 @@ function readLink(
             parameters.set(name, decoded ?? value);
         }
     }
+
     if (!["", ","].includes(header.charAt(index))) return undefined;
 
     return {
@@ -134,6 +135,7 @@ function readParameter(
 
         return quoted && { name, ...quoted };
     }
+
     const value = matchAt(/[^;, \t]*/y, header, index)![0];
 
     return { name, value, next: index + value.length };

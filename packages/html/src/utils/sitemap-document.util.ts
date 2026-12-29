@@ -2,10 +2,8 @@ import {
     maximumSitemapBytes,
     maximumSitemapEntries,
 } from "../constants/sitemap.constant.js";
-import {
-    writeSitemapHeader,
-    type WrittenSitemapEntryType,
-} from "./sitemap-writer.util.js";
+import { writeSitemapHeader } from "./sitemap-writer.util.js";
+import type { WrittenSitemapEntryType } from "./sitemap-writer.util.js";
 
 /** What differs between a sitemap and a sitemap index. */
 type DocumentType<Entry> = {
@@ -34,6 +32,7 @@ export function writeSitemapDocument<Entry>(
             `${functionName}: ${argument} must be at most ${String(maximumSitemapEntries)} entries, received ${String(entries.length)}${advice}`,
         );
     }
+
     const closing = `</${rootName}>\n`;
     const namespaces = { hasAlternates: false, hasImages: false };
     let header = writeSitemapHeader(rootName);
@@ -54,6 +53,7 @@ export function writeSitemapDocument<Entry>(
                 `${functionName}: ${argument} must be at most ${String(maximumSitemapBytes)} bytes when written, received more from ${argument}[${String(index)}] on${advice}`,
             );
         }
+
         body += `${written.xml}\n`;
     }
 

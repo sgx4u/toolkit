@@ -218,6 +218,7 @@ function findPicks(text: string, choices: readonly string[]): PickType[] {
         if (!named || !statementEndPattern.test(text.slice(named.end))) {
             continue;
         }
+
         picks.push({
             ...named,
             at: match.index,
@@ -312,6 +313,22 @@ function readName(
 }
 
 /**
+ * The choice whose own text starts the reply with a single letter, such as
+ * `E. coli`, `B. F. Skinner`, `C++` or `B+`, where the letter is not a label.
+ */
+function findSpelledChoice(
+    text: string,
+    choices: readonly string[],
+): number | undefined {
+    const index = findText(text, choices);
+
+    return index !== undefined &&
+        /^\p{L}(?:[^\p{L}\p{N}]+[\p{L}\p{N}]|[-+#*−]+$)/u.test(choices[index]!)
+        ? index
+        : undefined;
+}
+
+/**
  * The end of a stated letter: behind the text of its choice when the statement
  * ends there, as in `B. Paris.`, and else behind the letter, as in `B. Paris is
  * the capital.`, where that text starts a sentence of its own.
@@ -320,6 +337,25 @@ function findStatedEnd(text: string, from: number, choice: string): number {
     const end = skipText(text, from, choice);
 
     return statementEndPattern.test(text.slice(end)) ? end : from;
+}
+
+/** Whether the words just before or after a choice take it back. */
+function isTurnedDown(text: string, { at, end }: MentionType): boolean {
+    // An aside that itself says no stays, to be read as the verdict.
+    const after = text
+        .slice(end, end + 120)
+        .replace(asidePattern, (aside) =>
+            /\b(?:wrong|incorrect|false)\b/i.test(aside) ? aside : "",
+        );
+
+    return (
+        isDenied(text, at) ||
+        rejectionPattern.test(after) ||
+        afterthoughtPattern.test(after) ||
+        /^[\s*_)\]]*(?:(?:is|would\s+be)\s+(?:not|wrong|incorrect|false)\b|isn['’]t\b|\?)/i.test(
+            after,
+        )
+    );
 }
 
 /** Every place the reply names a choice, by its text or letter, in order. */
@@ -347,6 +383,7 @@ function findMentions(text: string, choices: readonly string[]): MentionType[] {
             new RegExp(pattern, flags),
             (found: string, at: number) => {
                 texts.push({ index, at, end: at + found.length });
+
                 return " ".repeat(found.length);
             },
         );
@@ -401,6 +438,7 @@ function findDismissed(
         if (isListOut(text, list)) {
             for (const member of list) dismissed.add(member);
         }
+
         list = [];
     });
 
@@ -432,25 +470,6 @@ function isCalledOut(text: string, { end }: MentionType): boolean {
     return rejectionPattern.test(after) || dismissalPattern.test(after);
 }
 
-/** Whether the words just before or after a choice take it back. */
-function isTurnedDown(text: string, { at, end }: MentionType): boolean {
-    // An aside that itself says no stays, to be read as the verdict.
-    const after = text
-        .slice(end, end + 120)
-        .replace(asidePattern, (aside) =>
-            /\b(?:wrong|incorrect|false)\b/i.test(aside) ? aside : "",
-        );
-
-    return (
-        isDenied(text, at) ||
-        rejectionPattern.test(after) ||
-        afterthoughtPattern.test(after) ||
-        /^[\s*_)\]]*(?:(?:is|would\s+be)\s+(?:not|wrong|incorrect|false)\b|isn['’]t\b|\?)/i.test(
-            after,
-        )
-    );
-}
-
 /** Whether the clause up to `at` says no, as in `I don't think B is right`. */
 function isDenied(text: string, at: number): boolean {
     const clause = text
@@ -459,22 +478,6 @@ function isDenied(text: string, at: number): boolean {
         .at(-1)!;
 
     return /n['’]t\b|\b(?:not|never|cannot|dont)\b/i.test(clause);
-}
-
-/**
- * The choice whose own text starts the reply with a single letter, such as
- * `E. coli`, `B. F. Skinner`, `C++` or `B+`, where the letter is not a label.
- */
-function findSpelledChoice(
-    text: string,
-    choices: readonly string[],
-): number | undefined {
-    const index = findText(text, choices);
-
-    return index !== undefined &&
-        /^\p{L}(?:[^\p{L}\p{N}]+[\p{L}\p{N}]|[-+#*−]+$)/u.test(choices[index]!)
-        ? index
-        : undefined;
 }
 
 /** The end of a letter's pick: behind the text of its choice when it follows. */
@@ -486,6 +489,18 @@ function skipText(text: string, from: number, choice: string): number {
         0
         ? start + choice.length
         : from;
+}
+
+/** The text without surrounding marks and a closing full stop. */
+function trimMarks(text: string): string {
+    const marks = new Set([" ", "\n", "\r", "\t", "*", "_", '"', "'"]);
+    for (const mark of ["(", ")", "[", "]", ".", "`"]) marks.add(mark);
+    let start = 0;
+    let end = text.length;
+    while (start < end && marks.has(text[start]!)) start += 1;
+    while (end > start && marks.has(text[end - 1]!)) end -= 1;
+
+    return text.slice(start, end);
 }
 
 /** The position of a letter, when there is a choice for it. */
@@ -544,16 +559,4 @@ function pickOne(
     const isOne = indexes.every((index) => choices[index] === choices[first!]);
 
     return isOne ? first : undefined;
-}
-
-/** The text without surrounding marks and a closing full stop. */
-function trimMarks(text: string): string {
-    const marks = new Set([" ", "\n", "\r", "\t", "*", "_", '"', "'"]);
-    for (const mark of ["(", ")", "[", "]", ".", "`"]) marks.add(mark);
-    let start = 0;
-    let end = text.length;
-    while (start < end && marks.has(text[start]!)) start += 1;
-    while (end > start && marks.has(text[end - 1]!)) end -= 1;
-
-    return text.slice(start, end);
 }

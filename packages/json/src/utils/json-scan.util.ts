@@ -168,6 +168,81 @@ function scanString(scan: JsonScanType, chunk: string, from: number): number {
     return index;
 }
 
+/** Moves on after a value or a key, and tells the hooks. */
+function endValue(
+    scan: JsonScanType,
+    index: number,
+    hooks: JsonScanHooksType | undefined,
+): boolean {
+    const isKey = scan.isKey;
+    scan.isKey = false;
+    scan.expects = isKey
+        ? "colon"
+        : scan.stack.length > 0
+          ? "comma"
+          : "nothing";
+
+    return hooks?.end(index, isKey) ?? false;
+}
+
+/** Returns the state after one more character of a number, when it fits. */
+function readNumberState(
+    state: NumberStateType,
+    character: string,
+): NumberStateType | undefined {
+    const isDigit = character >= "0" && character <= "9";
+    if (isDigit) {
+        if (state === "sign") return character === "0" ? "zero" : "integer";
+        if (state === "zero") return undefined;
+        if (state === "point") return "fraction";
+        if (state === "mark" || state === "markSign") return "exponent";
+
+        return state;
+    }
+
+    const isWhole = state === "zero" || state === "integer";
+    if (character === ".") return isWhole ? "point" : undefined;
+
+    if (character === "e" || character === "E") {
+        return isWhole || state === "fraction" ? "mark" : undefined;
+    }
+
+    const isSign = character === "+" || character === "-";
+
+    return isSign && state === "mark" ? "markSign" : undefined;
+}
+
+/** Reports whether a number may end in this state. */
+function isWholeNumber(state: NumberStateType): boolean {
+    return ["zero", "integer", "fraction", "exponent"].includes(state);
+}
+
+/** Closes the open object or array, or records why `character` cannot. */
+function closeContainer(
+    scan: JsonScanType,
+    character: string,
+    index: number,
+): boolean {
+    const isArray = character === "]";
+    const isOpen = scan.stack.at(-1) === isArray;
+    const fits =
+        scan.expects === "comma" ||
+        scan.expects === (isArray ? "item" : "member");
+    if (isOpen && fits) {
+        scan.stack.pop();
+        return true;
+    }
+
+    const isTrailing = isOpen && scan.expects === (isArray ? "value" : "key");
+    failScan(
+        scan,
+        isTrailing ? "A trailing comma is not allowed" : describeExpected(scan),
+        index,
+    );
+
+    return false;
+}
+
 /** Reads one character that is outside every token and closes nothing. */
 function readToken(
     scan: JsonScanType,
@@ -228,49 +303,6 @@ function startValue(
     }
 }
 
-/** Closes the open object or array, or records why `character` cannot. */
-function closeContainer(
-    scan: JsonScanType,
-    character: string,
-    index: number,
-): boolean {
-    const isArray = character === "]";
-    const isOpen = scan.stack.at(-1) === isArray;
-    const fits =
-        scan.expects === "comma" ||
-        scan.expects === (isArray ? "item" : "member");
-    if (isOpen && fits) {
-        scan.stack.pop();
-        return true;
-    }
-
-    const isTrailing = isOpen && scan.expects === (isArray ? "value" : "key");
-    failScan(
-        scan,
-        isTrailing ? "A trailing comma is not allowed" : describeExpected(scan),
-        index,
-    );
-
-    return false;
-}
-
-/** Moves on after a value or a key, and tells the hooks. */
-function endValue(
-    scan: JsonScanType,
-    index: number,
-    hooks: JsonScanHooksType | undefined,
-): boolean {
-    const isKey = scan.isKey;
-    scan.isKey = false;
-    scan.expects = isKey
-        ? "colon"
-        : scan.stack.length > 0
-          ? "comma"
-          : "nothing";
-
-    return hooks?.end(index, isKey) ?? false;
-}
-
 /** Says what the text should have held at this place. */
 function describeExpected(scan: JsonScanType): string {
     switch (scan.expects) {
@@ -297,36 +329,4 @@ function failScan(scan: JsonScanType, message: string, index: number): void {
         line: scan.line,
         column: Math.max(1, offset - scan.lineStart + 1),
     };
-}
-
-/** Returns the state after one more character of a number, when it fits. */
-function readNumberState(
-    state: NumberStateType,
-    character: string,
-): NumberStateType | undefined {
-    const isDigit = character >= "0" && character <= "9";
-    if (isDigit) {
-        if (state === "sign") return character === "0" ? "zero" : "integer";
-        if (state === "zero") return undefined;
-        if (state === "point") return "fraction";
-        if (state === "mark" || state === "markSign") return "exponent";
-
-        return state;
-    }
-
-    const isWhole = state === "zero" || state === "integer";
-    if (character === ".") return isWhole ? "point" : undefined;
-
-    if (character === "e" || character === "E") {
-        return isWhole || state === "fraction" ? "mark" : undefined;
-    }
-
-    const isSign = character === "+" || character === "-";
-
-    return isSign && state === "mark" ? "markSign" : undefined;
-}
-
-/** Reports whether a number may end in this state. */
-function isWholeNumber(state: NumberStateType): boolean {
-    return ["zero", "integer", "fraction", "exponent"].includes(state);
 }

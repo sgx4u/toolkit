@@ -55,6 +55,7 @@ export function canRemove(
     if (!isUsablePath(segments)) return false;
 
     let value = target;
+
     return segments.every((key) => {
         if (!isContainer(value)) return false;
         // An empty slot of an array can be removed too, so a list of changes can shorten the array.
@@ -64,6 +65,7 @@ export function canRemove(
         if (!exists) return false;
 
         value = readKey(value, key);
+
         return true;
     });
 }
@@ -85,6 +87,7 @@ function canWrite(
     if (!isUsablePath(segments)) return false;
 
     let value = target;
+
     return segments.every((key) => {
         const container = toContainer(value, key);
         if (container === undefined) return false;
@@ -101,6 +104,7 @@ function canWrite(
         }
 
         value = readKey(container, key);
+
         return true;
     });
 }

@@ -58,6 +58,7 @@ export async function openQuery(
             const closest = found.closest.join(", ");
             return fail(`unknown name "${name}". The closest ids: ${closest}`);
         }
+
         targets.add(found.id);
     }
 

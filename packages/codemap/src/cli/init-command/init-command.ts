@@ -36,6 +36,7 @@ export async function runInitCommand(
     const { argv, stdout, stderr, cwd } = context;
     const fail = (message: string): ExitCodeType => {
         stderr.write(`codemap init: ${message}\n`);
+
         return 2;
     };
 
@@ -52,6 +53,7 @@ export async function runInitCommand(
             "--docs and --config contradict each other: --docs puts the config in its own graph folder. Give one of them.",
         );
     }
+
     const configPath =
         docs === undefined
             ? context.configPath
@@ -138,7 +140,9 @@ export async function runInitCommand(
             `    "codemap:ci": ${JSON.stringify(scripts["codemap:ci"])}`,
         );
     }
+
     stdout.write(`${lines.join("\n")}\n`);
+
     return 0;
 }
 
@@ -170,9 +174,11 @@ function parseArguments(
             if (docs === undefined || docs === "" || docs.startsWith("-")) {
                 return undefined;
             }
+
             options.docs = docs;
         }
     }
+
     return options;
 }
 
@@ -201,6 +207,7 @@ async function createConfig(
         packages.map((entry) => path.resolve(cwd, entry.path)),
     );
     const config = buildConfig({ packages, root, extraFolders });
+
     return {
         text: `${JSON.stringify(config, null, "\t")}\n`,
         count: `${packages.length} ${packages.length === 1 ? "package" : "packages"}`,

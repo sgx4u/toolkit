@@ -1,4 +1,5 @@
-import { getSimilarity, type SimilarityAlgorithmType } from "@sgx4u/string";
+import { getSimilarity } from "@sgx4u/string";
+import type { SimilarityAlgorithmType } from "@sgx4u/string";
 import type { ClosestMatchType } from "../types/closest-match.type.js";
 import { removeInvisibleCharacters } from "./invisible-characters.util.js";
 import { foldCase, foldLetterForms } from "./search-words.util.js";

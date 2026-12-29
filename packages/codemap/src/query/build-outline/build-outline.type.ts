@@ -44,7 +44,7 @@ export type OutlineTreeType = {
 /** What the tree is built from. */
 export type OutlineSourceType = {
     facts: readonly FileFactsType[];
-    packages: ReadonlyArray<Pick<ResolvedPackageType, "id" | "path">>;
+    packages: readonly Pick<ResolvedPackageType, "id" | "path">[];
 };
 
 /** One entry of an outline, as `codemap outline --json` prints it. */

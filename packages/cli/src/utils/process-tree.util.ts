@@ -31,6 +31,7 @@ export async function stopProcessTree({
     if (processId > 2_147_483_647) {
         return { success: false, reason: "notFound" };
     }
+
     return process.platform === "win32"
         ? stopWindowsTree(processId)
         : stopPosixTree(processId, gracePeriod);
@@ -39,6 +40,7 @@ export async function stopProcessTree({
 /** Reads `/proc/<id>/stat`. The name, between brackets, may hold anything. */
 export function parseProcessStat(text: string): ProcessEntryType {
     const fields = text.slice(text.lastIndexOf(")") + 2).split(" ");
+
     return {
         parentId: Number(fields[1]),
         isEnded: fields[0] === "Z" || fields[0] === "X",
@@ -59,6 +61,7 @@ export function parseProcessList(text: string): ProcessTableType {
             startedAt: startedAt as string,
         });
     }
+
     return table;
 }
 
@@ -93,8 +96,10 @@ async function stopWindowsTree(
                 return { success: false, reason: "notPermitted" };
             }
         }
+
         await sleep(pollDelay);
     } while (performance.now() < deadline);
+
     return { success: false, reason: "stillRunning" };
 }
 
@@ -112,6 +117,7 @@ async function stopPosixTree(
     if (denied.size === tree.size) {
         return { success: false, reason: "notPermitted" };
     }
+
     const afterAsking = await waitForEnd(tree, gracePeriod);
     if (afterAsking.survivors.length === 0) return { success: true };
 
@@ -119,6 +125,7 @@ async function stopPosixTree(
     signalProcesses(rest, "SIGKILL", denied);
     const { survivors } = await waitForEnd(rest, forcedWait);
     if (survivors.length === 0) return { success: true };
+
     return {
         success: false,
         reason: survivors.some((id) => denied.has(id))
@@ -145,6 +152,7 @@ async function readProcessTable(): Promise<ProcessTableType> {
             );
         });
     }
+
     const table: ProcessTableType = new Map();
     for (const name of readdirSync("/proc")) {
         if (!/^\d+$/.test(name)) continue;
@@ -155,6 +163,7 @@ async function readProcessTable(): Promise<ProcessTableType> {
             // It ended while the list was read.
         }
     }
+
     return table;
 }
 
@@ -172,6 +181,7 @@ function collectTree(
         if (siblings === undefined) children.set(parentId, [id]);
         else siblings.push(id);
     }
+
     const tree = new Map<number, string>();
     const queue = [...roots];
     for (let index = 0; index < queue.length; index += 1) {
@@ -181,6 +191,7 @@ function collectTree(
         tree.set(id, entry.startedAt);
         for (const child of children.get(id) ?? []) queue.push(child);
     }
+
     return tree;
 }
 
@@ -212,6 +223,7 @@ async function waitForEnd(
         const table = await readProcessTable();
         const survivors = [...tree.keys()].filter((id) => {
             const entry = table.get(id);
+
             return (
                 entry !== undefined &&
                 !entry.isEnded &&

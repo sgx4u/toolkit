@@ -67,21 +67,6 @@ export function findOutliers<Item>(
     return source.array.filter((_, index) => flags[index] === true) as Item[];
 }
 
-/** Tukey fences around the quartiles. */
-function flagIqrOutliers({
-    numbers,
-    threshold,
-}: {
-    numbers: readonly number[];
-    threshold: number;
-}): boolean[] {
-    const { lower, upper, interquartileRange } = getQuartiles(numbers)!;
-    const lowerFence = lower - threshold * interquartileRange;
-    const upperFence = upper + threshold * interquartileRange;
-
-    return numbers.map((value) => value < lowerFence || value > upperFence);
-}
-
 /** Sample z-scores; a missing or zero deviation flags nothing. */
 function flagZScoreOutliers({
     numbers,
@@ -97,4 +82,19 @@ function flagZScoreOutliers({
     return numbers.map(
         (value) => Math.abs(value - mean) / deviation > threshold,
     );
+}
+
+/** Tukey fences around the quartiles. */
+function flagIqrOutliers({
+    numbers,
+    threshold,
+}: {
+    numbers: readonly number[];
+    threshold: number;
+}): boolean[] {
+    const { lower, upper, interquartileRange } = getQuartiles(numbers)!;
+    const lowerFence = lower - threshold * interquartileRange;
+    const upperFence = upper + threshold * interquartileRange;
+
+    return numbers.map((value) => value < lowerFence || value > upperFence);
 }

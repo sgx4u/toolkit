@@ -35,6 +35,7 @@ export function isBase64(input: string | IsBase64ArgumentsType): boolean {
 
         return urlSafeSchema.safeParse(text).success;
     }
+
     standardSchema ??= base64();
 
     return standardSchema.safeParse(text).success;

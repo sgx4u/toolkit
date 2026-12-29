@@ -72,6 +72,7 @@ export function toRowPath({
         if (width > 0) {
             path += `M${start + left} ${top}h${width}v${height}h-${width}z`;
         }
+
         start = column + 1;
     }
 

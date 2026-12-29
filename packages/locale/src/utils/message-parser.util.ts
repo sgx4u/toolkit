@@ -107,6 +107,7 @@ function readSequence(reader: ReaderType, place: PlaceType): MessageNodeType[] {
     }
 
     flush();
+
     return nodes;
 
     /** Adds the text read so far as one node. */
@@ -168,6 +169,27 @@ function readArgument(reader: ReaderType, place: PlaceType): MessageNodeType {
     }
 }
 
+/** Moves past white space, as the Unicode pattern syntax defines it. */
+function skipWhiteSpace(reader: ReaderType): void {
+    match(reader, whiteSpace);
+}
+
+/** Takes what a sticky expression matches here, or `""`. */
+function match(reader: ReaderType, expression: RegExp): string {
+    expression.lastIndex = reader.position;
+    const found = expression.exec(reader.message)?.[0] ?? "";
+    reader.position += found.length;
+
+    return found;
+}
+
+/** Stops when the message ends inside an argument. */
+function failIfEnded(reader: ReaderType, open: number): void {
+    if (reader.position >= reader.message.length) {
+        throw new MessageSyntaxError("The argument is not closed.", open);
+    }
+}
+
 /** Reads the style of a `number`, `date` or `time` argument. */
 function readSimple(
     reader: ReaderType,
@@ -189,6 +211,7 @@ function readSimple(
         if (typeof read === "string") {
             throw new MessageSyntaxError(read, styleIndex);
         }
+
         return { type, name, ...read };
     }
 
@@ -196,6 +219,7 @@ function readSimple(
     if (typeof read === "string") {
         throw new MessageSyntaxError(read, styleIndex);
     }
+
     return { type, name, options: read };
 }
 
@@ -229,6 +253,7 @@ function readNumberStyle(
     if (style === "currency") {
         return 'The number style "currency" names no currency; write it as ::currency/EUR.';
     }
+
     return `The number style "${shorten(style)}" is not supported.`;
 }
 
@@ -242,6 +267,7 @@ function readDateStyle(
         return type === "date" ? { dateStyle: named } : { timeStyle: named };
     }
     if (style.startsWith("::")) return readDateSkeleton(style.slice(2));
+
     return `The ${type} style "${shorten(style)}" is not supported; use short, medium, long, full or a ::skeleton.`;
 }
 
@@ -303,6 +329,7 @@ function readOffset(reader: ReaderType): number {
             index,
         );
     }
+
     return Number(digits);
 }
 
@@ -328,6 +355,7 @@ function readBranch(
             keyIndex,
         );
     }
+
     keys.add(identity);
 
     skipWhiteSpace(reader);
@@ -351,8 +379,15 @@ function readBranch(
     if (reader.message[reader.position] !== "}") {
         throw new MessageSyntaxError("The branch is not closed.", brace);
     }
+
     reader.position++;
+
     return { key, nodes };
+}
+
+/** Tells whether a character can start a tag name. */
+function isAsciiLetter(character: string): boolean {
+    return /^[A-Za-z]/.test(character);
 }
 
 /** Reads one tag from its `<` to the end of its closing tag. */
@@ -383,6 +418,7 @@ function readTag(reader: ReaderType, place: PlaceType): MessageNodeType {
         isInTag: true,
     });
     readClosingTag(reader, open, name);
+
     return { type: "tag", name, children };
 }
 
@@ -391,6 +427,7 @@ function readClosingTag(reader: ReaderType, open: number, name: string): void {
     if (!reader.message.startsWith("</", reader.position)) {
         throw new MessageSyntaxError("The tag is not closed.", open);
     }
+
     const index = reader.position;
     reader.position += 2;
     const closing = match(reader, tagName);
@@ -401,6 +438,7 @@ function readClosingTag(reader: ReaderType, open: number, name: string): void {
             index,
         );
     }
+
     reader.position++;
 }
 
@@ -463,15 +501,10 @@ function readSeparator(reader: ReaderType, open: number): "," | "}" {
             reader.position,
         );
     }
-    reader.position++;
-    return character;
-}
 
-/** Stops when the message ends inside an argument. */
-function failIfEnded(reader: ReaderType, open: number): void {
-    if (reader.position >= reader.message.length) {
-        throw new MessageSyntaxError("The argument is not closed.", open);
-    }
+    reader.position++;
+
+    return character;
 }
 
 /** Stops before a branch or tag that would pass the depth limit. */
@@ -482,24 +515,6 @@ function failIfTooDeep(place: PlaceType, index: number): void {
             index,
         );
     }
-}
-
-/** Moves past white space, as the Unicode pattern syntax defines it. */
-function skipWhiteSpace(reader: ReaderType): void {
-    match(reader, whiteSpace);
-}
-
-/** Takes what a sticky expression matches here, or `""`. */
-function match(reader: ReaderType, expression: RegExp): string {
-    expression.lastIndex = reader.position;
-    const found = expression.exec(reader.message)?.[0] ?? "";
-    reader.position += found.length;
-    return found;
-}
-
-/** Tells whether a character can start a tag name. */
-function isAsciiLetter(character: string): boolean {
-    return /^[A-Za-z]/.test(character);
 }
 
 /** Cuts a piece of the message that a reason quotes. */

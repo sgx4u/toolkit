@@ -8,6 +8,7 @@ export function formatOption(name: string, value: string | undefined): string {
     if (value === undefined) {
         return "";
     }
+
     // cmd, PowerShell and sh all read a double-quoted path as one argument.
     return ` ${name} ${/^[\w./-]+$/u.test(value) ? value : `"${value}"`}`;
 }

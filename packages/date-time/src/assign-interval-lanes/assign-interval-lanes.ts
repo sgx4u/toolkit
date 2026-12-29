@@ -103,17 +103,6 @@ export function assignIntervalLanes(
     return result;
 }
 
-/** Gives every interval of a group the number of lanes the group uses. */
-function setLaneCount({
-    group,
-    laneCount,
-}: {
-    group: readonly IntervalLaneType[];
-    laneCount: number;
-}): void {
-    for (const placed of group) placed.laneCount = laneCount;
-}
-
 /** Adds a lane to the heap of free lanes. */
 function pushLane({
     freeLanes,
@@ -133,6 +122,17 @@ function pushLane({
     }
 
     freeLanes[index] = lane;
+}
+
+/** Gives every interval of a group the number of lanes the group uses. */
+function setLaneCount({
+    group,
+    laneCount,
+}: {
+    group: readonly IntervalLaneType[];
+    laneCount: number;
+}): void {
+    for (const placed of group) placed.laneCount = laneCount;
 }
 
 /** Takes the lowest lane from the heap of free lanes, if it has one. */

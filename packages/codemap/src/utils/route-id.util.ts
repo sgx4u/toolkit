@@ -10,11 +10,12 @@ export function buildRouteId(options: {
     method: string;
     path: string | undefined;
     file: string;
-    packages: ReadonlyArray<{ id: string; path: string }>;
+    packages: readonly { id: string; path: string }[];
 }): string {
     const { method, path, file, packages } = options;
     const owner = packages.length > 1 ? findPackage(file, packages) : undefined;
     const prefix =
         owner === undefined ? "" : `${owner.id.slice("pkg:".length)} `;
+
     return `${ROUTE_NODE_ID_PREFIX}${prefix}${method} ${path}`;
 }

@@ -1,7 +1,6 @@
 import { stringifyHtml } from "../stringify-html/stringify-html.js";
 import { findXmlElements, getXmlText } from "@sgx4u/data-format";
 import type { XmlElementNodeType } from "@sgx4u/data-format";
-
 import { namespaces } from "../constants/namespaces.constant.js";
 import { isFullHttpUrl } from "../utils/http-url.util.js";
 
@@ -157,6 +156,15 @@ export function resolveFeedAddress(
     return protocol === "http:" || protocol === "https:" ? href : undefined;
 }
 
+/** Splits `prefix:local`. A name without a prefix has `""`. */
+function splitName(name: string): [string, string] {
+    const colon = name.indexOf(":");
+
+    return colon === -1
+        ? ["", name]
+        : [name.slice(0, colon), name.slice(colon + 1)];
+}
+
 /** A namespace URI without what differs between the ways it is written. */
 function normalizeUri(uri: string): string {
     const text = uri
@@ -165,15 +173,6 @@ function normalizeUri(uri: string): string {
         .replace(/^https:/, "http:");
 
     return text.endsWith("/") || text.endsWith("#") ? text.slice(0, -1) : text;
-}
-
-/** Splits `prefix:local`. A name without a prefix has `""`. */
-function splitName(name: string): [string, string] {
-    const colon = name.indexOf(":");
-
-    return colon === -1
-        ? ["", name]
-        : [name.slice(0, colon), name.slice(colon + 1)];
 }
 
 /** Renames one element and everything inside it. */
@@ -257,6 +256,7 @@ function renameAttributes(
                 uri === undefined || prefix === ""
                     ? undefined
                     : prefixByUri.get(uri);
+
             return [
                 canonical === undefined || canonical === ""
                     ? name

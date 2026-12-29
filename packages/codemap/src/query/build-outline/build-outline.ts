@@ -46,6 +46,7 @@ export function buildOutlineTree(source: OutlineSourceType): OutlineTreeType {
             compareCodeUnits(left.path, right.path),
         );
     }
+
     return tree;
 }
 
@@ -64,6 +65,7 @@ export function findFolder(
     if (nested.length === 0) {
         return own;
     }
+
     return {
         ...createNode(`${FOLDER_NODE_ID_PREFIX}${path}`, "folder", path),
         children: [...(own?.children ?? []), ...nested].sort((left, right) =>
@@ -97,6 +99,7 @@ export function describeOutline(
         if (target.kind === "project") {
             return child.kind === "package" || child.kind === "folder";
         }
+
         return target.kind === "file" || level === 1;
     };
 
@@ -147,6 +150,7 @@ function addFile(
     if (owner === undefined) {
         return;
     }
+
     let parent = tree.packages.get(owner.id);
     if (parent === undefined) {
         parent = createNode(owner.id, "package", owner.path);
@@ -167,6 +171,7 @@ function addFile(
             tree.folders.set(path, folder);
             parent.children.push(folder);
         }
+
         parent = folder;
     }
 
@@ -201,6 +206,7 @@ function nestDeclarations(facts: FileFactsType): OutlineNodeType[] {
         if (declaration.static === true && name.startsWith("static.")) {
             name = name.slice("static.".length);
         }
+
         node.declaration = { node: declaration, name };
         const siblings =
             parentId === undefined
@@ -228,6 +234,7 @@ function findParentId(
             return candidate;
         }
     }
+
     return undefined;
 }
 

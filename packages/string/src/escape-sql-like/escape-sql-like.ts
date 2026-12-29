@@ -35,6 +35,7 @@ export function escapeSqlLike(
         ) {
             result += escape;
         }
+
         result += character;
     }
 

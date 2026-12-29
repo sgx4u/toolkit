@@ -1,8 +1,5 @@
-import {
-    spawn,
-    type ChildProcess,
-    type SpawnOptions,
-} from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess, SpawnOptions } from "node:child_process";
 import { closeSync, constants, openSync } from "node:fs";
 import { access, open, stat } from "node:fs/promises";
 import path from "node:path";
@@ -21,10 +18,8 @@ import {
     mergeEnvironment,
 } from "./environment.util.js";
 import { locateCommand } from "./locate-command.util.js";
-import {
-    createOutputBuffer,
-    type OutputBufferType,
-} from "./output-buffer.util.js";
+import { createOutputBuffer } from "./output-buffer.util.js";
+import type { OutputBufferType } from "./output-buffer.util.js";
 import { stopProcessTree } from "./process-tree.util.js";
 
 const maximumOutputLimit = 268_435_456;
@@ -116,6 +111,7 @@ export async function startCommand({
     } catch (error) {
         return fail(await describeStartError(error, options, plan));
     }
+
     const session = createRunningSession(child, options, outputMode, outputs);
     const startError = await new Promise<unknown>((resolve) => {
         child.once("spawn", () => resolve(undefined));
@@ -123,6 +119,7 @@ export async function startCommand({
     });
     if (startError === undefined) return session;
     await session.dispose();
+
     return fail(await describeStartError(startError, options, plan));
 }
 
@@ -160,6 +157,26 @@ function assertLimits(
         requirement: `an integer from 1 to ${maximumOutputLimit}`,
         value: maximumOutputSize,
     });
+}
+
+/** A session of a command that never ran. */
+function createFailedSession(
+    failure: StartFailureType,
+    outputs: OutputsType,
+    outputMode: string,
+): CommandSessionType {
+    return {
+        streams: [],
+        setReaderWaiting: () => undefined,
+        finish: async () => ({
+            success: false,
+            ...failure,
+            exitCode: undefined,
+            signal: undefined,
+            ...readOutputs(outputs, outputMode, true),
+        }),
+        dispose: async () => undefined,
+    };
 }
 
 /** Turns the options into a call of `spawn`, or says why there is none. */
@@ -217,12 +234,14 @@ async function planCommand(
             spawnOptions,
         };
     }
+
     const batch = toBatchCommand({
         file: located.path,
         arguments: commandArguments,
         directory,
     });
     if ("reason" in batch) return describeFailure(batch.reason, options);
+
     return {
         ...batch,
         spawnOptions: {
@@ -231,19 +250,6 @@ async function planCommand(
             windowsVerbatimArguments: true,
         },
     };
-}
-
-/**
- * Whether this Windows process has a console. A redirected stream does not say:
- * the console is still there, and can still send Ctrl+C.
- */
-function hasConsole(): boolean {
-    try {
-        closeSync(openSync("\\\\.\\CONOUT$", "r+"));
-        return true;
-    } catch {
-        return false;
-    }
 }
 
 /** Says why a program cannot start in a folder, when it cannot. */
@@ -274,9 +280,24 @@ async function checkDirectory(
                 message: `The directory path is too long: ${directory}`,
             };
         }
+
         return notFound;
     }
+
     return undefined;
+}
+
+/**
+ * Whether this Windows process has a console. A redirected stream does not say:
+ * the console is still there, and can still send Ctrl+C.
+ */
+function hasConsole(): boolean {
+    try {
+        closeSync(openSync("\\\\.\\CONOUT$", "r+"));
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 /** Writes the message of a failure, which names only the command. */
@@ -298,6 +319,7 @@ function describeFailure(
         argumentsTooLong:
             "Arguments or environment are too long for the command",
     };
+
     return { reason, message: `${sentences[reason]}: ${command}` };
 }
 
@@ -332,8 +354,10 @@ async function describeStartError(
             return describeFailure("notExecutable", options);
         }
     }
+
     const reason = reasons[code];
     if (reason === undefined) throw error;
+
     return describeFailure(reason, options);
 }
 
@@ -364,26 +388,6 @@ async function hasProgramHeader(file: string): Promise<boolean> {
     } finally {
         await handle.close();
     }
-}
-
-/** A session of a command that never ran. */
-function createFailedSession(
-    failure: StartFailureType,
-    outputs: OutputsType,
-    outputMode: string,
-): CommandSessionType {
-    return {
-        streams: [],
-        setReaderWaiting: () => undefined,
-        finish: async () => ({
-            success: false,
-            ...failure,
-            exitCode: undefined,
-            signal: undefined,
-            ...readOutputs(outputs, outputMode, true),
-        }),
-        dispose: async () => undefined,
-    };
 }
 
 /** Watches a child: its limits, its end and its pipes. */
@@ -424,6 +428,7 @@ function createRunningSession(
             capture: (chunk) => outputs[source].add(chunk),
         });
     }
+
     // A program that does not read its input closes the pipe early.
     child.stdin?.on("error", () => undefined);
     child.stdin?.end(input);
@@ -472,11 +477,13 @@ function createRunningSession(
         ) {
             return stopping ?? Promise.resolve();
         }
+
         isStopping = true;
         stopping = killChild().finally(() => {
             isStopping = false;
             updateDrain();
         });
+
         return stopping;
     }
 
@@ -529,6 +536,7 @@ function createRunningSession(
             isOutputComplete = false;
             stream.destroy();
         }
+
         child.stdin?.destroy();
     }
 
@@ -554,6 +562,7 @@ function createRunningSession(
             if (reason === undefined) {
                 return { success: true, exitCode: 0, ...output };
             }
+
             return {
                 success: false,
                 ...describeFailure(reason, options, exit),
@@ -572,6 +581,7 @@ function createRunningSession(
                 stream.on("readable", discard);
                 discard();
             }
+
             await stop();
             endWatching();
             cutOutput();

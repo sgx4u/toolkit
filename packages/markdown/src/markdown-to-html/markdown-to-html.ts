@@ -1,12 +1,12 @@
 import { createExpansionBudget } from "../utils/expansion-budget.util.js";
 import { normalizeLinkLabel } from "../utils/link-label.util.js";
-import {
-    readMarkdownBlocks,
-    type MarkdownBlockType,
-    type MarkdownBlocksType,
-    type MarkdownListNodeType,
-    type MarkdownNodeType,
-    type MarkdownSegmentType,
+import { readMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import type {
+    MarkdownBlockType,
+    MarkdownBlocksType,
+    MarkdownListNodeType,
+    MarkdownNodeType,
+    MarkdownSegmentType,
 } from "../utils/markdown-blocks.util.js";
 import { describeHeadings } from "../utils/markdown-headings.util.js";
 import {
@@ -15,14 +15,14 @@ import {
     showHtml,
     writeAddressAttribute,
     writeTitleAttribute,
-    type HtmlReferenceType,
-    type InlineHtmlContextType,
+} from "./render-inline-html.js";
+import type {
+    HtmlReferenceType,
+    InlineHtmlContextType,
 } from "./render-inline-html.js";
 import { decodeMarkdown } from "../utils/inline-tokens.util.js";
-import {
-    readTaskBox,
-    type MarkdownTaskBoxType,
-} from "../utils/markdown-task.util.js";
+import { readTaskBox } from "../utils/markdown-task.util.js";
+import type { MarkdownTaskBoxType } from "../utils/markdown-task.util.js";
 import type { MarkdownToHtmlArgumentsType } from "./markdown-to-html.type.js";
 
 /** What the blocks of one document are written with. */
@@ -206,8 +206,15 @@ function renderList(
         renderNodes(state, item.children, !isLoose, task);
         state.output.push("</li>\n");
     }
+
     startLine(state);
     state.output.push(`</${tag}>\n`);
+}
+
+/** Starts a new line of output, unless it is at one. */
+function startLine({ output }: RenderStateType): void {
+    const last = output.at(-1);
+    if (last !== undefined && !last.endsWith("\n")) output.push("\n");
 }
 
 /** Writes a rule, heading, table, code block or HTML block. */
@@ -273,6 +280,7 @@ function renderTable(
             );
             output.push(`<${tag}${attribute}>${content}</${tag}>\n`);
         }
+
         output.push("</tr>\n");
     };
     output.push("<table>\n<thead>\n");
@@ -283,13 +291,8 @@ function renderTable(
         for (const row of rows) writeRow("td", row);
         output.push("</tbody>\n");
     }
-    output.push("</table>\n");
-}
 
-/** Starts a new line of output, unless it is at one. */
-function startLine({ output }: RenderStateType): void {
-    const last = output.at(-1);
-    if (last !== undefined && !last.endsWith("\n")) output.push("\n");
+    output.push("</table>\n");
 }
 
 /** The lines of a paragraph or heading, without white space at the end. */

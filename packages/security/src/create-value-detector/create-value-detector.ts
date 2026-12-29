@@ -47,6 +47,24 @@ export function createValueDetector({
     return { kind, find: (text) => findValues(text, root, fold) };
 }
 
+/** The character as it is. */
+function keep(character: string): string {
+    return character;
+}
+
+/**
+ * The form in which two letters of different case are equal. It is as long as
+ * the character, so `İ` and `ß` stay.
+ */
+function foldCase(character: string): string {
+    const upper = character.toUpperCase();
+    const lower = (
+        upper.length === character.length ? upper : character
+    ).toLowerCase();
+
+    return lower.length === character.length ? lower : character;
+}
+
 /** The tree of the values, folded and with one space for white space. */
 function buildTree(
     values: readonly string[],
@@ -64,8 +82,10 @@ function buildTree(
                 child = { next: new Map(), isEnd: false };
                 node.next.set(key, child);
             }
+
             node = child;
         }
+
         node.isEnd = true;
     }
 
@@ -86,6 +106,7 @@ function findValues(
             const end = findEnd(text, start, root, fold);
             if (end !== undefined) ranges.push({ start, end });
         }
+
         start += first.length;
     }
 
@@ -102,6 +123,7 @@ function isStart(text: string, start: number): boolean {
     if (start === 0 || !wordCharacter.test(readCharacter(text, start))) {
         return true;
     }
+
     // The last character before it may take two code units.
     const before = Array.from(text.slice(Math.max(0, start - 2), start)).at(
         -1,
@@ -128,6 +150,7 @@ function findEnd(
         } else {
             index += character.length;
         }
+
         node = node.next.get(fold(character));
         const isWhole =
             node?.isEnd === true &&
@@ -140,22 +163,4 @@ function findEnd(
     }
 
     return longest;
-}
-
-/** The character as it is. */
-function keep(character: string): string {
-    return character;
-}
-
-/**
- * The form in which two letters of different case are equal. It is as long as
- * the character, so `İ` and `ß` stay.
- */
-function foldCase(character: string): string {
-    const upper = character.toUpperCase();
-    const lower = (
-        upper.length === character.length ? upper : character
-    ).toLowerCase();
-
-    return lower.length === character.length ? lower : character;
 }

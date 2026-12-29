@@ -1,7 +1,8 @@
 import { earthRadius } from "../constants/earth.constants.js";
 import { assertLength, readPath } from "../utils/assert.util.js";
 import { getNearestOnSegment } from "../utils/segment.util.js";
-import { toVector, type VectorType } from "../utils/sphere.util.js";
+import { toVector } from "../utils/sphere.util.js";
+import type { VectorType } from "../utils/sphere.util.js";
 import { toMeters } from "../utils/unit.util.js";
 import type { CoordinateType } from "../types/geo.type.js";
 import type { SimplifyPathArgumentsType } from "./simplify-path.type.js";

@@ -163,17 +163,6 @@ function readScriptPatterns(): ScriptPatternsType {
     return scriptPatterns;
 }
 
-/** Sorts one hidden character into its kind. */
-function getKind(character: string): HiddenCharacterKindType {
-    if (/[\u{E0000}-\u{E007F}]/u.test(character)) return "tag";
-    if (/\p{Variation_Selector}/u.test(character)) return "variation-selector";
-    if (/\p{Bidi_Control}/u.test(character)) return "bidi";
-    if (/\p{Cc}/u.test(character)) return "control";
-    if (/[\u115F\u1160\u2800\u3164\uFFA0]/u.test(character)) return "blank";
-
-    return "invisible";
-}
-
 /** Tells whether the character at `index` does its normal work there. */
 function isOrdinaryUse(
     text: string,
@@ -192,6 +181,7 @@ function isOrdinaryUse(
     if (character === "\u200C" && before.at(-1) !== character) {
         while (text[end] === character) end += 1;
     }
+
     const [following = ""] = text.slice(end, end + 2);
     // A hidden neighbour does not count: removing it would expose this one.
     const previous = isAfterHidden ? "" : (before.at(-1) ?? "");
@@ -227,6 +217,7 @@ function isOrdinaryUse(
         character === "\u200D" && arabicLetterPattern.test(previous);
 
     const { joining } = readScriptPatterns();
+
     // After a mark, such as a virama, a joiner may also end a word.
     return (
         joinsEmoji ||
@@ -235,6 +226,17 @@ function isOrdinaryUse(
         (joining.test(previous) &&
             (/\p{M}/u.test(previous) || joining.test(next)))
     );
+}
+
+/** Sorts one hidden character into its kind. */
+function getKind(character: string): HiddenCharacterKindType {
+    if (/[\u{E0000}-\u{E007F}]/u.test(character)) return "tag";
+    if (/\p{Variation_Selector}/u.test(character)) return "variation-selector";
+    if (/\p{Bidi_Control}/u.test(character)) return "bidi";
+    if (/\p{Cc}/u.test(character)) return "control";
+    if (/[\u115F\u1160\u2800\u3164\uFFA0]/u.test(character)) return "blank";
+
+    return "invisible";
 }
 
 /** Writes the inside of a character class for the scripts the runtime knows. */

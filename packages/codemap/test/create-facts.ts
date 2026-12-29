@@ -17,7 +17,7 @@ export function createFacts(
     declarations: Readonly<
         Record<string, Partial<DeclarationNodeFactType>>
     > = {},
-    edges: ReadonlyArray<readonly [string, EdgeRelationType, string]> = [],
+    edges: readonly (readonly [string, EdgeRelationType, string])[] = [],
 ): FileFactsType {
     return {
         file,

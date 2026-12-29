@@ -1,9 +1,6 @@
 import { assertCount } from "../utils/assert-number.util.js";
-import {
-    addToNameTree,
-    buildNameObject,
-    type NameTreeType,
-} from "../utils/name-tree.util.js";
+import { addToNameTree, buildNameObject } from "../utils/name-tree.util.js";
+import type { NameTreeType } from "../utils/name-tree.util.js";
 import type {
     FormParsedType,
     ParseFormDataArgumentsType,

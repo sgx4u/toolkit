@@ -83,6 +83,7 @@ export function getHoliday(
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
     });
+
     return holidayOnDate({
         date: { year, month, day },
         matchObservedDate,

@@ -40,6 +40,7 @@ export function createInFlight<Result>(): InFlightType<Result> {
             }).then(
                 (result) => {
                     if (finish(key, call)) keep?.(result);
+
                     return result;
                 },
                 (error: unknown) => {

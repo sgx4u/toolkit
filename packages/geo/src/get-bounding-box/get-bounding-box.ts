@@ -30,6 +30,7 @@ export function getBoundingBox(
         south = Math.min(south, latitude);
         north = Math.max(north, latitude);
     }
+
     const offPole = points.filter((point) => Math.abs(point.latitude) < 90);
     const [west, east] = getNarrowestSpan(
         (offPole.length > 0 ? offPole : points).map((point) => point.longitude),

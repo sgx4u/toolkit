@@ -69,6 +69,7 @@ export async function verifyJwt(
     if (decoded === undefined || !isHeader(decoded.header)) {
         return fail("malformed");
     }
+
     const { header, payload } = decoded;
     if (!hasClaimTypes(payload)) return fail("malformed");
     if (!(algorithms as readonly string[]).includes(header.alg)) {
@@ -103,11 +104,6 @@ export async function verifyJwt(
     return reason === undefined
         ? { isValid: true, header, payload }
         : fail(reason);
-}
-
-/** Makes the result for a token that must not be trusted. */
-function fail(reason: JwtFailureReasonType): VerifyJwtResultType {
-    return { isValid: false, reason };
 }
 
 /**
@@ -148,15 +144,11 @@ function assertSettings(
         ) {
             continue;
         }
+
         throw new RangeError(
             `verifyJwt: ${name} must be a text that is not empty, or left out, received ${JSON.stringify(settings[name])}`,
         );
     }
-}
-
-/** Gives one value, or a list of them, as a list. */
-function toList<Value>(value: Value | readonly Value[]): readonly Value[] {
-    return Array.isArray(value) ? value : [value as Value];
 }
 
 /** Tells whether the header names an algorithm, and its key and type as text. */
@@ -166,6 +158,16 @@ function isHeader(header: Record<string, unknown>): header is JwtHeaderType {
         isTextOrMissing(header["kid"]) &&
         isTextOrMissing(header["typ"])
     );
+}
+
+/** Makes the result for a token that must not be trusted. */
+function fail(reason: JwtFailureReasonType): VerifyJwtResultType {
+    return { isValid: false, reason };
+}
+
+/** Gives one value, or a list of them, as a list. */
+function toList<Value>(value: Value | readonly Value[]): readonly Value[] {
+    return Array.isArray(value) ? value : [value as Value];
 }
 
 /** Tells whether the registered claims have the type RFC 7519 gives them. */
@@ -262,6 +264,7 @@ async function importKeyFor(
             );
             if (isUsable) return undefined;
         }
+
         throw error;
     }
 }

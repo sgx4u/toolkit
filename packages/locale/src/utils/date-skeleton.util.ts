@@ -46,6 +46,7 @@ export function readDateSkeleton(
         if (field === undefined || read === undefined || seen.has(field[0])) {
             return `The date skeleton part "${run.slice(0, 40)}" is not supported.`;
         }
+
         seen.add(field[0]);
         Object.assign(options, read);
     }
@@ -75,6 +76,7 @@ function findUnwritable(seen: ReadonlySet<string>): string | undefined {
     ) {
         return "A date skeleton with an era and a month needs a year or a day.";
     }
+
     // `Intl` writes a time with a gap in it as filler text, leaves out the
     // fraction, or adds the second.
     const hasTime = seen.has("hour") || seen.has("minute");
@@ -84,6 +86,7 @@ function findUnwritable(seen: ReadonlySet<string>): string | undefined {
     if (seen.has("hour") && seen.has("second") && !seen.has("minute")) {
         return "A date skeleton with an hour and a second needs a minute, such as ::hms.";
     }
+
     return undefined;
 }
 
@@ -102,27 +105,10 @@ function findFiller(options: Intl.DateTimeFormatOptions): string | undefined {
         : undefined;
 }
 
-/** A field written as digits: one letter or two. */
-function widthField(
-    name: "day" | "hour" | "minute" | "second",
-    length: number,
-): Intl.DateTimeFormatOptions | undefined {
-    const width = widths[length];
-    return width && { [name]: width };
-}
-
-/** A field written as words: short up to three letters, then long and narrow. */
-function textField(
-    name: "era" | "weekday",
-    length: number,
-): Intl.DateTimeFormatOptions | undefined {
-    const text = texts[length];
-    return text && { [name]: text };
-}
-
 /** `M` and `MM` are digits; three letters and more are names. */
 function readMonth(length: number): Intl.DateTimeFormatOptions | undefined {
     const month = length < 3 ? widths[length] : texts[length];
+
     return month && { month };
 }
 
@@ -133,13 +119,34 @@ function readLocalWeekday(
     return length < 3 ? undefined : textField("weekday", length);
 }
 
+/** A field written as words: short up to three letters, then long and narrow. */
+function textField(
+    name: "era" | "weekday",
+    length: number,
+): Intl.DateTimeFormatOptions | undefined {
+    const text = texts[length];
+
+    return text && { [name]: text };
+}
+
 /** An hour with a fixed clock. */
 function hourField(
     length: number,
     hourCycle: "h11" | "h12" | "h23" | "h24",
 ): Intl.DateTimeFormatOptions | undefined {
     const field = widthField("hour", length);
+
     return field && { ...field, hourCycle };
+}
+
+/** A field written as digits: one letter or two. */
+function widthField(
+    name: "day" | "hour" | "minute" | "second",
+    length: number,
+): Intl.DateTimeFormatOptions | undefined {
+    const width = widths[length];
+
+    return width && { [name]: width };
 }
 
 /** One to three digits of a second. */
@@ -156,5 +163,6 @@ function zoneField(
     long: "long" | "longGeneric",
 ): Intl.DateTimeFormatOptions | undefined {
     if (length > 4) return undefined;
+
     return { timeZoneName: length === 4 ? long : short };
 }

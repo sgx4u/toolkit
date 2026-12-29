@@ -9,9 +9,8 @@ import {
     promptPassword,
     promptSelect,
     promptText,
-    type PromptResultType,
-    type TerminalArgumentsType,
 } from "./index.js";
+import type { PromptResultType, TerminalArgumentsType } from "./index.js";
 import {
     createFakeTerminal,
     keys,

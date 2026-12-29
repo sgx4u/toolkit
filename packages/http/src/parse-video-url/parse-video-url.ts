@@ -107,5 +107,6 @@ function readSeconds(text: string | null): number | undefined {
     const [hours, minutes, seconds] = match
         .slice(1)
         .map((part) => Number(part ?? 0));
+
     return hours! * 3600 + minutes! * 60 + seconds! || undefined;
 }

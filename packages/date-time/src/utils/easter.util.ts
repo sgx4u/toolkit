@@ -19,6 +19,22 @@ export function easterSunday({
     return westernEaster(year);
 }
 
+/** Julian computus, then the Gregorian-Julian difference for that year. */
+function orthodoxEaster(year: number): CalendarDateType {
+    const leapCycleYear = year % 4;
+    const weekCycleYear = year % 7;
+    const goldenCycleYear = year % 19;
+    const daysToPaschalFullMoon = (19 * goldenCycleYear + 15) % 30;
+    const daysToSunday =
+        (2 * leapCycleYear + 4 * weekCycleYear - daysToPaschalFullMoon + 34) %
+        7;
+    const month = Math.floor((daysToPaschalFullMoon + daysToSunday + 114) / 31);
+    const day = ((daysToPaschalFullMoon + daysToSunday + 114) % 31) + 1;
+    const difference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+
+    return addGregorianDays({ year, month, day, dayCount: difference });
+}
+
 /** Anonymous Gregorian computus. */
 function westernEaster(year: number): CalendarDateType {
     const goldenCycleYear = year % 19;
@@ -64,20 +80,4 @@ function westernEaster(year: number): CalendarDateType {
         1;
 
     return { year, month, day };
-}
-
-/** Julian computus, then the Gregorian-Julian difference for that year. */
-function orthodoxEaster(year: number): CalendarDateType {
-    const leapCycleYear = year % 4;
-    const weekCycleYear = year % 7;
-    const goldenCycleYear = year % 19;
-    const daysToPaschalFullMoon = (19 * goldenCycleYear + 15) % 30;
-    const daysToSunday =
-        (2 * leapCycleYear + 4 * weekCycleYear - daysToPaschalFullMoon + 34) %
-        7;
-    const month = Math.floor((daysToPaschalFullMoon + daysToSunday + 114) / 31);
-    const day = ((daysToPaschalFullMoon + daysToSunday + 114) % 31) + 1;
-    const difference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
-
-    return addGregorianDays({ year, month, day, dayCount: difference });
 }

@@ -95,6 +95,7 @@ export function createStore<Key, Value>(
                 failure ??= { error };
             }
         }
+
         if (failure !== undefined) throw failure.error;
     }
 
@@ -113,6 +114,7 @@ export function createStore<Key, Value>(
         if (!node || now() < node.expiresAt) return node;
 
         evict(node, "expired");
+
         return undefined;
     }
 
@@ -157,6 +159,7 @@ export function createStore<Key, Value>(
 
             unlink(node);
             link(node);
+
             return node.value;
         },
         has: (key) => find(key) !== undefined,
@@ -208,6 +211,7 @@ export function createStore<Key, Value>(
             if (!node) return false;
 
             evict(node, "deleted");
+
             return true;
         },
         clear() {
@@ -217,6 +221,7 @@ export function createStore<Key, Value>(
                 const reason = time >= expiresAt ? "expired" : "deleted";
                 evictions.push({ key, value, reason });
             }
+
             nodes.clear();
             ends.previous = ends;
             ends.next = ends;
@@ -238,6 +243,7 @@ export function createStore<Key, Value>(
             }
 
             notify(evictions);
+
             return evictions.length;
         },
         entries() {

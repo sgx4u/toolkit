@@ -53,6 +53,7 @@ function getEntries(): Map<string, SkinToneEntryType> {
             table.set(form.replace(ignoredExpression, ""), entry);
         }
     }
+
     entries = table;
 
     return table;

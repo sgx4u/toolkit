@@ -1,7 +1,5 @@
-import {
-    localeWordsByLanguage,
-    type LocaleWordsType,
-} from "../data/locale-words.data.js";
+import { localeWordsByLanguage } from "../data/locale-words.data.js";
+import type { LocaleWordsType } from "../data/locale-words.data.js";
 
 /**
  * Finds the yes and no words of a locale by its language: `fr-CA` reads `fr`,

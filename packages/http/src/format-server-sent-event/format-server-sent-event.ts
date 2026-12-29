@@ -38,6 +38,7 @@ export function formatServerSentEvent({
                 `formatServerSentEvent: retry must be a whole number of 0 or more, received ${retry}`,
             );
         }
+
         text += `retry: ${retry}\n`;
     }
     if (data !== undefined) {

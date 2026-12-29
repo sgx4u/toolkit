@@ -102,12 +102,6 @@ export function restoreToolArguments({
     }
 }
 
-/** Counts one schema read, and gives up when no work is left. */
-function spendWork(): void {
-    workLeft -= 1;
-    if (workLeft < 0) throw outOfWork;
-}
-
 /**
  * Lists in `properties` the names a schema gives for its extra properties, as
  * the conversion does for a record with named keys.
@@ -146,6 +140,7 @@ function restoreValue(
     if (typeof value !== "object" || value === null || depth >= depthLimit) {
         return value;
     }
+
     workLeft += workPerContainer;
     const applicable: ApplicableType = {
         all: [],
@@ -160,6 +155,7 @@ function restoreValue(
     const childrenOf = (pick: (node: NodeType) => unknown): unknown[] => {
         const known = new Map<NodeType, unknown>();
         const context = { pick, value, root, matches, known, isFolded };
+
         return schemas
             .map((schema) => readChildSchema(schema, context))
             .filter((child) => child !== undefined);
@@ -179,6 +175,7 @@ function restoreValue(
     for (const [name, item] of Object.entries(value)) {
         const declared = childrenOf((node) => {
             const { properties } = node;
+
             return isNode(properties) && Object.hasOwn(properties, name)
                 ? properties[name]
                 : undefined;
@@ -201,6 +198,57 @@ function restoreValue(
     }
 
     return Object.fromEntries(entries);
+}
+
+/** Gathers the schemas and those they refer to or combine, for one value. */
+function collectSchemas(
+    schemas: unknown[],
+    value: object,
+    root: unknown,
+    applicable: ApplicableType,
+): void {
+    // Each schema is looked at once: unions that refer to each other would
+    // otherwise take exponential time.
+    const matches = new Map<NodeType, boolean>();
+    const seen = new Set<NodeType>();
+    const lists = new Set<string>();
+    const pending = [...schemas];
+    for (const schema of pending) {
+        spendWork();
+        if (!isNode(schema) || seen.has(schema)) continue;
+
+        seen.add(schema);
+        applicable.all.push(schema);
+        pending.push(...listCombined(schema, root));
+    }
+
+    // OpenAI gets a union beside `properties`, and two unions that hold for
+    // the same object, as one list of all their properties.
+    const isUnion = (node: NodeType): boolean =>
+        Array.isArray(node["anyOf"] ?? node["oneOf"]);
+    applicable.isFolded =
+        applicable.all.some((node) => isNode(node["properties"])) ||
+        applicable.all.filter(isUnion).length > 1;
+    for (const schema of applicable.all) {
+        for (const union of [schema["anyOf"], schema["oneOf"]]) {
+            if (!Array.isArray(union) || isRepeated(union, lists)) continue;
+
+            for (const branch of union) applicable.branches.push(branch);
+            const { isFolded } = applicable;
+            const branches = chooseBranches(
+                union,
+                value,
+                root,
+                matches,
+                isFolded,
+            );
+            applicable.unions.push(
+                branches.map((branch) =>
+                    collectBranch(branch, value, root, matches),
+                ),
+            );
+        }
+    }
 }
 
 /**
@@ -236,10 +284,66 @@ function readChildSchema(schema: unknown, context: ChildContextType): unknown {
         if (options.length === 1) all.push(options[0]);
         else if (options.length > 1) all.push({ anyOf: options });
     }
+
     const child = all.length > 1 ? { allOf: all } : all[0];
     known.set(schema, child);
 
     return child;
+}
+
+/** Counts one schema read, and gives up when no work is left. */
+function spendWork(): void {
+    workLeft -= 1;
+    if (workLeft < 0) throw outOfWork;
+}
+
+/** The schema of one position of an array. */
+function readItemSchema(node: NodeType, index: number): unknown {
+    const { items, prefixItems, additionalItems } = node;
+    if (Array.isArray(items)) return items[index] ?? additionalItems;
+    if (Array.isArray(prefixItems)) return prefixItems[index] ?? items;
+
+    return items;
+}
+
+/** The schemas of the `patternProperties` whose pattern a name matches. */
+function listPatternSchemas(patterns: unknown, name: string): unknown[] {
+    if (!isNode(patterns)) return [];
+
+    return Object.entries(patterns)
+        .filter(([pattern]) => isNameMatched(pattern, name))
+        .map(([, schema]) => schema);
+}
+
+/** Whether every way of matching the schemas asks for the property. */
+function isRequired(name: string, { all, unions }: ApplicableType): boolean {
+    const asks = (node: NodeType): boolean =>
+        Array.isArray(node["required"]) && node["required"].includes(name);
+
+    return (
+        all.some(asks) ||
+        unions.some((branches) => branches.every((nodes) => nodes.some(asks)))
+    );
+}
+
+/** Whether a schema accepts `null`; a schema that cannot be followed does. */
+function acceptsNull(
+    schema: unknown,
+    root: unknown,
+    known: Map<unknown, boolean>,
+): boolean {
+    spendWork();
+    if (schema === false) return false;
+    if (!isNode(schema)) return true;
+    const answer = known.get(schema);
+    if (answer !== undefined) return answer;
+
+    // A schema that leads back to itself adds no rule.
+    known.set(schema, true);
+    const result = readsNull(schema, root, known);
+    known.set(schema, result);
+
+    return result;
 }
 
 /** Whether any of the schemas, or one they lead to, lists a property. */
@@ -268,15 +372,6 @@ function listReached(schemas: unknown[], root: unknown): NodeType[] {
     return [...seen];
 }
 
-/** The schemas of the `patternProperties` whose pattern a name matches. */
-function listPatternSchemas(patterns: unknown, name: string): unknown[] {
-    if (!isNode(patterns)) return [];
-
-    return Object.entries(patterns)
-        .filter(([pattern]) => isNameMatched(pattern, name))
-        .map(([, schema]) => schema);
-}
-
 /** Whether a JSON Schema pattern matches a name; a broken one does not. */
 function isNameMatched(pattern: string, name: string): boolean {
     for (const flags of ["u", ""]) {
@@ -290,54 +385,13 @@ function isNameMatched(pattern: string, name: string): boolean {
     return false;
 }
 
-/** Gathers the schemas and those they refer to or combine, for one value. */
-function collectSchemas(
-    schemas: unknown[],
-    value: object,
-    root: unknown,
-    applicable: ApplicableType,
-): void {
-    // Each schema is looked at once: unions that refer to each other would
-    // otherwise take exponential time.
-    const matches = new Map<NodeType, boolean>();
-    const seen = new Set<NodeType>();
-    const lists = new Set<string>();
-    const pending = [...schemas];
-    for (const schema of pending) {
-        spendWork();
-        if (!isNode(schema) || seen.has(schema)) continue;
+/** The schemas a schema refers to with `$ref` or joins with `allOf`. */
+function listCombined(node: NodeType, root: unknown): unknown[] {
+    const { $ref: reference, allOf } = node;
+    const target =
+        typeof reference === "string" ? [resolvePointer(reference, root)] : [];
 
-        seen.add(schema);
-        applicable.all.push(schema);
-        pending.push(...listCombined(schema, root));
-    }
-    // OpenAI gets a union beside `properties`, and two unions that hold for
-    // the same object, as one list of all their properties.
-    const isUnion = (node: NodeType): boolean =>
-        Array.isArray(node["anyOf"] ?? node["oneOf"]);
-    applicable.isFolded =
-        applicable.all.some((node) => isNode(node["properties"])) ||
-        applicable.all.filter(isUnion).length > 1;
-    for (const schema of applicable.all) {
-        for (const union of [schema["anyOf"], schema["oneOf"]]) {
-            if (!Array.isArray(union) || isRepeated(union, lists)) continue;
-
-            for (const branch of union) applicable.branches.push(branch);
-            const { isFolded } = applicable;
-            const branches = chooseBranches(
-                union,
-                value,
-                root,
-                matches,
-                isFolded,
-            );
-            applicable.unions.push(
-                branches.map((branch) =>
-                    collectBranch(branch, value, root, matches),
-                ),
-            );
-        }
-    }
+    return Array.isArray(allOf) ? target.concat(allOf) : target;
 }
 
 /** Whether a union lists the same references as one already gathered. */
@@ -353,15 +407,6 @@ function isRepeated(union: unknown[], lists: Set<string>): boolean {
     lists.add(list);
 
     return isKnown;
-}
-
-/** The schemas a schema refers to with `$ref` or joins with `allOf`. */
-function listCombined(node: NodeType, root: unknown): unknown[] {
-    const { $ref: reference, allOf } = node;
-    const target =
-        typeof reference === "string" ? [resolvePointer(reference, root)] : [];
-
-    return Array.isArray(allOf) ? target.concat(allOf) : target;
 }
 
 /**
@@ -415,6 +460,7 @@ function mayHoldKeys(
         own.add(schema);
         pending.push(...listCombined(schema, root));
     }
+
     let nodes = [...own];
     const unions = nodes
         .flatMap((node) => [node["anyOf"], node["oneOf"]])
@@ -427,6 +473,7 @@ function mayHoldKeys(
                     mayHoldKeys(one, value, root, matches, tried),
             );
         }
+
         nodes = listReached(nodes, root);
     }
     if (nodes.some((node) => node["patternProperties"])) return true;
@@ -512,6 +559,7 @@ function mayMatch(node: NodeType, value: object, root: unknown): boolean {
             const isAsked = Array.isArray(required) && required.includes(name);
             return !isAsked || acceptsNull(property, root, new Map());
         }
+
         return mayTake(property, item, root, new Map());
     });
 }
@@ -557,46 +605,6 @@ function isOfType(value: unknown, type: unknown): boolean {
         types.includes(kind) ||
         (Number.isInteger(value) && types.includes("integer"))
     );
-}
-
-/** Whether every way of matching the schemas asks for the property. */
-function isRequired(name: string, { all, unions }: ApplicableType): boolean {
-    const asks = (node: NodeType): boolean =>
-        Array.isArray(node["required"]) && node["required"].includes(name);
-
-    return (
-        all.some(asks) ||
-        unions.some((branches) => branches.every((nodes) => nodes.some(asks)))
-    );
-}
-
-/** The schema of one position of an array. */
-function readItemSchema(node: NodeType, index: number): unknown {
-    const { items, prefixItems, additionalItems } = node;
-    if (Array.isArray(items)) return items[index] ?? additionalItems;
-    if (Array.isArray(prefixItems)) return prefixItems[index] ?? items;
-
-    return items;
-}
-
-/** Whether a schema accepts `null`; a schema that cannot be followed does. */
-function acceptsNull(
-    schema: unknown,
-    root: unknown,
-    known: Map<unknown, boolean>,
-): boolean {
-    spendWork();
-    if (schema === false) return false;
-    if (!isNode(schema)) return true;
-    const answer = known.get(schema);
-    if (answer !== undefined) return answer;
-
-    // A schema that leads back to itself adds no rule.
-    known.set(schema, true);
-    const result = readsNull(schema, root, known);
-    known.set(schema, result);
-
-    return result;
 }
 
 /** Whether the keywords of one schema leave room for `null`. */

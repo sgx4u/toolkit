@@ -164,5 +164,6 @@ function readShortSequence({
     if (cursor >= text.length) return undefined;
 
     const finalCode = text.charCodeAt(cursor);
+
     return finalCode >= 0x30 && finalCode <= 0x7e ? cursor + 1 : undefined;
 }

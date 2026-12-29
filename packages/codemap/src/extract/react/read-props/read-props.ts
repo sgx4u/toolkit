@@ -26,6 +26,7 @@ export function readProps(fn: FunctionLikeType): PropFactType[] | undefined {
 
     const constraints = fn.getTypeParameters().flatMap((typeParameter) => {
         const constraint = typeParameter.getConstraint();
+
         return constraint === undefined
             ? []
             : [
@@ -37,12 +38,14 @@ export function readProps(fn: FunctionLikeType): PropFactType[] | undefined {
     });
 
     const compare = compareProps(fn.getSourceFile().getFilePath());
+
     // `props?: Props` and `Props | null` have no properties of their own.
     return listProps(parameter.getType().getNonNullableType(), compare).map(
         ({ symbols, isPartial }) => {
             const [first] = symbols as [MorphSymbol];
             const read = symbols.map((symbol) => {
                 const [declaration] = listOwnDeclarations(symbol);
+
                 return readTypeText({
                     type: symbol.getTypeAtLocation(parameter),
                     enclosingNode: fn,
@@ -77,6 +80,35 @@ export function readProps(fn: FunctionLikeType): PropFactType[] | undefined {
 }
 
 /**
+ * Orders props by where the repository declares each, those of the component's
+ * own file first, then by name. The type checker lists the props of a union or
+ * mapped type, such as `Omit<…>`, in an order that an unrelated file can change.
+ */
+function compareProps(
+    componentFile: string,
+): (left: MorphSymbol, right: MorphSymbol) => number {
+    // 0 for the component's file, 1 for another, 2 for a prop declared nowhere.
+    const rank = (declaration: Node | undefined): number =>
+        declaration === undefined
+            ? 2
+            : Number(
+                  declaration.getSourceFile().getFilePath() !== componentFile,
+              );
+
+    return (left, right) => {
+        const [first] = listOwnDeclarations(left);
+        const [second] = listOwnDeclarations(right);
+        const byPlace =
+            rank(first) - rank(second) ||
+            (first === undefined || second === undefined
+                ? 0
+                : comparePlaces(first, second));
+
+        return byPlace || compareCodeUnits(left.getName(), right.getName());
+    };
+}
+
+/**
  * The repository's own properties of a type, in `compare` order. A union's
  * shared properties have one symbol each; a property only some of its types
  * have is partial, with the symbol of each that has it.
@@ -84,7 +116,7 @@ export function readProps(fn: FunctionLikeType): PropFactType[] | undefined {
 function listProps(
     type: Type,
     compare: (left: MorphSymbol, right: MorphSymbol) => number,
-): Array<{ symbols: MorphSymbol[]; isPartial: boolean }> {
+): { symbols: MorphSymbol[]; isPartial: boolean }[] {
     const shared = type.getProperties();
     const sharedNames = new Set(shared.map((symbol) => symbol.getName()));
     const partial = new Map<string, MorphSymbol[]>();
@@ -114,45 +146,40 @@ function listProps(
         .sort((left, right) => compare(left.symbols[0]!, right.symbols[0]!));
 }
 
+/** The repository's own declarations of a property, in the order of their places. */
+function listOwnDeclarations(symbol: MorphSymbol): Node[] {
+    return symbol
+        .getDeclarations()
+        .filter((declaration) => {
+            const sourceFile = declaration.getSourceFile();
+
+            return !(
+                sourceFile.isInNodeModules() ||
+                sourceFile.isFromExternalLibrary() ||
+                declaration
+                    .getProject()
+                    .getProgram()
+                    .compilerObject.isSourceFileDefaultLibrary(
+                        sourceFile.compilerNode,
+                    )
+            );
+        })
+        .sort(comparePlaces);
+}
+
 /** One type text for a property that several types of a union declare. */
 function joinTypes(texts: readonly string[]): string {
     const [first, ...others] = [...new Set(texts)].sort(compareCodeUnits) as [
         string,
         ...string[],
     ];
+
     return others.length === 0
         ? first
         : [first, ...others]
               // A function type swallows the `|` after it unless wrapped.
               .map((text) => (text.includes("=>") ? `(${text})` : text))
               .join(" | ");
-}
-
-/**
- * Orders props by where the repository declares each, those of the component's
- * own file first, then by name. The type checker lists the props of a union or
- * mapped type, such as `Omit<…>`, in an order that an unrelated file can change.
- */
-function compareProps(
-    componentFile: string,
-): (left: MorphSymbol, right: MorphSymbol) => number {
-    // 0 for the component's file, 1 for another, 2 for a prop declared nowhere.
-    const rank = (declaration: Node | undefined): number =>
-        declaration === undefined
-            ? 2
-            : Number(
-                  declaration.getSourceFile().getFilePath() !== componentFile,
-              );
-    return (left, right) => {
-        const [first] = listOwnDeclarations(left);
-        const [second] = listOwnDeclarations(right);
-        const byPlace =
-            rank(first) - rank(second) ||
-            (first === undefined || second === undefined
-                ? 0
-                : comparePlaces(first, second));
-        return byPlace || compareCodeUnits(left.getName(), right.getName());
-    };
 }
 
 /** Orders two nodes by file path, then by position. */
@@ -174,24 +201,4 @@ function isOwnProp(symbol: MorphSymbol): boolean {
         symbol.getDeclarations().length === 0 ||
         listOwnDeclarations(symbol).length > 0
     );
-}
-
-/** The repository's own declarations of a property, in the order of their places. */
-function listOwnDeclarations(symbol: MorphSymbol): Node[] {
-    return symbol
-        .getDeclarations()
-        .filter((declaration) => {
-            const sourceFile = declaration.getSourceFile();
-            return !(
-                sourceFile.isInNodeModules() ||
-                sourceFile.isFromExternalLibrary() ||
-                declaration
-                    .getProject()
-                    .getProgram()
-                    .compilerObject.isSourceFileDefaultLibrary(
-                        sourceFile.compilerNode,
-                    )
-            );
-        })
-        .sort(comparePlaces);
 }

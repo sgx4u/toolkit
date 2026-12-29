@@ -14,6 +14,8 @@ export function findOwnerId(
     if (end === -1) {
         return undefined;
     }
+
     const ownerId = id.slice(0, end);
+
     return tree.parents.has(ownerId) ? ownerId : undefined;
 }

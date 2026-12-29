@@ -27,13 +27,6 @@ export function isTopLevelDomain(text: string): boolean {
     return readLabels().has(label);
 }
 
-/** The TLD set, built on the first call. */
-function readLabels(): Set<string> {
-    labels ??= new Set(ianaTlds.split("\n"));
-
-    return labels;
-}
-
 /**
  * The ASCII form of `text` as a single label, or `undefined` when it is
  * not one label.
@@ -47,4 +40,11 @@ function readLabel(text: string): string | undefined {
     } catch {
         return undefined;
     }
+}
+
+/** The TLD set, built on the first call. */
+function readLabels(): Set<string> {
+    labels ??= new Set(ianaTlds.split("\n"));
+
+    return labels;
 }

@@ -92,6 +92,7 @@ function buildTool(
     if (provider === "gemini") {
         return { ...named, parametersJsonSchema: schema };
     }
+
     const input = toInputSchema(schema);
     if (provider === "openai") {
         return { type: "function", ...named, parameters: input, strict };

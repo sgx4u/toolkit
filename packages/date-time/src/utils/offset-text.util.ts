@@ -70,5 +70,6 @@ export function parseOffsetText(text: string): number | undefined {
     if (hours > 23 || minutes > 59 || seconds > 59) return undefined;
 
     const magnitude = hours * 60 + minutes + seconds / 60;
+
     return groups.sign === "-" && magnitude > 0 ? -magnitude : magnitude;
 }

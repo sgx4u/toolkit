@@ -106,6 +106,11 @@ function collectTables(
     }
 }
 
+/** The text of one cell or caption. */
+function readCell(element: HtmlElementNodeType): string {
+    return readHtmlText(element.children, skippedInCells);
+}
+
 /**
  * Adds the rows and cells under an element to their sections, without those of
  * a table inside it. As in a browser, cells outside a `tr` make a row.
@@ -131,6 +136,7 @@ function collectRows(
             collectRows(child, isSection ? name : section, sections);
         }
     }
+
     const last = sections.at(-1);
     if (last === undefined) return;
     if (isSection) last.isClosed = true;
@@ -148,26 +154,21 @@ function openSection(name: string, sections: SectionType[]): SectionType {
     return section;
 }
 
-/** A section without rows. */
-function newSection(name: string): SectionType {
-    return { name, rows: [], isRowOpen: false, isClosed: false };
-}
-
 /** Adds a cell to the open row, which it starts when there is none. */
 function addCell(cell: HtmlElementNodeType, section: SectionType): void {
     if (!section.isRowOpen) startRow(section);
     section.rows.at(-1)!.push(cell);
 }
 
+/** A section without rows. */
+function newSection(name: string): SectionType {
+    return { name, rows: [], isRowOpen: false, isClosed: false };
+}
+
 /** Adds an empty row that takes the cells that follow. */
 function startRow(section: SectionType): void {
     section.rows.push([]);
     section.isRowOpen = true;
-}
-
-/** The text of one cell or caption. */
-function readCell(element: HtmlElementNodeType): string {
-    return readHtmlText(element.children, skippedInCells);
 }
 
 /**
@@ -192,6 +193,7 @@ function buildGrid(
                 cells[span.column] = span.text;
                 span.rowsLeft -= 1;
             }
+
             spans = spans.filter((span) => span.rowsLeft > 0);
             const isHeading = placeCells({
                 row,

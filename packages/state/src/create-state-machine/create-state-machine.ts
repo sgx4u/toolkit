@@ -90,6 +90,7 @@ export function createStateMachine<
                     "createStateMachine: send cannot be called from a guard or an action",
                 );
             }
+
             cell.write(
                 runStep(() =>
                     getNextState({ definition, ...cell.get(), event }),

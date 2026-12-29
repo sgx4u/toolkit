@@ -108,6 +108,7 @@ function foldIcsLine(line: string): string {
             folded += "\r\n ";
             octets = 1;
         }
+
         folded += character;
         octets += size;
     }

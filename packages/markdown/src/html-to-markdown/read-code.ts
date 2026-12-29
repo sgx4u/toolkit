@@ -73,6 +73,7 @@ function collectCodeText(
         } else if (isBlock || isNextLine(element, before, node)) {
             endLine(parts);
         }
+
         collectCodeText(node, context, parts);
         if (
             lineNumberClassExpression.test(node.attributes.class ?? "") &&
@@ -88,11 +89,6 @@ function collectCodeText(
 /** Whether there is text on the last line. */
 function isInLine(parts: readonly string[]): boolean {
     return parts.length > 0 && !parts.at(-1)!.endsWith("\n");
-}
-
-/** Ends the last line, when there is text on it. */
-function endLine(parts: string[]): void {
-    if (isInLine(parts)) parts.push("\n");
 }
 
 /**
@@ -113,4 +109,9 @@ function isNextLine(
         lineClassExpression.test(node.attributes.class ?? "") &&
         lineClassExpression.test(previous.attributes.class ?? "")
     );
+}
+
+/** Ends the last line, when there is text on it. */
+function endLine(parts: string[]): void {
+    if (isInLine(parts)) parts.push("\n");
 }

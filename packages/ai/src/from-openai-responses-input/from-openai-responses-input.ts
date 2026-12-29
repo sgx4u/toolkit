@@ -8,7 +8,8 @@ import type {
     PromptToolMessageType,
 } from "../types/prompt-message.type.js";
 import { parseArguments } from "../utils/json.util.js";
-import { isNode, type NodeType } from "../utils/node.util.js";
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import {
     createReadError,
     keepFields,
@@ -80,6 +81,7 @@ export function fromOpenAiResponsesInput(
     if (instructions !== undefined) {
         result.push({ role: "system", content: instructions });
     }
+
     const callNames = new Map<string, string>();
     let parts: PromptPartType[] = [];
     const endAssistant = (): void => {
@@ -167,6 +169,7 @@ function readInputMessage(item: NodeType, index: number): PromptMessageType {
             role,
         );
     }
+
     const content = readContent(item["content"], role !== "user");
 
     return {
@@ -223,6 +226,7 @@ function readContent(
 
     return content.map((value) => {
         const part = requireNode("fromOpenAiResponsesInput", "content", value);
+
         return isSystem && part["type"] !== "input_text"
             ? createProviderPart(part)
             : readContentPart(part);
@@ -272,6 +276,7 @@ function readMedia(part: NodeType): PromptPartType | undefined {
             ]),
         };
     }
+
     // `input_audio` lists no `filename`, so one stays a field of its own.
     const isAudio = type === "input_audio";
     const name =
@@ -284,10 +289,12 @@ function readMedia(part: NodeType): PromptPartType | undefined {
             ...keepFields(provider, part, ["type", "file_url", "filename"]),
         };
     }
+
     const url = isAudio ? part["audio_url"] : part["file_data"];
     if ((!isAudio && type !== "input_file") || typeof url !== "string") {
         return undefined;
     }
+
     const data = readDataUrl(url);
     if (!data || data.mediaType.startsWith("audio/") !== isAudio) {
         return undefined;
@@ -327,6 +334,7 @@ function addAssistantText(item: NodeType, parts: PromptPartType[]): void {
         parts.push(createProviderPart(item));
         return;
     }
+
     const fields = keepFields(provider, item, ["role", "content"])
         .providerFields?.[provider];
     for (const value of list) {
@@ -338,6 +346,7 @@ function addAssistantText(item: NodeType, parts: PromptPartType[]): void {
             parts.push(part);
             continue;
         }
+
         const providerFields: PromptProviderFieldsType = {
             [provider]: {
                 ...part.providerFields?.[provider],

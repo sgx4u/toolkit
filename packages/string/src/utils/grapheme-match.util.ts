@@ -13,6 +13,7 @@ export function createBoundaryTest(text: string): (index: number) => boolean {
     // from here, so one very long grapheme is read only once.
     let start = 0;
     let end = 0;
+
     return (index) => {
         if (index <= 0 || index >= text.length) return true;
         const before = text.charCodeAt(index - 1);
@@ -26,6 +27,7 @@ export function createBoundaryTest(text: string): (index: number) => boolean {
             start = found.index;
             end = start + found.segment.length;
         }
+
         return index === start;
     };
 }
@@ -58,6 +60,7 @@ export function findWholeGraphemeMatch({
         while (index > 0 && !accepts(index)) {
             index = haystack.lastIndexOf(search, index - 1);
         }
+
         return index === -1 || accepts(index) ? index : -1;
     }
 
@@ -65,6 +68,7 @@ export function findWholeGraphemeMatch({
     while (index !== -1 && !accepts(index)) {
         index = haystack.indexOf(search, index + 1);
     }
+
     return index;
 }
 
@@ -110,5 +114,6 @@ export function replaceWholeGraphemeMatches(
             isBoundary,
         });
     }
+
     return result + text.slice(cursor);
 }

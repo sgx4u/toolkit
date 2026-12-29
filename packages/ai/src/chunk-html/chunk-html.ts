@@ -1,14 +1,15 @@
 import type { ChunkType } from "../types/chunk.type.js";
 import {
-    type AtomType,
     describeIndent,
     findAtoms,
     packAtoms,
     paragraphRank,
 } from "../utils/atoms.util.js";
+import type { AtomType } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
 import { findLastFit } from "../utils/last-fit.util.js";
-import { type RangeType, trimRange } from "../utils/range.util.js";
+import { trimRange } from "../utils/range.util.js";
+import type { RangeType } from "../utils/range.util.js";
 import type { ChunkHtmlArgumentsType } from "./chunk-html.type.js";
 
 /**
@@ -313,6 +314,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                 run.push({ ...range, rank: paragraphRank });
                 continue;
             }
+
             let joined = createJoined(marks.length);
             for (const [index, node] of unit.entries()) {
                 const rank = index === 0 ? paragraphRank : inlineRank;
@@ -320,13 +322,16 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                     joined.nodes.push({ node, rank });
                     continue;
                 }
+
                 yield* addJoined(joined);
                 joined = createJoined(marks.length);
                 const inner = addNode(node, rank, canJoin);
                 if (inner !== undefined) yield inner;
             }
+
             yield* addJoined(joined);
         }
+
         flushRun();
 
         /**
@@ -378,6 +383,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                             isLeaving: false,
                         });
                     }
+
                     continue;
                 }
                 if (role !== "nothing") {
@@ -402,8 +408,10 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                     });
                     joined.text += added;
                 }
+
                 openingStart = undefined;
             }
+
             return true;
         }
 
@@ -486,8 +494,10 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                 for (const atom of atoms) {
                     run.push({ ...toRange(atom), rank: atom.rank });
                 }
+
                 return;
             }
+
             marks.length = joined.markCount;
             for (const { node, rank } of parts) {
                 const inner = addNode(node, rank, false);
@@ -517,6 +527,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                 for (const atom of atoms ?? throwTooSmall(indent)) {
                     run.push(atom);
                 }
+
                 return undefined;
             }
             if (fits(node)) {
@@ -543,6 +554,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
                     canJoin,
                 );
             }
+
             const [opening, closing] =
                 node.kind === "comment"
                     ? ["<!-- ", " -->"]
@@ -564,6 +576,7 @@ export function chunkHtml(input: string | ChunkHtmlArgumentsType): ChunkType[] {
             for (const span of spans) {
                 chunks.push(createChunk(span, wrapper, marks));
             }
+
             run = [];
         }
     }
@@ -653,25 +666,6 @@ function readEntityClass(entity: string): string {
     return punctuationEntities.has(name.toLowerCase()) ? "," : "a";
 }
 
-/** Groups sibling nodes into units: a block element, or a run of other nodes. */
-function groupBlockUnits(nodes: HtmlNodeType[]): HtmlNodeType[][] {
-    const units: HtmlNodeType[][] = [];
-    let inline: HtmlNodeType[] | undefined;
-    for (const node of nodes) {
-        if (blockElements.has(node.name)) {
-            units.push([node]);
-            inline = undefined;
-        } else if (inline === undefined) {
-            inline = [node];
-            units.push(inline);
-        } else {
-            inline.push(node);
-        }
-    }
-
-    return units;
-}
-
 /** Parses HTML into a tree with one scan. */
 function parseHtml(html: string): HtmlNodeType[] {
     const root = createNode({ kind: "element", start: 0, end: html.length });
@@ -684,6 +678,7 @@ function parseHtml(html: string): HtmlNodeType[] {
     while (index < html.length) {
         index = readNode(index);
     }
+
     closeFrom(1, html.length);
 
     return root.children;
@@ -749,6 +744,7 @@ function parseHtml(html: string): HtmlNodeType[] {
 
             return end;
         }
+
         // HTML ignores the `/` of a tag such as `<div/>`; SVG and MathML do not.
         const isForeign =
             name === "svg" || name === "math" || open.at(-1)!.holdsForeign;
@@ -811,6 +807,7 @@ function parseHtml(html: string): HtmlNodeType[] {
         if (open.at(-1)!.name === "p" && blockElements.has(name)) {
             closeFrom(open.length - 1, start);
         }
+
         while (closedByStart.get(name)?.includes(open.at(-1)!.name) === true) {
             closeFrom(open.length - 1, start);
         }
@@ -829,6 +826,25 @@ function parseHtml(html: string): HtmlNodeType[] {
                 node.holdsBlock || blockElements.has(node.name);
         }
     }
+}
+
+/** Groups sibling nodes into units: a block element, or a run of other nodes. */
+function groupBlockUnits(nodes: HtmlNodeType[]): HtmlNodeType[][] {
+    const units: HtmlNodeType[][] = [];
+    let inline: HtmlNodeType[] | undefined;
+    for (const node of nodes) {
+        if (blockElements.has(node.name)) {
+            units.push([node]);
+            inline = undefined;
+        } else if (inline === undefined) {
+            inline = [node];
+            units.push(inline);
+        } else {
+            inline.push(node);
+        }
+    }
+
+    return units;
 }
 
 /** Makes a node, with no name, content or children unless they are given. */

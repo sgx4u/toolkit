@@ -1,12 +1,8 @@
 import type { RoundingModeType } from "@sgx4u/number";
 import type { MoneyType } from "../types/money.type.js";
 import type { TaxType, TaxBreakdownType } from "../types/tax.type.js";
-import {
-    addRatios,
-    divideRounded,
-    type RatioType,
-    requireRatio,
-} from "./decimal.util.js";
+import { addRatios, divideRounded, requireRatio } from "./decimal.util.js";
+import type { RatioType } from "./decimal.util.js";
 import { toMoney } from "./money.util.js";
 
 /** The most taxes on one price; compound taxes grow the exact fractions. */

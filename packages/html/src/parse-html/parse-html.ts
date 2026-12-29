@@ -279,6 +279,7 @@ function readText(source: string, index: number, tree: TreeType): number {
     while (end !== -1 && !startsMarkup(source, end)) {
         end = source.indexOf("<", end + 1);
     }
+
     if (end === -1) end = source.length;
     const node = appendText(
         tree,
@@ -297,6 +298,7 @@ function appendText(tree: TreeType, text: string): HtmlTextNodeType {
         last.text += text;
         return last;
     }
+
     const node: HtmlTextNodeType = { type: "text", text };
     children.push(node);
 
@@ -387,16 +389,6 @@ function readTag({
         : tag.end;
 }
 
-/** Whether an element of this name starts SVG or MathML. */
-function isForeign(name: string): boolean {
-    return name === "svg" || name === "math";
-}
-
-/** Whether an open element puts its content in SVG or MathML. */
-function isInForeign(element: HtmlElementNodeType): boolean {
-    return isForeign(element.name);
-}
-
 /**
  * Reads the attributes of a tag up to its `>`, or `undefined` when the
  * document ends first. The first of two equal names counts.
@@ -462,15 +454,6 @@ function readAttributes(
     }
 }
 
-/** Decodes a value. As a browser does, `&copy=1` in an address stays. */
-function decodeAttribute(value: string): string {
-    return unescapeHtmlEntityText({
-        text: value,
-        level: "html5",
-        isAttribute: true,
-    });
-}
-
 /** Ends the open element of this name, with everything inside it. */
 function closeElement(tree: TreeType, name: string): void {
     const flattened = tree.flattened.get(name) ?? 0;
@@ -492,6 +475,25 @@ function closeElement(tree: TreeType, name: string): void {
     }
 }
 
+/** Whether an element of this name starts SVG or MathML. */
+function isForeign(name: string): boolean {
+    return name === "svg" || name === "math";
+}
+
+/** Whether an open element puts its content in SVG or MathML. */
+function isInForeign(element: HtmlElementNodeType): boolean {
+    return isForeign(element.name);
+}
+
+/** Decodes a value. As a browser does, `&copy=1` in an address stays. */
+function decodeAttribute(value: string): string {
+    return unescapeHtmlEntityText({
+        text: value,
+        level: "html5",
+        isAttribute: true,
+    });
+}
+
 /** Closes the open element at `index` and everything inside it. */
 function closeFrom(tree: TreeType, index: number): void {
     tree.open.length = index;
@@ -509,6 +511,7 @@ function insertElement(
     while (tree.open.at(-1)?.name === "head" && !headElements.has(name)) {
         closeFrom(tree, tree.open.length - 1);
     }
+
     const implied = impliedEnds.get(name);
     if (implied !== undefined) closeImplied(tree, implied);
     if (paragraphClosers.has(name)) closeImplied(tree, paragraphEnd);
@@ -521,6 +524,7 @@ function insertElement(
         tree.flattened.set(name, (tree.flattened.get(name) ?? 0) + 1);
         return;
     }
+
     tree.open.push(element);
 }
 
@@ -535,6 +539,7 @@ function closeImplied(
         if (closes.includes(name)) found = index;
         else if (stopAt.includes(name)) break;
     }
+
     if (found !== undefined) closeFrom(tree, found);
 }
 

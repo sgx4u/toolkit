@@ -12,6 +12,7 @@ export function checkDecisionBadges(
     const byKey = new Map(
         decisions.map((decision) => [decision.key, decision]),
     );
+
     return decisions.flatMap((decision) =>
         [...checkStatus(decision), ...checkSuperseding(decision, byKey)].map(
             (message) => ({
@@ -34,6 +35,7 @@ function checkStatus(decision: DecisionType): string[] {
             "has no status after its badge; write when it was proposed, decided or cancelled",
         ];
     }
+
     return [
         ...(badgeStatus === lineStatus
             ? []
@@ -67,10 +69,12 @@ function checkSuperseding(
             if (other === undefined) {
                 return [`${says} ${key}, and there is no such decision`];
             }
+
             return other[back].includes(decision.key)
                 ? []
                 : [`${says} ${key}, which does not say it ${answer}`];
         });
+
     return [
         ...check(
             decision.supersedes,

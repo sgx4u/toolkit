@@ -34,6 +34,7 @@ export function readJsonFeed(
     ) {
         return undefined;
     }
+
     const base = url !== undefined && isFullHttpUrl(url) ? url : undefined;
     const page = resolveFeedAddress(readString(feed["home_page_url"]), base);
     const resolve: ResolveType = (address) =>
@@ -101,6 +102,7 @@ function readAuthors(
             const author = readObject(value);
             const url = readString(author["url"]);
             const isEmail = /^mailto:/i.test(url);
+
             return compact<FeedAuthorType>({
                 name: readString(author["name"]),
                 email: isEmail ? url.slice(7) : "",

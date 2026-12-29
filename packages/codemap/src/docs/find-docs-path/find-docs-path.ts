@@ -13,13 +13,16 @@ export async function findDocsPath(docsDirectory: string): Promise<string> {
         if (parent === directory) {
             return path.basename(docsDirectory);
         }
+
         directory = parent;
     }
+
     return path.relative(directory, docsDirectory).split(path.sep).join("/");
 }
 
 /** Whether a folder has a `.git`: a folder, or a file in a worktree or submodule. */
 async function hasGit(directory: string): Promise<boolean> {
     const gitPath = path.join(directory, ".git");
+
     return (await isDirectory(gitPath)) || (await isFile(gitPath));
 }

@@ -8,11 +8,8 @@ import {
 } from "../utils/arithmetic.util.js";
 import { isArgumentsObject } from "../utils/arguments.util.js";
 import { dateFromInstant, readDateInput } from "../utils/date-input.util.js";
-import {
-    durationFieldNames,
-    readDuration,
-    type DurationFieldNameType,
-} from "../utils/duration.util.js";
+import { durationFieldNames, readDuration } from "../utils/duration.util.js";
+import type { DurationFieldNameType } from "../utils/duration.util.js";
 import {
     isUsableTimeZoneOption,
     resolveTimeZone,

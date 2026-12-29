@@ -1,10 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { formatIcsStamp, isWallTimeOf } from "../utils/ics-date.util.js";
-import {
-    formatIcsRecurrence,
-    type IcsRecurrenceType,
-    readIcsEnd,
-} from "../utils/ics-event.util.js";
+import { formatIcsRecurrence, readIcsEnd } from "../utils/ics-event.util.js";
+import type { IcsRecurrenceType } from "../utils/ics-event.util.js";
 import {
     parseFixedOffsetMinutes,
     resolveTimeZone,
@@ -168,6 +165,34 @@ function googleLink(event: ReadEventType): string | undefined {
     });
 }
 
+/** Writes a Yahoo Calendar link. */
+function yahooLink(event: ReadEventType): string | undefined {
+    const { allDay, start, timeZone } = event;
+    const dates = writeSpan({ event, timeZone });
+    if (dates === undefined) return undefined;
+
+    // Yahoo marks only one day as all-day, and ignores the mark next to `ET`.
+    const nextDay = readIcsEnd({ event: {}, start, allDay, timeZone });
+    const isOneDay =
+        allDay &&
+        nextDay !== undefined &&
+        writeSpan({ event: { ...event, end: nextDay }, timeZone })?.end ===
+            dates.end;
+
+    return writeLink({
+        page: "https://calendar.yahoo.com/",
+        parameters: {
+            v: "60",
+            ST: dates.start,
+            ET: isOneDay ? undefined : dates.end,
+            DUR: isOneDay ? "allday" : undefined,
+            TITLE: event.title,
+            DESC: event.description,
+            in_loc: event.location,
+        },
+    });
+}
+
 /** Writes an Outlook.com or Microsoft 365 link. */
 function outlookLink({
     event,
@@ -203,34 +228,6 @@ function separateStamp(stamp: string): string {
     return stamp
         .replace(/^(\d{4})(\d\d)(\d\d)/, "$1-$2-$3")
         .replace(/T(\d\d)(\d\d)(\d\d)$/, "T$1:$2:$3Z");
-}
-
-/** Writes a Yahoo Calendar link. */
-function yahooLink(event: ReadEventType): string | undefined {
-    const { allDay, start, timeZone } = event;
-    const dates = writeSpan({ event, timeZone });
-    if (dates === undefined) return undefined;
-
-    // Yahoo marks only one day as all-day, and ignores the mark next to `ET`.
-    const nextDay = readIcsEnd({ event: {}, start, allDay, timeZone });
-    const isOneDay =
-        allDay &&
-        nextDay !== undefined &&
-        writeSpan({ event: { ...event, end: nextDay }, timeZone })?.end ===
-            dates.end;
-
-    return writeLink({
-        page: "https://calendar.yahoo.com/",
-        parameters: {
-            v: "60",
-            ST: dates.start,
-            ET: isOneDay ? undefined : dates.end,
-            DUR: isOneDay ? "allday" : undefined,
-            TITLE: event.title,
-            DESC: event.description,
-            in_loc: event.location,
-        },
-    });
 }
 
 /** Writes the start and the end in a zone, as days for an all-day event. */

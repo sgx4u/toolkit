@@ -1,9 +1,7 @@
 import { getLevenshteinDistance } from "@sgx4u/string";
 import { describe, expect, it } from "vitest";
-import {
-    findClosestPassage,
-    type ClosestPassageType,
-} from "./find-closest-passage.util.js";
+import { findClosestPassage } from "./find-closest-passage.util.js";
+import type { ClosestPassageType } from "./find-closest-passage.util.js";
 
 describe("findClosestPassage", () => {
     it("agrees with trying every allowed passage, past one word of bits", () => {

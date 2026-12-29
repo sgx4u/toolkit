@@ -20,12 +20,23 @@ export function formatSignature(options: {
     const type = (text: string): string =>
         isShort ? shorten(text, SHORT_TYPE_LENGTH) : text;
     const signature = `${formatModifiers(node)}${name}${formatGenerics(node, type)}${formatRest(node, type)}`;
+
     return isShort ? shorten(signature, SHORT_SIGNATURE_LENGTH) : signature;
+}
+
+/** Text cut to a number of characters, its end marked with `…`. */
+function shorten(text: string, length: number): string {
+    const characters = [...text];
+
+    return characters.length <= length
+        ? text
+        : `${characters.slice(0, length - 1).join("")}…`;
 }
 
 /** `private `, `static `, `get ` and `set `, each when the member has it. */
 function formatModifiers(node: DeclarationNodeFactType): string {
     const { visibility, accessor } = node;
+
     return [
         visibility === undefined ? "" : `${visibility} `,
         node.static === true ? "static " : "",
@@ -42,10 +53,12 @@ function formatGenerics(
     if (generics.length === 0) {
         return "";
     }
+
     const texts = generics.map(
         (generic) =>
             `${generic.name}${generic.constraint === undefined ? "" : ` extends ${type(generic.constraint)}`}${generic.default === undefined ? "" : ` = ${type(generic.default)}`}`,
     );
+
     return `<${texts.join(", ")}>`;
 }
 
@@ -74,17 +87,11 @@ function formatRest(
     if (node.params === undefined) {
         return returns === "" ? "" : `()${returns}`;
     }
+
     const params = node.params.map(
         (param) =>
             `${param.rest === true ? "..." : ""}${param.name}${param.optional === true ? "?" : ""}: ${type(param.type)}`,
     );
-    return `(${params.join(", ")})${returns}`;
-}
 
-/** Text cut to a number of characters, its end marked with `…`. */
-function shorten(text: string, length: number): string {
-    const characters = [...text];
-    return characters.length <= length
-        ? text
-        : `${characters.slice(0, length - 1).join("")}…`;
+    return `(${params.join(", ")})${returns}`;
 }

@@ -63,6 +63,7 @@ export function readLinkTarget(
     if (open >= state.lastParenthesis || text.charAt(open) !== "(") {
         return undefined;
     }
+
     const start = skipMarkdownSpace(text, open + 1);
     const destination = readDestination(text, start);
     if (destination === undefined) return undefined;
@@ -102,11 +103,13 @@ export function readLinkDefinition(
     ) {
         return undefined;
     }
+
     const from = skipMarkdownSpace(text, label.next + 1);
     const destination = readDestination(text, from);
     if (destination === undefined || destination.next === from) {
         return undefined;
     }
+
     const { address, next: end } = destination;
     const definition = {
         label: label.text,
@@ -121,12 +124,27 @@ export function readLinkDefinition(
     if (afterTitle !== undefined) {
         return { ...definition, title: title!.title, next: afterTitle };
     }
+
     // What is no title may still be the line after the definition.
     const next = readLineEnd(text, end);
 
     return next === undefined
         ? undefined
         : { ...definition, title: undefined, next };
+}
+
+/** Index of the next character that is no space, tab or line break. */
+function skipMarkdownSpace(text: string, start: number): number {
+    let index = start;
+    while (
+        text.charAt(index) === " " ||
+        text.charAt(index) === "\t" ||
+        text.charAt(index) === "\n"
+    ) {
+        index += 1;
+    }
+
+    return index;
 }
 
 /** A destination at `start`, as written. */
@@ -141,6 +159,7 @@ function readDestination(
             if (character === "\n" || character === "<") return undefined;
             index += isEscape(text, index) ? 2 : 1;
         }
+
         if (text.charAt(index) !== ">") return undefined;
 
         return {
@@ -169,6 +188,7 @@ function readDestination(
         if (character <= " " || character === "\x7f") break;
         index += 1;
     }
+
     if (depth !== 0) return undefined;
 
     return {
@@ -189,6 +209,7 @@ function readTitle(
     if (start >= (state.unclosedTitles.get(opener) ?? text.length)) {
         return undefined;
     }
+
     let index = start + 1;
     while (index < text.length) {
         const character = text.charAt(index);
@@ -203,6 +224,7 @@ function readTitle(
         if (opener === "(" && character === "(") return undefined;
         index += 1;
     }
+
     state.unclosedTitles.set(opener, start);
 
     return undefined;
@@ -222,21 +244,8 @@ function readLineEnd(text: string, start: number): number | undefined {
     while (text.charAt(index) === " " || text.charAt(index) === "\t") {
         index += 1;
     }
+
     if (index === text.length) return index;
 
     return text.charAt(index) === "\n" ? index + 1 : undefined;
-}
-
-/** Index of the next character that is no space, tab or line break. */
-function skipMarkdownSpace(text: string, start: number): number {
-    let index = start;
-    while (
-        text.charAt(index) === " " ||
-        text.charAt(index) === "\t" ||
-        text.charAt(index) === "\n"
-    ) {
-        index += 1;
-    }
-
-    return index;
 }

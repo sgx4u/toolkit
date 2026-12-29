@@ -64,6 +64,7 @@ async function checkValue<Output>(
             const keys = (path ?? []).map((segment) =>
                 String(typeof segment === "object" ? segment.key : segment),
             );
+
             return keys.length ? `${keys.join(".")}: ${message}` : message;
         });
         return { success: false, reason: reasons.join("; ") };

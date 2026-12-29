@@ -57,6 +57,7 @@ function readEdit(
     if (mark === "<![CDATA[") {
         return keep(findEnd(source, "]]>", index + 9));
     }
+
     const end =
         mark === "<!DOCTYPE"
             ? findDoctypeEnd(source, index)
@@ -65,6 +66,57 @@ function readEdit(
     return end === source.length
         ? keep(end)
         : { start: index, end, text: emptyComment };
+}
+
+/** Rewrites the reference at `index` as XML can read it. */
+function readReferenceEdit(source: string, index: number): HtmlEditType {
+    referencePattern.lastIndex = index;
+    const match = referencePattern.exec(source);
+    if (match === null) {
+        return { start: index, end: index + 1, text: "&amp;" };
+    }
+
+    const [reference, decimal, hexadecimal, name] = match;
+    const end = index + reference.length;
+    if (name === undefined) {
+        const code = Number(decimal ?? `0x${String(hexadecimal)}`);
+        const text = isXmlCodePoint(code)
+            ? reference.replace("&#X", "&#x")
+            : "";
+        return { start: index, end, text };
+    }
+    if (xmlEntityNames.has(name)) return keep(end);
+
+    const decoded = decodeReference(reference);
+    // The result is escaped again, so `&LT;` never becomes markup.
+    const text =
+        decoded === reference
+            ? `&amp;${reference.slice(1)}`
+            : escapeHtmlEntities({ text: decoded, level: "xml" });
+
+    return { start: index, end, text };
+}
+
+/**
+ * Keeps the line breaks of HTML written as elements, which `parseXml` would
+ * otherwise drop between two inline elements. The root says it for the whole
+ * document, and every text that is not HTML is trimmed when it is read.
+ */
+function readRootEdit(source: string, index: number): HtmlEditType {
+    startTagPattern.lastIndex = index;
+    const [tag, name] = startTagPattern.exec(source) ?? [];
+    const after = index + 1;
+    if (
+        tag === undefined ||
+        name === undefined ||
+        /\sxml:space\s*=/.test(tag)
+    ) {
+        return keep(after);
+    }
+
+    const nameEnd = after + name.length;
+
+    return { start: nameEnd, end: nameEnd, text: ' xml:space="preserve"' };
 }
 
 /** An edit that changes nothing and goes on at `end`. */
@@ -101,35 +153,6 @@ function findDoctypeEnd(source: string, start: number): number {
     return source.length;
 }
 
-/** Rewrites the reference at `index` as XML can read it. */
-function readReferenceEdit(source: string, index: number): HtmlEditType {
-    referencePattern.lastIndex = index;
-    const match = referencePattern.exec(source);
-    if (match === null) {
-        return { start: index, end: index + 1, text: "&amp;" };
-    }
-
-    const [reference, decimal, hexadecimal, name] = match;
-    const end = index + reference.length;
-    if (name === undefined) {
-        const code = Number(decimal ?? `0x${String(hexadecimal)}`);
-        const text = isXmlCodePoint(code)
-            ? reference.replace("&#X", "&#x")
-            : "";
-        return { start: index, end, text };
-    }
-    if (xmlEntityNames.has(name)) return keep(end);
-
-    const decoded = decodeReference(reference);
-    // The result is escaped again, so `&LT;` never becomes markup.
-    const text =
-        decoded === reference
-            ? `&amp;${reference.slice(1)}`
-            : escapeHtmlEntities({ text: decoded, level: "xml" });
-
-    return { start: index, end, text };
-}
-
 /** Whether XML 1.0 can hold the character of the code point. */
 function isXmlCodePoint(code: number): boolean {
     return (
@@ -140,25 +163,4 @@ function isXmlCodePoint(code: number): boolean {
         (code >= 0xe000 && code <= 0xfffd) ||
         (code >= 0x10000 && code <= 0x10ffff)
     );
-}
-
-/**
- * Keeps the line breaks of HTML written as elements, which `parseXml` would
- * otherwise drop between two inline elements. The root says it for the whole
- * document, and every text that is not HTML is trimmed when it is read.
- */
-function readRootEdit(source: string, index: number): HtmlEditType {
-    startTagPattern.lastIndex = index;
-    const [tag, name] = startTagPattern.exec(source) ?? [];
-    const after = index + 1;
-    if (
-        tag === undefined ||
-        name === undefined ||
-        /\sxml:space\s*=/.test(tag)
-    ) {
-        return keep(after);
-    }
-    const nameEnd = after + name.length;
-
-    return { start: nameEnd, end: nameEnd, text: ' xml:space="preserve"' };
 }

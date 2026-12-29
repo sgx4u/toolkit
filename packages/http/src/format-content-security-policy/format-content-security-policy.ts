@@ -61,6 +61,7 @@ export function formatContentSecurityPolicy(
         if (!sources.every((source) => /^[!-+\--:<-~]+$/.test(source))) {
             return undefined;
         }
+
         const empty = name === "sandbox" ? [] : ["'none'"];
         const written =
             sources.length === 0

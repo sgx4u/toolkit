@@ -1,7 +1,6 @@
 import { stripHtml } from "../strip-html/strip-html.js";
 import { getXmlText } from "@sgx4u/data-format";
 import type { XmlElementNodeType } from "@sgx4u/data-format";
-
 import {
     compact,
     findImageAttachment,

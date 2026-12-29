@@ -4,10 +4,8 @@ import { iterateLines } from "@sgx4u/string";
 import { CommandError } from "../command-error/command-error.js";
 import type { CommandResultType } from "../run-command/run-command.type.js";
 import { assertArgument } from "../utils/assert.util.js";
-import {
-    startCommand,
-    type CommandStreamType,
-} from "../utils/start-command.util.js";
+import { startCommand } from "../utils/start-command.util.js";
+import type { CommandStreamType } from "../utils/start-command.util.js";
 import type {
     CommandLineType,
     StreamCommandLinesArgumentsType,
@@ -75,6 +73,7 @@ export async function* streamCommandLines(
             session.setReaderWaiting(false);
             yield step.value;
         }
+
         const result = (await session.finish()) as CommandResultType;
         if (result.success && result.isOutputComplete) return;
         throw new CommandError({
@@ -120,6 +119,7 @@ async function* readText({
     } catch {
         // The pipe was closed before its end; the result says so.
     }
+
     yield decoder.end();
 }
 
@@ -149,6 +149,7 @@ async function* limitLineLength(
             length = 0;
             lineStart = end + 1;
         }
+
         yield chunk;
     }
 }

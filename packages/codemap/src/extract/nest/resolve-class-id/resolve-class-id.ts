@@ -29,5 +29,6 @@ export function resolveClassId(options: {
     ) {
         return undefined;
     }
+
     return buildNodeId({ root, node: declaration });
 }

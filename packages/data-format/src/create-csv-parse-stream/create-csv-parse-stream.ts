@@ -2,8 +2,8 @@ import {
     createCsvReader,
     createCsvRecord,
     readCsvDelimiter,
-    type CsvReaderType,
 } from "../utils/csv.util.js";
+import type { CsvReaderType } from "../utils/csv.util.js";
 import type { CreateCsvParseStreamArgumentsType } from "./create-csv-parse-stream.type.js";
 
 /**
@@ -92,6 +92,7 @@ function createRowHandler(
             headers = row;
             return;
         }
+
         const record = createCsvRecord(headers, row, keepBlankRows);
         if (record !== undefined) emit(record);
     };

@@ -74,6 +74,7 @@ export async function checkDocs(options: {
 /** A finding for each page whose `id` an earlier page has. */
 function findRepeatedIds(docs: readonly DocType[]): DocsFindingType[] {
     const pathsById = new Map<string, string>();
+
     return docs.flatMap(({ frontmatter, path }) => {
         const id =
             frontmatter.kind === "frontmatter"
@@ -82,11 +83,13 @@ function findRepeatedIds(docs: readonly DocType[]): DocsFindingType[] {
         if (typeof id !== "string") {
             return [];
         }
+
         const firstPath = pathsById.get(id);
         if (firstPath === undefined) {
             pathsById.set(id, path);
             return [];
         }
+
         return [
             { path, message: `the id "${id}" is already used by ${firstPath}` },
         ];

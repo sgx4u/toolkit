@@ -68,6 +68,7 @@ export function readHtmlInline(
 
         return end === -1 ? undefined : end + closing.length;
     }
+
     tagExpression.lastIndex = start;
 
     return tagExpression.test(text) ? tagExpression.lastIndex : undefined;
@@ -88,6 +89,7 @@ function findNext(
     ) {
         return last.at;
     }
+
     const at = text.indexOf(needle, from);
     searches.set(needle, { from, at });
 
@@ -140,6 +142,7 @@ export function readCodeSpan(
 
             return { content: isPadded ? code.slice(1, -1) : code, end };
         }
+
         close = text.indexOf("`", end);
     }
 
@@ -165,6 +168,7 @@ export function readLabel(
         if (character === "]") {
             return { text: text.slice(open + 1, index), next: index + 1 };
         }
+
         index += character === "\\" ? 2 : 1;
     }
 

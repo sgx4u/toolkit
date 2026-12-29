@@ -41,6 +41,7 @@ export function getPointAlongPath({
             `${functionName}: distance must be a number, received ${distance}`,
         );
     }
+
     const [first] = points;
     if (!first) return undefined;
     let left = Math.max(0, toMeters(distance, unit) / earthRadius);
@@ -54,6 +55,7 @@ export function getPointAlongPath({
             if (left <= vertexTolerance) {
                 return { coordinate: start, bearing: getAzimuth(start, end) };
             }
+
             const coordinate = travel(start, {
                 bearing: getAzimuth(start, end),
                 angle: left,
@@ -61,10 +63,12 @@ export function getPointAlongPath({
 
             return { coordinate, bearing: getAzimuth(coordinate, end) };
         }
+
         left -= angle;
         last = { start, end };
         start = end;
     }
+
     if (!last) return { coordinate: first, bearing: 0 };
 
     return {

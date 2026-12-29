@@ -68,6 +68,7 @@ export async function runShowCommand(
     context.stdout.write(
         isJson ? `${JSON.stringify(node, null, 4)}\n` : formatNode(node),
     );
+
     return 0;
 }
 
@@ -100,7 +101,9 @@ async function readNote(options: {
     if (entry === undefined) {
         return { note: null, attention };
     }
+
     const { summary, inputs, outputs, rules } = entry;
+
     return { note: { summary, inputs, outputs, rules }, attention };
 }
 
@@ -132,6 +135,7 @@ function describeNode(options: {
                 });
             }
         }
+
         return [...links.values()].sort(compareLinks) as ShownLinkType[];
     };
 
@@ -181,6 +185,7 @@ function formatNode(node: ShownNodeType): string {
     } else if (note === null) {
         lines.push("    Note: none");
     }
+
     lines.push(
         ...formatLinks("Uses", node.uses),
         ...formatLinks("Used by", node.usedBy),

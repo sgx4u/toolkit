@@ -8,11 +8,8 @@ import {
     readText,
     takeSnapshot,
 } from "../utils/json-reader.util.js";
-import {
-    createSkip,
-    skipValue,
-    type SkipType,
-} from "../utils/skip-value.util.js";
+import { createSkip, skipValue } from "../utils/skip-value.util.js";
+import type { SkipType } from "../utils/skip-value.util.js";
 import type { JsonStreamType } from "./create-json-stream.type.js";
 
 /**

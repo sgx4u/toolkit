@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-    formatMessage,
-    formatMessageParts,
-    type MessageValueType,
-} from "./index.js";
+import { formatMessage, formatMessageParts } from "./index.js";
+import type { MessageValueType } from "./index.js";
 
 /**
  * Formatting cases ported as data from three projects.

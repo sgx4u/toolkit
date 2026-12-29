@@ -5,6 +5,7 @@ export function findReadyTasks(tasks: readonly TaskType[]): TaskType[] {
     const done = new Set(
         tasks.filter(({ status }) => status === "done").map(({ id }) => id),
     );
+
     return tasks.filter(
         ({ status, dependsOn }) =>
             status === "todo" && dependsOn.every((id) => done.has(id)),

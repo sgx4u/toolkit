@@ -1,7 +1,8 @@
 import { namedColorByName } from "../data/named-colors.data.js";
 import type { RgbChannelsType, RgbColorType } from "../types/color.type.js";
 import { hslToRgb } from "./hsl.util.js";
-import { type OklabValuesType, oklabToSrgb } from "./oklab.util.js";
+import { oklabToSrgb } from "./oklab.util.js";
+import type { OklabValuesType } from "./oklab.util.js";
 import { fromOklch, wrapHue } from "./oklch.util.js";
 import { clamp } from "./srgb.util.js";
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseMessage, type MessageNodeType } from "./index.js";
+import { parseMessage } from "./index.js";
+import type { MessageNodeType } from "./index.js";
 
 /**
  * The parser cases of FormatJS, from

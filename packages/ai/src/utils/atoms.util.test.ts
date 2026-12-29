@@ -7,10 +7,9 @@ import {
     packAtoms,
     paragraphRank,
     sentenceRank,
-    type AtomType,
-    type FitsType,
     listCharacters,
 } from "./atoms.util.js";
+import type { AtomType, FitsType } from "./atoms.util.js";
 
 function countWords(text: string): number {
     return text.trim().split(/\s+/).filter(Boolean).length;

@@ -78,19 +78,6 @@ export function matchesCondition({
     }
 }
 
-/**
- * Joins results with "or" when `isAny`, else with "and". One invalid result makes the whole
- * invalid, so every part is checked.
- */
-function combine(
-    results: (boolean | undefined)[],
-    isAny: boolean,
-): boolean | undefined {
-    if (results.includes(undefined)) return undefined;
-
-    return isAny ? results.includes(true) : !results.includes(false);
-}
-
 /** Turns a result around, and leaves an invalid one as it is. */
 function negate(result: boolean | undefined): boolean | undefined {
     return result === undefined ? undefined : !result;
@@ -117,6 +104,19 @@ function meetsField(
         ),
         false,
     );
+}
+
+/**
+ * Joins results with "or" when `isAny`, else with "and". One invalid result makes the whole
+ * invalid, so every part is checked.
+ */
+function combine(
+    results: (boolean | undefined)[],
+    isAny: boolean,
+): boolean | undefined {
+    if (results.includes(undefined)) return undefined;
+
+    return isAny ? results.includes(true) : !results.includes(false);
 }
 
 /** Applies one operator, or gives `undefined` for an unknown operator or a wrong operand. */

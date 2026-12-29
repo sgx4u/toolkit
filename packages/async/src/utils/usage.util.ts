@@ -14,6 +14,7 @@ export function dropOldUsage(usage: UsageType, windowStart: number): void {
         usage.used -= oldest.cost;
         usage.goneCount += 1;
     }
+
     // Removed in groups: at a high limit nearly every call finds one old entry,
     // and removing it from the start of a long list moves all the others.
     if (usage.goneCount * 2 >= entries.length) {

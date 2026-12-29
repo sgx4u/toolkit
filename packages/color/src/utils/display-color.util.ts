@@ -1,6 +1,7 @@
 import type { RgbChannelsType } from "../types/color.type.js";
 import { isOklabInGamut } from "./gamut.util.js";
-import { type OklabValuesType, oklabToSrgb } from "./oklab.util.js";
+import { oklabToSrgb } from "./oklab.util.js";
+import type { OklabValuesType } from "./oklab.util.js";
 
 /** The slack that lets a color on the edge of sRGB count as inside it; far below one 8-bit step. */
 const edgeTolerance = 1e-6;

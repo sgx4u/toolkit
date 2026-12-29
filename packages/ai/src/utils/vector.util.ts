@@ -43,6 +43,7 @@ export function getLength(vector: VectorType): number {
     for (let index = 0; index < vector.length; index += 1) {
         sum += vector[index]! * vector[index]!;
     }
+
     if (sum > smallestSafeSum && sum < Number.POSITIVE_INFINITY) {
         return Math.sqrt(sum);
     }
@@ -51,6 +52,7 @@ export function getLength(vector: VectorType): number {
     for (let index = 0; index < vector.length; index += 1) {
         largest = Math.max(largest, Math.abs(vector[index]!));
     }
+
     if (largest === 0 || !Number.isFinite(largest)) return largest;
 
     let scaled = 0;
@@ -166,6 +168,7 @@ export function getSimilarityToUnit(
         dot += unit[index]! * value;
         sum += value * value;
     }
+
     // Zero, huge, tiny and broken vectors take the careful path.
     if (!(sum > smallestSafeSum && sum < Number.POSITIVE_INFINITY)) {
         return getUnitSimilarity(unit, toUnitVector(functionName, vector));

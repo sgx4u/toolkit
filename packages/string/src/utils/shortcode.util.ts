@@ -22,6 +22,7 @@ export function getShortcodesByEmoji(): Map<string, string[]> {
         if (aliases === undefined) table.set(key, [alias]);
         else aliases.push(alias);
     }
+
     shortcodesByEmoji = table;
 
     return table;

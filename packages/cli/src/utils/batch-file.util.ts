@@ -30,11 +30,13 @@ export function toBatchCommand({
     ) {
         return { reason: "invalidArgument" };
     }
+
     const shell = toSystemPath("cmd.exe");
     const flags = ["/d", "/q", "/e:ON", "/v:OFF", "/s", "/c"];
     const line = `"${[`"${file}"`, ...commandArguments.map(quoteBatchArgument)].join(" ")}"`;
     const length = [shell, ...flags, line].join(" ").length;
     if (length > maximumLineLength) return { reason: "argumentsTooLong" };
+
     return { file: shell, arguments: [...flags, line] };
 }
 
@@ -48,5 +50,6 @@ function quoteBatchArgument(argument: string): string {
         .replace(/(?<!\\)\\+(?="|$)/g, "$&$&")
         .replaceAll('"', '""')
         .replaceAll("%", "%%cd:~,%");
+
     return `"${escaped}"`;
 }

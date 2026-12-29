@@ -70,6 +70,7 @@ export function applyTextEdits({
         if (typeof applied !== "string") {
             return { applied: false, editIndex, ...applied };
         }
+
         result = applied;
     }
 
@@ -98,6 +99,7 @@ function applyTextEdit(
     if (replaceAll !== true && starts.length > 1) {
         return { reason: "ambiguous", matchCount: starts.length };
     }
+
     const parts: string[] = [];
     let done = 0;
     // The next line break at or after a match; it only moves forward, so a long
@@ -110,6 +112,7 @@ function applyTextEdit(
         if (newline >= 0 && newline < start) {
             newline = text.indexOf("\n", start);
         }
+
         const breaks = listBreaks(text, newline, done);
         const written = withBreaks(newText, breaks, firstBreak);
         // A match that starts inside a `\r\n` leaves its `\r` in front.
@@ -119,43 +122,10 @@ function applyTextEdit(
             written.startsWith("\r\n");
         parts.push(isSplit ? written.slice(1) : written);
     }
+
     parts.push(text.slice(done));
 
     return parts.join("");
-}
-
-/**
- * The line breaks of the lines from the one that ends at `newline` to the one
- * that holds the character before `end`.
- */
-function listBreaks(text: string, newline: number, end: number): string[] {
-    const breaks: string[] = [];
-    for (let at = newline; at >= 0; at = text.indexOf("\n", at + 1)) {
-        breaks.push(text[at - 1] === "\r" ? "\r\n" : "\n");
-        if (at >= end - 1) break;
-    }
-
-    return breaks;
-}
-
-/**
- * `newText` with each line break written as the one of `breaks` in the same
- * place, else as the last of them, else as `firstBreak`.
- */
-function withBreaks(
-    newText: string,
-    breaks: readonly string[],
-    firstBreak: string | undefined,
-): string {
-    let index = 0;
-
-    return newText.replace(
-        /\r?\n/gu,
-        (written) =>
-            breaks[Math.min(index++, breaks.length - 1)] ??
-            firstBreak ??
-            written,
-    );
 }
 
 /**
@@ -196,6 +166,7 @@ function replaceLines(
     if (matches.length > 1) {
         return { reason: "ambiguous", matchCount: matches.length };
     }
+
     const { start } = match[0] as LineRangeType;
     const last = match.at(-1) as LineRangeType;
     const breaks = match
@@ -215,6 +186,40 @@ function replaceLines(
     );
 }
 
+/**
+ * The line breaks of the lines from the one that ends at `newline` to the one
+ * that holds the character before `end`.
+ */
+function listBreaks(text: string, newline: number, end: number): string[] {
+    const breaks: string[] = [];
+    for (let at = newline; at >= 0; at = text.indexOf("\n", at + 1)) {
+        breaks.push(text[at - 1] === "\r" ? "\r\n" : "\n");
+        if (at >= end - 1) break;
+    }
+
+    return breaks;
+}
+
+/**
+ * `newText` with each line break written as the one of `breaks` in the same
+ * place, else as the last of them, else as `firstBreak`.
+ */
+function withBreaks(
+    newText: string,
+    breaks: readonly string[],
+    firstBreak: string | undefined,
+): string {
+    let index = 0;
+
+    return newText.replace(
+        /\r?\n/gu,
+        (written) =>
+            breaks[Math.min(index++, breaks.length - 1)] ??
+            firstBreak ??
+            written,
+    );
+}
+
 /** The lines of `text`; the content of a line has no `\n` or `\r\n`. */
 function listLineRanges(text: string): LineRangeType[] {
     const ranges: LineRangeType[] = [];
@@ -225,6 +230,7 @@ function listLineRanges(text: string): LineRangeType[] {
             ranges.push({ start, end: text.length, next: text.length });
             break;
         }
+
         const end = text[newline - 1] === "\r" ? newline - 1 : newline;
         ranges.push({ start, end, next: newline + 1 });
         start = newline + 1;

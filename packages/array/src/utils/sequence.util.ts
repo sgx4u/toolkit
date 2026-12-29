@@ -51,19 +51,6 @@ export function findCommonIndexes<Item>({
     };
 }
 
-/** The indexes of the items that are in `members`, in order. */
-function indexesPresentIn<Item>(
-    items: readonly Item[],
-    members: ReadonlySet<Item>,
-): number[] {
-    const indexes: number[] = [];
-    for (let index = 0; index < items.length; index += 1) {
-        if (members.has(items[index] as Item)) indexes.push(index);
-    }
-
-    return indexes;
-}
-
 /** Myers' diff over the whole of both arrays, with `equals` on every pair. */
 function findMyersIndexes<Item>({
     first,
@@ -211,4 +198,17 @@ function findMyersIndexes<Item>({
             }
         }
     }
+}
+
+/** The indexes of the items that are in `members`, in order. */
+function indexesPresentIn<Item>(
+    items: readonly Item[],
+    members: ReadonlySet<Item>,
+): number[] {
+    const indexes: number[] = [];
+    for (let index = 0; index < items.length; index += 1) {
+        if (members.has(items[index] as Item)) indexes.push(index);
+    }
+
+    return indexes;
 }

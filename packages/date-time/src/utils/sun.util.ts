@@ -88,6 +88,7 @@ function findSolarNoon({
     for (let step = 0; step < 3; step += 1) {
         noon = meanNoon - readSun(noon).equationOfTimeMinutes * 60_000;
     }
+
     const date = new Date(noon);
 
     return Number.isNaN(date.getTime()) ? undefined : date;
@@ -126,6 +127,7 @@ export function findCrossing({
         if (isAbove(middle)) high = middle;
         else low = middle;
     }
+
     const date = new Date(Math.round(high));
 
     return Number.isNaN(date.getTime()) ? undefined : date;

@@ -19,6 +19,7 @@ export function createSelectionBar(options: {
         if (bar === undefined || node.empty()) {
             return;
         }
+
         const { x, y } = node.renderedPosition();
         const top = y - node.renderedHeight() / 2;
         bar.style.left = `${x}px`;

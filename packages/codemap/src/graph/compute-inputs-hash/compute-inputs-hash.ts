@@ -17,6 +17,7 @@ export function computeInputsHash(options: {
     const factsTexts = facts.map(
         (fileFacts) => [fileFacts.file, formatFactsFile(fileFacts)] as const,
     );
+
     return shortHash(
         JSON.stringify([
             toLf(configText),
@@ -28,8 +29,8 @@ export function computeInputsHash(options: {
 
 /** The files sorted by path, with `\n` line endings. */
 function sortByPath(
-    texts: ReadonlyArray<readonly [string, string]>,
-): Array<readonly [string, string]> {
+    texts: readonly (readonly [string, string])[],
+): (readonly [string, string])[] {
     return texts
         .map(([path, text]) => [path, toLf(text)] as const)
         .sort(([left], [right]) => compareCodeUnits(left, right));

@@ -37,6 +37,7 @@ export function formatLogfmt(record: FormatLogfmtRecordType): string {
             fields.push(`${key}=`);
             continue;
         }
+
         fields.push(`${key}=${formatLogfmtValue(String(value))}`);
     }
 

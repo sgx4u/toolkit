@@ -17,7 +17,8 @@ import { hideMachineText } from "./machine-text.util.js";
 import { findNamedSecrets, namedSecretShape } from "./named-secret.util.js";
 import { findNationalIds, nationalIdShapes } from "./national-id.util.js";
 import { findSecrets } from "./secret.util.js";
-import { confirmWhole, type ConfirmType, findShapes } from "./shape.util.js";
+import { confirmWhole, findShapes } from "./shape.util.js";
+import type { ConfirmType } from "./shape.util.js";
 
 // Every expression is linear: a run can only be entered at its start, or the
 // match has a fixed longest length.
@@ -366,6 +367,7 @@ function confirmPhoneNumber(
 
             return { start: isOpened ? 1 : 0, end };
         }
+
         end -= 1;
         while (end > 0 && /\d/.test(value[end] as string)) end -= 1;
         while (end > 0 && !/\d/.test(value[end - 1] as string)) end -= 1;

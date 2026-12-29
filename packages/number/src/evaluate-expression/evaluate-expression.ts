@@ -90,6 +90,7 @@ function readSum(reader: ReaderType): number | undefined {
         if (value === undefined || (sign !== "+" && sign !== "-")) {
             return value;
         }
+
         reader.index += 1;
         const next = readProduct(reader);
         if (next === undefined) return undefined;
@@ -108,6 +109,7 @@ function readProduct(reader: ReaderType): number | undefined {
         ) {
             return value;
         }
+
         reader.index += 1;
         const next = readSigned(reader);
         if (next === undefined) return undefined;
@@ -131,6 +133,7 @@ function readSigned(reader: ReaderType): number | undefined {
     } else {
         value = readPower(reader);
     }
+
     reader.depth -= 1;
 
     return value;
@@ -176,6 +179,7 @@ function readCall(reader: ReaderType, name: string): number | undefined {
         if (value === undefined) return undefined;
         values.push(value);
     } while (reader.tokens[reader.index] === ",");
+
     if (reader.tokens[reader.index] !== ")") return undefined;
     reader.index += 1;
 

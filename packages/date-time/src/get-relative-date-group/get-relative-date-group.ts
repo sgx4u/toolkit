@@ -74,5 +74,6 @@ export function getRelativeDateGroup(
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
     });
+
     return formatCalendarText(parts).slice(0, -3);
 }

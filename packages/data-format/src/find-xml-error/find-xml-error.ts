@@ -57,6 +57,7 @@ export function findXmlError(text: string): XmlErrorType | undefined {
             message = describeError(source, error);
         }
     }
+
     if (message === undefined) return undefined;
 
     return {

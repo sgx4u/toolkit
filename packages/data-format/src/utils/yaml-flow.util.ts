@@ -8,8 +8,8 @@ import {
     skipComment,
     skipSpaces,
     takeBreak,
-    type YamlCursorType,
 } from "./yaml-cursor.util.js";
+import type { YamlCursorType } from "./yaml-cursor.util.js";
 import {
     addEntry,
     createAlias,
@@ -18,9 +18,8 @@ import {
     createMap,
     createScalar,
     openCollection,
-    type YamlPropertiesType,
-    type YamlScalarType,
 } from "./yaml-node.util.js";
+import type { YamlPropertiesType, YamlScalarType } from "./yaml-node.util.js";
 import {
     addProperty,
     readName,
@@ -51,6 +50,7 @@ export function readFlowCollection(
             ? readFlowList(cursor, parentIndent, properties)
             : readFlowMap(cursor, parentIndent, properties);
     cursor.flowLine = outerLine;
+
     return value;
 }
 
@@ -121,6 +121,7 @@ function takeEnd(
     if (cursor.text[cursor.position] !== mark) return false;
 
     cursor.position++;
+
     return true;
 }
 
@@ -200,6 +201,7 @@ function readFlowItem(
             character === "}" ||
             (character === ":" && isBlank(cursor.text[cursor.position + 1])));
     const text = isEmpty ? "" : readPlain(cursor, parentIndent, true);
+
     return { properties, line, scalar: { text, isPlain: true, line } };
 }
 
@@ -225,6 +227,7 @@ function isColon(cursor: YamlCursorType, item: FlowItemType): boolean {
     if (cursor.text[cursor.position] !== ":") return false;
 
     const next = cursor.text[cursor.position + 1];
+
     // After quoted text or a closing mark, the value may touch the colon.
     return (
         isBlank(next) ||
@@ -271,6 +274,7 @@ function readFlowEntry(
 function toValue(cursor: YamlCursorType, item: FlowItemType): YamlValueType {
     if (item.collection !== undefined) return item.collection;
     if (item.alias !== undefined) return createAlias(cursor, item.alias);
+
     return createScalar(cursor, item.properties, item.scalar!);
 }
 

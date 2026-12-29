@@ -186,6 +186,7 @@ function copyList(
             list.push("[Truncated]");
             break;
         }
+
         state.remaining -= 1;
         list.push(copyValue(item, depth + 1, state) ?? null);
     }
@@ -205,6 +206,7 @@ function copyMap(
 
         return copyKeys({}, object, keys, depth, state);
     }
+
     const entries = [...map].filter(
         ([key]) => typeof key !== "string" || !isLeftOutKey(key, state),
     );
@@ -246,6 +248,7 @@ function copyKeys(
             setProperty(target, key, "[Truncated]", true);
             break;
         }
+
         state.remaining -= 1;
         // The list of an `AggregateError` is no level of its own: each of its
         // errors is one level below, as a cause is.

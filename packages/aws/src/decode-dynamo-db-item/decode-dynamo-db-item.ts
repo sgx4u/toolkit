@@ -118,32 +118,11 @@ function decodeValue(value: unknown, reading: Reading, depth: number): unknown {
     throw createShapeError(reading);
 }
 
-/** The error of a value that is not DynamoDB's typed JSON. */
-function createShapeError({ name }: Reading): RangeError {
-    return createArgumentError(
-        functionName,
-        name,
-        'a DynamoDB value such as { S: "a" }',
-        "something else",
-    );
-}
-
 /** Gives a text content as it is. */
 function readText(content: unknown, reading: Reading): string {
     if (typeof content === "string") return content;
 
     throw createShapeError(reading);
-}
-
-/** Reads the content of a set, which is a list, with `read` for each value. */
-function readSet(
-    content: unknown,
-    reading: Reading,
-    read: (element: unknown, reading: Reading) => unknown,
-): Set<unknown> {
-    if (!Array.isArray(content)) throw createShapeError(reading);
-
-    return new Set(content.map((element) => read(element, reading)));
 }
 
 /**
@@ -193,6 +172,54 @@ function readNumber(
     );
 }
 
+/** Gives bytes as they are, and decodes Base64 text. */
+function readBytes(content: unknown, reading: Reading): Uint8Array {
+    if (isBytes(content)) return content;
+    if (typeof content !== "string") throw createShapeError(reading);
+    const bytes = decodeBase64ToBytes(content);
+    if (bytes) return bytes;
+
+    throw createArgumentError(
+        functionName,
+        reading.name,
+        "bytes or Base64 text",
+        "other text",
+    );
+}
+
+/** Reads the content of a set, which is a list, with `read` for each value. */
+function readSet(
+    content: unknown,
+    reading: Reading,
+    read: (element: unknown, reading: Reading) => unknown,
+): Set<unknown> {
+    if (!Array.isArray(content)) throw createShapeError(reading);
+
+    return new Set(content.map((element) => read(element, reading)));
+}
+
+/** Refuses a list or map below the depth DynamoDB holds. */
+function checkNesting({ name }: Reading, depth: number): void {
+    if (depth < maximumDynamoDbNesting) return;
+
+    throw createArgumentError(
+        functionName,
+        name,
+        `at most ${maximumDynamoDbNesting} lists and maps inside each other`,
+        "more",
+    );
+}
+
+/** The error of a value that is not DynamoDB's typed JSON. */
+function createShapeError({ name }: Reading): RangeError {
+    return createArgumentError(
+        functionName,
+        name,
+        'a DynamoDB value such as { S: "a" }',
+        "something else",
+    );
+}
+
 /**
  * Splits a number written as text into its sign, its digits without zeros at
  * either end and its power of ten, so that equal values split alike.
@@ -217,31 +244,4 @@ function readDecimal(
         digits: all.slice(start, end),
         exponent: Number(exponent) - fraction.length + all.length - end,
     };
-}
-
-/** Gives bytes as they are, and decodes Base64 text. */
-function readBytes(content: unknown, reading: Reading): Uint8Array {
-    if (isBytes(content)) return content;
-    if (typeof content !== "string") throw createShapeError(reading);
-    const bytes = decodeBase64ToBytes(content);
-    if (bytes) return bytes;
-
-    throw createArgumentError(
-        functionName,
-        reading.name,
-        "bytes or Base64 text",
-        "other text",
-    );
-}
-
-/** Refuses a list or map below the depth DynamoDB holds. */
-function checkNesting({ name }: Reading, depth: number): void {
-    if (depth < maximumDynamoDbNesting) return;
-
-    throw createArgumentError(
-        functionName,
-        name,
-        `at most ${maximumDynamoDbNesting} lists and maps inside each other`,
-        "more",
-    );
 }

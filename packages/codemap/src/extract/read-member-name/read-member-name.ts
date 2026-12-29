@@ -25,6 +25,7 @@ export function readMemberName(
             children.forEach(visit);
             return;
         }
+
         const text = current.getText(sourceFile);
         if (
             WORD_CHARACTER.test(name.at(-1) ?? "") &&
@@ -32,8 +33,10 @@ export function readMemberName(
         ) {
             name += " ";
         }
+
         name += text;
     };
     visit(nameNode.compilerNode);
+
     return name;
 }

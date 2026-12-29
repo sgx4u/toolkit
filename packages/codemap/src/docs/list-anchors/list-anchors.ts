@@ -16,6 +16,7 @@ export function listAnchors(text: string): Set<string> {
         for (let count = 1; anchors.has(anchor); count += 1) {
             anchor = `${slug}-${count}`;
         }
+
         anchors.add(anchor);
     }
 
@@ -24,6 +25,7 @@ export function listAnchors(text: string): Set<string> {
     )) {
         anchors.add(id as string);
     }
+
     return anchors;
 }
 
@@ -48,6 +50,7 @@ function listHtmlHeadingSlugs(text: string, masked: string): string[] {
     return [...masked.matchAll(HTML_HEADING)].map((match) => {
         const [element, , inner = ""] = match;
         const end = match.index + element.lastIndexOf("</");
+
         return maskComments(text.slice(end - inner.length, end))
             .replaceAll(/<[^<>]*>/gu, "")
             .replaceAll(

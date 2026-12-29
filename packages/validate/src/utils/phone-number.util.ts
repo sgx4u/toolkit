@@ -3,8 +3,8 @@ import {
     phoneCallingCodes,
     phonePlanByCountry,
     phonePlanByNonGeographicCode,
-    type PhonePlanType,
 } from "../data/phone-number.data.js";
+import type { PhonePlanType } from "../data/phone-number.data.js";
 import type { PhoneNumberIssueType } from "../get-phone-number-issue/get-phone-number-issue.type.js";
 import { readPhoneCharacter } from "./phone-character.util.js";
 
@@ -119,6 +119,7 @@ function readPhoneDigits(
             plus = true;
             continue;
         }
+
         digits += character;
     }
 
@@ -164,6 +165,17 @@ function splitInternational(digits: string): SplitPhoneNumberType | undefined {
                 : phonePlanByCountry[mainRegion]!,
         region: undefined,
     };
+}
+
+/** `pattern` tied to the start of the text. */
+function startPattern(pattern: string): RegExp {
+    let compiled = startPatterns.get(pattern);
+    if (compiled === undefined) {
+        compiled = new RegExp(`^(?:${pattern})`);
+        startPatterns.set(pattern, compiled);
+    }
+
+    return compiled;
 }
 
 /**
@@ -284,15 +296,4 @@ export function matchesEntirely(text: string, pattern: string): boolean {
     }
 
     return compiled.test(text);
-}
-
-/** `pattern` tied to the start of the text. */
-function startPattern(pattern: string): RegExp {
-    let compiled = startPatterns.get(pattern);
-    if (compiled === undefined) {
-        compiled = new RegExp(`^(?:${pattern})`);
-        startPatterns.set(pattern, compiled);
-    }
-
-    return compiled;
 }

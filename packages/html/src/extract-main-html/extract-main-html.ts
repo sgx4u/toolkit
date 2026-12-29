@@ -150,9 +150,11 @@ function measure(
                 size.link += inner.link;
                 size.hasMain ||= inner.hasMain;
             }
+
             if (node.name === "a") size.link = size.text;
             size.hasMain ||= size.text > 0 && isMain(node);
         }
+
         sizes.set(node, size);
 
         return size;
@@ -289,15 +291,6 @@ function findMarkedContent(
         : main;
 }
 
-/** Whether an element, or one inside it, holds a paragraph outside links. */
-function hasParagraph(node: HtmlNodeType, sizes: SizesType): boolean {
-    return (
-        node.type === "element" &&
-        (readParagraphLength(node, sizes) >= minimumParagraphLength ||
-            node.children.some((child) => hasParagraph(child, sizes)))
-    );
-}
-
 /** The outermost marked elements that hold text. */
 function listMarked(
     nodes: readonly HtmlNodeType[],
@@ -311,6 +304,15 @@ function listMarked(
             ? [node]
             : listMarked(node.children, isWanted, sizes);
     });
+}
+
+/** Whether an element, or one inside it, holds a paragraph outside links. */
+function hasParagraph(node: HtmlNodeType, sizes: SizesType): boolean {
+    return (
+        node.type === "element" &&
+        (readParagraphLength(node, sizes) >= minimumParagraphLength ||
+            node.children.some((child) => hasParagraph(child, sizes)))
+    );
 }
 
 /** The element with the most paragraphs, and what belongs to it beside it. */
@@ -333,6 +335,7 @@ function findScoredContent(
             bestScore = score;
         }
     }
+
     // Each paragraph may be in boxes of its own, as page builders write them.
     // A box further out is taken when the text it adds is more than half of
     // what is held so far.
@@ -342,10 +345,12 @@ function findScoredContent(
         if (totals.get(above)! > totals.get(best!)! * 1.5) best = above;
         above = parents.get(above);
     }
+
     const widened = best === scored ? undefined : best;
     while (best !== undefined && tableParts.has(best.name)) {
         best = parents.get(best);
     }
+
     const siblings = (best && parents.get(best)?.children) ?? nodes;
 
     // Without a box around the text, its paragraphs are what counts.
@@ -411,10 +416,12 @@ function scoreParagraphs(
                 scores.set(holder, previous + points / (index + 1));
             }
         }
+
         let total = points;
         for (const child of node.children) {
             total += visit(child, [node, ...above.slice(0, 1)]);
         }
+
         totals.set(node, total);
 
         return total;
@@ -422,13 +429,6 @@ function scoreParagraphs(
     for (const node of nodes) visit(node, []);
 
     return { scores, totals, parents };
-}
-
-/** Whether most of the text of an element is outside links. */
-function isMostlyText(node: HtmlNodeType, sizes: SizesType): boolean {
-    const { text, link } = sizes.get(node)!;
-
-    return link * 2 <= text;
 }
 
 /** Whether a node is a paragraph and not a label. */
@@ -439,6 +439,13 @@ function isParagraph(node: HtmlNodeType, sizes: SizesType): boolean {
         isMostlyText(node, sizes) &&
         sizes.get(node)!.text >= minimumParagraphLength
     );
+}
+
+/** Whether most of the text of an element is outside links. */
+function isMostlyText(node: HtmlNodeType, sizes: SizesType): boolean {
+    const { text, link } = sizes.get(node)!;
+
+    return link * 2 <= text;
 }
 
 /** The length of the paragraph an element is, or holds in no box of its own. */

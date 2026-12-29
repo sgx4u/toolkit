@@ -67,17 +67,24 @@ export function drawNodeCard(node: GraphNodeType): string {
     )}`;
 }
 
+/** The width of the box that holds the kind. */
+function measureChip(text: string): number {
+    return Math.ceil(text.length * 10 * CHARACTER_WIDTH) + 10;
+}
+
 /** How a component, a function or a constant is used, in a few words. */
 function describeSignature(node: GraphNodeType): string | undefined {
     if (node.props !== undefined) {
         return countOf(node.props.length, "prop");
     }
+
     const parts = [
         ...(node.params === undefined
             ? []
             : [countOf(node.params.length, "param")]),
         ...(node.returns === undefined ? [] : [`→ ${node.returns}`]),
     ];
+
     return parts.length === 0 ? node.type : parts.join(" ");
 }
 
@@ -86,15 +93,14 @@ function countOf(count: number, word: string): string {
     return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-/** The width of the box that holds the kind. */
-function measureChip(text: string): number {
-    return Math.ceil(text.length * 10 * CHARACTER_WIDTH) + 10;
-}
+/** Draws the frame of a node that needs attention. */
+function drawHatchedFrame(): string {
+    const inset = FRAME_WIDTH / 2;
 
-/** Draws the kind in a box. */
-function drawChip(chip: { text: string; x: number; width: number }): string {
-    const { text, x, width } = chip;
-    return `<rect x="${x}" y="33" width="${width}" height="15" rx="4" fill="#313a47"/><text x="${x + width / 2}" y="44" font-size="10" text-anchor="middle" fill="#e6e9ee">${escapeXml(text)}</text>`;
+    return [
+        '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#e0a83a" stroke-width="7"/></pattern>',
+        `<rect x="${inset}" y="${inset}" width="${GRAPH_NODE_WIDTH - FRAME_WIDTH}" height="${GRAPH_NODE_HEIGHT - FRAME_WIDTH}" rx="6" fill="none" stroke="url(#hatch)" stroke-width="${FRAME_WIDTH}"/>`,
+    ].join("");
 }
 
 /** Draws one line of text, cut with `…` at its width. */
@@ -117,16 +123,15 @@ function drawText(options: {
                   .join("")
                   .trimEnd()}…`
             : text;
+
     return `<text x="${x}" y="${y}" font-size="${size}" ${style}>${escapeXml(shown)}</text>`;
 }
 
-/** Draws the frame of a node that needs attention. */
-function drawHatchedFrame(): string {
-    const inset = FRAME_WIDTH / 2;
-    return [
-        '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#e0a83a" stroke-width="7"/></pattern>',
-        `<rect x="${inset}" y="${inset}" width="${GRAPH_NODE_WIDTH - FRAME_WIDTH}" height="${GRAPH_NODE_HEIGHT - FRAME_WIDTH}" rx="6" fill="none" stroke="url(#hatch)" stroke-width="${FRAME_WIDTH}"/>`,
-    ].join("");
+/** Draws the kind in a box. */
+function drawChip(chip: { text: string; x: number; width: number }): string {
+    const { text, x, width } = chip;
+
+    return `<rect x="${x}" y="33" width="${width}" height="15" rx="4" fill="#313a47"/><text x="${x + width / 2}" y="44" font-size="10" text-anchor="middle" fill="#e6e9ee">${escapeXml(text)}</text>`;
 }
 
 /**

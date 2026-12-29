@@ -67,6 +67,7 @@ export function createJwksKeyResolver({
         if (failure !== undefined && Date.now() - failure.at < failureWait) {
             throw failure.error;
         }
+
         pending ??= request({ path: url, parse: readKeySet })
             .then(
                 (fetched) => {
@@ -101,6 +102,7 @@ export function createJwksKeyResolver({
 
             return find();
         }
+
         const found = find();
         if (found !== undefined) return found;
         if (Date.now() - fetchedAt < cooldown) return undefined;

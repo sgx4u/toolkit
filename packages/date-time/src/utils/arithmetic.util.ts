@@ -25,8 +25,8 @@ import {
     millisecondOfDay,
     timeOfDayFromMilliseconds,
     utcEpochMilliseconds,
-    type GregorianPartsType,
 } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 import { clockMilliseconds, hasCalendarUnits } from "./duration.util.js";
 import {
     findWallTimeInstants,
@@ -112,7 +112,146 @@ export function endOfInstant({
         ...aligned,
         ...addCivilUnits({ date: aligned, unit, amount: 1 }),
     };
+
     return finalStartOfCivilDay({ date: next, timeZone }) - 1;
+}
+
+/** The wall time at which the unit that holds `parts` starts. */
+function alignPartsToUnitStart({
+    parts,
+    unit,
+    weekStartsOn,
+}: {
+    parts: GregorianPartsType & { weekday: WeekdayType };
+    unit: TimeUnitType | "decade";
+    weekStartsOn: WeekdayType;
+}): GregorianPartsType {
+    const { year, month, day, hour, minute, second } = parts;
+    const date = { year, month, day };
+    const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 };
+    switch (unit) {
+        case "decade":
+            return {
+                year: Math.floor(year / 10) * 10,
+                month: 1,
+                day: 1,
+                ...midnight,
+            };
+        case "year":
+            return { year, month: 1, day: 1, ...midnight };
+        case "quarter":
+            return {
+                year,
+                month: Math.floor((month - 1) / 3) * 3 + 1,
+                day: 1,
+                ...midnight,
+            };
+        case "month":
+            return { year, month, day: 1, ...midnight };
+        case "week": {
+            const daysIntoWeek = (parts.weekday - weekStartsOn + 7) % 7;
+
+            return {
+                ...addGregorianDays({ ...date, dayCount: -daysIntoWeek }),
+                ...midnight,
+            };
+        }
+        case "day":
+            return { ...date, ...midnight };
+        case "hour":
+            return { ...date, ...midnight, hour };
+        case "minute":
+            return { ...date, ...midnight, hour, minute };
+        default:
+            return { ...date, hour, minute, second, millisecond: 0 };
+    }
+}
+
+/** Whether `unit` is an hour, minute, or second, which sit inside one day. */
+function isClockUnit(
+    unit: TimeUnitType | "decade",
+): unit is "hour" | "minute" | "second" {
+    return unit === "hour" || unit === "minute" || unit === "second";
+}
+
+/**
+ * Last millisecond of the hour, minute, or second that contains an instant.
+ *
+ * The end is found by walking the wall clock to the next multiple of the
+ * unit. When the clock goes back inside the unit, the walk continues. When
+ * it jumps out of the unit, or back to the start of the unit, the jump is
+ * the end.
+ */
+function endOfClockUnit({
+    epochMilliseconds,
+    aligned,
+    unit,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    aligned: GregorianPartsType;
+    unit: "hour" | "minute" | "second";
+    timeZone: string;
+}): number {
+    const unitMilliseconds = MILLISECONDS_PER_CLOCK_UNIT[unit];
+    const unitStart = utcEpochMilliseconds(aligned);
+    const positionInUnit = (instant: number) =>
+        utcEpochMilliseconds(
+            readDateParts({ epochMilliseconds: instant, timeZone }),
+        ) - unitStart;
+    const isInside = (instant: number) => {
+        const position = positionInUnit(instant);
+
+        return position >= 0 && position < unitMilliseconds;
+    };
+
+    let low = epochMilliseconds;
+    let high = low + unitMilliseconds - positionInUnit(low);
+    while (isInside(high) && positionInUnit(high) > 0) {
+        low = high;
+        high = low + unitMilliseconds - positionInUnit(low);
+    }
+
+    if (isInside(high - 1)) return high - 1;
+
+    while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (isInside(middle)) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+
+    return low;
+}
+
+/**
+ * Moves a civil date by whole calendar units.
+ */
+function addCivilUnits({
+    date,
+    unit,
+    amount,
+}: {
+    date: CivilDateType;
+    unit: CalendarUnitType | "decade";
+    amount: number;
+}): CivilDateType {
+    if (unit === "week" || unit === "day") {
+        return addGregorianDays({
+            ...date,
+            dayCount: amount * (unit === "week" ? 7 : 1),
+        });
+    }
+
+    const months = { decade: 120, year: 12, quarter: 3, month: 1 }[unit];
+
+    return addGregorianMonths({
+        ...date,
+        monthCount: amount * months,
+        overflow: "constrain",
+    });
 }
 
 /**
@@ -144,57 +283,6 @@ function finalStartOfCivilDay({
     }
 
     return startOfCivilDay({ date, timeZone });
-}
-
-/**
- * Last millisecond of the hour, minute, or second that contains an instant.
- *
- * The end is found by walking the wall clock to the next multiple of the
- * unit. When the clock goes back inside the unit, the walk continues. When
- * it jumps out of the unit, or back to the start of the unit, the jump is
- * the end.
- */
-function endOfClockUnit({
-    epochMilliseconds,
-    aligned,
-    unit,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    aligned: GregorianPartsType;
-    unit: "hour" | "minute" | "second";
-    timeZone: string;
-}): number {
-    const unitMilliseconds = MILLISECONDS_PER_CLOCK_UNIT[unit];
-    const unitStart = utcEpochMilliseconds(aligned);
-    const positionInUnit = (instant: number) =>
-        utcEpochMilliseconds(
-            readDateParts({ epochMilliseconds: instant, timeZone }),
-        ) - unitStart;
-    const isInside = (instant: number) => {
-        const position = positionInUnit(instant);
-        return position >= 0 && position < unitMilliseconds;
-    };
-
-    let low = epochMilliseconds;
-    let high = low + unitMilliseconds - positionInUnit(low);
-    while (isInside(high) && positionInUnit(high) > 0) {
-        low = high;
-        high = low + unitMilliseconds - positionInUnit(low);
-    }
-
-    if (isInside(high - 1)) return high - 1;
-
-    while (high - low > 1) {
-        const middle = Math.floor((low + high) / 2);
-        if (isInside(middle)) {
-            low = middle;
-        } else {
-            high = middle;
-        }
-    }
-
-    return low;
 }
 
 /**
@@ -402,13 +490,6 @@ export function startOfInstant({
     );
 }
 
-/** Whether `unit` is an hour, minute, or second, which sit inside one day. */
-function isClockUnit(
-    unit: TimeUnitType | "decade",
-): unit is "hour" | "minute" | "second" {
-    return unit === "hour" || unit === "minute" || unit === "second";
-}
-
 /**
  * Rounds on the wall clock and returns the instant that shows that time.
  *
@@ -510,6 +591,7 @@ function roundCalendarInstant({
     if (mode === "up") return epochMilliseconds === lower ? lower : upper;
 
     const halfway = lower + (upper - lower) / 2;
+
     return epochMilliseconds < halfway ? lower : upper;
 }
 
@@ -547,84 +629,6 @@ function calendarGridPosition({
 type CivilDateType = { year: number; month: number; day: number };
 
 /**
- * Moves a civil date by whole calendar units.
- */
-function addCivilUnits({
-    date,
-    unit,
-    amount,
-}: {
-    date: CivilDateType;
-    unit: CalendarUnitType | "decade";
-    amount: number;
-}): CivilDateType {
-    if (unit === "week" || unit === "day") {
-        return addGregorianDays({
-            ...date,
-            dayCount: amount * (unit === "week" ? 7 : 1),
-        });
-    }
-
-    const months = { decade: 120, year: 12, quarter: 3, month: 1 }[unit];
-    return addGregorianMonths({
-        ...date,
-        monthCount: amount * months,
-        overflow: "constrain",
-    });
-}
-
-/** The wall time at which the unit that holds `parts` starts. */
-function alignPartsToUnitStart({
-    parts,
-    unit,
-    weekStartsOn,
-}: {
-    parts: GregorianPartsType & { weekday: WeekdayType };
-    unit: TimeUnitType | "decade";
-    weekStartsOn: WeekdayType;
-}): GregorianPartsType {
-    const { year, month, day, hour, minute, second } = parts;
-    const date = { year, month, day };
-    const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 };
-    switch (unit) {
-        case "decade":
-            return {
-                year: Math.floor(year / 10) * 10,
-                month: 1,
-                day: 1,
-                ...midnight,
-            };
-        case "year":
-            return { year, month: 1, day: 1, ...midnight };
-        case "quarter":
-            return {
-                year,
-                month: Math.floor((month - 1) / 3) * 3 + 1,
-                day: 1,
-                ...midnight,
-            };
-        case "month":
-            return { year, month, day: 1, ...midnight };
-        case "week": {
-            const daysIntoWeek = (parts.weekday - weekStartsOn + 7) % 7;
-
-            return {
-                ...addGregorianDays({ ...date, dayCount: -daysIntoWeek }),
-                ...midnight,
-            };
-        }
-        case "day":
-            return { ...date, ...midnight };
-        case "hour":
-            return { ...date, ...midnight, hour };
-        case "minute":
-            return { ...date, ...midnight, hour, minute };
-        default:
-            return { ...date, hour, minute, second, millisecond: 0 };
-    }
-}
-
-/**
  * The units from `largestUnit` down to `smallestUnit`, largest first.
  *
  * @returns The units, or `undefined` when `smallestUnit` is coarser than `largestUnit`.
@@ -643,6 +647,7 @@ function unitsBetween({
     // Weeks are counted only when asked for. Quarters are counted as months,
     // except as the smallest unit, where only whole quarters count.
     const usesWeeks = largestUnit === "week" || smallestUnit === "week";
+
     return TIME_UNITS.slice(largestIndex, smallestIndex + 1).filter(
         (unit) =>
             (unit !== "week" || usesWeeks) &&

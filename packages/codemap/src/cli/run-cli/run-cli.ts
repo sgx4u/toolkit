@@ -41,6 +41,7 @@ export async function runCli(
         );
         return 2;
     }
+
     const [commandName, ...commandArguments] = configOption.rest;
 
     if (
@@ -119,6 +120,7 @@ function extractConfigOption(argv: readonly string[]): ConfigOptionType {
         if (configPath !== undefined) {
             return { ok: false, error: "--config is given more than once." };
         }
+
         configPath = value;
     }
 
@@ -139,12 +141,14 @@ function formatUsage(commands: readonly CliCommandType[]): string {
         "  -v, --version    Print the version",
         "",
     ];
+
     return lines.join("\n");
 }
 
 /** One line per command, with the descriptions in one column. */
 function formatCommandLines(commands: readonly CliCommandType[]): string[] {
     const width = Math.max(...commands.map((command) => command.name.length));
+
     return commands.map(
         (command) => `  ${command.name.padEnd(width)}  ${command.description}`,
     );

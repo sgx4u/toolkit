@@ -14,6 +14,7 @@ export function parseHash(hash: string): PlaceType | undefined {
         name: "from" | "node",
     ): { [Name in typeof name]?: string } => {
         const setting = settings.find((text) => text.startsWith(`${name}=`));
+
         return setting === undefined
             ? {}
             : { [name]: decode(setting.slice(name.length + 1)) };
@@ -26,6 +27,7 @@ export function parseHash(hash: string): PlaceType | undefined {
 export function formatHash(place: PlaceType): string {
     const from = place.from === undefined ? "" : `&from=${encode(place.from)}`;
     const node = place.node === undefined ? "" : `&node=${encode(place.node)}`;
+
     return `#${encode(place.layer)}${from}${node}`;
 }
 

@@ -20,11 +20,13 @@ const TYPES: Readonly<Record<DocKindType, string>> = {
 
 const id: ValueRuleType = (value, doc) => {
     const expected = expectedDocId(doc);
+
     return value === expected ? undefined : `must be "${expected}"`;
 };
 
 const type: ValueRuleType = (value, doc) => {
     const expected = TYPES[doc.kind];
+
     return value === expected ? undefined : `must be "${expected}"`;
 };
 
@@ -53,7 +55,9 @@ const branch: ValueRuleType = (value, doc, values) => {
         // A record of the branch that was used; a follow-up may have a suffix.
         return undefined;
     }
+
     const expected = `task/${expectedDocId(doc).replaceAll("/", "-")}`;
+
     return value === null || value === expected
         ? undefined
         : `must be null or "${expected}"`;
@@ -110,6 +114,7 @@ export function listFrontmatterProblems(
     if (frontmatter.kind === "problem") {
         return [{ key: undefined, message: frontmatter.message }];
     }
+
     const { values } = frontmatter;
     const rules = KEY_RULES[doc.kind];
     const problems: { key: string | undefined; message: string }[] = [];
@@ -122,8 +127,10 @@ export function listFrontmatterProblems(
                     message: `the frontmatter key "${key}" is missing`,
                 });
             }
+
             continue;
         }
+
         const problem = rule(values[key], doc, values);
         if (problem !== undefined) {
             problems.push({
@@ -157,6 +164,7 @@ function expectedDocId(doc: DocType): string {
     if (doc.kind === "task") {
         return `${doc.modulePath}/T-${doc.taskNumber}`;
     }
+
     return doc.kind === "module" ? doc.modulePath : doc.kind;
 }
 
@@ -165,7 +173,9 @@ function isCalendarDate(value: string): boolean {
     if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) {
         return false;
     }
+
     const time = Date.parse(`${value}T00:00:00Z`);
+
     // A day past the end of its month parses in some engines and rolls over.
     return (
         !Number.isNaN(time) && new Date(time).toISOString().startsWith(value)
@@ -175,5 +185,6 @@ function isCalendarDate(value: string): boolean {
 /** A value as short JSON, for a message. */
 function formatValue(value: unknown): string {
     const json = JSON.stringify(value) ?? String(value);
+
     return json.length > 80 ? `${json.slice(0, 77)}...` : json;
 }

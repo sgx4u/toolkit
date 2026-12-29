@@ -71,5 +71,6 @@ export function getNthWeekdayOfMonth(
         date: day,
         timeZone,
     });
+
     return start === undefined ? undefined : dateFromInstant(start);
 }

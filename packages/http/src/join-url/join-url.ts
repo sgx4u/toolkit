@@ -40,6 +40,7 @@ export function joinUrl(parts: readonly string[]): string {
         if (pieces.query !== undefined && pieces.query !== "") {
             queries.push(pieces.query);
         }
+
         hash = pieces.hash ?? hash;
         if (pieces.path !== "") {
             path =
@@ -65,6 +66,7 @@ function appendPath({ path, next }: { path: string; next: string }): string {
     ) {
         start += 1;
     }
+
     let end = path.length;
     while (end > 0 && "/\\".includes(path[end - 1]!)) end -= 1;
 

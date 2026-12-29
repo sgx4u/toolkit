@@ -78,6 +78,22 @@ function readText(
     return output;
 }
 
+/** Keeps the text of a `pre` aside and returns the line that stands for it. */
+function markPreformatted(
+    nodes: readonly HtmlNodeType[],
+    parts: TextPartsType,
+    skipped: ReadonlySet<string>,
+): string {
+    // `\0` marks a block edge, which is one line break next to any other.
+    const text = readPreformatted(nodes, parts, skipped)
+        .replaceAll(/\n?\0+(?:\n\0+)*\n?/g, "\n")
+        .replace(/^[ \t\n]*\n/, "")
+        .trimEnd();
+    if (text === "") return "\n";
+
+    return `\n\0${parts.preformatted.push(text) - 1}\n`;
+}
+
 /** Adds the note of a link after its last text, also when that is a `pre`. */
 function addLinkNote(
     content: string,
@@ -93,6 +109,7 @@ function addLinkNote(
     while (mark >= 0 && content[mark]! >= "0" && content[mark]! <= "9") {
         mark -= 1;
     }
+
     if (content[mark] === "\0") {
         preformatted[Number(content.slice(mark + 1, end))] += note;
         return content;
@@ -108,22 +125,6 @@ function findTextEnd(text: string): number {
     while (end > 0 && /[\s\0]/.test(text[end - 1]!)) end -= 1;
 
     return end;
-}
-
-/** Keeps the text of a `pre` aside and returns the line that stands for it. */
-function markPreformatted(
-    nodes: readonly HtmlNodeType[],
-    parts: TextPartsType,
-    skipped: ReadonlySet<string>,
-): string {
-    // `\0` marks a block edge, which is one line break next to any other.
-    const text = readPreformatted(nodes, parts, skipped)
-        .replaceAll(/\n?\0+(?:\n\0+)*\n?/g, "\n")
-        .replace(/^[ \t\n]*\n/, "")
-        .trimEnd();
-    if (text === "") return "\n";
-
-    return `\n\0${parts.preformatted.push(text) - 1}\n`;
 }
 
 /** The text inside a `pre`, with its spaces and line breaks. */

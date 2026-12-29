@@ -257,6 +257,13 @@ type NodeMessageType = {
     headersSent?: boolean;
 };
 
+/** Copies an object without the keys that hold empty text. */
+function withoutEmptyText(object: object): object {
+    return Object.fromEntries(
+        Object.entries(object).filter(([, value]) => value !== ""),
+    );
+}
+
 /** Reads the headers of a message of Node, or gives nothing for any other value. */
 function readNodeHeaders(message: NodeMessageType): object | undefined {
     const { headers, rawHeaders, getHeaders, headersSent } = message;
@@ -297,13 +304,6 @@ class HeaderRecord {
             }
         }
     }
-}
-
-/** Copies an object without the keys that hold empty text. */
-function withoutEmptyText(object: object): object {
-    return Object.fromEntries(
-        Object.entries(object).filter(([, value]) => value !== ""),
-    );
 }
 
 /** Reads a value that `isKeyed` accepts as a plain object, or gives nothing for any other value. */

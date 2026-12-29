@@ -1,10 +1,9 @@
 import { splitByLinks } from "@sgx4u/string";
 import { escapeHtml } from "../escape-html/escape-html.js";
-import { applyHtmlEdits, type HtmlEditType } from "../utils/html-edits.util.js";
-import {
-    type HtmlSegmentType,
-    readHtmlSegments,
-} from "../utils/html-segments.util.js";
+import { applyHtmlEdits } from "../utils/html-edits.util.js";
+import type { HtmlEditType } from "../utils/html-edits.util.js";
+import { readHtmlSegments } from "../utils/html-segments.util.js";
+import type { HtmlSegmentType } from "../utils/html-segments.util.js";
 import { writeLinkAttributes } from "../utils/link-attributes.util.js";
 import type { LinkifyHtmlArgumentsType } from "./linkify-html.type.js";
 
@@ -82,6 +81,7 @@ function collectLinks(
                 );
             }
         }
+
         index = end;
     }
 }

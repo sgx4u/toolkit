@@ -26,6 +26,7 @@ export function describeStaleNote(
     if (node.stale === undefined || node.stale.length === 0) {
         return undefined;
     }
+
     return {
         changes: node.stale.map(({ hash, reviewed, current }) => ({
             hash: `${hash}Hash` as const,
@@ -62,6 +63,7 @@ function quoteForShell(text: string): string {
     if (PLAIN_ARGUMENT.test(text)) {
         return text;
     }
+
     return SPECIAL_IN_DOUBLE_QUOTES.test(text)
         ? `'${text.replaceAll("'", "'\\''")}'`
         : `"${text}"`;

@@ -9,8 +9,8 @@ import {
     refuseCharacter,
     skipToContent,
     YamlRefusal,
-    type YamlCursorType,
 } from "./yaml-cursor.util.js";
+import type { YamlCursorType } from "./yaml-cursor.util.js";
 
 /** What `readYaml` takes. */
 export type YamlReadingArgumentsType = {

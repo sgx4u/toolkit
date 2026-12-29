@@ -1,11 +1,14 @@
 // eslint-disable-next-line no-restricted-imports -- this test needs a real server
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
+// eslint-disable-next-line no-restricted-imports -- this test needs a real server
+import type { Server } from "node:http";
 // eslint-disable-next-line no-restricted-imports -- this test needs a real server
 import type { AddressInfo } from "node:net";
 // eslint-disable-next-line no-restricted-imports -- this test needs a real server
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { createFetchClient, type BodyProgressType } from "./index.js";
+import { createFetchClient } from "./index.js";
+import type { BodyProgressType } from "./index.js";
 
 /** Cases that only a real server and the real `fetch` of Node can show. */
 

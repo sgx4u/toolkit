@@ -60,6 +60,28 @@ export function findEmailSpans(text: string): EmailSpanType[] {
 }
 
 /**
+ * Gives a function that says whether a `*` or `_` closes at or after an
+ * index on the same line: one that follows a visible character and that no
+ * letter or number follows. The indexes it is asked for only grow, and each
+ * answer is kept until they pass it, so the text is read once for each mark.
+ */
+function createClosingMarkFinder(
+    text: string,
+): (mark: string, from: number) => boolean {
+    const found = new Map<string, { at: number; isClosing: boolean }>();
+
+    return (mark, from) => {
+        let last = found.get(mark);
+        if (last === undefined || last.at < from) {
+            last = readToClosingMark(text, mark, from);
+            found.set(mark, last);
+        }
+
+        return last.isClosing;
+    };
+}
+
+/**
  * Index where the local part before `atIndex` starts. A Chinese, Japanese or
  * Korean word that touches a letter or number of another script ends before it.
  */
@@ -95,6 +117,27 @@ function findLocalPartStart({
 }
 
 /**
+ * Index after the domain that follows `atIndex`, without trailing dots
+ * and hyphens. Two dots end it, and so do two hyphens after a top-level label
+ * of letters, as text often follows an address with `...` or `--`.
+ */
+function findDomainEnd({
+    text,
+    atIndex,
+}: {
+    text: string;
+    atIndex: number;
+}): number {
+    let end = atIndex + 1;
+    while (domainCharacterExpression.test(text.charAt(end))) end += 1;
+    const doubleDot = text.slice(atIndex + 1, end).indexOf("..");
+    if (doubleDot !== -1) end = atIndex + 1 + doubleDot;
+    while (end > atIndex + 1 && isDotOrHyphen(text.charAt(end - 1))) end -= 1;
+
+    return findDashEnd(text, atIndex, end);
+}
+
+/**
  * Index after the marks that wrap or open the address rather than belong to
  * it: quotes, dots, slashes, `{`, `|`, a run of `**`, `__` or `~~`, and one
  * `*` or `_` that closes later on the same line.
@@ -127,32 +170,11 @@ function skipOpeningMarks({
         if (!isRun && (character === "~" || !findClosingMark(character, end))) {
             break;
         }
+
         index = next;
     }
 
     return index;
-}
-
-/**
- * Gives a function that says whether a `*` or `_` closes at or after an
- * index on the same line: one that follows a visible character and that no
- * letter or number follows. The indexes it is asked for only grow, and each
- * answer is kept until they pass it, so the text is read once for each mark.
- */
-function createClosingMarkFinder(
-    text: string,
-): (mark: string, from: number) => boolean {
-    const found = new Map<string, { at: number; isClosing: boolean }>();
-
-    return (mark, from) => {
-        let last = found.get(mark);
-        if (last === undefined || last.at < from) {
-            last = readToClosingMark(text, mark, from);
-            found.set(mark, last);
-        }
-
-        return last.isClosing;
-    };
 }
 
 /** Where the next closing `mark` or the end of the line is. */
@@ -177,25 +199,9 @@ function readToClosingMark(
     return { at, isClosing: false };
 }
 
-/**
- * Index after the domain that follows `atIndex`, without trailing dots
- * and hyphens. Two dots end it, and so do two hyphens after a top-level label
- * of letters, as text often follows an address with `...` or `--`.
- */
-function findDomainEnd({
-    text,
-    atIndex,
-}: {
-    text: string;
-    atIndex: number;
-}): number {
-    let end = atIndex + 1;
-    while (domainCharacterExpression.test(text.charAt(end))) end += 1;
-    const doubleDot = text.slice(atIndex + 1, end).indexOf("..");
-    if (doubleDot !== -1) end = atIndex + 1 + doubleDot;
-    while (end > atIndex + 1 && isDotOrHyphen(text.charAt(end - 1))) end -= 1;
-
-    return findDashEnd(text, atIndex, end);
+/** Whether `character` is a dot or a hyphen. */
+function isDotOrHyphen(character: string): boolean {
+    return character === "." || character === "-";
 }
 
 /** Where the domain ends when a dash follows its top-level label. */
@@ -210,11 +216,6 @@ function findDashEnd(text: string, atIndex: number, end: number): number {
     const isEnding = /^[a-z]{2,}$/iu.test(label) && !/^xn$/iu.test(label);
 
     return isEnding ? atIndex + 1 + dash : end;
-}
-
-/** Whether `character` is a dot or a hyphen. */
-function isDotOrHyphen(character: string): boolean {
-    return character === "." || character === "-";
 }
 
 /**

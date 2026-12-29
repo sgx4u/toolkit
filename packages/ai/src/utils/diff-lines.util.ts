@@ -111,6 +111,7 @@ export function listDiffLines(diff: string): DiffLineType[] {
             ) {
                 add("");
             }
+
             continue;
         }
 
@@ -136,6 +137,7 @@ export function listDiffLines(diff: string): DiffLineType[] {
             section = { header: "", path: undefined, end: lines.length };
             hasContent = true;
         }
+
         offset += text.length;
         add(text);
     }
@@ -180,6 +182,7 @@ function findHeaderEnd(texts: readonly string[], index: number): number {
 
         return isPathPair(texts, end) ? end + 2 : end;
     }
+
     // Subversion and `diff -r` write lines of their own above the paths.
     while (/^(?:Index: |={9}|diff )/.test(texts[end] ?? "")) end += 1;
 
@@ -210,6 +213,7 @@ export function writeLines(lines: readonly DiffLineType[]): string {
         ) {
             end += 1;
         }
+
         parts.push(writeBody(lines.slice(index, end)));
         index = end;
     }

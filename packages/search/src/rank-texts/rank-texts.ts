@@ -1,4 +1,5 @@
-import { removeDiacritics, type LocaleType } from "@sgx4u/string";
+import { removeDiacritics } from "@sgx4u/string";
+import type { LocaleType } from "@sgx4u/string";
 import { toCount } from "../utils/count.util.js";
 import { removeInvisibleCharacters } from "../utils/invisible-characters.util.js";
 import { addScoreParts } from "../utils/score-parts.util.js";
@@ -103,6 +104,7 @@ export function rankTexts({
         });
         ranked.push({ index, score: addScoreParts(parts) });
     }
+
     // The sort is stable, so equal scores keep the order of the texts.
     ranked.sort((left, right) => right.score - left.score);
 

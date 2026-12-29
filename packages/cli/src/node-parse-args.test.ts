@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseCommandLine, type CommandDefinitionType } from "./index.js";
+import { parseCommandLine } from "./index.js";
+import type { CommandDefinitionType } from "./index.js";
 
 /**
  * Cases ported from `test/parallel/test-parse-args.mjs` of Node.js,

@@ -37,6 +37,7 @@ export function readDecisions(doc: DocType): DecisionType[] {
     return headings.map((heading) => {
         const headingStart = start + heading.index;
         const next = doc.maskedText.indexOf("<h3", headingStart + 3);
+
         return {
             path: doc.path,
             line: lineNumberAt(doc.maskedText, headingStart),
@@ -95,9 +96,11 @@ function readStatusWord(line: string): DecisionStatusType | undefined {
             return status;
         }
     }
+
     if (/\bproposed\b/u.test(line)) {
         return "proposed";
     }
+
     return /\bdecided\b/u.test(line) ? "accepted" : undefined;
 }
 
@@ -110,9 +113,11 @@ function readReferences(word: string, line: string, doc: DocType): string[] {
         `\\b${word}\\s+((?:(?:${REFERENCE.replaceAll(/\?<\w+>/gu, "?:")})(?:\\s*,\\s*|\\s+and\\s+)?)+)`,
         "u",
     ).exec(line)?.[1];
+
     return [...(list ?? "").matchAll(new RegExp(REFERENCE, "gu"))].map(
         ({ groups = {} }) => {
             const { target, owner, number } = groups;
+
             return target === undefined
                 ? `${toOwnerPath(owner, doc.path)}#d-${number}`
                 : resolveTarget(target, doc);
@@ -125,6 +130,7 @@ function toOwnerPath(owner: string | undefined, docPath: string): string {
     if (owner === undefined) {
         return docPath;
     }
+
     return owner === "product"
         ? PRODUCT_PATH
         : `${MODULES_PATH}/${owner}/README.md`;
@@ -137,5 +143,6 @@ function resolveTarget(target: string, doc: DocType): string {
         docPath: doc.path,
         docsPath: doc.docsPath,
     });
+
     return `${path}#${anchor}`;
 }

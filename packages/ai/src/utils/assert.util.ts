@@ -79,8 +79,8 @@ export function assertMinimumScore(functionName: string, value: number): void {
  * Throws when a weight is below 0 or not finite, when the weights do not sum
  * above 0, or when there is not one weight for each entry.
  *
- * @throws {@link RangeError} In those cases.
  * @returns The sum of the weights.
+ * @throws {@link RangeError} In those cases.
  */
 export function assertWeights({
     functionName,
@@ -96,6 +96,7 @@ export function assertWeights({
             `${functionName}: weights must be a list of ${length} numbers, received ${weights.length}`,
         );
     }
+
     let total = 0;
     for (const weight of weights) {
         if (!(weight >= 0 && weight < Number.POSITIVE_INFINITY)) {
@@ -103,8 +104,10 @@ export function assertWeights({
                 `${functionName}: weights must be finite numbers of at least 0, received ${weight}`,
             );
         }
+
         total += weight;
     }
+
     if (total > 0) return total;
 
     throw new RangeError(

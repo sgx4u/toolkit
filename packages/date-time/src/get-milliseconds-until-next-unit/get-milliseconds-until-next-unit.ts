@@ -48,5 +48,6 @@ export function getMillisecondsUntilNextUnit(
             timeZone: zone,
             weekStartsOn,
         }) + 1;
+
     return nextBoundary - current;
 }

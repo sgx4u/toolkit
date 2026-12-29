@@ -60,6 +60,7 @@ export function getNearestPointOnPath({
                 along: travelled + getVectorAngle(start, found.point),
             };
         }
+
         travelled += getVectorAngle(start, end);
         start = end;
     }

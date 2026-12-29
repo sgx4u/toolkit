@@ -1,8 +1,6 @@
 import { isNationalId } from "@sgx4u/validate";
-import {
-    nationalIdShapesByCountry,
-    type NationalIdShapesType,
-} from "../data/national-id-shapes.data.js";
+import { nationalIdShapesByCountry } from "../data/national-id-shapes.data.js";
+import type { NationalIdShapesType } from "../data/national-id-shapes.data.js";
 import type {
     NationalIdCountryType,
     RedactionRangeType,
@@ -51,6 +49,19 @@ export function findNationalIds(
 }
 
 /**
+ * Whether a number written without separators stands in a list of numbers
+ * without spaces, such as `1,2,3`. A number with separators of its own is
+ * told apart from such a list, as in a CSV row.
+ */
+function isListItem(text: string, { start, end }: RedactionRangeType): boolean {
+    return (
+        /^[A-Za-z0-9]+$/.test(text.slice(start, end)) &&
+        (/\d,$/.test(text.slice(Math.max(0, start - 2), start)) ||
+            /^,\d/.test(text.slice(end, end + 2)))
+    );
+}
+
+/**
  * The last `labelRoom` characters before `end`, with each run of spaces and
  * tabs read as one space.
  */
@@ -65,19 +76,6 @@ function readBefore(text: string, end: number): string {
     }
 
     return before;
-}
-
-/**
- * Whether a number written without separators stands in a list of numbers
- * without spaces, such as `1,2,3`. A number with separators of its own is
- * told apart from such a list, as in a CSV row.
- */
-function isListItem(text: string, { start, end }: RedactionRangeType): boolean {
-    return (
-        /^[A-Za-z0-9]+$/.test(text.slice(start, end)) &&
-        (/\d,$/.test(text.slice(Math.max(0, start - 2), start)) ||
-            /^,\d/.test(text.slice(end, end + 2)))
-    );
 }
 
 /** Adds to each form the rule that a number stands alone. */

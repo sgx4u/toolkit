@@ -43,6 +43,7 @@ export function decodePolyline({
         ) {
             return undefined;
         }
+
         path.push({
             latitude: latitude / scale,
             longitude: longitude / scale,

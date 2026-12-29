@@ -43,6 +43,7 @@ export function stampReviewed(options: {
                 notesFilePath,
             );
         }
+
         return replaceReviewed(text, entry, entryHashes);
     });
 
@@ -66,28 +67,8 @@ export function stampReviewed(options: {
             notesFilePath,
         );
     }
-    return result;
-}
 
-/** The values a notes file should read as once it is stamped. */
-function withReviewed(
-    notes: {
-        file?: Record<string, unknown>;
-        nodes?: Record<string, Record<string, unknown>>;
-    },
-    hashes: ReadonlyMap<string, StampedHashesType>,
-): unknown {
-    for (const [id, entryHashes] of hashes) {
-        const entry = id === "file" ? notes.file : notes.nodes?.[id];
-        if (entry !== undefined) {
-            const reviewed = entry["reviewed"];
-            entry["reviewed"] = {
-                ...(typeof reviewed === "object" ? reviewed : {}),
-                ...Object.fromEntries(entryHashes),
-            };
-        }
-    }
-    return notes;
+    return result;
 }
 
 /** What to replace so that a note's `reviewed` holds these hashes. */
@@ -114,6 +95,7 @@ function replaceReviewed(
                     value: unknown;
                     range: [number, number, number];
                 };
+
                 return current === hash
                     ? []
                     : [
@@ -141,7 +123,30 @@ function replaceReviewed(
                   indent: readIndent(text, keyStart(reviewed)),
                   newline: detectLineEnding(text),
               });
+
     return [{ start, end, text: `:${written}` }];
+}
+
+/** The values a notes file should read as once it is stamped. */
+function withReviewed(
+    notes: {
+        file?: Record<string, unknown>;
+        nodes?: Record<string, Record<string, unknown>>;
+    },
+    hashes: ReadonlyMap<string, StampedHashesType>,
+): unknown {
+    for (const [id, entryHashes] of hashes) {
+        const entry = id === "file" ? notes.file : notes.nodes?.[id];
+        if (entry !== undefined) {
+            const reviewed = entry["reviewed"];
+            entry["reviewed"] = {
+                ...(typeof reviewed === "object" ? reviewed : {}),
+                ...Object.fromEntries(entryHashes),
+            };
+        }
+    }
+
+    return notes;
 }
 
 /** Adds `reviewed` as the last key of a note that has none. */
@@ -170,6 +175,7 @@ function insertReviewed(
     const written = `reviewed:${toBlockLines({ hashes, indent, newline })}`;
     const offset = endOfMap(text, entry);
     const isAfterLastLine = offset > text.length;
+
     return {
         start: Math.min(offset, text.length),
         end: Math.min(offset, text.length),
@@ -177,6 +183,14 @@ function insertReviewed(
             ? `${newline}${indent}${written}${newline}`
             : `${indent}${written}${newline}`,
     };
+}
+
+/**
+ * A hash as the notes write it: plain, or quoted when another YAML reader would
+ * take it for a number.
+ */
+function formatHash(hash: string): string {
+    return /^\d+(?:e\d+)?$/u.test(hash) ? JSON.stringify(hash) : hash;
 }
 
 /** The offset where a key ends. */
@@ -187,7 +201,13 @@ function keyEnd(pair: Pair): number {
 /** Where a pair's own text ends: after its value, or after its key when it has no value. */
 function pairEnd(pair: Pair): number {
     const value = pair.value as { range?: [number, number, number] } | null;
+
     return value?.range?.[1] ?? keyEnd(pair);
+}
+
+/** The hashes as a mapping in braces, for a note itself written in braces. */
+function toFlowMap(hashes: StampedHashesType): string {
+    return `{ ${hashes.map(([key, hash]) => `${key}: ${formatHash(hash)}`).join(", ")} }`;
 }
 
 /** The text before the key that starts at `offset` on its line. */
@@ -205,23 +225,11 @@ function toBlockLines(options: {
     newline: string;
 }): string {
     const { hashes, indent, newline } = options;
+
     return hashes
         .map(
             ([key, hash]) =>
                 `${newline}${indent}${NOTES_INDENT}${key}: ${formatHash(hash)}`,
         )
         .join("");
-}
-
-/** The hashes as a mapping in braces, for a note itself written in braces. */
-function toFlowMap(hashes: StampedHashesType): string {
-    return `{ ${hashes.map(([key, hash]) => `${key}: ${formatHash(hash)}`).join(", ")} }`;
-}
-
-/**
- * A hash as the notes write it: plain, or quoted when another YAML reader would
- * take it for a number.
- */
-function formatHash(hash: string): string {
-    return /^\d+(?:e\d+)?$/u.test(hash) ? JSON.stringify(hash) : hash;
 }

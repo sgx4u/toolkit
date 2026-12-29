@@ -118,6 +118,38 @@ export function createListView<Value>({
     };
 }
 
+/**
+ * `text` as the filter compares it: without its case, and with a letter and
+ * its accent as one character. The final sigma is made the other small sigma,
+ * because which of the two `toLowerCase` gives depends on the letters around.
+ */
+function foldText(text: string): string {
+    return text.toLowerCase().normalize("NFC").replaceAll("ς", "σ");
+}
+
+/** Whether a key typed this text, rather than a control character. */
+function isTyped(text: string | undefined): text is string {
+    return Boolean(text) && !/\p{Cc}/u.test(text!);
+}
+
+/**
+ * Makes the matches those of the filter. A filter that only grew searches what
+ * already matched. An accent typed after its letter changes that letter, so
+ * then every option is searched.
+ */
+function applyFilter(state: ListStateType): void {
+    const search = foldText(state.filter);
+    if (search === state.search) return;
+    if (!search.startsWith(state.search)) {
+        state.matches = state.labels.map((_, index) => index);
+    }
+
+    state.search = search;
+    state.matches = state.matches.filter((index) =>
+        state.labels[index]!.includes(search),
+    );
+}
+
 /** The answer of Enter, or nothing when no option is highlighted. */
 function submitList<Value>(
     { matches, active, chosen }: ListStateType,
@@ -172,11 +204,6 @@ function moveInList(
     return { type: "edit" };
 }
 
-/** Whether a key typed this text, rather than a control character. */
-function isTyped(text: string | undefined): text is string {
-    return Boolean(text) && !/\p{Cc}/u.test(text!);
-}
-
 /** Adds typed text to the filter or removes its last grapheme. */
 function filterList(
     state: ListStateType,
@@ -196,33 +223,6 @@ function filterList(
     state.top = 0;
 
     return { type: "edit" };
-}
-
-/**
- * Makes the matches those of the filter. A filter that only grew searches what
- * already matched. An accent typed after its letter changes that letter, so
- * then every option is searched.
- */
-function applyFilter(state: ListStateType): void {
-    const search = foldText(state.filter);
-    if (search === state.search) return;
-    if (!search.startsWith(state.search)) {
-        state.matches = state.labels.map((_, index) => index);
-    }
-
-    state.search = search;
-    state.matches = state.matches.filter((index) =>
-        state.labels[index]!.includes(search),
-    );
-}
-
-/**
- * `text` as the filter compares it: without its case, and with a letter and
- * its accent as one character. The final sigma is made the other small sigma,
- * because which of the two `toLowerCase` gives depends on the letters around.
- */
-function foldText(text: string): string {
-    return text.toLowerCase().normalize("NFC").replaceAll("ς", "σ");
 }
 
 /** The filter, the options that show and the count of the hidden ones. */

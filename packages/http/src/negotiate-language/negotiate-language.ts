@@ -103,6 +103,7 @@ function createLocaleReader(): (tag: string) => LocaleType | undefined {
 
     return (tag) => {
         if (!known.has(tag)) known.set(tag, readLocaleParts(tag));
+
         return known.get(tag);
     };
 }

@@ -1,6 +1,7 @@
 import { getDisplayWidth } from "@sgx4u/string";
 import { describe, expect, it } from "vitest";
-import { formatCommandHelp, type CommandLineDefinitionType } from "../index.js";
+import { formatCommandHelp } from "../index.js";
+import type { CommandLineDefinitionType } from "../index.js";
 
 const outline = {
     description: "Print what is inside the project, folders or files",

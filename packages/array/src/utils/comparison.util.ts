@@ -1,10 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import {
-    createMembership,
-    sameValueZero,
-    type MembershipType,
-} from "./equality.util.js";
+import { createMembership, sameValueZero } from "./equality.util.js";
+import type { MembershipType } from "./equality.util.js";
 import { resolveIteratee } from "./iteratee.util.js";
 
 /** How a function decides that two items are the same. */
@@ -46,6 +43,7 @@ export function resolveComparison<Item>({
     }
 
     const read = resolveIteratee(by);
+
     return { keysOf: (array) => array.map(read), equals: sameValueZero };
 }
 
@@ -137,6 +135,7 @@ export function pairItems<Item>({
                           !secondPaired[candidateIndex] &&
                           equals({ left: item, right: candidate }),
                   );
+
                   return index < 0 ? undefined : index;
               };
 

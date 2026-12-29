@@ -55,6 +55,7 @@ export function formatQrCodeText(
             const isLower = hasLower && isDrawn(row + 1, column);
             line += isUpper ? (isLower ? "█" : "▀") : isLower ? "▄" : " ";
         }
+
         lines.push(line);
     }
 

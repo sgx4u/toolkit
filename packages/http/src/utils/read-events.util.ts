@@ -48,6 +48,7 @@ export async function* readEvents({
                 yield* untilAborted({ events, signal });
                 throw error;
             }
+
             yield* untilAborted({ events, signal });
         }
     } finally {

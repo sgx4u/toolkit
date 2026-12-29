@@ -32,6 +32,29 @@ export function isBitcoinAddress(text: string): boolean {
     return isBase58Address(text);
 }
 
+/** Whether `text` is a mainnet bech32 or bech32m SegWit address. */
+function isSegwitAddress(text: string): boolean {
+    if (text.length < 8 || text.length > 90) return false;
+    if (hasMixedCase(text)) return false;
+
+    const data = decodeBech32Data(toAsciiLowerCase(text).slice(3));
+    if (data === undefined) return false;
+
+    const version = data[0]!;
+    if (version > 16) return false;
+
+    const program = convertBits(data.subarray(1, data.length - 6), 5, 8);
+    if (program === undefined) return false;
+    if (program.length < 2 || program.length > 40) return false;
+    if (version === 0 && program.length !== 20 && program.length !== 32) {
+        return false;
+    }
+
+    const expected = version === 0 ? bech32Constant : bech32mConstant;
+
+    return polymod(hrpExpand("bc"), data) === expected;
+}
+
 /** Whether `text` is a mainnet P2PKH or P2SH base58check address. */
 function isBase58Address(text: string): boolean {
     if (text.length < 26 || text.length > 35) return false;
@@ -65,6 +88,7 @@ function decodeBase58(text: string): Uint8Array | undefined {
             bytes[digit] = carry & 0xff;
             carry >>= 8;
         }
+
         while (carry > 0) {
             bytes.push(carry & 0xff);
             carry >>= 8;
@@ -82,28 +106,6 @@ function decodeBase58(text: string): Uint8Array | undefined {
     }
 
     return decoded;
-}
-
-/** Whether `text` is a mainnet bech32 or bech32m SegWit address. */
-function isSegwitAddress(text: string): boolean {
-    if (text.length < 8 || text.length > 90) return false;
-    if (hasMixedCase(text)) return false;
-
-    const data = decodeBech32Data(toAsciiLowerCase(text).slice(3));
-    if (data === undefined) return false;
-
-    const version = data[0]!;
-    if (version > 16) return false;
-
-    const program = convertBits(data.subarray(1, data.length - 6), 5, 8);
-    if (program === undefined) return false;
-    if (program.length < 2 || program.length > 40) return false;
-    if (version === 0 && program.length !== 20 && program.length !== 32) {
-        return false;
-    }
-
-    const expected = version === 0 ? bech32Constant : bech32mConstant;
-    return polymod(hrpExpand("bc"), data) === expected;
 }
 
 /** Whether `text` holds both uppercase and lowercase letters. */
@@ -133,46 +135,6 @@ function decodeBech32Data(text: string): Uint8Array | undefined {
     return data;
 }
 
-/** Expands a human-readable part for the bech32 checksum. */
-function hrpExpand(hrp: string): number[] {
-    const expanded: number[] = [];
-    for (let index = 0; index < hrp.length; index += 1) {
-        expanded.push(hrp.charCodeAt(index) >> 5);
-    }
-    expanded.push(0);
-    for (let index = 0; index < hrp.length; index += 1) {
-        expanded.push(hrp.charCodeAt(index) & 31);
-    }
-
-    return expanded;
-}
-
-/** The bech32 polymod of `hrp` plus `data`. */
-function polymod(hrp: number[], data: Uint8Array): number {
-    let checksum = 1;
-    for (const value of hrp) {
-        checksum = nextPolymod(checksum, value);
-    }
-    for (let index = 0; index < data.length; index += 1) {
-        checksum = nextPolymod(checksum, data[index]!);
-    }
-
-    return checksum;
-}
-
-/** One step of the bech32 polymod. */
-function nextPolymod(checksum: number, value: number): number {
-    const top = checksum >>> 25;
-    let next = ((checksum & 0x1ffffff) << 5) ^ value;
-    if ((top & 1) !== 0) next ^= 0x3b6a57b2;
-    if ((top & 2) !== 0) next ^= 0x26508e6d;
-    if ((top & 4) !== 0) next ^= 0x1ea119fa;
-    if ((top & 8) !== 0) next ^= 0x3d4233dd;
-    if ((top & 16) !== 0) next ^= 0x2a1462b3;
-
-    return next >>> 0;
-}
-
 /**
  * Converts `data` from `from` bits to `to` bits, or `undefined` when the
  * padding is invalid.
@@ -195,9 +157,52 @@ function convertBits(
             result.push((accumulator >> bits) & maxValue);
         }
     }
+
     if (bits >= from || ((accumulator << (to - bits)) & maxValue) !== 0) {
         return undefined;
     }
 
     return Uint8Array.from(result);
+}
+
+/** Expands a human-readable part for the bech32 checksum. */
+function hrpExpand(hrp: string): number[] {
+    const expanded: number[] = [];
+    for (let index = 0; index < hrp.length; index += 1) {
+        expanded.push(hrp.charCodeAt(index) >> 5);
+    }
+
+    expanded.push(0);
+    for (let index = 0; index < hrp.length; index += 1) {
+        expanded.push(hrp.charCodeAt(index) & 31);
+    }
+
+    return expanded;
+}
+
+/** The bech32 polymod of `hrp` plus `data`. */
+function polymod(hrp: number[], data: Uint8Array): number {
+    let checksum = 1;
+    for (const value of hrp) {
+        checksum = nextPolymod(checksum, value);
+    }
+
+    for (let index = 0; index < data.length; index += 1) {
+        checksum = nextPolymod(checksum, data[index]!);
+    }
+
+    return checksum;
+}
+
+/** One step of the bech32 polymod. */
+function nextPolymod(checksum: number, value: number): number {
+    const top = checksum >>> 25;
+    let next = ((checksum & 0x1ffffff) << 5) ^ value;
+    if ((top & 1) !== 0) next ^= 0x3b6a57b2;
+    if ((top & 2) !== 0) next ^= 0x26508e6d;
+    if ((top & 4) !== 0) next ^= 0x1ea119fa;
+    if ((top & 8) !== 0) next ^= 0x3d4233dd;
+    if ((top & 16) !== 0) next ^= 0x2a1462b3;
+
+    return next >>> 0;
 }

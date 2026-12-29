@@ -58,6 +58,7 @@ const uenTypes =
 /** Pads a 9-digit Belgian VAT number and strips `BE` / `(0)`. */
 export function prepareBeVat(value: string): string {
     const number = value.replace(/^BE/, "").replace(/^\(0\)/, "0");
+
     return number.length === 9 ? `0${number}` : number;
 }
 
@@ -83,6 +84,7 @@ export function prepareByUnp(value: string): string {
 /** Pads a Greek VAT number that is still eight digits. */
 export function prepareGrVat(value: string): string {
     const number = value.replace(/^(?:GR|EL)/, "");
+
     return number.length === 8 ? `0${number}` : number;
 }
 
@@ -94,6 +96,7 @@ export function dropLeadingZeros(value: string): string {
 /** Pads a Dutch VAT body to nine digits. */
 export function prepareNlBtw(value: string): string {
     const number = value.replace(/^NL/, "");
+
     return number.slice(0, -3).padStart(9, "0") + number.slice(-3);
 }
 

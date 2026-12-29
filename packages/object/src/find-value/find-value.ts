@@ -23,6 +23,7 @@ export function findValue<Value = unknown>({
         if (!predicate(value, path)) return false;
 
         found = value;
+
         return true;
     });
 

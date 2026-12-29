@@ -65,6 +65,7 @@ export function addReplacedRows(
             firstDone += 1;
             secondDone += 1;
         }
+
         for (; firstDone < firstEnd; firstDone += 1) {
             const text = first[firstDone] as string;
             rows.push({
@@ -132,6 +133,7 @@ function findSimilarPairs(
                 best = paired;
                 isPaired[cell] = 1;
             }
+
             scores[cell] = best;
         }
     }

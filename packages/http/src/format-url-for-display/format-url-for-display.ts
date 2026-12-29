@@ -210,6 +210,7 @@ function cutParts(
     if (rest === "" || headLength + characters.length <= maximumLength) {
         return `${head}${rest}`;
     }
+
     const room = Math.max(0, maximumLength - headLength - 1);
 
     return `${head}${characters.slice(0, room).join("")}…`;

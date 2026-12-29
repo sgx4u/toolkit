@@ -54,6 +54,7 @@ function readSchema(version: UuidVersionType): ZodMiniUUID | undefined {
     } else {
         return undefined;
     }
+
     schemas.set(version, schema);
 
     return schema;

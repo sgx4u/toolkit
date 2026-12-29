@@ -53,6 +53,7 @@ export function getDoubleMetaphone(
         secondary += step.secondary;
         index += step.advance;
     }
+
     if (primary.length === 0 && secondary.length === 0) return undefined;
 
     return {
@@ -225,6 +226,11 @@ function encodeC(word: WordType, index: number): StepType {
         !startsWithAny(word, index, ["CCE", "CCI"]);
 
     return step(isDoubled ? 2 : 1, "K");
+}
+
+/** Whether the letter at `index` is a vowel. `Y` is one here. */
+function isVowel(word: WordType, index: number): boolean {
+    return isOneOf(word, index, "AEIOUY");
 }
 
 /** Encodes `CH`, which is a `K` in words of Greek and German origin. */
@@ -550,15 +556,6 @@ function encodeZ(word: WordType, index: number): StepType {
     );
 }
 
-/** Builds one encoding step with how far to advance and the symbols to add. */
-function step(
-    advance: number,
-    primary: string,
-    secondary: string = primary,
-): StepType {
-    return { primary, secondary, advance };
-}
-
 /**
  * Whether one of `options` starts at `index`. An index before the start
  * has none.
@@ -574,14 +571,18 @@ function startsWithAny(
     );
 }
 
+/** Builds one encoding step with how far to advance and the symbols to add. */
+function step(
+    advance: number,
+    primary: string,
+    secondary: string = primary,
+): StepType {
+    return { primary, secondary, advance };
+}
+
 /** Whether the character at `index` exists and is in `characters`. */
 function isOneOf(word: WordType, index: number, characters: string): boolean {
     const character = word.text.charAt(index);
 
     return character !== "" && characters.includes(character);
-}
-
-/** Whether the letter at `index` is a vowel. `Y` is one here. */
-function isVowel(word: WordType, index: number): boolean {
-    return isOneOf(word, index, "AEIOUY");
 }

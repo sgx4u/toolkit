@@ -1,7 +1,6 @@
 import { formatRfc2822Date } from "@sgx4u/date-time";
 import { escapeHtml } from "../escape-html/escape-html.js";
 import type { XmlElementNodeType } from "@sgx4u/data-format";
-
 import {
     writeAddress,
     checkCount,
@@ -145,6 +144,7 @@ function writeAuthors(authors: FeedAuthorType[] = [], name: string): NodesType {
             author.email && author.name
                 ? `${author.email} (${author.name})`
                 : author.email || author.name;
+
         return createTextElement(author === main ? name : "dc:creator", text);
     });
 }
@@ -175,6 +175,7 @@ function writeChannelLinks(feed: FeedType): NodesType {
 
     return links.map(([relation, name, value]) => {
         const href = writeAddress("formatRssFeed", name, value);
+
         return href === undefined
             ? undefined
             : createElement("atom:link", [], {
@@ -326,6 +327,7 @@ function writeText({
             createElement("content:encoded", content),
         ];
     }
+
     const only = content ?? short;
     if (only !== undefined) return [createElement("description", only)];
 

@@ -49,7 +49,7 @@ const sizeLimitConfig = [
         path: "dist/index.js",
         import: "{ promptConfirm }",
         ignore: ignored,
-        limit: "4.57 kB",
+        limit: "4.59 kB",
         brotli: true,
     },
     {
@@ -65,7 +65,7 @@ const sizeLimitConfig = [
         path: "dist/index.js",
         import: "{ promptMultiSelect }",
         ignore: ignored,
-        limit: "5.46 kB",
+        limit: "5.43 kB",
         brotli: true,
     },
     {
@@ -153,14 +153,14 @@ const sizeLimitConfig = [
         path: "dist/index.js",
         import: "{ createProgressBar }",
         ignore: ignored,
-        limit: "4.05 kB",
+        limit: "4.03 kB",
         brotli: true,
     },
     {
         name: "root",
         path: "dist/index.js",
         ignore: ignored,
-        limit: "21.24 kB",
+        limit: "21.22 kB",
         brotli: true,
     },
 ];

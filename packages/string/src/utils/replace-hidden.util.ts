@@ -27,6 +27,7 @@ export function replaceHidden(
         add(write(character));
         end = character.index + character.length;
     }
+
     add(text.slice(end));
 
     return result;

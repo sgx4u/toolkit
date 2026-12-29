@@ -53,8 +53,10 @@ export function readAnsiQuoted(
             value += decoded;
             bytes = [];
         }
+
         value += escape.text;
     }
+
     const rest = decodeBytes(decoder, bytes);
     if (rest === undefined) return undefined;
 

@@ -66,6 +66,7 @@ function readWeights<Item>({
                 `sampleWeighted: each weight must be at least 0, received ${value}`,
             );
         }
+
         total += value;
 
         return value;

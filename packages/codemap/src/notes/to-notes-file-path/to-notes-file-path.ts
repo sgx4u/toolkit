@@ -52,6 +52,7 @@ export function fromNotesRelativePath(
         -NOTES_FILE_EXTENSION.length,
     );
     const folderPrefix = `${FOLDER_NOTES_DIRECTORY}/`;
+
     return withoutExtension.startsWith(folderPrefix)
         ? {
               kind: "folder",

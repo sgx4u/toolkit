@@ -13,7 +13,7 @@ import {
     requireCallId,
     writeArguments,
 } from "../utils/message.util.js";
-import { type NodeType } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import type {
     OpenAiResponsesInputType,
     OpenAiResponsesItemType,
@@ -179,6 +179,7 @@ function toAssistantItems(message: PromptAssistantMessageType): NodeType[] {
             throw createPartError("toOpenAiResponsesInput", part, "assistant");
         }
     }
+
     endText();
     const hasFields = message.providerFields?.[provider] !== undefined;
     if (hasFields && !items.some(({ role }) => role === "assistant")) {
@@ -217,6 +218,7 @@ function addTextItem(
             },
         ];
     }
+
     const previous = items.at(-1);
     if (
         id !== undefined &&
@@ -226,6 +228,7 @@ function addTextItem(
         (previous["content"] as NodeType[]).push(...(content as NodeType[]));
         return;
     }
+
     const base = { ...origin, role: "assistant", content };
     items.push(addProviderFields(base, message, provider));
 }
@@ -269,6 +272,7 @@ function toContentPart(part: PromptPartType, role: string): NodeType {
             provider,
         );
     }
+
     // `input_audio` takes a `data:` URL or a file id, never a remote URL.
     const isRemoteAudio =
         part.type === "file" &&
@@ -289,6 +293,7 @@ function toContentPart(part: PromptPartType, role: string): NodeType {
             provider,
         );
     }
+
     throw createPartError("toOpenAiResponsesInput", part, role);
 }
 

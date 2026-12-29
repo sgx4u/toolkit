@@ -80,6 +80,21 @@ function characterCost(code: number, previous: number): number {
     return isMark(previous) ? 20 : 80;
 }
 
+/** Says whether `code` is one of `a` to `z`. */
+function isSmallLetter(code: number): boolean {
+    return code >= 0x61 && code <= 0x7a;
+}
+
+/** Says whether `code` is one of `0` to `9`. */
+function isDigit(code: number): boolean {
+    return code >= 0x30 && code <= 0x39;
+}
+
+/** Says whether `code` is one of `A` to `Z`. */
+function isCapital(code: number): boolean {
+    return code >= 0x41 && code <= 0x5a;
+}
+
 /**
  * Gives the cost of a digit. A digit never shares a token with the space or
  * tab before it, so after one it also pays for the rest of that token.
@@ -93,21 +108,6 @@ function digitCost(previous: number): number {
 /** Says whether `code` is a space or a tab. */
 function isSpaceOrTab(code: number): boolean {
     return code === 0x20 || code === 0x09;
-}
-
-/** Says whether `code` is one of `a` to `z`. */
-function isSmallLetter(code: number): boolean {
-    return code >= 0x61 && code <= 0x7a;
-}
-
-/** Says whether `code` is one of `A` to `Z`. */
-function isCapital(code: number): boolean {
-    return code >= 0x41 && code <= 0x5a;
-}
-
-/** Says whether `code` is one of `0` to `9`. */
-function isDigit(code: number): boolean {
-    return code >= 0x30 && code <= 0x39;
 }
 
 /** Says whether `code` is an ASCII mark or symbol, such as `,` or `{`. */

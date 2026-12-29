@@ -4,8 +4,8 @@ import {
     isFlowMark,
     refuse,
     skipSpaces,
-    type YamlCursorType,
 } from "./yaml-cursor.util.js";
+import type { YamlCursorType } from "./yaml-cursor.util.js";
 import type { YamlPropertiesType } from "./yaml-node.util.js";
 
 const coreTagPattern =
@@ -65,6 +65,7 @@ export function readName(cursor: YamlCursorType): string {
     if (cursor.position === start) refuse(cursor, "a name is missing");
     const name = cursor.text.slice(start, cursor.position);
     checkPrintable(cursor, name);
+
     return name;
 }
 

@@ -61,6 +61,7 @@ function findClosestIds(name: string, ids: ReadonlySet<string>): string[] {
             const lower = id.toLowerCase();
             const part = readLastPart(lower);
             const tier = part === queryPart ? 0 : lower.includes(query) ? 1 : 2;
+
             return {
                 id,
                 tier,

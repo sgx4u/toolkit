@@ -34,6 +34,7 @@ export function readErrorBody(
     if (isNode(error) && !isBody) {
         return { error, body: value, status };
     }
+
     // The Google SDK writes the body as JSON text in `message`.
     const found = readErrorBody(
         isNode(error) ? error : typeof message === "string" ? message : null,

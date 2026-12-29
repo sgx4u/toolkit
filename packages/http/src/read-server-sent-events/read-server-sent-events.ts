@@ -45,6 +45,7 @@ export async function* readServerSentEvents({
         if (!response.ok || !isEventStream(response)) {
             throw createResponseError({ functionName, response });
         }
+
         chunks = response.body ?? [];
     }
 

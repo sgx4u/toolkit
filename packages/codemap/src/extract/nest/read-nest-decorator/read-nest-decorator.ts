@@ -12,6 +12,7 @@ export function readNestDecoratorName(
     decorator: Decorator,
 ): string | undefined {
     const expression = decorator.getExpression();
+
     return readNestImportName(
         Node.isCallExpression(expression)
             ? expression.getExpression()
@@ -45,6 +46,7 @@ export function readNestImportName(expression: Node): string | undefined {
             ? expression.getName()
             : undefined;
     }
+
     return undefined;
 }
 

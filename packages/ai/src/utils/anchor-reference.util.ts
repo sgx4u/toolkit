@@ -23,6 +23,7 @@ export function rewriteAnchorReferences(root: unknown): void {
             pending.push([child, `${pointer}/${escapeSegment(key)}`]);
         }
     }
+
     for (const node of referrers) {
         node["$ref"] = pointers.get(node["$ref"] as string) ?? node["$ref"];
     }

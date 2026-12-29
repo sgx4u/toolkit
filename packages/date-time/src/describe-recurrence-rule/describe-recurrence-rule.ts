@@ -146,6 +146,20 @@ export function describeRecurrenceRule(
     return [clauses.join(" "), ...notes].join(", ");
 }
 
+/**
+ * One phrase, or none when there are no items. `plural` is `s` when there
+ * is more than one item.
+ */
+function phrase<Item>(
+    items: readonly Item[] | undefined,
+    format: (item: Item) => string,
+    text: (list: string, plural: string) => string,
+): string[] {
+    return items === undefined || items.length === 0
+        ? []
+        : [text(joinWithAnd(items.map(format)), items.length > 1 ? "s" : "")];
+}
+
 /** The date and time of an instant in a zone, such as `2026-01-05 09:00`. */
 function formatLocal(date: Date, timeZone: string): string {
     const parts = readDateParts({
@@ -160,18 +174,4 @@ function formatLocal(date: Date, timeZone: string): string {
             : `:${two(parts.second)}${parts.millisecond === 0 ? "" : `.${two(parts.millisecond, 3)}`}`;
 
     return `${parts.year < 0 ? "-" : ""}${two(Math.abs(parts.year), 4)}-${two(parts.month)}-${two(parts.day)} ${two(parts.hour)}:${two(parts.minute)}${sub}`;
-}
-
-/**
- * One phrase, or none when there are no items. `plural` is `s` when there
- * is more than one item.
- */
-function phrase<Item>(
-    items: readonly Item[] | undefined,
-    format: (item: Item) => string,
-    text: (list: string, plural: string) => string,
-): string[] {
-    return items === undefined || items.length === 0
-        ? []
-        : [text(joinWithAnd(items.map(format)), items.length > 1 ? "s" : "")];
 }

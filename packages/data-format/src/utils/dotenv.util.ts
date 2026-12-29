@@ -97,16 +97,19 @@ export function listDotenvEntries(source: string): DotenvEntryType[] {
                 if (isKeyCharacter(source.charAt(next))) index = next;
             }
         }
+
         const keyStart = index;
         while (index < source.length && isKeyCharacter(source.charAt(index))) {
             index += 1;
         }
+
         if (index === keyStart) {
             // From where the line began, so an `export` alone on it does not
             // take the next line with it.
             index = skipLine(source, statementStart);
             continue;
         }
+
         const key = source.slice(keyStart, index);
         const afterKey = index;
         index = skipSpace(source, afterKey);
@@ -131,11 +134,36 @@ export function listDotenvEntries(source: string): DotenvEntryType[] {
             parsed.valueEnd = index - 1;
             parsed.next = index;
         }
+
         entries.push({ key, keyStart, ...parsed });
         index = parsed.next;
     }
 
     return entries;
+}
+
+/** Skips spaces, including line breaks. */
+function skipSpace(text: string, index: number): number {
+    while (index < text.length && isSpace(text.charAt(index))) index += 1;
+
+    return index;
+}
+
+/** Skips to the next line. */
+function skipLine(text: string, index: number): number {
+    const next = text.indexOf("\n", index);
+
+    return next < 0 ? text.length : next + 1;
+}
+
+/** Whether `character` is whitespace dotenv skips. */
+function isSpace(character: string): boolean {
+    return /\s/u.test(character);
+}
+
+/** Whether `character` may appear in a dotenv key. */
+function isKeyCharacter(character: string): boolean {
+    return /[\w.-]/u.test(character);
 }
 
 /** Reads one value starting at `index`. */
@@ -230,6 +258,7 @@ function isQuotedValueTail(source: string, start: number): boolean {
     const index = skipInlineSpace(source, start);
     if (index >= source.length) return true;
     const character = source.charAt(index);
+
     return character === "\n" || character === "#";
 }
 
@@ -275,26 +304,4 @@ function skipInlineSpace(text: string, index: number): number {
     }
 
     return index;
-}
-
-/** Skips spaces, including line breaks. */
-function skipSpace(text: string, index: number): number {
-    while (index < text.length && isSpace(text.charAt(index))) index += 1;
-    return index;
-}
-
-/** Skips to the next line. */
-function skipLine(text: string, index: number): number {
-    const next = text.indexOf("\n", index);
-    return next < 0 ? text.length : next + 1;
-}
-
-/** Whether `character` is whitespace dotenv skips. */
-function isSpace(character: string): boolean {
-    return /\s/u.test(character);
-}
-
-/** Whether `character` may appear in a dotenv key. */
-function isKeyCharacter(character: string): boolean {
-    return /[\w.-]/u.test(character);
 }

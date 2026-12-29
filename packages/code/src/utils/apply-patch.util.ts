@@ -24,6 +24,7 @@ export function applyPatch({
     if (typeof patch === "string" && patch.trim() === "") {
         return { applied: true, text };
     }
+
     const read = readPatchFile(patch);
     if (typeof read === "number") return { applied: false, hunkIndex: read };
 
@@ -43,6 +44,7 @@ export function applyPatch({
         );
         if (hunkIndex >= 0) return { applied: false, hunkIndex };
     }
+
     const newPath = isReversed ? read.oldPath : read.newPath;
     const isDeletion = newPath === undefined && oldPath !== undefined;
     const applied = takesCrlfEndings(text, hunks)
@@ -210,27 +212,6 @@ function splitApplyLines(text: string): string[] {
 }
 
 /**
- * Adds the new-side lines of a hunk to `result`, with context lines taken
- * from the text.
- */
-function addNewLines(
-    result: string[],
-    lines: readonly string[],
-    hunk: UnifiedDiffHunkType,
-    found: number,
-): void {
-    let oldIndex = found;
-    for (const line of hunk.lines) {
-        if (line.type === "add") {
-            result.push(line.text);
-            continue;
-        }
-        if (line.type === "context") result.push(lines[oldIndex] as string);
-        oldIndex += 1;
-    }
-}
-
-/**
  * Nearest start to `expected` where `oldLines` match, the earlier one of two
  * as near. Only starts inside the text are tried, however large the other
  * numbers are. A window around `expected` is searched and doubled, so the time
@@ -250,6 +231,7 @@ function findHunk(
     if (oldLines.every((line, index) => lines[center + index] === line)) {
         return center;
     }
+
     for (let radius = oldLines.length + 64; ; radius *= 2) {
         const first = Math.max(low, center - radius);
         const last = Math.min(high, center + radius);
@@ -264,9 +246,31 @@ function findHunk(
                 nearest = start;
             }
         }
+
         if (nearest !== undefined || (first === low && last === high)) {
             return nearest;
         }
+    }
+}
+
+/**
+ * Adds the new-side lines of a hunk to `result`, with context lines taken
+ * from the text.
+ */
+function addNewLines(
+    result: string[],
+    lines: readonly string[],
+    hunk: UnifiedDiffHunkType,
+    found: number,
+): void {
+    let oldIndex = found;
+    for (const line of hunk.lines) {
+        if (line.type === "add") {
+            result.push(line.text);
+            continue;
+        }
+        if (line.type === "context") result.push(lines[oldIndex] as string);
+        oldIndex += 1;
     }
 }
 

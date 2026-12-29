@@ -54,6 +54,7 @@ export function startViewer(page: Window): void {
         layerId: string,
     ): string | undefined => {
         const node = findNode(id, layerId);
+
         return node && navigation.goInside(node, layerId);
     };
 
@@ -66,6 +67,7 @@ export function startViewer(page: Window): void {
             findNode(id, layerId) === undefined
                 ? members.get(id)?.layer
                 : layerId;
+
         return layer === undefined
             ? undefined
             : formatHash({ layer, node: id });
@@ -148,6 +150,7 @@ export function startViewer(page: Window): void {
             );
             showDetails(layerId, id);
         });
+
         return core;
     };
 
@@ -160,6 +163,7 @@ export function startViewer(page: Window): void {
             drawn = undefined;
             canvas.replaceChildren();
         }
+
         breadcrumb.replaceChildren();
 
         if (view.kind === "unknown" || layer === undefined) {
@@ -167,6 +171,7 @@ export function startViewer(page: Window): void {
             canvas.replaceChildren(renderUnknown(view.id, graph));
             return;
         }
+
         breadcrumb.append(renderBreadcrumb(view));
 
         if (drawn === undefined) {
@@ -188,10 +193,14 @@ export function startViewer(page: Window): void {
     show();
 }
 
-/** The id of the selected node, when there is one. */
-function findSelectedId(core: Core): string | undefined {
-    const selected = core.$("node:selected").nodes().first();
-    return selected.empty() ? undefined : selected.id();
+/** An element of the page, which must be there. */
+function findElement(page: Window, id: string): HTMLElement {
+    const element = page.document.getElementById(id);
+    if (element === null) {
+        throw new Error(`The page has no element with the id "${id}".`);
+    }
+
+    return element;
 }
 
 /** Hides every node that is not in the set. */
@@ -205,17 +214,11 @@ function hideNodes(core: Core, visible: ReadonlySet<string>): void {
     }
 }
 
-/** Selects one node, and brings it into view when it is outside. */
-function selectNode(core: Core, id: string | undefined): void {
-    core.$(":selected").unselect();
-    if (id === undefined) {
-        return;
-    }
-    const node = core.getElementById(id);
-    node.select();
-    if (!node.empty()) {
-        bringIntoView(core, node);
-    }
+/** The id of the selected node, when there is one. */
+function findSelectedId(core: Core): string | undefined {
+    const selected = core.$("node:selected").nodes().first();
+
+    return selected.empty() ? undefined : selected.id();
 }
 
 /** What the canvas shows for an address the map does not have. */
@@ -237,11 +240,16 @@ function renderUnknown(id: string, graph: PositionedGraphType): HTMLElement {
     );
 }
 
-/** An element of the page, which must be there. */
-function findElement(page: Window, id: string): HTMLElement {
-    const element = page.document.getElementById(id);
-    if (element === null) {
-        throw new Error(`The page has no element with the id "${id}".`);
+/** Selects one node, and brings it into view when it is outside. */
+function selectNode(core: Core, id: string | undefined): void {
+    core.$(":selected").unselect();
+    if (id === undefined) {
+        return;
     }
-    return element;
+
+    const node = core.getElementById(id);
+    node.select();
+    if (!node.empty()) {
+        bringIntoView(core, node);
+    }
 }

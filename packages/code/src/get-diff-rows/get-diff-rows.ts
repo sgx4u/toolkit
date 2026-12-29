@@ -125,6 +125,7 @@ function listRows(
             }
         }
     }
+
     addBlock();
 
     return rows;

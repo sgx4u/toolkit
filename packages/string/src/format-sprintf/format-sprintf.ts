@@ -139,6 +139,15 @@ function formatArgument(
     return flags.includes(" ") ? ` ${written}` : written;
 }
 
+/** Writes `value` as JSON, or `"undefined"` when JSON cannot encode it. */
+function safeJson(value: unknown): string {
+    try {
+        return JSON.stringify(value) ?? "undefined";
+    } catch {
+        return "undefined";
+    }
+}
+
 /** The number for `%d`, `%i` or `%f`, before its flags. */
 function writeNumber({
     argument,
@@ -184,15 +193,6 @@ function padField({
     const sign = /^[-+ ]?/u.exec(written)![0];
 
     return sign + "0".repeat(count) + written.slice(sign.length);
-}
-
-/** Writes `value` as JSON, or `"undefined"` when JSON cannot encode it. */
-function safeJson(value: unknown): string {
-    try {
-        return JSON.stringify(value) ?? "undefined";
-    } catch {
-        return "undefined";
-    }
 }
 
 /** Reads `value` as a number, or `NaN` when it cannot be converted. */

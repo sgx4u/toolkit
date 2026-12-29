@@ -59,6 +59,7 @@ export function isEqualJson(
     if (!isObjectValue(first) || !isObjectValue(second)) return false;
 
     const keys = listKeys(first);
+
     return (
         keys.length === listKeys(second).length &&
         keys.every((key) => isEqualJson(first[key], second[key], depth + 1))

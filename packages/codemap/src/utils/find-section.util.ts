@@ -17,5 +17,6 @@ export function findSection(
             };
         }
     }
+
     return undefined;
 }

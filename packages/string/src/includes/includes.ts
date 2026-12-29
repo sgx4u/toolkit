@@ -36,6 +36,7 @@ export function includes({
     locale,
 }: IncludesArgumentsType): boolean {
     const tags = readLocale(locale);
+
     return (
         findWholeGraphemeMatch({
             haystack: foldSearchText(text, ignoreCase, tags),

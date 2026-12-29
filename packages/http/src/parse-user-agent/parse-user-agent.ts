@@ -51,6 +51,7 @@ export function parseUserAgent(userAgent: string): UserAgentEntryType {
                     ? (windowsVersions[version] ?? version)
                     : version;
         }
+
         const deviceType = readDeviceType(system, text);
         if (deviceType !== undefined) result.deviceType = deviceType;
         break;

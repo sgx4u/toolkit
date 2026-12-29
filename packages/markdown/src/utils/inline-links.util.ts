@@ -2,17 +2,12 @@ import {
     readAutolink,
     readCodeSpan,
     readHtmlInline,
-    type SearchesType,
 } from "./inline-tokens.util.js";
-import {
-    readLinkReference,
-    type LinkReferencesType,
-} from "./link-label.util.js";
-import {
-    createLinkTargetState,
-    readLinkTarget,
-    type LinkTargetType,
-} from "./link-target.util.js";
+import type { SearchesType } from "./inline-tokens.util.js";
+import { readLinkReference } from "./link-label.util.js";
+import type { LinkReferencesType } from "./link-label.util.js";
+import { createLinkTargetState, readLinkTarget } from "./link-target.util.js";
+import type { LinkTargetType } from "./link-target.util.js";
 
 /** A link or an image in the text of one block. */
 export type InlineLinkType<Definition> = {
@@ -71,12 +66,14 @@ export function findInlineLinks<Definition>(
             if (autolink !== undefined) {
                 autolinks.push({ start: index, ...autolink });
             }
+
             index =
                 autolink?.next ??
                 readHtmlInline(text, index, searches) ??
                 index + 1;
             continue;
         }
+
         const isImage = text.startsWith("![", index);
         if (character === "[" || isImage) {
             endedBelow = Math.min(endedBelow, openers.length);
@@ -84,6 +81,7 @@ export function findInlineLinks<Definition>(
             index += isImage ? 2 : 1;
             continue;
         }
+
         const opener = character === "]" ? openers.pop() : undefined;
         if (opener === undefined) {
             index += character === "\\" ? 2 : 1;
@@ -106,6 +104,7 @@ export function findInlineLinks<Definition>(
             index += 1;
             continue;
         }
+
         links.push({
             ...opener,
             textStart,

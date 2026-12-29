@@ -60,6 +60,7 @@ export async function runAckCommand(
             ),
         ].join(""),
     );
+
     return selection.kind === "ids" && empty.length > 0 ? 1 : 0;
 }
 
@@ -80,6 +81,7 @@ function parseAckArguments(
             ? "name the ids to stamp, or pass --all-edited."
             : { kind: "ids", ids };
     }
+
     return ids.length === 0
         ? { kind: "edited" }
         : "--all-edited takes no ids; pass one or the other.";

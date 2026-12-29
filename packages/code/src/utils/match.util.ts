@@ -22,6 +22,7 @@ export function findMatches(
         length = extendMatch(pattern, borders, length, pattern[index]);
         borders.push(length);
     }
+
     const starts: number[] = [];
     length = 0;
     for (

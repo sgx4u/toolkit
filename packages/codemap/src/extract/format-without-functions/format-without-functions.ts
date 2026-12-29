@@ -41,5 +41,6 @@ function readPlaceholder(node: ts.Node): string | undefined {
               : "";
         return `${keyword}${node.name.getText()}(…) { … }`;
     }
+
     return undefined;
 }

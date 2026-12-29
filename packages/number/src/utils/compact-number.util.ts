@@ -93,19 +93,11 @@ export function isLocaleSuffix(suffix: string, locale: string): boolean {
     );
 }
 
-/** What an English suffix multiplies by, where `locale` has no other use for it. */
-function readEnglishMultiplier(
-    written: string,
-    locale: string,
-): number | undefined {
-    return isThousandByLetterT(written, locale)
-        ? undefined
-        : englishCompactSuffixes.get(written.toLowerCase());
-}
+/** The one key of the words before and after a number. */
+function joinAffixes(prefix: string, suffix: string): string {
+    const after = normalizeSuffix(suffix);
 
-/** Whether `written` is the `T` that readers of `locale` take for a thousand. */
-function isThousandByLetterT(written: string, locale: string): boolean {
-    return /^t$/i.test(written) && thousandByLetterT.test(locale);
+    return prefix === "" ? after : `${normalizeSuffix(prefix)}\0${after}`;
 }
 
 /**
@@ -125,11 +117,19 @@ function findLocaleMultiplier(
         : exact;
 }
 
-/** The one key of the words before and after a number. */
-function joinAffixes(prefix: string, suffix: string): string {
-    const after = normalizeSuffix(suffix);
+/** What an English suffix multiplies by, where `locale` has no other use for it. */
+function readEnglishMultiplier(
+    written: string,
+    locale: string,
+): number | undefined {
+    return isThousandByLetterT(written, locale)
+        ? undefined
+        : englishCompactSuffixes.get(written.toLowerCase());
+}
 
-    return prefix === "" ? after : `${normalizeSuffix(prefix)}\0${after}`;
+/** Whether `written` is the `T` that readers of `locale` take for a thousand. */
+function isThousandByLetterT(written: string, locale: string): boolean {
+    return /^t$/i.test(written) && thousandByLetterT.test(locale);
 }
 
 /** `suffix` in the one form that two ways of writing it share. */
@@ -184,16 +184,6 @@ function addSuffixes(
     }
 }
 
-/** Sets `key`, or marks it when it already stands for another size. */
-function addSize(
-    map: Map<string, number | null>,
-    key: string,
-    size: number,
-): void {
-    const known = map.get(key);
-    map.set(key, known === undefined || known === size ? size : null);
-}
-
 /**
  * The compact word in `parts`, with what stands inside it, such as the hyphen
  * of the Nheengatu `miliãu-ita`, or nothing.
@@ -205,4 +195,14 @@ function readCompactWord(parts: Intl.NumberFormatPart[]): string {
         .slice(types.indexOf("compact"), types.lastIndexOf("compact") + 1)
         .map((part) => part.value)
         .join("");
+}
+
+/** Sets `key`, or marks it when it already stands for another size. */
+function addSize(
+    map: Map<string, number | null>,
+    key: string,
+    size: number,
+): void {
+    const known = map.get(key);
+    map.set(key, known === undefined || known === size ? size : null);
 }

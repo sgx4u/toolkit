@@ -32,6 +32,7 @@ export function renderBlocks(options: {
                 },
             ];
         }
+
         return doc.kind === "module"
             ? [
                   {

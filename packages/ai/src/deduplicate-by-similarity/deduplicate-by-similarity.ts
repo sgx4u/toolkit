@@ -37,6 +37,7 @@ export function deduplicateBySimilarity<Item>({
     });
 
     const kept: Float64Array[] = [];
+
     return items.filter((_item, position) => {
         const unit = units[position]!;
         const isRepeat = kept.some(

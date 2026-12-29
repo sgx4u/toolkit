@@ -1,6 +1,7 @@
 import { findLastFit } from "./last-fit.util.js";
 import type { CountTokensType } from "../types/chunk.type.js";
-import { createFits, type RangeType, trimRange } from "./range.util.js";
+import { createFits, trimRange } from "./range.util.js";
+import type { RangeType } from "./range.util.js";
 
 /**
  * A piece of text that is never cut. `rank` says how good a place its start
@@ -360,6 +361,7 @@ function splitAtPattern(
         pieces.push({ start: pieceStart, end: pieceEnd });
         pieceStart = pieceEnd;
     }
+
     if (pieceStart < end) pieces.push({ start: pieceStart, end });
 
     return joinBlankPieces(text, pieces);
@@ -435,6 +437,7 @@ function joinMarks(text: string, pieces: RangeType[]): RangeType[] {
             openStart = undefined;
         }
     }
+
     if (openStart !== undefined) {
         joined.push({ start: openStart, end: pieces.at(-1)!.end });
     }

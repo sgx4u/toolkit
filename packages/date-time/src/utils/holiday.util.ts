@@ -51,6 +51,7 @@ export function holidaysInYear({
             taken.add(gregorianDayNumber(holiday.observedDate));
         }
     }
+
     // A substitute moves only a few days, so only one of December or January
     // can meet a holiday of a neighbouring year.
     const nearsAnotherYear = moving.some(
@@ -143,6 +144,7 @@ function placeSubstitutes({
         ) {
             observed = addGregorianDays({ ...observed, dayCount: 1 });
         }
+
         if (isDayOff(holiday)) taken.add(gregorianDayNumber(observed));
 
         return { ...holiday, observedDate: observed };

@@ -103,6 +103,7 @@ export async function findFiles({
 
         return [];
     }
+
     // Typed on its own, so the function below sees that it is not `null`.
     const git: GitType | undefined = outer;
 
@@ -131,6 +132,7 @@ export async function findFiles({
         );
         level = next;
     }
+
     if (failure !== undefined) throw failure.error;
     signal?.throwIfAborted();
 
@@ -150,6 +152,7 @@ export async function findFiles({
             if (isGone && names.length > 0) return;
             throw error;
         }
+
         let ownRules = rules;
         if (git !== undefined) {
             const file = entries.find(
@@ -247,6 +250,7 @@ function createPlan(
             for (const { index, holds } of exclusions) {
                 if (index > excludedAt && holds(relative)) excludedAt = index;
             }
+
             // Only the globs after that exclusion can add a file below.
             const canHold = reaches.some(
                 ({ index, base, depth }) =>
@@ -320,6 +324,7 @@ async function readRules(folder: string, names: string[]): Promise<string> {
         if (hasCode(error, "ENOENT", "ENOTDIR")) return "";
         throw error;
     }
+
     const prefix = names
         .map((name) =>
             name.replace(/[\\*?[\]!# ]/gu, "\\$&").replace(/[\r\n]/gu, "?"),

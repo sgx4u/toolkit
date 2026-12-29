@@ -1,9 +1,9 @@
 import type { ParseCurrencyArgumentsType } from "./parse-currency.type.js";
 import {
-    type NumberRulesType,
     readLocalizedNumber,
     readNumberRules,
 } from "../utils/locale-number.util.js";
+import type { NumberRulesType } from "../utils/locale-number.util.js";
 import {
     isLocaleSuffix,
     readMoneyMultiplier,
@@ -247,6 +247,7 @@ function splitAmount(
             signs += 1;
             negative = sign !== "+";
         }
+
         const words = spaced.trim().split(/\s+/);
         const mark = words.join("");
         if (mark.includes("¢")) return undefined;
@@ -267,6 +268,7 @@ function splitAmount(
         isMarkedBefore = mark !== "";
         marks.push(mark);
     }
+
     if (signs > 1) return undefined;
 
     return {
@@ -346,6 +348,16 @@ function readFractionDigits(currency: string): number {
     });
 }
 
+/** Whether `locale` writes the minus sign after an amount, as `fy` does. */
+function writesMinusLast(locale: string): boolean {
+    const parts = new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "JPY",
+    }).formatToParts(-1);
+
+    return parts.at(-1)?.type === "minusSign";
+}
+
 /**
  * A compact suffix at the start of `tail`, and the text that follows it, or
  * `undefined` when `tail` may be read as a suffix or as a currency.
@@ -376,12 +388,14 @@ function splitSuffix(
             return { multiplier, rest: words.slice(count).join(" ") };
         }
     }
+
     // A currency may follow with no space, as in `1.2M€`, `5MUSD` or `3万円`.
     const attached = attachedSuffix.exec(trimmed)?.[0] ?? "";
     const multiplier = readMoneyMultiplier(attached, locale);
     if (multiplier !== undefined) {
         return { multiplier, rest: trimmed.slice(attached.length) };
     }
+
     // `1T$` is a thousand billion dollars, or one paʻanga, where the locale
     // writes `T` after a number.
     const word = /^([\p{L}\p{M}]+)\p{Sc}/u.exec(trimmed)?.[1];
@@ -389,16 +403,6 @@ function splitSuffix(
         word !== undefined && !/^\s/.test(tail) && isLocaleSuffix(word, locale);
 
     return isAmbiguous ? undefined : none;
-}
-
-/** Whether `locale` writes the minus sign after an amount, as `fy` does. */
-function writesMinusLast(locale: string): boolean {
-    const parts = new Intl.NumberFormat(locale, {
-        style: "currency",
-        currency: "JPY",
-    }).formatToParts(-1);
-
-    return parts.at(-1)?.type === "minusSign";
 }
 
 /** Whether `locale` writes the kyat as a `K` after the number. */

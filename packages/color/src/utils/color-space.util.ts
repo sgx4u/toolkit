@@ -6,7 +6,8 @@ import type {
 import { hslToRgb, hsvToRgb, rgbToHsl, rgbToHsv } from "./hsl.util.js";
 import { mapOklabToSrgb } from "./gamut.util.js";
 import { fromOklch, toOklch } from "./oklch.util.js";
-import { type ReadColorType, toSrgbChannels } from "./read-oklab.util.js";
+import { toSrgbChannels } from "./read-oklab.util.js";
+import type { ReadColorType } from "./read-oklab.util.js";
 
 /**
  * Writes an OKLab color as the values of a color space. `rgb`, `hsl` and

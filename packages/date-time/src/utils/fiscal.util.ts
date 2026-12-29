@@ -66,6 +66,7 @@ export function fiscalQuarterOf({
     settings: FiscalSettingsType;
 }): 1 | 2 | 3 | 4 {
     const monthsFromStart = (date.month - settings.startMonth + 12) % 12;
+
     return (Math.floor(monthsFromStart / 3) + 1) as 1 | 2 | 3 | 4;
 }
 

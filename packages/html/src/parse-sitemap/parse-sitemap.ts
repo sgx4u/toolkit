@@ -1,9 +1,5 @@
-import {
-    findXmlElements,
-    getXmlText,
-    parseXml,
-    type XmlElementNodeType,
-} from "@sgx4u/data-format";
+import { findXmlElements, getXmlText, parseXml } from "@sgx4u/data-format";
+import type { XmlElementNodeType } from "@sgx4u/data-format";
 import {
     maximumSitemapBytes,
     sitemapChangeFrequencies,
@@ -81,6 +77,7 @@ function readXmlSitemap(source: string): SitemapType | undefined {
 
         return { type: "sitemap", urls };
     }
+
     const sitemaps: SitemapIndexEntryType[] = [];
     for (const element of findXmlElements({
         element: root,

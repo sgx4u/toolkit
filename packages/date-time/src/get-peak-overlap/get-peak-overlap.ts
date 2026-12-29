@@ -68,6 +68,7 @@ export function getPeakOverlap(
     );
 
     const peak = peakCount({ events });
+
     return {
         count: peak,
         intervals: peakStretches({ events, peak }),

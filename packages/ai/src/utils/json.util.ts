@@ -21,6 +21,7 @@ export function parseExactJson(text: string): unknown {
             if (Number.isInteger(inner) && !Number.isSafeInteger(inner)) {
                 isExact = false;
             }
+
             return inner;
         }) as unknown;
 

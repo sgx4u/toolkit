@@ -279,6 +279,7 @@ export function redactObject(
         } else if (replacement !== undefined && typeof secret === "string") {
             substitute = replacement("sensitiveKey", secret);
         }
+
         findings.push({
             kind: "sensitiveKey",
             path,
@@ -341,6 +342,7 @@ export function redactObject(
             const secretNames = isQuery ? parameterNames : moreNames;
             result = copyRecord(content.entries, path, secretNames);
         }
+
         parents.pop();
         closeVisit(visit);
         copies.set(source, known.set(context, result));
@@ -419,6 +421,7 @@ export function redactObject(
                 count += 1;
                 written = `${hiddenKey} ${count}`;
             }
+
             lastCounts.set(hiddenKey, count);
             const itemPath = [...path, written];
             const isHidden =
@@ -447,6 +450,22 @@ export function redactObject(
     const copied = copy(value, [], "");
 
     return { value: copied, vault: writer.vault, findings };
+}
+
+/**
+ * Creates the detector of URL passwords and secret parameters, in the words of
+ * a string or in the whole of a form body. `parameterNames` are normalized.
+ */
+function createUrlDetector(
+    parameterNames: ReadonlySet<string>,
+): RedactionDetectorType {
+    return {
+        kind: "secret",
+        find: (text) =>
+            isFormBody(text, parameterNames)
+                ? findFormRanges(text, parameterNames)
+                : findWordRanges(text, parameterNames),
+    };
 }
 
 /** The object or list that a JSON text holds, or `undefined`. */
@@ -498,22 +517,6 @@ function countNames(value: unknown): number {
     }
 
     return count;
-}
-
-/**
- * Creates the detector of URL passwords and secret parameters, in the words of
- * a string or in the whole of a form body. `parameterNames` are normalized.
- */
-function createUrlDetector(
-    parameterNames: ReadonlySet<string>,
-): RedactionDetectorType {
-    return {
-        kind: "secret",
-        find: (text) =>
-            isFormBody(text, parameterNames)
-                ? findFormRanges(text, parameterNames)
-                : findWordRanges(text, parameterNames),
-    };
 }
 
 /**
@@ -598,6 +601,7 @@ function readKnownContent(source: object): ContentType {
             ),
         };
     }
+
     const tag = Object.prototype.toString.call(source).slice(8, -1);
     const binaryTags = ["ArrayBuffer", "SharedArrayBuffer", "Blob", "File"];
     if (ArrayBuffer.isView(source) || binaryTags.includes(tag)) {
@@ -651,6 +655,34 @@ function readKnownContent(source: object): ContentType {
         content.entries.length === 0;
 
     return isOpaque ? { type: "value", value: unreadable } : content;
+}
+
+/** One property, also when its getter throws. */
+function readProperty(source: object, name: string | number): unknown {
+    try {
+        return (source as Record<string | number, unknown>)[name];
+    } catch {
+        return unreadable;
+    }
+}
+
+/**
+ * The entries of a map-like object, or its `[key, value]` pairs when a key is
+ * not text, since two such keys may have the same text. `type` is what the
+ * entries are.
+ */
+function readEntries(
+    source: Map<unknown, unknown>,
+    type: "record" | "query",
+): ContentType {
+    const entries = [...source.entries()];
+    const isNamed = entries.every(
+        (entry): entry is [string, unknown] => typeof entry[0] === "string",
+    );
+
+    return isNamed
+        ? { type, entries: groupByName(entries) }
+        : { type: "list", items: entries };
 }
 
 /** What a `fetch` request or response says about itself, without the body. */
@@ -710,25 +742,6 @@ function readNodeSender(source: object): ContentType {
     return { type: "record", entries };
 }
 
-/** The name, message, stack, causes and own properties of an error. */
-function readError(error: Error): ContentType {
-    const names = new Set([
-        "name",
-        "message",
-        "stack",
-        "cause",
-        "errors",
-        ...Object.keys(error),
-    ]);
-
-    return {
-        type: "record",
-        entries: [...names]
-            .filter((name) => name in error)
-            .map((name) => [name, readProperty(error, name)]),
-    };
-}
-
 /**
  * What the `toJSON` of an error gives, with the error's `name` and `stack`. A
  * result that is not a plain set of properties stands for the message.
@@ -765,32 +778,23 @@ function readProperties(source: object): ContentType {
     };
 }
 
-/** One property, also when its getter throws. */
-function readProperty(source: object, name: string | number): unknown {
-    try {
-        return (source as Record<string | number, unknown>)[name];
-    } catch {
-        return unreadable;
-    }
-}
+/** The name, message, stack, causes and own properties of an error. */
+function readError(error: Error): ContentType {
+    const names = new Set([
+        "name",
+        "message",
+        "stack",
+        "cause",
+        "errors",
+        ...Object.keys(error),
+    ]);
 
-/**
- * The entries of a map-like object, or its `[key, value]` pairs when a key is
- * not text, since two such keys may have the same text. `type` is what the
- * entries are.
- */
-function readEntries(
-    source: Map<unknown, unknown>,
-    type: "record" | "query",
-): ContentType {
-    const entries = [...source.entries()];
-    const isNamed = entries.every(
-        (entry): entry is [string, unknown] => typeof entry[0] === "string",
-    );
-
-    return isNamed
-        ? { type, entries: groupByName(entries) }
-        : { type: "list", items: entries };
+    return {
+        type: "record",
+        entries: [...names]
+            .filter((name) => name in error)
+            .map((name) => [name, readProperty(error, name)]),
+    };
 }
 
 /** The entries with the values of one name together. */

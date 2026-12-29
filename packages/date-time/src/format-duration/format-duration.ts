@@ -1,8 +1,5 @@
-import {
-    durationFieldNames,
-    readDuration,
-    type DurationFieldNameType,
-} from "../utils/duration.util.js";
+import { durationFieldNames, readDuration } from "../utils/duration.util.js";
+import type { DurationFieldNameType } from "../utils/duration.util.js";
 import { isArgumentsObject } from "../utils/arguments.util.js";
 import { isUsableLocale } from "../utils/locale.util.js";
 import { formatClockText } from "../utils/duration-text.util.js";

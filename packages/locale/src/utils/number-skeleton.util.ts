@@ -161,31 +161,39 @@ function readToken(state: SkeletonStateType, token: string): boolean {
     return readPlainStem(state, stem);
 }
 
-/** Adds a stem that takes no option. */
-function readPlainStem(state: SkeletonStateType, stem: string): boolean {
-    if (stem.startsWith("unit-width-")) {
-        const width = stem.slice("unit-width-".length);
-        if (!Object.hasOwn(unitWidths, width)) return false;
-        state.unitWidth = width;
-        return add(state, "width", {});
-    }
-    if (stem === "percent" || stem === "%") {
-        return add(state, "unit", { style: "percent" });
-    }
-    if (stem === "%x100") {
-        return (
-            add(state, "unit", { style: "percent" }) && readScale(state, "100")
-        );
-    }
-    if (/^0+$/.test(stem)) return addIntegerWidth(state, stem);
+/** Takes the options of a stem, unless its group was already said. */
+function add(
+    state: SkeletonStateType,
+    group: string,
+    options: OptionsType,
+): boolean {
+    if (state.groups.has(group)) return false;
+    state.groups.add(group);
+    Object.assign(state.options, options);
 
-    if (Object.hasOwn(notations, stem)) {
-        return add(state, "notation", notations[stem]!);
-    }
-    const sign = signs.find(([long, short]) => stem === long || stem === short);
-    if (sign !== undefined) return add(state, "sign", sign[2]);
+    return true;
+}
 
-    return Object.hasOwn(otherStems, stem) && add(state, ...otherStems[stem]!);
+/** Reads the factor of `scale/n`. */
+function readScale(state: SkeletonStateType, text: string): boolean {
+    if (state.hasScale || !/^-?\d+(\.\d+)?([Ee][+-]?\d+)?$/.test(text))
+        return false;
+
+    state.hasScale = true;
+    state.scale = Number(text);
+
+    return Number.isFinite(state.scale);
+}
+
+/** Adds the least number of integer digits. */
+function addIntegerWidth(
+    state: SkeletonStateType,
+    zeros: string | undefined,
+): boolean {
+    return (
+        zeros !== undefined &&
+        add(state, "integer", { minimumIntegerDigits: zeros.length })
+    );
 }
 
 /** Reads `.00##` fraction digits or `@@#` significant digits. */
@@ -215,39 +223,36 @@ function readDigits(
           };
 
     if (option === "w") digits.trailingZeroDisplay = "stripIfInteger";
+
     return add(state, "precision", digits);
 }
 
-/** Reads the factor of `scale/n`. */
-function readScale(state: SkeletonStateType, text: string): boolean {
-    if (state.hasScale || !/^-?\d+(\.\d+)?([Ee][+-]?\d+)?$/.test(text))
-        return false;
-    state.hasScale = true;
-    state.scale = Number(text);
-    return Number.isFinite(state.scale);
-}
+/** Adds a stem that takes no option. */
+function readPlainStem(state: SkeletonStateType, stem: string): boolean {
+    if (stem.startsWith("unit-width-")) {
+        const width = stem.slice("unit-width-".length);
+        if (!Object.hasOwn(unitWidths, width)) return false;
+        state.unitWidth = width;
+        return add(state, "width", {});
+    }
+    if (stem === "percent" || stem === "%") {
+        return add(state, "unit", { style: "percent" });
+    }
+    if (stem === "%x100") {
+        return (
+            add(state, "unit", { style: "percent" }) && readScale(state, "100")
+        );
+    }
+    if (/^0+$/.test(stem)) return addIntegerWidth(state, stem);
 
-/** Adds the least number of integer digits. */
-function addIntegerWidth(
-    state: SkeletonStateType,
-    zeros: string | undefined,
-): boolean {
-    return (
-        zeros !== undefined &&
-        add(state, "integer", { minimumIntegerDigits: zeros.length })
-    );
-}
+    if (Object.hasOwn(notations, stem)) {
+        return add(state, "notation", notations[stem]!);
+    }
 
-/** Takes the options of a stem, unless its group was already said. */
-function add(
-    state: SkeletonStateType,
-    group: string,
-    options: OptionsType,
-): boolean {
-    if (state.groups.has(group)) return false;
-    state.groups.add(group);
-    Object.assign(state.options, options);
-    return true;
+    const sign = signs.find(([long, short]) => stem === long || stem === short);
+    if (sign !== undefined) return add(state, "sign", sign[2]);
+
+    return Object.hasOwn(otherStems, stem) && add(state, ...otherStems[stem]!);
 }
 
 /** Settles what depends on several stems and checks the options. */
@@ -264,6 +269,7 @@ function finishSkeleton(state: SkeletonStateType): NumberSkeletonType | string {
         if (unitWidth === "full-name") {
             return 'The number skeleton "percent" cannot write the full name; use ::unit/percent unit-width-full-name.';
         }
+
         // `Intl` multiplies a percent by 100 itself.
         scale = multiplyDecimal(scale, 0.01);
     }

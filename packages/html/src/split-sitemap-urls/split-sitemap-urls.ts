@@ -59,6 +59,7 @@ export function splitSitemapUrls<Url extends SitemapUrlInputType>(
             lists.push(list);
             byteLength = 0;
         }
+
         list.push(url);
         byteLength += written.byteLength;
     }

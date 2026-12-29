@@ -108,6 +108,7 @@ export function detectLanguage(
             bestIndex = index;
         } else if (score > second) second = score;
     }
+
     if (best === 0) {
         return isAllowed
             ? { language: byScript.language, confidence: 1 }
@@ -144,6 +145,30 @@ function readLanguages(languages: readonly string[]): Set<string> {
 }
 
 /**
+ * Splits `text` into lower-case words, each as its UTF-8 bytes: an ASCII byte
+ * is its own character and any other byte the character of its value plus
+ * 128, as in the table. Reading stops after the word that passes
+ * `maximumBytes`.
+ */
+function readByteWords(text: string): string[] {
+    const encoder = new TextEncoder();
+    const words: string[] = [];
+    let size = 0;
+    for (const word of splitLetters(text)) {
+        let encoded = "";
+        for (const byte of encoder.encode(word)) {
+            encoded += String.fromCharCode(byte < 128 ? byte : byte + 128);
+        }
+
+        words.push(encoded);
+        size += encoded.length + 1;
+        if (size > maximumBytes) break;
+    }
+
+    return words;
+}
+
+/**
  * The language of a script in `text` that no language in the table uses, and
  * whether most of the letters are in that script.
  */
@@ -160,29 +185,6 @@ function readScriptLanguage(
     }
 
     return undefined;
-}
-
-/**
- * Splits `text` into lower-case words, each as its UTF-8 bytes: an ASCII byte
- * is its own character and any other byte the character of its value plus
- * 128, as in the table. Reading stops after the word that passes
- * `maximumBytes`.
- */
-function readByteWords(text: string): string[] {
-    const encoder = new TextEncoder();
-    const words: string[] = [];
-    let size = 0;
-    for (const word of splitLetters(text)) {
-        let encoded = "";
-        for (const byte of encoder.encode(word)) {
-            encoded += String.fromCharCode(byte < 128 ? byte : byte + 128);
-        }
-        words.push(encoded);
-        size += encoded.length + 1;
-        if (size > maximumBytes) break;
-    }
-
-    return words;
 }
 
 /** Runs of letters in lower case. An apostrophe before a letter stays. */
@@ -205,6 +207,7 @@ function listNgrams(words: string[]): Set<string> {
             const ngram = word.slice(start, start + 4);
             found.add(start === 0 ? ` ${ngram}` : ngram);
         }
+
         const last = word.slice(Math.max(0, length - 4));
         found.add(start === 0 ? ` ${last} ` : `${last} `);
     }

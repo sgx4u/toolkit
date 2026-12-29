@@ -106,6 +106,7 @@ export function truncateMessagesToTokens<MessageType extends object>({
     for (let index = systemCount + 1; index < messages.length; index += 1) {
         if (canStartRun(messages[index]!, index, messages)) starts.push(index);
     }
+
     const start = findEarliestFit(starts, fitsFrom);
     if (start === undefined) {
         throw new RangeError(

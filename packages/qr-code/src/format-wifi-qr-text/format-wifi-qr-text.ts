@@ -54,6 +54,7 @@ export function formatWifiQrText(input: FormatWifiQrTextArgumentsType): string {
             `formatWifiQrText: security must be "wpa", "wep" or "none", received ${JSON.stringify(security)}`,
         );
     }
+
     assertPassword(password, security);
 
     const type = { wpa: "WPA", wep: "WEP", none: "nopass" }[security];

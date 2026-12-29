@@ -1,6 +1,7 @@
 import type { ColorInputType, RgbColorType } from "../types/color.type.js";
 import { mapOklabToSrgb } from "./gamut.util.js";
-import { fromOklch, type OklchValuesType, toOklch } from "./oklch.util.js";
+import { fromOklch, toOklch } from "./oklch.util.js";
+import type { OklchValuesType } from "./oklch.util.js";
 import { readOklabColor } from "./read-oklab.util.js";
 
 /**

@@ -60,8 +60,10 @@ export async function runOutlineCommand(
             report(found.error);
             return 2;
         }
+
         targets.set(found.node.id, found.node);
     }
+
     if (targets.size === 0) {
         targets.set(tree.project.id, tree.project);
     }
@@ -78,6 +80,7 @@ export async function runOutlineCommand(
             ? `${JSON.stringify({ entries }, null, 4)}\n`
             : entries.map(formatTarget).join("\n"),
     );
+
     return 0;
 }
 
@@ -118,6 +121,7 @@ function readArguments(argv: readonly string[]): ArgumentsType {
         if (depth !== undefined) {
             return { ok: false, error: "--depth is given more than once." };
         }
+
         depth = Number(value);
     }
 
@@ -137,6 +141,7 @@ function findTarget(options: {
     while (name.length > 1 && (name.endsWith("/") || name.endsWith("\\"))) {
         name = name.slice(0, -1);
     }
+
     if (path.relative(root, path.resolve(cwd, name)) === "") {
         return { node: tree.project };
     }
@@ -151,6 +156,7 @@ function findTarget(options: {
             folderPaths.add(segments.slice(0, end).join("/"));
         }
     }
+
     const found = findNodeId({
         name,
         ids: new Set([
@@ -174,6 +180,7 @@ function findTarget(options: {
         packagePaths.get(found.id) ??
         tree.files.get(found.id) ??
         findFolder(tree, found.id);
+
     return { node: node as OutlineNodeType };
 }
 
@@ -214,7 +221,30 @@ function formatTarget(entry: OutlineEntryType): string {
         ...formatNote(entry).map((note) => `    ${note}`),
         ...formatContents(entry, "    "),
     ];
+
     return lines.map((line) => `${escapeControls(line)}\n`).join("");
+}
+
+/** How an entry is named: its path or package id, or `project`. */
+function toLabel(entry: OutlineEntryType, folderEnd: string): string {
+    if (entry.kind === "project") {
+        return "project";
+    }
+
+    return entry.kind === "folder"
+        ? `${entry.id.slice(FOLDER_NODE_ID_PREFIX.length)}${folderEnd}`
+        : entry.id;
+}
+
+/** The summary and why it needs attention, as one line or none. */
+function formatNote({ summary, attention }: OutlineEntryType): string[] {
+    const mark =
+        attention.length === 0
+            ? ""
+            : `(needs attention: ${attention.join(", ")})`;
+    const text = [summary, mark].filter((part) => part !== "").join(" ");
+
+    return text === "" ? [] : [text];
 }
 
 /** The lines of what is in an entry, and of what was left out of it. */
@@ -228,6 +258,7 @@ function formatContents(entry: OutlineEntryType, indent: string): string[] {
     if (entry.notExported > 0) {
         lines.push(`${indent}(${entry.notExported} not exported hidden)`);
     }
+
     return lines;
 }
 
@@ -246,29 +277,10 @@ function formatEntry(entry: OutlineEntryType, indent: string): string[] {
     }
 
     const exported = entry.exported === true ? ", exported" : "";
+
     return [
         `${indent}${entry.signature}  ${entry.kind}${exported}, :${entry.line}`,
         ...note.map((text) => `${inner}${text}`),
         ...formatContents(entry, inner),
     ];
-}
-
-/** The summary and why it needs attention, as one line or none. */
-function formatNote({ summary, attention }: OutlineEntryType): string[] {
-    const mark =
-        attention.length === 0
-            ? ""
-            : `(needs attention: ${attention.join(", ")})`;
-    const text = [summary, mark].filter((part) => part !== "").join(" ");
-    return text === "" ? [] : [text];
-}
-
-/** How an entry is named: its path or package id, or `project`. */
-function toLabel(entry: OutlineEntryType, folderEnd: string): string {
-    if (entry.kind === "project") {
-        return "project";
-    }
-    return entry.kind === "folder"
-        ? `${entry.id.slice(FOLDER_NODE_ID_PREFIX.length)}${folderEnd}`
-        : entry.id;
 }

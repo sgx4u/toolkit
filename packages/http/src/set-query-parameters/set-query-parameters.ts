@@ -48,6 +48,7 @@ export function setQueryParameters(
             if (!replaced.has(key)) pairs.push(pair);
             continue;
         }
+
         pairs.push(written);
         pending.delete(key);
         replaced.add(key);

@@ -65,6 +65,7 @@ export function createSchedule({
                     report(onError, { error, time: new Date(time) });
                 }
             }
+
             // One past this time, so that the same time is not found again.
             from = Math.max(Date.now(), time + 1);
         }

@@ -8,5 +8,6 @@ import { readTokens } from "../read-tokens/read-tokens.js";
  */
 export function hashBody(bodies: readonly (Node | undefined)[]): string {
     const nodes = bodies.filter((body) => body !== undefined);
+
     return shortHash(JSON.stringify(readTokens({ nodes })));
 }

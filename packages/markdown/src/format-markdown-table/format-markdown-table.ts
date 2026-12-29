@@ -1,4 +1,5 @@
-import { getDisplayWidth, pad, type TextTableAlignType } from "@sgx4u/string";
+import { getDisplayWidth, pad } from "@sgx4u/string";
+import type { TextTableAlignType } from "@sgx4u/string";
 import {
     findLastCodeFences,
     readCodeSpan,
@@ -50,6 +51,7 @@ export function formatMarkdownTable({
     if (lineLength * (body.length + 2) > maximumPaddedLength) {
         widths = widths.map(() => 0);
     }
+
     const lines = [
         formatRow(headerRow, widths, align),
         formatAlign(widths, align),

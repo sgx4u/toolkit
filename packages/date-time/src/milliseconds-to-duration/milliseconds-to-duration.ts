@@ -67,6 +67,7 @@ export function millisecondsToDuration(
             if (amount !== 0) {
                 duration[field] = amount;
             }
+
             break;
         }
 

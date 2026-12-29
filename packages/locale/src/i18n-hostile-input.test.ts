@@ -6,8 +6,8 @@ import {
     getMessage,
     parseMessage,
     pseudolocalize,
-    type MessageCatalogType,
 } from "./index.js";
+import type { MessageCatalogType } from "./index.js";
 
 /**
  * The most one call may take. A call whose time grows with the square of the

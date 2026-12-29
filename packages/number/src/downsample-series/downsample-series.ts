@@ -66,6 +66,7 @@ export function downsampleSeries<Item>({
         });
         kept.push(array[previous] as Item);
     }
+
     kept.push(array[array.length - 1] as Item);
 
     return kept;

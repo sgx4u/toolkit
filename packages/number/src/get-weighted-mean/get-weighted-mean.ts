@@ -70,6 +70,7 @@ export function getWeightedMean<Item>(
         weightedTotal += readValue(item, index, array) * itemWeight;
         totalWeight += itemWeight;
     }
+
     if (!(totalWeight > 0 && totalWeight < Infinity)) return undefined;
 
     return weightedTotal / totalWeight;

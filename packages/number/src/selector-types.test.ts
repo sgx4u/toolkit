@@ -21,9 +21,11 @@ import {
     getWeightedMean,
     getZScore,
     normalizeValues,
-    type GetWeightedMeanArgumentsType,
-    type NumberSelectorType,
-    type NumberSourceType,
+} from "./index.js";
+import type {
+    GetWeightedMeanArgumentsType,
+    NumberSelectorType,
+    NumberSourceType,
 } from "./index.js";
 
 /** An item of the calls below. */

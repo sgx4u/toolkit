@@ -45,6 +45,7 @@ export async function embedInBatches<Vector extends VectorType>({
     })) {
         assertCount({ functionName: "embedInBatches", name, value });
     }
+
     signal?.throwIfAborted();
     const batches = cutBatches(texts, maxItems, maxTokens, countTokens);
 

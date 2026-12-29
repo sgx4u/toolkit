@@ -8,8 +8,8 @@ import {
     skipSpaces,
     skipToContent,
     takeBreak,
-    type YamlCursorType,
 } from "./yaml-cursor.util.js";
+import type { YamlCursorType } from "./yaml-cursor.util.js";
 import { readFlowCollection } from "./yaml-flow.util.js";
 import {
     addEntry,
@@ -19,9 +19,11 @@ import {
     createMap,
     createScalar,
     openCollection,
-    type YamlKeyType,
-    type YamlPropertiesType,
-    type YamlScalarType,
+} from "./yaml-node.util.js";
+import type {
+    YamlKeyType,
+    YamlPropertiesType,
+    YamlScalarType,
 } from "./yaml-node.util.js";
 import {
     addProperty,
@@ -129,6 +131,7 @@ export function readBlockValue(
     }
 
     endLine(cursor);
+
     return value;
 }
 
@@ -138,13 +141,6 @@ function isDash(cursor: YamlCursorType): boolean {
         cursor.text[cursor.position] === "-" &&
         isBlank(cursor.text[cursor.position + 1])
     );
-}
-
-/** Finds the column of the first anchor or tag before the cursor. */
-function findPropertiesColumn(cursor: YamlCursorType): number {
-    // Only a `- `, a `:` or indentation can stand before them on the line.
-    const before = cursor.text.slice(cursor.lineStart, cursor.position);
-    return /^(?:[ \t]|- )*/.exec(before)![0].length;
 }
 
 /** Reads a `- ` list whose dashes stand at `indent`. */
@@ -173,11 +169,20 @@ function readBlockList(
     return close(list);
 }
 
+/** Finds the column of the first anchor or tag before the cursor. */
+function findPropertiesColumn(cursor: YamlCursorType): number {
+    // Only a `- `, a `:` or indentation can stand before them on the line.
+    const before = cursor.text.slice(cursor.lineStart, cursor.position);
+
+    return /^(?:[ \t]|- )*/.exec(before)![0].length;
+}
+
 /** Reports whether the next line goes on at `indent`, and refuses a deeper one. */
 function isSameIndent(cursor: YamlCursorType, indent: number): boolean {
     if (cursor.indent > indent) refuse(cursor, "the indentation is wrong");
     if (cursor.indent !== indent) return false;
     if (cursor.hasTabIndent) refuse(cursor, "a tab cannot indent");
+
     return true;
 }
 
@@ -192,6 +197,7 @@ function readTextBlock(
     const scalar = { text, isPlain: false, line };
     const value = createScalar(cursor, properties, scalar);
     skipToContent(cursor);
+
     return value;
 }
 
@@ -209,6 +215,7 @@ function readFlowValue(
     }
 
     endLine(cursor);
+
     return value;
 }
 
@@ -237,6 +244,7 @@ function readInline(cursor: YamlCursorType, parentIndent: number): InlineType {
         isBlank(cursor.text[cursor.position + 1]);
     const length = cursor.position - position;
     if (!isKey) cursor.position = end;
+
     return {
         ...(alias === undefined ? { scalar: scalar! } : { alias }),
         line,
@@ -271,6 +279,7 @@ function finishKey(
     const key = createKey(cursor, properties, item.scalar!);
     const isMerge =
         item.scalar!.isPlain && properties.tag === undefined && key === "<<";
+
     return { key, isMerge, line };
 }
 

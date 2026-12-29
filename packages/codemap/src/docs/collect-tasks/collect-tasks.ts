@@ -46,5 +46,6 @@ export function collectTasks(docs: readonly DocType[]): {
                     : undefined,
         });
     }
+
     return { tasks, findings };
 }

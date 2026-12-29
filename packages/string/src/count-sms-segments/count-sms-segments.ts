@@ -79,6 +79,7 @@ function packParts(
             segments += 1;
             used = 0;
         }
+
         used += size;
     }
 

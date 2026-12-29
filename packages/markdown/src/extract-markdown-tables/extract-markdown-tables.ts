@@ -1,7 +1,5 @@
-import {
-    readMarkdownBlocks,
-    type MarkdownSegmentType,
-} from "../utils/markdown-blocks.util.js";
+import { readMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import type { MarkdownSegmentType } from "../utils/markdown-blocks.util.js";
 import type { MarkdownTableType } from "./extract-markdown-tables.type.js";
 
 /**

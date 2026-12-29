@@ -68,6 +68,7 @@ export function getCartesianProduct(
             indexes[position] = 0;
             position -= 1;
         }
+
         if (position < 0) return tuples;
 
         (indexes[position] as number) += 1;

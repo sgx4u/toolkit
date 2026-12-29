@@ -111,6 +111,32 @@ export function chunkBySimilarity({
     return chunks;
 }
 
+/**
+ * Checks that a similarity threshold is from -1 to 1.
+ *
+ * @throws {@link RangeError} When `threshold` is outside -1 to 1.
+ */
+function assertThreshold(threshold: number): void {
+    if (!(threshold >= -1 && threshold <= 1)) {
+        throw new RangeError(
+            `chunkBySimilarity: threshold must be from -1 to 1, received ${threshold}`,
+        );
+    }
+}
+
+/**
+ * Checks that a percentile is from 0 to 100.
+ *
+ * @throws {@link RangeError} When `percentile` is outside 0 to 100.
+ */
+function assertPercentile(percentile: number): void {
+    if (!(percentile >= 0 && percentile <= 100)) {
+        throw new RangeError(
+            `chunkBySimilarity: percentile must be from 0 to 100, received ${percentile}`,
+        );
+    }
+}
+
 /** Tells for each segment but the last whether a chunk ends after it. */
 function listBreakpoints(
     segments: readonly SimilaritySegmentType[],
@@ -140,30 +166,4 @@ function findGroupEnd(breakpoints: readonly boolean[], start: number): number {
     const last = breakpoints.indexOf(true, start);
 
     return (last === -1 ? breakpoints.length : last) + 1;
-}
-
-/**
- * Checks that a similarity threshold is from -1 to 1.
- *
- * @throws {@link RangeError} When `threshold` is outside -1 to 1.
- */
-function assertThreshold(threshold: number): void {
-    if (!(threshold >= -1 && threshold <= 1)) {
-        throw new RangeError(
-            `chunkBySimilarity: threshold must be from -1 to 1, received ${threshold}`,
-        );
-    }
-}
-
-/**
- * Checks that a percentile is from 0 to 100.
- *
- * @throws {@link RangeError} When `percentile` is outside 0 to 100.
- */
-function assertPercentile(percentile: number): void {
-    if (!(percentile >= 0 && percentile <= 100)) {
-        throw new RangeError(
-            `chunkBySimilarity: percentile must be from 0 to 100, received ${percentile}`,
-        );
-    }
 }

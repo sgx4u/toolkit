@@ -64,29 +64,15 @@ function readDeclarationPath(node: Node): string | undefined {
         if (ownerPath === undefined) {
             return undefined;
         }
+
         const needsStatic =
             !Node.isConstructorDeclaration(node) &&
             node.isStatic() &&
             hasInstanceMember(owner as ClassDeclaration, memberName);
         return `${ownerPath}.${needsStatic ? "static." : ""}${memberName}`;
     }
-    return undefined;
-}
 
-/** Whether the class has a constructor, method or accessor named `name` that is not static. */
-function hasInstanceMember(owner: ClassDeclaration, name: string): boolean {
-    return owner.getMembers().some((member) => {
-        if (Node.isConstructorDeclaration(member)) {
-            return name === "constructor";
-        }
-        return (
-            (Node.isMethodDeclaration(member) ||
-                Node.isGetAccessorDeclaration(member) ||
-                Node.isSetAccessorDeclaration(member)) &&
-            !member.isStatic() &&
-            readMemberName(member) === name
-        );
-    });
+    return undefined;
 }
 
 /**
@@ -101,5 +87,23 @@ function isDefaultExport(node: Node): boolean {
     }
 
     const target = defaultSymbol.getAliasedSymbol() ?? defaultSymbol;
+
     return target.compilerSymbol === symbol.compilerSymbol;
+}
+
+/** Whether the class has a constructor, method or accessor named `name` that is not static. */
+function hasInstanceMember(owner: ClassDeclaration, name: string): boolean {
+    return owner.getMembers().some((member) => {
+        if (Node.isConstructorDeclaration(member)) {
+            return name === "constructor";
+        }
+
+        return (
+            (Node.isMethodDeclaration(member) ||
+                Node.isGetAccessorDeclaration(member) ||
+                Node.isSetAccessorDeclaration(member)) &&
+            !member.isStatic() &&
+            readMemberName(member) === name
+        );
+    });
 }

@@ -73,6 +73,32 @@ export function foldLargeLayer(options: {
     ]);
 }
 
+/** Every member, in the order they are kept. */
+function rankNodes(
+    layer: GraphLayerType,
+    sizes: ReadonlyMap<string, number>,
+): GraphNodeType[] {
+    const edgeCounts = new Map<string, number>();
+    for (const { from, to, count } of layer.edges) {
+        edgeCounts.set(from, (edgeCounts.get(from) ?? 0) + count);
+        edgeCounts.set(to, (edgeCounts.get(to) ?? 0) + count);
+    }
+
+    const countOf = (
+        counts: ReadonlyMap<string, number>,
+        node: GraphNodeType,
+    ): number => counts.get(node.id) ?? 0;
+
+    return layer.nodes
+        .filter((node) => node.opener !== true && node.ghost !== true)
+        .sort(
+            (left, right) =>
+                countOf(sizes, right) - countOf(sizes, left) ||
+                countOf(edgeCounts, right) - countOf(edgeCounts, left) ||
+                compareCodeUnits(left.id, right.id),
+        );
+}
+
 /**
  * The layer of the folded members: their lines, and every node at the other end
  * of one as a ghost.
@@ -106,33 +132,8 @@ function buildFoldedLayer(options: {
 /** A node as seen from another layer: its name, kind and group. */
 function toGhost(node: GraphNodeType): GraphNodeType {
     const { id, kind, label, group } = node;
+
     return { id, kind, label, group, ghost: true };
-}
-
-/** Every member, in the order they are kept. */
-function rankNodes(
-    layer: GraphLayerType,
-    sizes: ReadonlyMap<string, number>,
-): GraphNodeType[] {
-    const edgeCounts = new Map<string, number>();
-    for (const { from, to, count } of layer.edges) {
-        edgeCounts.set(from, (edgeCounts.get(from) ?? 0) + count);
-        edgeCounts.set(to, (edgeCounts.get(to) ?? 0) + count);
-    }
-
-    const countOf = (
-        counts: ReadonlyMap<string, number>,
-        node: GraphNodeType,
-    ): number => counts.get(node.id) ?? 0;
-
-    return layer.nodes
-        .filter((node) => node.opener !== true && node.ghost !== true)
-        .sort(
-            (left, right) =>
-                countOf(sizes, right) - countOf(sizes, left) ||
-                countOf(edgeCounts, right) - countOf(edgeCounts, left) ||
-                compareCodeUnits(left.id, right.id),
-        );
 }
 
 /** Sorts nodes by id, in place. */

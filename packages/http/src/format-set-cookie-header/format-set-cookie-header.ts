@@ -83,6 +83,7 @@ function isAccepted({
     ) {
         return false;
     }
+
     const needsSecure =
         sameSite === "none" ||
         isPartitioned ||

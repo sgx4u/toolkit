@@ -229,6 +229,30 @@ async function decryptWithPassword(
     });
 }
 
+/**
+ * Reads a key from URL-safe or standard Base64.
+ *
+ * @throws {RangeError} When the text is not 32 bytes of Base64.
+ */
+async function importKey(
+    functionName: string,
+    name: string,
+    key: string | undefined,
+): Promise<CryptoKeyType> {
+    // An environment variable that is not set is `undefined`.
+    const bytes =
+        typeof key === "string"
+            ? (decodeBase64UrlToBytes(key) ?? decodeBase64ToBytes(key))
+            : undefined;
+    if (bytes?.length !== 32) {
+        throw new RangeError(
+            `${functionName}: ${name} must be 32 bytes as Base64 text, such as generateEncryptionKey returns`,
+        );
+    }
+
+    return importAesKey(functionName, bytes);
+}
+
 /** Derives the AES key from the password and the count and salt of a header. */
 async function deriveAesKey(
     functionName: string,
@@ -284,30 +308,6 @@ async function open({
     } catch {
         return undefined;
     }
-}
-
-/**
- * Reads a key from URL-safe or standard Base64.
- *
- * @throws {RangeError} When the text is not 32 bytes of Base64.
- */
-async function importKey(
-    functionName: string,
-    name: string,
-    key: string | undefined,
-): Promise<CryptoKeyType> {
-    // An environment variable that is not set is `undefined`.
-    const bytes =
-        typeof key === "string"
-            ? (decodeBase64UrlToBytes(key) ?? decodeBase64ToBytes(key))
-            : undefined;
-    if (bytes?.length !== 32) {
-        throw new RangeError(
-            `${functionName}: ${name} must be 32 bytes as Base64 text, such as generateEncryptionKey returns`,
-        );
-    }
-
-    return importAesKey(functionName, bytes);
 }
 
 /** Gives Web Crypto the 32 bytes of an AES-256-GCM key. */

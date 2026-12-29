@@ -6,8 +6,8 @@ import {
     dropOldUsage,
     fitsLimit,
     getTimeUntilFree,
-    type UsageType,
 } from "../utils/usage.util.js";
+import type { UsageType } from "../utils/usage.util.js";
 import type {
     CreateLimiterArgumentsType,
     LimiterArgumentsType,
@@ -95,6 +95,7 @@ export function createLimiter({
                 );
                 return;
             }
+
             waiting.delete(task);
             // Its own listener, still to be called, rejects an aborted task.
             if (task.signal?.aborted) continue;
@@ -107,6 +108,7 @@ export function createLimiter({
                 });
                 usage.used += task.cost;
             }
+
             active += 1;
             task.start();
         }
@@ -131,6 +133,7 @@ export function createLimiter({
                 reject(signal.reason);
                 return;
             }
+
             const amount = cost > 0 ? cost : 0;
             // It could never start, and would hold back every later task.
             if (!fitsLimit({ used: 0, cost: amount, limit })) {

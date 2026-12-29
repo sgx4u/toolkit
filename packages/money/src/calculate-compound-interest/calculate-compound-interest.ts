@@ -3,9 +3,9 @@ import type { CalculateCompoundInterestArgumentsType } from "./calculate-compoun
 import {
     assertRate,
     getExactGrowth,
-    type GrowthType,
     roundMoney,
 } from "../utils/finance.util.js";
+import type { GrowthType } from "../utils/finance.util.js";
 import { assertCurrencyOf, assertMoney, toMoney } from "../utils/money.util.js";
 import { divideRounded } from "../utils/decimal.util.js";
 
@@ -46,6 +46,7 @@ export function calculateCompoundInterest({
     if (deposit !== undefined) {
         assertCurrencyOf(deposit, principal.currency, name, "deposit");
     }
+
     assertRate(rate, periodsPerYear, name, "periodsPerYear");
     const periods = countPeriods(years, periodsPerYear);
     const exact = getExactGrowth(rate, periodsPerYear, periods);

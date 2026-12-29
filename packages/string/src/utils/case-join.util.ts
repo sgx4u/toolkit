@@ -148,6 +148,13 @@ export function writeTitleWords({
     });
 }
 
+/** Whether `word` has a capital after its first character. */
+function hasInnerCapital(word: string): boolean {
+    return upperLetterExpression.test(
+        word.slice(String.fromCodePoint(word.codePointAt(0) ?? 0).length),
+    );
+}
+
 /**
  * Writes one word in `wordCase`. When `preserveAcronym` is true, an acronym
  * that would be capitalized stays uppercase.
@@ -176,13 +183,6 @@ function writeWord({
     }
 
     return capitalizeFirst(lower, locale);
-}
-
-/** Whether `word` has a capital after its first character. */
-function hasInnerCapital(word: string): boolean {
-    return upperLetterExpression.test(
-        word.slice(String.fromCodePoint(word.codePointAt(0) ?? 0).length),
-    );
 }
 
 /** Small words for a title-case style. */

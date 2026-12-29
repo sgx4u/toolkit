@@ -39,6 +39,7 @@ export function splitUnquoted(text: string, separator: string): string[] {
         if (isQuoted) {
             if (character === "\\") index += 1;
             else if (character === '"') isQuoted = false;
+
             continue;
         }
         if (character === separator) {
@@ -52,6 +53,7 @@ export function splitUnquoted(text: string, separator: string): string[] {
         }
         if (character !== " " && character !== "\t") previous = character;
     }
+
     parts.push(text.slice(start));
 
     return parts;

@@ -15,6 +15,7 @@ export function renderTaskTable(options: {
     if (tasks.length === 0) {
         return "No tasks yet.";
     }
+
     return renderTable([
         ["Task", "Depends on", "Status"],
         ...tasks.map((task) => [
@@ -62,6 +63,7 @@ function formatPullRequest(
     if (pullRequest.includes("/")) {
         return `[${number}](${pullRequest})`;
     }
+
     return repositoryUrl === undefined
         ? number
         : `[${number}](${repositoryUrl}/pull/${pullRequest})`;

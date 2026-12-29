@@ -34,7 +34,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 import { describe, expect, it } from "vitest";
-import { readMultipart, type MultipartFieldType } from "./index.js";
+import { readMultipart } from "./index.js";
+import type { MultipartFieldType } from "./index.js";
 
 /**
  * A browser encodes a `FormData` as the suite describes: line ends of a name

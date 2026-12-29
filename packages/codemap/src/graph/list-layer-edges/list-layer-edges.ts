@@ -17,6 +17,7 @@ export function listLayerEdges(options: {
         if (edge.from === edge.to) {
             return;
         }
+
         const edges = layers.get(layerId);
         if (edges === undefined) {
             layers.set(layerId, [edge]);
@@ -60,6 +61,49 @@ export function listLayerEdges(options: {
 }
 
 type AddEdgeType = (layerId: string, edge: GraphEdgeType) => void;
+
+/**
+ * Adds a call to the layers of both files, both declarations and their classes.
+ */
+function addCall(options: {
+    from: string;
+    to: string;
+    tree: GraphTreeType;
+    files: ReadonlySet<string>;
+    add: AddEdgeType;
+}): void {
+    const { from, to, tree, files, add } = options;
+    const toFile = (id: string): string =>
+        files.has(id) ? id : (tree.parents.get(id) ?? id);
+
+    const fromFile = toFile(from);
+    const targetFile = toFile(to);
+    const call = { rel: "calls", count: 1 } as const;
+
+    // A call outside every declaration starts at the file, which is not a node of its own layer.
+    if (from !== fromFile) {
+        add(fromFile, {
+            from,
+            to: targetFile === fromFile ? to : targetFile,
+            ...call,
+        });
+    }
+    if (targetFile !== fromFile) {
+        add(targetFile, { from: fromFile, to, ...call });
+    }
+
+    const fromClass = findOwnerId(from, tree);
+    const toClass = findOwnerId(to, tree);
+    for (const layerId of new Set([from, to, fromClass, toClass])) {
+        if (layerId !== undefined && layerId !== fromFile) {
+            add(layerId, {
+                from: layerId === fromClass ? fromClass : from,
+                to: layerId === toClass ? toClass : to,
+                ...call,
+            });
+        }
+    }
+}
 
 /** Adds an edge between two files to every layer that shows one of its ends. */
 function addFileEdge(options: {
@@ -107,48 +151,5 @@ function addFileEdge(options: {
             rel,
             count: 1,
         });
-    }
-}
-
-/**
- * Adds a call to the layers of both files, both declarations and their classes.
- */
-function addCall(options: {
-    from: string;
-    to: string;
-    tree: GraphTreeType;
-    files: ReadonlySet<string>;
-    add: AddEdgeType;
-}): void {
-    const { from, to, tree, files, add } = options;
-    const toFile = (id: string): string =>
-        files.has(id) ? id : (tree.parents.get(id) ?? id);
-
-    const fromFile = toFile(from);
-    const targetFile = toFile(to);
-    const call = { rel: "calls", count: 1 } as const;
-
-    // A call outside every declaration starts at the file, which is not a node of its own layer.
-    if (from !== fromFile) {
-        add(fromFile, {
-            from,
-            to: targetFile === fromFile ? to : targetFile,
-            ...call,
-        });
-    }
-    if (targetFile !== fromFile) {
-        add(targetFile, { from: fromFile, to, ...call });
-    }
-
-    const fromClass = findOwnerId(from, tree);
-    const toClass = findOwnerId(to, tree);
-    for (const layerId of new Set([from, to, fromClass, toClass])) {
-        if (layerId !== undefined && layerId !== fromFile) {
-            add(layerId, {
-                from: layerId === fromClass ? fromClass : from,
-                to: layerId === toClass ? toClass : to,
-                ...call,
-            });
-        }
     }
 }

@@ -68,6 +68,7 @@ export function clearOldToolResults({
         for (const { id, name } of getToolCalls(message)) {
             callNames.set(id, name);
         }
+
         if (message.role !== "tool") return message;
 
         const name = message.name ?? callNames.get(message.toolCallId);
@@ -76,6 +77,7 @@ export function clearOldToolResults({
         if (!isOld || message.content === placeholder || kept.has(name!)) {
             return message;
         }
+
         clearedCount += 1;
 
         return clearResult(message, placeholder);
@@ -117,6 +119,7 @@ function removeContentFields(
             result[provider] = others;
         }
     }
+
     const response = result.gemini?.["functionResponse"];
     if (isNode(response)) {
         const { response: omitted, parts, ...others } = response;

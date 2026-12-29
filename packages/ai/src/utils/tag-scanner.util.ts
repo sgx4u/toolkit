@@ -81,8 +81,10 @@ export function createTagScanner(
                 current = type === "open" ? match.tag : undefined;
                 from = match.end;
             }
+
             at = text.indexOf("<", Math.max(at + 1, from));
         }
+
         emitText(text.length);
 
         return events;
@@ -112,6 +114,7 @@ function matchTag(
             isPartial ||= start.startsWith(rest);
             continue;
         }
+
         const next = at + start.length;
         if (next === text.length) return "partial";
         if (text[next] === ">") return { tag, end: next + 1 };

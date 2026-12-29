@@ -1,9 +1,6 @@
 import type { AsyncItemsType } from "../types/async-source.type.js";
-import {
-    closeIterator,
-    openIterator,
-    type SourceIteratorType,
-} from "../utils/iterator.util.js";
+import { closeIterator, openIterator } from "../utils/iterator.util.js";
+import type { SourceIteratorType } from "../utils/iterator.util.js";
 
 /** The items a source gives. */
 type ItemOfType<Source> =
@@ -65,6 +62,7 @@ export async function* mergeAsyncIterables<
             if (!isOpen) open.delete(iterator);
             ready.push({ iterator, error });
         }
+
         wake();
     }
 

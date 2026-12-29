@@ -50,6 +50,7 @@ function writeAttributes(
                 `formatDocuments: metadata key must be a free attribute name, received ${JSON.stringify(key)}`,
             );
         }
+
         entries.push([key, value]);
     }
 

@@ -94,6 +94,7 @@ export function buildGraph(options: {
     }
 
     linkGhosts(layers);
+
     return {
         project: describeProject(descriptions),
         layers: Object.fromEntries(layers),
@@ -132,6 +133,7 @@ function listLayerIds(options: {
             )
             .map(({ id }) => id),
     );
+
     return [
         ...new Set([PROJECT_NODE_ID, ...tree.children.keys(), ...declarations]),
     ].sort(compareCodeUnits);
@@ -185,6 +187,7 @@ function buildLayer(options: {
 
     // A node without a description is left out, and so is every line to it.
     const drawn = new Set(nodes.map(({ id }) => id));
+
     return {
         nodes,
         edges: aggregateEdges(
@@ -236,5 +239,6 @@ function describeProject(
     if (description?.attention !== undefined) {
         project.attention = description.attention;
     }
+
     return project;
 }

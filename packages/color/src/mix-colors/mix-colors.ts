@@ -37,6 +37,7 @@ export function mixColors({
     if (colors.length === 0 || !isWeightList(weights, colors.length)) {
         return undefined;
     }
+
     const mixable = readMixableColors(colors, space);
 
     return mixable && mixMixableColors(mixable, weights, space);

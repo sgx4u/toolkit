@@ -43,10 +43,12 @@ export function extractImportEdges(options: {
         if (to === undefined || to === filePath) {
             return;
         }
+
         const edge: EdgeFactType = { from: filePath, to, rel };
         if (flag !== undefined) {
             edge[flag] = true;
         }
+
         edges.push(edge);
     };
 
@@ -110,8 +112,10 @@ function isTypeOnlyImport(
     if (declaration.isTypeOnly() || isVerbatim) {
         return declaration.isTypeOnly();
     }
+
     const defaultImport = declaration.getDefaultImport();
     const names = declaration.getNamedImports();
+
     return (
         declaration.getNamespaceImport() === undefined &&
         (defaultImport !== undefined || names.length > 0) &&
@@ -122,6 +126,17 @@ function isTypeOnlyImport(
     );
 }
 
+/** The file an `import x = require("…")` loads. */
+function findImportEqualsTarget(
+    declaration: ImportEqualsDeclaration,
+): SourceFile | undefined {
+    const reference = declaration.getModuleReference();
+
+    return Node.isExternalModuleReference(reference)
+        ? findModuleFile(reference.getExpression())
+        : undefined;
+}
+
 /** Whether TypeScript erases a re-export, so the other file is never loaded. */
 function isTypeOnlyExport(
     declaration: ExportDeclaration,
@@ -130,7 +145,9 @@ function isTypeOnlyExport(
     if (declaration.isTypeOnly() || isVerbatim) {
         return declaration.isTypeOnly();
     }
+
     const names = declaration.getNamedExports();
+
     return (
         declaration.getNamespaceExport() === undefined &&
         names.length > 0 &&
@@ -144,32 +161,13 @@ function isTypeOnlyExport(
 function isTypeName(name: Node): boolean {
     const symbol = name.getSymbol();
     const target = symbol?.getAliasedSymbol() ?? symbol;
+
     // A name that resolves to nothing has no declaration, so it may be a value.
     return (
         target !== undefined &&
         target.getDeclarations().length > 0 &&
         (target.getFlags() & SymbolFlags.Value) === 0
     );
-}
-
-/** The file a type written as `import("…").Name` comes from. */
-function findImportTypeTarget(type: ImportTypeNode): SourceFile | undefined {
-    const argument = type.getArgument();
-    if (!Node.isLiteralTypeNode(argument)) {
-        return undefined;
-    }
-    const declaration = argument.getLiteral().getSymbol()?.getDeclarations()[0];
-    return Node.isSourceFile(declaration) ? declaration : undefined;
-}
-
-/** The file an `import x = require("…")` loads. */
-function findImportEqualsTarget(
-    declaration: ImportEqualsDeclaration,
-): SourceFile | undefined {
-    const reference = declaration.getModuleReference();
-    return Node.isExternalModuleReference(reference)
-        ? findModuleFile(reference.getExpression())
-        : undefined;
 }
 
 /**
@@ -192,11 +190,25 @@ function findRequireTarget(call: CallExpression): SourceFile | undefined {
         : undefined;
 }
 
+/** The file a type written as `import("…").Name` comes from. */
+function findImportTypeTarget(type: ImportTypeNode): SourceFile | undefined {
+    const argument = type.getArgument();
+    if (!Node.isLiteralTypeNode(argument)) {
+        return undefined;
+    }
+
+    const declaration = argument.getLiteral().getSymbol()?.getDeclarations()[0];
+
+    return Node.isSourceFile(declaration) ? declaration : undefined;
+}
+
 /** The source file a module path written as one string stands for. */
 function findModuleFile(specifier: Node | undefined): SourceFile | undefined {
     if (!Node.isStringLiteral(specifier)) {
         return undefined;
     }
+
     const declaration = specifier.getSymbol()?.getDeclarations()[0];
+
     return Node.isSourceFile(declaration) ? declaration : undefined;
 }

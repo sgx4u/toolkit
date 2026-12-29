@@ -34,17 +34,6 @@ export function findUrlSecretRanges(
     ]);
 }
 
-/** Secrets with a shape of their own, a password after a bare `//` included. */
-function findUrlShapes(url: string): RedactionRangeType[] {
-    // A password shape starts at `://`.
-    const scheme = url.startsWith("//") ? ":" : "";
-
-    return findSecrets(scheme + url).map(({ start, end }) => ({
-        start: start - scheme.length,
-        end: end - scheme.length,
-    }));
-}
-
 /** The password of `//user:password@host`. */
 function findPasswordRanges(url: string): RedactionRangeType[] {
     const prefix = /^[^/?#]*\/\//.exec(url)?.[0];
@@ -63,6 +52,7 @@ function findPasswordRanges(url: string): RedactionRangeType[] {
         if (authority.startsWith("[") || /^\d+$/.test(port)) return [];
         at = url.lastIndexOf("@") - from;
     }
+
     // `host:3000,user=jane@example.com` is a port and then an address.
     const isPort = /^\d{1,5}[,;][\w.-]{0,64}=/.test(authority.slice(colon + 1));
     if (isPort || at <= colon + 1) return [];
@@ -136,6 +126,17 @@ function findPathParameterRanges(
     }
 
     return ranges;
+}
+
+/** Secrets with a shape of their own, a password after a bare `//` included. */
+function findUrlShapes(url: string): RedactionRangeType[] {
+    // A password shape starts at `://`.
+    const scheme = url.startsWith("//") ? ":" : "";
+
+    return findSecrets(scheme + url).map(({ start, end }) => ({
+        start: start - scheme.length,
+        end: end - scheme.length,
+    }));
 }
 
 /** Whether an encoded value, such as a return address, carries a secret. */

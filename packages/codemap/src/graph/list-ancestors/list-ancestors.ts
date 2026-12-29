@@ -11,5 +11,6 @@ export function listAncestors(
         chain.push(current);
         current = tree.parents.get(current);
     }
+
     return chain;
 }

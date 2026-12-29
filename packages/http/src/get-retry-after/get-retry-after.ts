@@ -34,5 +34,6 @@ export function getRetryAfter(
     const date = parseHttpDate(text);
     if (date === undefined) return undefined;
     const wait = date.getTime() - (now ?? Date.now());
+
     return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
 }

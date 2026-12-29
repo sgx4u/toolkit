@@ -42,5 +42,6 @@ export async function runTasksCommand(
             ),
         ].join(""),
     );
+
     return 0;
 }

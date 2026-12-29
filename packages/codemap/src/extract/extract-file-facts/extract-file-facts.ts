@@ -188,6 +188,7 @@ function readExportedNodes(sourceFile: SourceFile): Map<Node, string[]> {
             ]);
         }
     }
+
     return exported;
 }
 
@@ -199,6 +200,7 @@ function findWrappedDefault(sourceFile: SourceFile): Node | undefined {
     const assignment = sourceFile.getExportAssignment(
         (candidate) => !candidate.isExportEquals(),
     );
+
     return listCallArguments(assignment?.getExpression())
         .filter((argument) => Node.isIdentifier(argument))
         .flatMap((name) => name.getSymbol()?.getDeclarations() ?? [])
@@ -218,6 +220,7 @@ function listCallArguments(expression: Node | undefined): Node[] {
     if (!Node.isCallExpression(expression)) {
         return [];
     }
+
     return [
         ...expression
             .getArguments()
@@ -228,6 +231,67 @@ function listCallArguments(expression: Node | undefined): Node[] {
             ),
         ...listCallArguments(expression.getExpression()),
     ];
+}
+
+/** Keeps one draft per id. */
+function mergeSameIds(
+    drafts: DeclarationDraftType[],
+    context: FileContextType,
+): DeclarationDraftType[] {
+    const byId = new Map<string, DeclarationDraftType[]>();
+    for (const draft of drafts) {
+        byId.set(draft.id, [...(byId.get(draft.id) ?? []), draft]);
+    }
+
+    const kept = new Set<DeclarationDraftType>();
+    for (const group of byId.values()) {
+        const winner =
+            group.find((draft) => !isTypeOnly(draft, context)) ??
+            (group[0] as DeclarationDraftType);
+        const { owners } = context.hashSources.get(winner) as HashSourceType;
+        for (const other of group) {
+            if (other !== winner) {
+                owners.push(
+                    ...(context.hashSources.get(other) as HashSourceType)
+                        .owners,
+                );
+            }
+        }
+
+        kept.add(winner);
+    }
+
+    return drafts.filter((draft) => kept.has(draft));
+}
+
+/** Reads the declarations of one top-level statement. */
+function readStatement(
+    statement: Node,
+    context: FileContextType,
+): DeclarationDraftType[] {
+    if (Node.isFunctionDeclaration(statement)) {
+        return isReadSignature(statement)
+            ? [readFunction(statement, context)]
+            : [];
+    }
+    if (Node.isClassDeclaration(statement)) {
+        return readClass(statement, context);
+    }
+    if (
+        Node.isInterfaceDeclaration(statement) ||
+        Node.isTypeAliasDeclaration(statement) ||
+        Node.isEnumDeclaration(statement)
+    ) {
+        return readTypeDeclaration(statement, context);
+    }
+    if (Node.isVariableStatement(statement)) {
+        return readConstants(statement, context);
+    }
+    if (Node.isExportAssignment(statement)) {
+        return readDefaultExpression(statement, context);
+    }
+
+    return [];
 }
 
 /**
@@ -246,6 +310,7 @@ function addPageExport(
     ) {
         return;
     }
+
     const statement = entry.sourceFile
         .getStatements()
         .find((candidate) =>
@@ -264,6 +329,7 @@ function addPageExport(
     if (statement === undefined) {
         return;
     }
+
     const draft: DeclarationDraftType = {
         id: `${entry.path}#default`,
         kind: pageRoute.kind,
@@ -284,6 +350,7 @@ function addRouteHandlers(
     if (handledRoute === undefined) {
         return;
     }
+
     for (const fact of drafts) {
         const { owners } = context.hashSources.get(fact) as HashSourceType;
         const names = owners.flatMap(
@@ -295,6 +362,7 @@ function addRouteHandlers(
         if (method === undefined) {
             continue;
         }
+
         fact.kind = "next-route-handler";
         fact.http = { method, path: handledRoute };
         if (otherMethods.length > 0) {
@@ -327,6 +395,7 @@ function readFileNode(options: {
             ) {
                 continue;
             }
+
             const id = buildNodeId({ root, node: declaration });
             if (id !== undefined) {
                 reexports.add(id);
@@ -343,35 +412,8 @@ function readFileNode(options: {
     if (reexports.size > 0) {
         fileNode.reexports = [...reexports].sort(compareCodeUnits);
     }
-    return fileNode;
-}
 
-/** Keeps one draft per id. */
-function mergeSameIds(
-    drafts: DeclarationDraftType[],
-    context: FileContextType,
-): DeclarationDraftType[] {
-    const byId = new Map<string, DeclarationDraftType[]>();
-    for (const draft of drafts) {
-        byId.set(draft.id, [...(byId.get(draft.id) ?? []), draft]);
-    }
-    const kept = new Set<DeclarationDraftType>();
-    for (const group of byId.values()) {
-        const winner =
-            group.find((draft) => !isTypeOnly(draft, context)) ??
-            (group[0] as DeclarationDraftType);
-        const { owners } = context.hashSources.get(winner) as HashSourceType;
-        for (const other of group) {
-            if (other !== winner) {
-                owners.push(
-                    ...(context.hashSources.get(other) as HashSourceType)
-                        .owners,
-                );
-            }
-        }
-        kept.add(winner);
-    }
-    return drafts.filter((draft) => kept.has(draft));
+    return fileNode;
 }
 
 /** Whether a draft is declared only by interfaces and type aliases, which have no value. */
@@ -380,6 +422,7 @@ function isTypeOnly(
     context: FileContextType,
 ): boolean {
     const { owners } = context.hashSources.get(draft) as HashSourceType;
+
     return owners.every(
         (owner) =>
             Node.isInterfaceDeclaration(owner) ||
@@ -387,33 +430,22 @@ function isTypeOnly(
     );
 }
 
-/** Reads the declarations of one top-level statement. */
-function readStatement(
-    statement: Node,
-    context: FileContextType,
-): DeclarationDraftType[] {
-    if (Node.isFunctionDeclaration(statement)) {
-        return isReadSignature(statement)
-            ? [readFunction(statement, context)]
-            : [];
+/**
+ * Whether a function or method signature gets a node: the implementation, or
+ * the first signature when there is no implementation (a `declare` function or
+ * an abstract method).
+ */
+function isReadSignature(
+    declaration: FunctionDeclaration | MethodDeclaration,
+): boolean {
+    if (!declaration.isOverload()) {
+        return true;
     }
-    if (Node.isClassDeclaration(statement)) {
-        return readClass(statement, context);
-    }
-    if (
-        Node.isInterfaceDeclaration(statement) ||
-        Node.isTypeAliasDeclaration(statement) ||
-        Node.isEnumDeclaration(statement)
-    ) {
-        return readTypeDeclaration(statement, context);
-    }
-    if (Node.isVariableStatement(statement)) {
-        return readConstants(statement, context);
-    }
-    if (Node.isExportAssignment(statement)) {
-        return readDefaultExpression(statement, context);
-    }
-    return [];
+
+    return (
+        declaration.getImplementation() === undefined &&
+        readOverloads(declaration)[0] === declaration
+    );
 }
 
 /** Reads a function declaration. */
@@ -439,6 +471,7 @@ function readFunction(
         name: declaration.getName(),
         context,
     });
+
     return fact;
 }
 
@@ -471,6 +504,7 @@ function readClass(
     if (nestKind !== undefined) {
         classFact.kind = nestKind;
     }
+
     addNestClassFacts(classFact, declaration, context);
 
     const prefix =
@@ -522,6 +556,7 @@ function readClass(
                 fact.kind = "nest-route";
                 fact.http = http;
             }
+
             members.push(fact);
         } else if (
             Node.isGetAccessorDeclaration(member) ||
@@ -532,6 +567,42 @@ function readClass(
     }
 
     return [classFact, ...members];
+}
+
+/** Adds the generic parameters with their constraints and defaults. */
+function addGenerics(
+    fact: DeclarationDraftType,
+    typeParameters: readonly TypeParameterDeclaration[],
+): void {
+    if (typeParameters.length === 0) {
+        return;
+    }
+
+    fact.generics = typeParameters.map((typeParameter) => {
+        const generic: GenericFactType = { name: typeParameter.getName() };
+        const constraint = typeParameter.getConstraint();
+        if (constraint !== undefined) {
+            generic.constraint = formatTypeText(readSourceText(constraint));
+        }
+
+        const defaultType = typeParameter.getDefault();
+        if (defaultType !== undefined) {
+            generic.default = formatTypeText(readSourceText(defaultType));
+        }
+
+        return generic;
+    });
+}
+
+/** Adds a declaration's decorators as written, when it has any. */
+function addDecorators(
+    fact: DeclarationDraftType,
+    declaration: ClassDeclaration | MethodDeclaration,
+): void {
+    const decorators = declaration.getDecorators().map(formatWithoutFunctions);
+    if (decorators.length > 0) {
+        fact.decorators = decorators;
+    }
 }
 
 /**
@@ -566,17 +637,6 @@ function addNestClassFacts(
             declaration,
             sourcePaths: context.sourcePaths,
         });
-    }
-}
-
-/** Adds a declaration's decorators as written, when it has any. */
-function addDecorators(
-    fact: DeclarationDraftType,
-    declaration: ClassDeclaration | MethodDeclaration,
-): void {
-    const decorators = declaration.getDecorators().map(formatWithoutFunctions);
-    if (decorators.length > 0) {
-        fact.decorators = decorators;
     }
 }
 
@@ -633,6 +693,7 @@ function readTypeDeclaration(
     if (!Node.isEnumDeclaration(declaration)) {
         addGenerics(fact, declaration.getTypeParameters());
     }
+
     return [fact];
 }
 
@@ -647,6 +708,7 @@ function readConstants(
     if (statement.getDeclarationKind() !== "const") {
         return [];
     }
+
     const facts: DeclarationDraftType[] = [];
     for (const declaration of statement.getDeclarations()) {
         if (!Node.isIdentifier(declaration.getNameNode())) {
@@ -743,9 +805,11 @@ function readConstants(
         if (unresolved) {
             fact.typeUnresolved = true;
         }
+
         addPageRoute(fact, declaration, context);
         facts.push(fact);
     }
+
     return facts;
 }
 
@@ -764,6 +828,7 @@ function readDestructuredHandlers(
     ) {
         return [];
     }
+
     return pattern
         .getElements()
         .filter((element) =>
@@ -792,6 +857,7 @@ function readDestructuredHandlers(
             if (unresolved) {
                 fact.typeUnresolved = true;
             }
+
             return fact;
         });
 }
@@ -804,6 +870,7 @@ function readDefaultExpression(
     if (statement.isExportEquals()) {
         return [];
     }
+
     const expression = statement.getExpression();
     if (Node.isCallExpression(expression)) {
         return readDefaultCall(statement, expression, context);
@@ -814,6 +881,7 @@ function readDefaultExpression(
     ) {
         return [];
     }
+
     const fact = createNode({
         node: statement,
         kind: "function",
@@ -832,6 +900,7 @@ function readDefaultExpression(
         name: undefined,
         context,
     });
+
     return [fact];
 }
 
@@ -868,6 +937,7 @@ function readDefaultCall(
         addPageRoute(fact, statement, context);
         return [fact];
     }
+
     addReturnType(fact, inline);
     addGenerics(fact, inline.getTypeParameters());
     addFrameworkKind({
@@ -877,61 +947,8 @@ function readDefaultCall(
         name: "Default",
         context,
     });
+
     return [fact];
-}
-
-/** Gives a function its React or Next.js kind. */
-function addFrameworkKind(options: {
-    fact: DeclarationDraftType;
-    node: Node;
-    fn: FunctionLikeType;
-    name: string | undefined;
-    context: FileContextType;
-}): void {
-    const { fact, node, fn, name, context } = options;
-    const reactKind = detectReactKind({
-        name,
-        fn,
-        isJsxFile: context.isJsxFile,
-    });
-    if (reactKind !== undefined) {
-        fact.kind = reactKind;
-    }
-    if (reactKind === "react-component" && node === context.wrappedDefault) {
-        // What the file exports is this component, wrapped.
-        fact.exported = true;
-    }
-    addPageRoute(fact, node, context);
-
-    if (
-        fact.kind === "react-component" ||
-        fact.kind === "next-page" ||
-        fact.kind === "next-layout"
-    ) {
-        delete fact.params;
-        const props = readProps(fn);
-        if (props !== undefined) {
-            fact.props = props;
-        }
-    }
-}
-
-/** Gives the default export of a `page` or `layout` file, wrapped or not, its route. */
-function addPageRoute(
-    fact: DeclarationDraftType,
-    node: Node,
-    context: FileContextType,
-): void {
-    const { pageRoute, wrappedDefault } = context;
-    if (
-        pageRoute !== undefined &&
-        (node === wrappedDefault || fact.id.endsWith("#default"))
-    ) {
-        fact.kind = pageRoute.kind;
-        // Wrapped or not, it is what the file exports as default.
-        fact.exported = true;
-        fact.route = pageRoute.route;
-    }
 }
 
 /**
@@ -968,12 +985,95 @@ function createNode(options: {
     }
 
     context.hashSources.set(draft, hashSource);
+
     return draft;
+}
+
+/** Whether the file exports a declaration under any name. */
+function isExported(node: Node, context: FileContextType): boolean {
+    return context.exportedNodes.has(node);
+}
+
+/** Adds the parameters, return type and generics of the first signature. */
+function addSignature(
+    fact: DeclarationDraftType,
+    declaration: SignatureNodeType,
+): void {
+    const overloads = readOverloads(declaration);
+    const signature = overloads[0] ?? declaration;
+    fact.params = readParameters(signature.getParameters());
+    if (!Node.isConstructorDeclaration(signature)) {
+        addReturnType(fact, signature);
+    }
+
+    addGenerics(fact, signature.getTypeParameters());
+
+    // Without an implementation, the overloads include this signature itself.
+    const minimumCount = declaration.isOverload() ? 2 : 1;
+    if (overloads.length >= minimumCount) {
+        fact.overloads = overloads.length;
+    }
+}
+
+/** Gives a function its React or Next.js kind. */
+function addFrameworkKind(options: {
+    fact: DeclarationDraftType;
+    node: Node;
+    fn: FunctionLikeType;
+    name: string | undefined;
+    context: FileContextType;
+}): void {
+    const { fact, node, fn, name, context } = options;
+    const reactKind = detectReactKind({
+        name,
+        fn,
+        isJsxFile: context.isJsxFile,
+    });
+    if (reactKind !== undefined) {
+        fact.kind = reactKind;
+    }
+    if (reactKind === "react-component" && node === context.wrappedDefault) {
+        // What the file exports is this component, wrapped.
+        fact.exported = true;
+    }
+
+    addPageRoute(fact, node, context);
+
+    if (
+        fact.kind === "react-component" ||
+        fact.kind === "next-page" ||
+        fact.kind === "next-layout"
+    ) {
+        delete fact.params;
+        const props = readProps(fn);
+        if (props !== undefined) {
+            fact.props = props;
+        }
+    }
+}
+
+/** Gives the default export of a `page` or `layout` file, wrapped or not, its route. */
+function addPageRoute(
+    fact: DeclarationDraftType,
+    node: Node,
+    context: FileContextType,
+): void {
+    const { pageRoute, wrappedDefault } = context;
+    if (
+        pageRoute !== undefined &&
+        (node === wrappedDefault || fact.id.endsWith("#default"))
+    ) {
+        fact.kind = pageRoute.kind;
+        // Wrapped or not, it is what the file exports as default.
+        fact.exported = true;
+        fact.route = pageRoute.route;
+    }
 }
 
 /** The name a declaration is written with, as `function Button` is. */
 function readDeclaredName(node: Node): string | undefined {
     const nameNode = Node.hasName(node) ? node.getNameNode() : undefined;
+
     return Node.isIdentifier(nameNode) ? nameNode.getText() : undefined;
 }
 
@@ -983,6 +1083,7 @@ function addHashes(
     context: FileContextType,
 ): DeclarationNodeFactType {
     const { owners, bodies } = context.hashSources.get(draft) as HashSourceType;
+
     return {
         ...draft,
         factsHash: hashFacts({ fact: draft, owners, bodies }),
@@ -993,29 +1094,8 @@ function addHashes(
 /** The line of a declaration's name, or of the declaration when it has none. */
 function readLine(node: Node): number {
     const nameNode = Node.hasName(node) ? node.getNameNode() : undefined;
+
     return (nameNode ?? node).getStartLineNumber();
-}
-
-/** Whether the file exports a declaration under any name. */
-function isExported(node: Node, context: FileContextType): boolean {
-    return context.exportedNodes.has(node);
-}
-
-/**
- * Whether a function or method signature gets a node: the implementation, or
- * the first signature when there is no implementation (a `declare` function or
- * an abstract method).
- */
-function isReadSignature(
-    declaration: FunctionDeclaration | MethodDeclaration,
-): boolean {
-    if (!declaration.isOverload()) {
-        return true;
-    }
-    return (
-        declaration.getImplementation() === undefined &&
-        readOverloads(declaration)[0] === declaration
-    );
 }
 
 /**
@@ -1032,27 +1112,8 @@ function readOverloads<Declaration extends SignatureNodeType>(
     if (declarationCount > 1) {
         return declaration.getOverloads() as Declaration[];
     }
+
     return declaration.isOverload() ? [declaration] : [];
-}
-
-/** Adds the parameters, return type and generics of the first signature. */
-function addSignature(
-    fact: DeclarationDraftType,
-    declaration: SignatureNodeType,
-): void {
-    const overloads = readOverloads(declaration);
-    const signature = overloads[0] ?? declaration;
-    fact.params = readParameters(signature.getParameters());
-    if (!Node.isConstructorDeclaration(signature)) {
-        addReturnType(fact, signature);
-    }
-    addGenerics(fact, signature.getTypeParameters());
-
-    // Without an implementation, the overloads include this signature itself.
-    const minimumCount = declaration.isOverload() ? 2 : 1;
-    if (overloads.length >= minimumCount) {
-        fact.overloads = overloads.length;
-    }
 }
 
 /** Adds the return type, a type predicate as it is written. */
@@ -1076,6 +1137,7 @@ function addReturnType(
         fact.returns = formatTypeText(readSourceText(predicate));
         return;
     }
+
     const { text, unresolved } = readTypeText({
         type:
             predicate === undefined
@@ -1091,28 +1153,6 @@ function addReturnType(
     if (unresolved) {
         fact.returnsUnresolved = true;
     }
-}
-
-/** Adds the generic parameters with their constraints and defaults. */
-function addGenerics(
-    fact: DeclarationDraftType,
-    typeParameters: readonly TypeParameterDeclaration[],
-): void {
-    if (typeParameters.length === 0) {
-        return;
-    }
-    fact.generics = typeParameters.map((typeParameter) => {
-        const generic: GenericFactType = { name: typeParameter.getName() };
-        const constraint = typeParameter.getConstraint();
-        if (constraint !== undefined) {
-            generic.constraint = formatTypeText(readSourceText(constraint));
-        }
-        const defaultType = typeParameter.getDefault();
-        if (defaultType !== undefined) {
-            generic.default = formatTypeText(readSourceText(defaultType));
-        }
-        return generic;
-    });
 }
 
 /** Marks a class member that is static, private or protected. */

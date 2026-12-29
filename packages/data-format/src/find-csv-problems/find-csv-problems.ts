@@ -50,6 +50,7 @@ export function findCsvProblems(
                 addHeaderProblems(problems, row, { line, row: rowNumber });
                 return;
             }
+
             const isBlank = row.length === 1 && row[0] === "";
             if (row.length === headerCount || isBlank || isUnclosed) return;
 
@@ -88,6 +89,7 @@ function addHeaderProblems(
         } else if (seen.has(name)) {
             problems.push({ type: "duplicate-header", ...place, column });
         }
+
         seen.add(name);
     }
 }

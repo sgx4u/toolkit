@@ -1,9 +1,7 @@
 import type { GetCorrelationArgumentsType } from "./get-correlation.type.js";
 import { resolveIteratee } from "../utils/iteratee.util.js";
-import {
-    type PairedMomentsType,
-    readPairedMoments,
-} from "../utils/paired-moments.util.js";
+import { readPairedMoments } from "../utils/paired-moments.util.js";
+import type { PairedMomentsType } from "../utils/paired-moments.util.js";
 
 /**
  * Returns the Pearson or Spearman correlation of two values per item.
@@ -53,20 +51,6 @@ export function getCorrelation<Item>({
     return correlate(readPairedMoments({ array, x, y }));
 }
 
-/** Pearson correlation of paired moments, or `undefined` when there is no spread. */
-function correlate({
-    sumSquaredX,
-    sumSquaredY,
-    sumProducts,
-}: PairedMomentsType): number | undefined {
-    if (sumSquaredX === 0 || sumSquaredY === 0) return undefined;
-
-    // Rounding can put a straight line just outside -1 through 1.
-    const correlation = sumProducts / Math.sqrt(sumSquaredX * sumSquaredY);
-
-    return Math.min(Math.max(correlation, -1), 1);
-}
-
 /** Average ranks of `values`, starting at 1, with ties sharing their mean rank. */
 function averageRanks(values: readonly number[]): number[] {
     const order = values
@@ -90,8 +74,23 @@ function averageRanks(values: readonly number[]): number[] {
         for (let index = start; index < end; index += 1) {
             ranks[order[index] as number] = rank;
         }
+
         start = end;
     }
 
     return ranks;
+}
+
+/** Pearson correlation of paired moments, or `undefined` when there is no spread. */
+function correlate({
+    sumSquaredX,
+    sumSquaredY,
+    sumProducts,
+}: PairedMomentsType): number | undefined {
+    if (sumSquaredX === 0 || sumSquaredY === 0) return undefined;
+
+    // Rounding can put a straight line just outside -1 through 1.
+    const correlation = sumProducts / Math.sqrt(sumSquaredX * sumSquaredY);
+
+    return Math.min(Math.max(correlation, -1), 1);
 }

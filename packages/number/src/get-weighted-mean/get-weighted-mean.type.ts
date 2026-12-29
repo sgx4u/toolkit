@@ -29,7 +29,7 @@ export type WeightedItemsType<Item> = {
     /** Items that `value` and `weight` read one number from. */
     // The conditional type lets TypeScript find `Item` when the whole union is
     // passed on, as in `NumberSourceType`.
-    array: ReadonlyArray<Item extends unknown ? Item : never>;
+    array: readonly (Item extends unknown ? Item : never)[];
     /**
      * The key of a number property, or a function of the item, its index and
      * the array, that reads the weight of an item. Each weight is a finite

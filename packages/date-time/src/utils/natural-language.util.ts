@@ -359,6 +359,7 @@ export function findEnglishDates({
                 ...(parsed.end !== undefined ? { end: parsed.end } : {}),
             });
         }
+
         while (
             start + 1 < tokens.length &&
             (tokens[start + 1] as { start: number }).start < matched.end
@@ -394,31 +395,41 @@ function followsLength(text: string, index: number): boolean {
     return lengthBefore.test(text.slice(Math.max(0, index - 24), index));
 }
 
-/**
- * Whether two matches are a clock and its day, the ends of a range, or a
- * length counted back from a named day, as in `a week ago today`.
- */
-function areOnePhrase({
-    first,
-    gap,
-    second,
+/** Whether `slice` is only a clock, which the finder does not treat as a date. */
+function isBareClock(slice: string): boolean {
+    return /^\d{1,2}:\d{2}(?:\s*[-–]\s*\d{1,2}:\d{2})?$/.test(slice);
+}
+
+/** Whether an `in …` phrase is really `… ago`. */
+function rejectsInAgo({
+    text,
+    index,
+    slice,
 }: {
-    first: string;
-    gap: string;
-    second: string;
+    text: string;
+    index: number;
+    slice: string;
 }): boolean {
-    const isClockAndDay =
-        isClockOnly(first) !== isClockOnly(second) && linksClockToDay(gap);
+    if (!/^in\b/i.test(slice)) return false;
 
-    const isLengthAndDay =
-        /\bago$/i.test(first) &&
-        gap.trim() === "" &&
-        /^(?:today|yesterday|tomorrow)\b/i.test(second);
+    return /^\s+ago\b/i.test(text.slice(index + slice.length));
+}
 
+/** `March 3 to 5 April` is two dates, not the range `March 3 to 5`. */
+function stopsInDayRange({
+    text,
+    end,
+    slice,
+}: {
+    text: string;
+    end: number;
+    slice: string;
+}): boolean {
     return (
-        isClockAndDay ||
-        isLengthAndDay ||
-        joinsRangeEnds({ first, gap, second })
+        / (?:to|until|till) \d{1,2}(?:st|nd|rd|th)?$/i.test(slice) &&
+        new RegExp(`^\\s+(?:${monthNames})\\b`, "i").test(
+            text.slice(end, end + 24),
+        )
     );
 }
 
@@ -446,42 +457,32 @@ function wordsAround({
     };
 }
 
-/** `March 3 to 5 April` is two dates, not the range `March 3 to 5`. */
-function stopsInDayRange({
-    text,
-    end,
-    slice,
+/**
+ * Whether two matches are a clock and its day, the ends of a range, or a
+ * length counted back from a named day, as in `a week ago today`.
+ */
+function areOnePhrase({
+    first,
+    gap,
+    second,
 }: {
-    text: string;
-    end: number;
-    slice: string;
+    first: string;
+    gap: string;
+    second: string;
 }): boolean {
+    const isClockAndDay =
+        isClockOnly(first) !== isClockOnly(second) && linksClockToDay(gap);
+
+    const isLengthAndDay =
+        /\bago$/i.test(first) &&
+        gap.trim() === "" &&
+        /^(?:today|yesterday|tomorrow)\b/i.test(second);
+
     return (
-        / (?:to|until|till) \d{1,2}(?:st|nd|rd|th)?$/i.test(slice) &&
-        new RegExp(`^\\s+(?:${monthNames})\\b`, "i").test(
-            text.slice(end, end + 24),
-        )
+        isClockAndDay ||
+        isLengthAndDay ||
+        joinsRangeEnds({ first, gap, second })
     );
-}
-
-/** Whether `slice` is only a clock, which the finder does not treat as a date. */
-function isBareClock(slice: string): boolean {
-    return /^\d{1,2}:\d{2}(?:\s*[-–]\s*\d{1,2}:\d{2})?$/.test(slice);
-}
-
-/** Whether an `in …` phrase is really `… ago`. */
-function rejectsInAgo({
-    text,
-    index,
-    slice,
-}: {
-    text: string;
-    index: number;
-    slice: string;
-}): boolean {
-    if (!/^in\b/i.test(slice)) return false;
-
-    return /^\s+ago\b/i.test(text.slice(index + slice.length));
 }
 
 /**
@@ -641,105 +642,6 @@ export function readClock(text: string): number | undefined {
     return hour === undefined || minute > 59 ? undefined : hour * 60 + minute;
 }
 
-/** The civil day an instant falls on. */
-function civilDay({
-    instant,
-    context,
-}: {
-    instant: number;
-    context: ContextType;
-}): DayType {
-    const { year, month, day } = readDateParts({
-        epochMilliseconds: instant,
-        timeZone: context.timeZone,
-    });
-
-    return { year, month, day };
-}
-
-/** The first instant of a civil day. */
-function startOf({ day, context }: { day: DayType; context: ContextType }) {
-    return startOfCivilDay({ date: day, timeZone: context.timeZone });
-}
-
-/** The start of the civil day `dayCount` days from the day of `instant`. */
-function startOfDayFrom({
-    instant,
-    dayCount,
-    context,
-}: {
-    instant: number;
-    dayCount: number;
-    context: ContextType;
-}): number {
-    return startOf({
-        day: addGregorianDays({
-            ...civilDay({ instant, context }),
-            dayCount,
-        }),
-        context,
-    });
-}
-
-/** The civil day of the reference instant. */
-function today(context: ContextType): DayType {
-    return civilDay({ instant: context.now, context });
-}
-
-/** The day of the week `weekOffset` weeks from this one, weeks starting Monday. */
-function dayOfWeek({
-    weekday,
-    weekOffset,
-    context,
-}: {
-    weekday: number;
-    weekOffset: number;
-    context: ContextType;
-}): DayType {
-    const current = today(context);
-
-    return addGregorianDays({
-        ...current,
-        dayCount: weekday - isoWeekdayNumber(current) + 7 * weekOffset,
-    });
-}
-
-/**
- * The end of a `from ... to ...` phrase, on or after its start.
- *
- * A bare weekday or a month day with no year names no exact day. When it
- * lands before the start, it moves to its first occurrence after the start.
- *
- * @returns The day, or `undefined` when the phrase is not a day or names one before the start.
- */
-function parseRangeEnd({
-    text,
-    start,
-    context,
-}: {
-    text: string;
-    start: number;
-    context: ContextType;
-}): number | undefined {
-    const startDay = civilDay({ instant: start, context });
-    const isBeforeStart = (instant: number) =>
-        gregorianDayNumber(civilDay({ instant, context })) <
-        gregorianDayNumber(startDay);
-    const end = parseDayPhrase({ text, context });
-    if (end === undefined || !isBeforeStart(end)) return end;
-
-    const namesExactDay =
-        !weekdays.includes(text) &&
-        (/\d{4}/.test(text) || parseMonthDay({ text, context }) === undefined);
-
-    return namesExactDay
-        ? undefined
-        : parseDayPhrase({
-              text,
-              context: { ...context, now: start, preferFuture: true },
-          });
-}
-
 /** @returns A range, or `undefined` when the phrase is a single date. */
 function parseRangePhrase({
     text,
@@ -801,6 +703,187 @@ function parseRangePhrase({
         length,
         context,
     });
+}
+
+/**
+ * Splits a phrase into its day and its clock, which may come first, as in
+ * `5pm tomorrow`. A clock without a day is today.
+ */
+function splitTime(text: string): { dateText: string; time?: ClockType } {
+    const leading =
+        /^(?:at )?(noon|midnight|\d{1,2}(?::\d\d)? ?[ap]m|\d{1,2}:\d\d|(?<=^at )\d{1,2}(?= (?:on |today$|tonight$|tomorrow$))) (?:on )?(.+)$/.exec(
+            text,
+        );
+    if (leading !== null) {
+        const [, clock = "", day = ""] = leading;
+        // The clock is read as if it came last.
+        const read = splitTrailingTime(`${day} at ${clock}`);
+        if (read.time !== undefined) return read;
+    }
+
+    // A bare number says too little on its own: `at 5` may go on `at 5 shops`.
+    return splitTrailingTime(
+        text.startsWith("at ") && !/^at \d+$/.test(text)
+            ? `today ${text}`
+            : text,
+    );
+}
+
+/** Reads a phrase that names a day and no clock. */
+function parseDayPhrase({
+    text,
+    context,
+}: {
+    text: string;
+    context: ContextType;
+}): number | undefined {
+    return (
+        parseRelativeDay({ text, context }) ??
+        parseDayFromDay({ text, context }) ??
+        parseNamedDay({ text, context })
+    );
+}
+
+/** The civil day an instant falls on. */
+function civilDay({
+    instant,
+    context,
+}: {
+    instant: number;
+    context: ContextType;
+}): DayType {
+    const { year, month, day } = readDateParts({
+        epochMilliseconds: instant,
+        timeZone: context.timeZone,
+    });
+
+    return { year, month, day };
+}
+
+/**
+ * Handles `March 3-5`, `3-5 March`, and the same with `to` or `until`.
+ *
+ * @returns The inclusive day span as a half-open interval.
+ */
+function parseMonthSpan({
+    text,
+    context,
+}: {
+    text: string;
+    context: ContextType;
+}): RangeType | undefined {
+    const groups = (
+        /^(?:from )?(?<name>[a-z]+) (?<first>\d{1,2})(?:st|nd|rd|th)?(?: ?- ?| to | until | till )(?:the )?(?<last>\d{1,2})(?:st|nd|rd|th)?(?<year> \d{4})?$/.exec(
+            text,
+        ) ??
+        /^(?:from )?(?:the )?(?<first>\d{1,2})(?:st|nd|rd|th)?(?: ?- ?| to | until | till )(?:the )?(?<last>\d{1,2})(?:(?:st|nd|rd|th)(?: of)?)? (?<name>[a-z]+)(?<year> \d{4})?$/.exec(
+            text,
+        )
+    )?.groups;
+    if (groups === undefined) return undefined;
+
+    const { name = "", first = "", last = "", year = "" } = groups;
+    if (Number(last) < Number(first)) return undefined;
+
+    const start = parseMonthDay({ text: `${name} ${first}${year}`, context });
+    if (start === undefined) return undefined;
+
+    const end = parseMonthDay({
+        text: `${name} ${last} ${String(civilDay({ instant: start, context }).year)}`,
+        context,
+    });
+    if (end === undefined) return undefined;
+
+    return {
+        start,
+        end: startOfDayFrom({ instant: end, dayCount: 1, context }),
+    };
+}
+
+/**
+ * Splits `from Monday to Wednesday` on the last ` to `.
+ *
+ * The search is a single scan, so a long chain of ` to ` stays linear.
+ *
+ * @returns The two sides, or `undefined` when the phrase is not that shape.
+ */
+function splitFromTo(text: string): { start: string; end: string } | undefined {
+    if (!text.startsWith("from ")) return undefined;
+
+    const rest = text.slice("from ".length);
+    const separator = rest.lastIndexOf(" to ");
+    if (separator <= 0) return undefined;
+
+    return {
+        start: rest.slice(0, separator),
+        end: rest.slice(separator + " to ".length),
+    };
+}
+
+/**
+ * The end of a `from ... to ...` phrase, on or after its start.
+ *
+ * A bare weekday or a month day with no year names no exact day. When it
+ * lands before the start, it moves to its first occurrence after the start.
+ *
+ * @returns The day, or `undefined` when the phrase is not a day or names one before the start.
+ */
+function parseRangeEnd({
+    text,
+    start,
+    context,
+}: {
+    text: string;
+    start: number;
+    context: ContextType;
+}): number | undefined {
+    const startDay = civilDay({ instant: start, context });
+    const isBeforeStart = (instant: number) =>
+        gregorianDayNumber(civilDay({ instant, context })) <
+        gregorianDayNumber(startDay);
+    const end = parseDayPhrase({ text, context });
+    if (end === undefined || !isBeforeStart(end)) return end;
+
+    const namesExactDay =
+        !weekdays.includes(text) &&
+        (/\d{4}/.test(text) || parseMonthDay({ text, context }) === undefined);
+
+    return namesExactDay
+        ? undefined
+        : parseDayPhrase({
+              text,
+              context: { ...context, now: start, preferFuture: true },
+          });
+}
+
+/** The start of the civil day `dayCount` days from the day of `instant`. */
+function startOfDayFrom({
+    instant,
+    dayCount,
+    context,
+}: {
+    instant: number;
+    dayCount: number;
+    context: ContextType;
+}): number {
+    return startOf({
+        day: addGregorianDays({
+            ...civilDay({ instant, context }),
+            dayCount,
+        }),
+        context,
+    });
+}
+
+/** The first instant of a civil day. */
+function startOf({
+    day,
+    context,
+}: {
+    day: DayType;
+    context: ContextType;
+}): number {
+    return startOfCivilDay({ date: day, timeZone: context.timeZone });
 }
 
 /**
@@ -875,53 +958,6 @@ function parsePeriod({
 }
 
 /**
- * The elapsed time of `last N hours` or `next N minutes`, which ends or
- * starts at `now`.
- *
- * @returns The range, or `undefined` for an amount of 0.
- */
-function parseRollingClockPeriod({
-    isNext,
-    amount,
-    unit,
-    context,
-}: {
-    isNext: boolean;
-    amount: number;
-    unit: string;
-    context: ContextType;
-}): RangeType | undefined {
-    if (amount === 0) return undefined;
-
-    const length =
-        amount *
-        (unit.startsWith("h")
-            ? MILLISECONDS_PER_CLOCK_UNIT.hour
-            : MILLISECONDS_PER_CLOCK_UNIT.minute);
-
-    return isNext
-        ? { start: context.now, end: context.now + length }
-        : { start: context.now - length, end: context.now };
-}
-
-/** The first day of the week, month, quarter or year of today, weeks starting Monday. */
-function firstDayOfPeriod({
-    unit,
-    context,
-}: {
-    unit: "week" | keyof typeof periodMonths;
-    context: ContextType;
-}): DayType {
-    if (unit === "week") {
-        return dayOfWeek({ weekday: 1, weekOffset: 0, context });
-    }
-
-    const { year, month } = today(context);
-
-    return { year, month: month - ((month - 1) % periodMonths[unit]), day: 1 };
-}
-
-/**
  * The days of `last N days` and `next N weeks`. Both include today.
  *
  * @returns The range, or `undefined` for an amount of 0.
@@ -964,6 +1000,92 @@ function parseRollingPeriod({
     });
 }
 
+/**
+ * The elapsed time of `last N hours` or `next N minutes`, which ends or
+ * starts at `now`.
+ *
+ * @returns The range, or `undefined` for an amount of 0.
+ */
+function parseRollingClockPeriod({
+    isNext,
+    amount,
+    unit,
+    context,
+}: {
+    isNext: boolean;
+    amount: number;
+    unit: string;
+    context: ContextType;
+}): RangeType | undefined {
+    if (amount === 0) return undefined;
+
+    const length =
+        amount *
+        (unit.startsWith("h")
+            ? MILLISECONDS_PER_CLOCK_UNIT.hour
+            : MILLISECONDS_PER_CLOCK_UNIT.minute);
+
+    return isNext
+        ? { start: context.now, end: context.now + length }
+        : { start: context.now - length, end: context.now };
+}
+
+/** The civil day of the reference instant. */
+function today(context: ContextType): DayType {
+    return civilDay({ instant: context.now, context });
+}
+
+/** The day of the week `weekOffset` weeks from this one, weeks starting Monday. */
+function dayOfWeek({
+    weekday,
+    weekOffset,
+    context,
+}: {
+    weekday: number;
+    weekOffset: number;
+    context: ContextType;
+}): DayType {
+    const current = today(context);
+
+    return addGregorianDays({
+        ...current,
+        dayCount: weekday - isoWeekdayNumber(current) + 7 * weekOffset,
+    });
+}
+
+/** The range from the start of one day to the start of another. */
+function rangeOfDays({
+    first,
+    after,
+    context,
+}: {
+    first: DayType;
+    after: DayType;
+    context: ContextType;
+}): RangeType {
+    return {
+        start: startOf({ day: first, context }),
+        end: startOf({ day: after, context }),
+    };
+}
+
+/** The first day of the week, month, quarter or year of today, weeks starting Monday. */
+function firstDayOfPeriod({
+    unit,
+    context,
+}: {
+    unit: "week" | keyof typeof periodMonths;
+    context: ContextType;
+}): DayType {
+    if (unit === "week") {
+        return dayOfWeek({ weekday: 1, weekOffset: 0, context });
+    }
+
+    const { year, month } = today(context);
+
+    return { year, month: month - ((month - 1) % periodMonths[unit]), day: 1 };
+}
+
 /** The range of whole months that starts at a month. */
 function rangeOfMonths({
     year,
@@ -991,46 +1113,6 @@ function rangeOfMonths({
         after: monthStart(length),
         context,
     });
-}
-
-/** The range from the start of one day to the start of another. */
-function rangeOfDays({
-    first,
-    after,
-    context,
-}: {
-    first: DayType;
-    after: DayType;
-    context: ContextType;
-}): RangeType {
-    return {
-        start: startOf({ day: first, context }),
-        end: startOf({ day: after, context }),
-    };
-}
-
-/**
- * Splits a phrase into its day and its clock, which may come first, as in
- * `5pm tomorrow`. A clock without a day is today.
- */
-function splitTime(text: string): { dateText: string; time?: ClockType } {
-    const leading =
-        /^(?:at )?(noon|midnight|\d{1,2}(?::\d\d)? ?[ap]m|\d{1,2}:\d\d|(?<=^at )\d{1,2}(?= (?:on |today$|tonight$|tomorrow$))) (?:on )?(.+)$/.exec(
-            text,
-        );
-    if (leading !== null) {
-        const [, clock = "", day = ""] = leading;
-        // The clock is read as if it came last.
-        const read = splitTrailingTime(`${day} at ${clock}`);
-        if (read.time !== undefined) return read;
-    }
-
-    // A bare number says too little on its own: `at 5` may go on `at 5 shops`.
-    return splitTrailingTime(
-        text.startsWith("at ") && !/^at \d+$/.test(text)
-            ? `today ${text}`
-            : text,
-    );
 }
 
 /** Splits a clock from the end of a phrase. */
@@ -1113,159 +1195,6 @@ function withoutAt(text: string): string {
     return trimmed.endsWith(" at") ? trimmed.slice(0, -3).trim() : trimmed;
 }
 
-/** Reads a phrase that names a day and no clock. */
-function parseDayPhrase({
-    text,
-    context,
-}: {
-    text: string;
-    context: ContextType;
-}): number | undefined {
-    return (
-        parseRelativeDay({ text, context }) ??
-        parseDayFromDay({ text, context }) ??
-        parseNamedDay({ text, context })
-    );
-}
-
-/** A day that is named or written out, not counted from another one. */
-function parseNamedDay({
-    text,
-    context,
-}: {
-    text: string;
-    context: ContextType;
-}): number | undefined {
-    return (
-        parseKeywordDay({ text, context }) ??
-        parseWeekdayDay({ text, context }) ??
-        parseIsoDay({ text, context }) ??
-        parseMonthDay({ text, context })
-    );
-}
-
-/**
- * Splits `from Monday to Wednesday` on the last ` to `.
- *
- * The search is a single scan, so a long chain of ` to ` stays linear.
- *
- * @returns The two sides, or `undefined` when the phrase is not that shape.
- */
-function splitFromTo(text: string): { start: string; end: string } | undefined {
-    if (!text.startsWith("from ")) return undefined;
-
-    const rest = text.slice("from ".length);
-    const separator = rest.lastIndexOf(" to ");
-    if (separator <= 0) return undefined;
-
-    return {
-        start: rest.slice(0, separator),
-        end: rest.slice(separator + " to ".length),
-    };
-}
-
-/**
- * Handles `March 3-5`, `3-5 March`, and the same with `to` or `until`.
- *
- * @returns The inclusive day span as a half-open interval.
- */
-function parseMonthSpan({
-    text,
-    context,
-}: {
-    text: string;
-    context: ContextType;
-}): RangeType | undefined {
-    const groups = (
-        /^(?:from )?(?<name>[a-z]+) (?<first>\d{1,2})(?:st|nd|rd|th)?(?: ?- ?| to | until | till )(?:the )?(?<last>\d{1,2})(?:st|nd|rd|th)?(?<year> \d{4})?$/.exec(
-            text,
-        ) ??
-        /^(?:from )?(?:the )?(?<first>\d{1,2})(?:st|nd|rd|th)?(?: ?- ?| to | until | till )(?:the )?(?<last>\d{1,2})(?:(?:st|nd|rd|th)(?: of)?)? (?<name>[a-z]+)(?<year> \d{4})?$/.exec(
-            text,
-        )
-    )?.groups;
-    if (groups === undefined) return undefined;
-
-    const { name = "", first = "", last = "", year = "" } = groups;
-    if (Number(last) < Number(first)) return undefined;
-
-    const start = parseMonthDay({ text: `${name} ${first}${year}`, context });
-    if (start === undefined) return undefined;
-
-    const end = parseMonthDay({
-        text: `${name} ${last} ${String(civilDay({ instant: start, context }).year)}`,
-        context,
-    });
-    if (end === undefined) return undefined;
-
-    return {
-        start,
-        end: startOfDayFrom({ instant: end, dayCount: 1, context }),
-    };
-}
-
-/**
- * @returns The hour from 0 through 23, or `undefined`.
- */
-function toHour({
-    hour,
-    meridiem,
-}: {
-    hour: number;
-    meridiem: string | undefined;
-}): number | undefined {
-    if (meridiem === undefined) {
-        return hour >= 0 && hour <= 23 ? hour : undefined;
-    }
-
-    if (hour < 1 || hour > 12) return undefined;
-
-    const afternoon = meridiem.startsWith("p");
-    if (hour === 12) return afternoon ? 12 : 0;
-
-    return afternoon ? hour + 12 : hour;
-}
-
-/** Handles `today`, `now`, `tomorrow`, `yesterday`, `tonight`, and the empty phrase. */
-function parseKeywordDay({
-    text,
-    context,
-}: {
-    text: string;
-    context: ContextType;
-}): number | undefined {
-    const current = today(context);
-    if (text === "" || text === "today")
-        return startOf({ day: current, context });
-    if (text === "now") return context.now;
-
-    if (text === "tomorrow" || text === "yesterday") {
-        return startOf({
-            day: addGregorianDays({
-                ...current,
-                dayCount: text === "tomorrow" ? 1 : -1,
-            }),
-            context,
-        });
-    }
-
-    if (text === "tonight") {
-        return instantFromWallTime({
-            parts: {
-                ...current,
-                hour: 18,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone: context.timeZone,
-            disambiguation: "compatible",
-        });
-    }
-
-    return undefined;
-}
-
 /**
  * Handles `in 3 days`, `2 weeks ago`, `half an hour ago`, `a month from now`
  * and `in 1 hour and 30 minutes`.
@@ -1338,9 +1267,82 @@ function parseDayFromDay({
     });
 }
 
-/** The number of `3`, `a` or `an`. */
-function readCount(text: string): number {
-    return text.startsWith("a") ? 1 : Number(text);
+/** A day that is named or written out, not counted from another one. */
+function parseNamedDay({
+    text,
+    context,
+}: {
+    text: string;
+    context: ContextType;
+}): number | undefined {
+    return (
+        parseKeywordDay({ text, context }) ??
+        parseWeekdayDay({ text, context }) ??
+        parseIsoDay({ text, context }) ??
+        parseMonthDay({ text, context })
+    );
+}
+
+/**
+ * @returns The hour from 0 through 23, or `undefined`.
+ */
+function toHour({
+    hour,
+    meridiem,
+}: {
+    hour: number;
+    meridiem: string | undefined;
+}): number | undefined {
+    if (meridiem === undefined) {
+        return hour >= 0 && hour <= 23 ? hour : undefined;
+    }
+
+    if (hour < 1 || hour > 12) return undefined;
+
+    const afternoon = meridiem.startsWith("p");
+    if (hour === 12) return afternoon ? 12 : 0;
+
+    return afternoon ? hour + 12 : hour;
+}
+
+/** Handles `today`, `now`, `tomorrow`, `yesterday`, `tonight`, and the empty phrase. */
+function parseKeywordDay({
+    text,
+    context,
+}: {
+    text: string;
+    context: ContextType;
+}): number | undefined {
+    const current = today(context);
+    if (text === "" || text === "today")
+        return startOf({ day: current, context });
+    if (text === "now") return context.now;
+
+    if (text === "tomorrow" || text === "yesterday") {
+        return startOf({
+            day: addGregorianDays({
+                ...current,
+                dayCount: text === "tomorrow" ? 1 : -1,
+            }),
+            context,
+        });
+    }
+
+    if (text === "tonight") {
+        return instantFromWallTime({
+            parts: {
+                ...current,
+                hour: 18,
+                minute: 0,
+                second: 0,
+                millisecond: 0,
+            },
+            timeZone: context.timeZone,
+            disambiguation: "compatible",
+        });
+    }
+
+    return undefined;
 }
 
 /** The instant a length away, on the clock of the zone. */
@@ -1360,6 +1362,11 @@ function addLength({
         disambiguation: "compatible",
         overflow: "constrain",
     });
+}
+
+/** The number of `3`, `a` or `an`. */
+function readCount(text: string): number {
+    return text.startsWith("a") ? 1 : Number(text);
 }
 
 /**

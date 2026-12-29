@@ -4,7 +4,8 @@ import type {
     PromptPartType,
     PromptSourceType,
 } from "../types/prompt-message.type.js";
-import { isNode, type NodeType } from "../utils/node.util.js";
+import { isNode } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import {
     createReadError,
     keepFields,
@@ -49,6 +50,7 @@ export function fromAnthropicMessages(
                     : system.map((block) => readBlock(block)),
         } as PromptMessageType);
     }
+
     const callNames = new Map<string, string>();
     messages.forEach((value, index) => {
         readMessage(value, index, callNames, result);
@@ -122,6 +124,7 @@ function readMessage(
             content,
         );
     }
+
     let parts: PromptPartType[] = [];
     const flush = (): void => {
         if (parts.length === 0) return;
@@ -134,10 +137,12 @@ function readMessage(
             result.push(readToolResult(block, callNames));
             continue;
         }
+
         const part = readBlock(block);
         if (part.type === "toolCall") callNames.set(part.id!, part.name);
         parts.push(part);
     }
+
     flush();
     if (content.length === 0) result.push({ role, content: [] });
 }
@@ -161,6 +166,7 @@ function readToolResult(
             content,
         );
     }
+
     const name = callNames.get(id);
 
     return {
@@ -223,6 +229,7 @@ function readBlock(value: unknown): PromptPartType {
             ]),
         };
     }
+
     const source = readSource(block["source"]);
     if (source && type === "image") {
         return {

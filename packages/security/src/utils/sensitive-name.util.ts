@@ -93,6 +93,7 @@ export function normalizeName(name: string): string {
 function readOwnName(name: string): string {
     const parts = safeDecode(name).split(/[[\]]/);
     const named = parts.reverse().filter((part) => part !== "");
+
     // A number in brackets is a place in a list, not the name, and `first` and
     // `second` are the two fields of a repeated password.
     return (
@@ -117,15 +118,6 @@ function trimSuffixes(plain: string): string {
     return plain.slice(0, end);
 }
 
-/** A normalized name without the words of `namePrefix` at its start. */
-function trimPrefixes(plain: string): string {
-    let start = 0;
-    namePrefix.lastIndex = 0;
-    while (namePrefix.test(plain)) start = namePrefix.lastIndex;
-
-    return plain.slice(start);
-}
-
 /**
  * The last word of a name, split at `-`, `_`, `.`, spaces and capitals,
  * leaving out numbers and words of `nameSuffix`.
@@ -141,4 +133,13 @@ function readLastWord(name: string): string {
     while (/\d/.test(word.charAt(end - 1))) end -= 1;
 
     return word.slice(0, end);
+}
+
+/** A normalized name without the words of `namePrefix` at its start. */
+function trimPrefixes(plain: string): string {
+    let start = 0;
+    namePrefix.lastIndex = 0;
+    while (namePrefix.test(plain)) start = namePrefix.lastIndex;
+
+    return plain.slice(start);
 }

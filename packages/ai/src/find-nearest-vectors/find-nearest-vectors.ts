@@ -97,6 +97,7 @@ function createScorer(
                 total += (query[index]! - vector[index]!) ** 2;
             }
         }
+
         assertFiniteResult("findNearestVectors", total);
 
         return metric === "dotProduct" ? total : 0 - Math.sqrt(total);

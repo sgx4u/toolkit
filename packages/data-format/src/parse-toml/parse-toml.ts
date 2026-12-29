@@ -163,6 +163,24 @@ function readDocument(cursor: CursorType): TomlTableType {
     return root;
 }
 
+/** Stops the reading with a reason, at an index of the text. */
+function refuse(
+    cursor: CursorType,
+    reason: string,
+    position: number = cursor.position,
+): never {
+    throw new TomlRefusal(reason, position);
+}
+
+/** Takes what a sticky pattern matches at the position, possibly nothing. */
+function take(cursor: CursorType, pattern: RegExp): string {
+    pattern.lastIndex = cursor.position;
+    const found = pattern.exec(cursor.text)?.[0] ?? "";
+    cursor.position += found.length;
+
+    return found;
+}
+
 /** Reads a `[table]` or `[[table]]` header and returns the table it opens. */
 function readHeader(
     cursor: CursorType,
@@ -177,6 +195,7 @@ function readHeader(
     if (!cursor.text.startsWith(close, cursor.position)) {
         refuse(cursor, `${close} is expected after the table name`);
     }
+
     cursor.position += close.length;
 
     const last = keys.pop()!;
@@ -198,6 +217,7 @@ function readHeader(
                 start,
             );
         }
+
         table = child as TomlTableType;
         depth++;
     }
@@ -213,6 +233,7 @@ function readHeader(
         } else if (!cursor.tableArrays.has(array)) {
             refuseRepeat(cursor, "key", last, start);
         }
+
         opened = {};
         array.push(opened);
         states.set(opened, "defined");
@@ -221,11 +242,13 @@ function readHeader(
         if (existing !== undefined && states.get(existing) !== "implicit") {
             refuseRepeat(cursor, "table", last, start);
         }
+
         opened = (existing ?? {}) as TomlTableType;
         if (existing === undefined) setOwnKey(table, last, opened);
         states.set(opened, "defined");
         depth++;
     }
+
     checkDepth(cursor, depth);
 
     return { table: opened, depth };
@@ -260,10 +283,12 @@ function readKeyValue(
                 );
             }
         }
+
         states.set(child, "dotted");
         table = child as TomlTableType;
         checkDepth(cursor, ++depth);
     }
+
     if (Object.hasOwn(table, last)) refuseRepeat(cursor, "key", last, start);
 
     take(cursor, spacePattern);
@@ -280,12 +305,14 @@ function readKeys(cursor: CursorType): string[] {
             if (cursor.text.startsWith(character.repeat(3), cursor.position)) {
                 refuse(cursor, "a key cannot be a multi-line string");
             }
+
             keys.push(readString(cursor));
         } else {
             const bare = take(cursor, bareKeyPattern);
             if (bare === "") refuse(cursor, "a key is expected");
             keys.push(bare);
         }
+
         checkDepth(cursor, keys.length);
 
         take(cursor, spacePattern);
@@ -380,6 +407,7 @@ function readEscape(cursor: CursorType, isMultiline: boolean): string {
     ) {
         refuse(cursor, "this escape does not give a character", start);
     }
+
     cursor.position += length;
 
     return String.fromCodePoint(code);
@@ -426,6 +454,7 @@ function readClose(cursor: CursorType, close: string, start: number): boolean {
     if (cursor.text[cursor.position] !== close) return false;
 
     cursor.position++;
+
     return true;
 }
 
@@ -532,6 +561,7 @@ function readToken(cursor: CursorType): boolean | number {
                 start,
             );
         }
+
         // An integer has no negative zero.
         return integer + 0;
     }
@@ -543,20 +573,13 @@ function readToken(cursor: CursorType): boolean | number {
             start,
         );
     }
+
     const float = Number(token.replaceAll("_", ""));
     if (!Number.isFinite(float)) {
         refuse(cursor, "the number is too large for a float", start);
     }
 
     return float;
-}
-
-/** Takes what a sticky pattern matches at the position, possibly nothing. */
-function take(cursor: CursorType, pattern: RegExp): string {
-    pattern.lastIndex = cursor.position;
-    const found = pattern.exec(cursor.text)?.[0] ?? "";
-    cursor.position += found.length;
-    return found;
 }
 
 /** Requires one character and moves past it. */
@@ -570,13 +593,6 @@ function getOwn(table: TomlTableType, key: string): TomlValueType | undefined {
     return Object.hasOwn(table, key) ? table[key] : undefined;
 }
 
-/** Stops the reading when tables and arrays are nested too deep. */
-function checkDepth(cursor: CursorType, depth: number): void {
-    if (depth > maximumDepth) {
-        refuse(cursor, `nesting is deeper than ${maximumDepth} levels`);
-    }
-}
-
 /** Stops the reading because a key or a table is defined a second time. */
 function refuseRepeat(
     cursor: CursorType,
@@ -587,11 +603,9 @@ function refuseRepeat(
     refuse(cursor, `the ${kind} ${JSON.stringify(name)} is repeated`, position);
 }
 
-/** Stops the reading with a reason, at an index of the text. */
-function refuse(
-    cursor: CursorType,
-    reason: string,
-    position: number = cursor.position,
-): never {
-    throw new TomlRefusal(reason, position);
+/** Stops the reading when tables and arrays are nested too deep. */
+function checkDepth(cursor: CursorType, depth: number): void {
+    if (depth > maximumDepth) {
+        refuse(cursor, `nesting is deeper than ${maximumDepth} levels`);
+    }
 }

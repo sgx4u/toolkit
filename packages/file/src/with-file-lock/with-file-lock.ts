@@ -158,6 +158,7 @@ async function acquireLock({
                 message: `withFileLock: timed out waiting for the lock file ${lock}`,
             });
         }
+
         // Spread out, so waiting processes do not all try at once.
         const duration = Math.min(left, waitStep * (0.5 + Math.random()));
         await sleep(signal === undefined ? { duration } : { duration, signal });
@@ -247,6 +248,7 @@ async function removeLock({
 
         return "cleared";
     }
+
     try {
         if ((await readToken(lock)) !== token) return "changed";
         if (!isOwn && !(await isStale(lock, staleAfter))) return "changed";
@@ -283,35 +285,6 @@ async function removeFile(file: string): Promise<boolean> {
 }
 
 /**
- * Removes the own lock, and reports whether it was still held. It never
- * rejects: after the work, only whether the lock was kept counts.
- */
-async function releaseLock(
-    lock: string,
-    token: string,
-    staleAfter: number,
-): Promise<boolean> {
-    const deadline = performance.now() + releaseWait;
-    try {
-        do {
-            const result = await removeLock({
-                lock,
-                token,
-                staleAfter,
-                isOwn: true,
-            });
-            if (result === "removed") return true;
-            if (result === "changed") return false;
-            await sleep(waitStep);
-        } while (performance.now() < deadline);
-    } catch {
-        // Such as a folder that is gone or may no longer be written.
-    }
-    // Left in place, the lock goes stale.
-    return (await readToken(lock).catch(() => undefined)) === token;
-}
-
-/**
  * Renews the lock on a timer until `stop`. The signal aborts when the lock is
  * lost.
  */
@@ -342,6 +315,7 @@ function startHeartbeat(
                 lose();
                 return;
             }
+
             const now = new Date();
             await retryOnWindows(() => utimes(lock, now, now));
             lastBeat = performance.now();
@@ -359,6 +333,36 @@ function startHeartbeat(
             if (performance.now() - lastBeat >= staleAfter) lose();
         },
     };
+}
+
+/**
+ * Removes the own lock, and reports whether it was still held. It never
+ * rejects: after the work, only whether the lock was kept counts.
+ */
+async function releaseLock(
+    lock: string,
+    token: string,
+    staleAfter: number,
+): Promise<boolean> {
+    const deadline = performance.now() + releaseWait;
+    try {
+        do {
+            const result = await removeLock({
+                lock,
+                token,
+                staleAfter,
+                isOwn: true,
+            });
+            if (result === "removed") return true;
+            if (result === "changed") return false;
+            await sleep(waitStep);
+        } while (performance.now() < deadline);
+    } catch {
+        // Such as a folder that is gone or may no longer be written.
+    }
+
+    // Left in place, the lock goes stale.
+    return (await readToken(lock).catch(() => undefined)) === token;
 }
 
 /** The error for a lock that was taken away. */

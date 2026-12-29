@@ -257,6 +257,7 @@ function toHexColor(channels: readonly number[]): `#${string}` | undefined {
     if (!channels.every((channel) => channel >= 0 && channel <= 255)) {
         return undefined;
     }
+
     const digits = channels.map((channel) =>
         channel.toString(16).padStart(2, "0"),
     );

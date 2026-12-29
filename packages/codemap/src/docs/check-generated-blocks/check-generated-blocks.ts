@@ -22,6 +22,7 @@ export function checkGeneratedBlocks(options: {
     const { docs, repositoryUrl, docsOption = "" } = options;
     const { tasks, findings: taskFindings } = collectTasks(docs);
     const textByPath = new Map(docs.map(({ path, text }) => [path, text]));
+
     return renderBlocks({ docs, tasks, repositoryUrl }).flatMap(
         ({ path, name, content }): DocsFindingType[] => {
             const text = textByPath.get(path) as string;
@@ -35,6 +36,7 @@ export function checkGeneratedBlocks(options: {
             if (taskFindings.length > 0 || current === expected) {
                 return [];
             }
+
             return [
                 {
                     path,
@@ -81,6 +83,7 @@ function describeDifference(options: {
     );
 
     const place = ids.size === 0 ? "" : ` at ${[...ids].join(", ")}`;
+
     return {
         message: `the generated block "${name}" is out of date${details.length === 0 ? " in its spacing only" : place}; run codemap tasks${docsOption}`,
         ...(details.length === 0 ? {} : { details }),

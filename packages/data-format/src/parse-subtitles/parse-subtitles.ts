@@ -111,11 +111,6 @@ function addLines(cues: WrittenCueType[], lines: readonly string[]): void {
     }
 }
 
-/** Whether `line` is the number SRT writes above the cue after `cue`. */
-function isNextNumber(line: string, cue: WrittenCueType): boolean {
-    return cue.id !== undefined && Number(line) === Number(cue.id) + 1;
-}
-
 /** Makes a cue without text from a match of the line of times. */
 function createCue(
     match: RegExpExecArray,
@@ -133,6 +128,11 @@ function createCue(
     };
 }
 
+/** Whether `line` is the number SRT writes above the cue after `cue`. */
+function isNextNumber(line: string, cue: WrittenCueType): boolean {
+    return cue.id !== undefined && Number(line) === Number(cue.id) + 1;
+}
+
 /** Hours, minutes, seconds and milliseconds as milliseconds. */
 function readTimestamp(parts: (string | undefined)[]): number {
     const [hours, minutes, seconds, milliseconds] = parts.map((part) =>
@@ -140,21 +140,6 @@ function readTimestamp(parts: (string | undefined)[]): number {
     ) as [number, number, number, number];
 
     return ((hours * 60 + minutes) * 60 + seconds) * 1000 + milliseconds;
-}
-
-/** The name in the voice tags of a cue, or the names when there are several. */
-function readSpeakers(
-    payload: string,
-): Pick<SubtitleCueType, "speaker" | "speakers"> {
-    const tags = payload.matchAll(/<v(?:\.[^\s<>]*)?\s([^<>]*)>/gi);
-    const names = new Set(
-        Array.from(tags, ([, name = ""]) => decodeReferences(name).trim()),
-    );
-    names.delete("");
-    const [speaker] = names;
-    if (speaker === undefined) return {};
-
-    return names.size === 1 ? { speaker } : { speakers: [...names] };
 }
 
 /** The text of a cue without tags, with its character references decoded. */
@@ -170,6 +155,21 @@ function readCueText(payload: string): string {
         .replaceAll(/\{\\[^{}]*\}/g, "");
 
     return decodeReferences(text).trim();
+}
+
+/** The name in the voice tags of a cue, or the names when there are several. */
+function readSpeakers(
+    payload: string,
+): Pick<SubtitleCueType, "speaker" | "speakers"> {
+    const tags = payload.matchAll(/<v(?:\.[^\s<>]*)?\s([^<>]*)>/gi);
+    const names = new Set(
+        Array.from(tags, ([, name = ""]) => decodeReferences(name).trim()),
+    );
+    names.delete("");
+    const [speaker] = names;
+    if (speaker === undefined) return {};
+
+    return names.size === 1 ? { speaker } : { speakers: [...names] };
 }
 
 /** The named character references subtitles use. */

@@ -85,6 +85,7 @@ export function formatWithPattern({
         if (index === characters.length) {
             return joinLiterals(lead.slice(0, match.placeCount));
         }
+
         index = match.digitsStart;
     } else if (
         lead.some(isDigitPlace) &&
@@ -113,6 +114,7 @@ export function formatWithPattern({
                 const found = characters.indexOf(literal, index);
                 if (found !== -1) index = found;
             }
+
             const isTaken: boolean =
                 characters[index] === literal &&
                 (!digitExpression.test(literal) ||
@@ -122,6 +124,7 @@ export function formatWithPattern({
                 index += 1;
                 takenLiterals = literals;
             }
+
             hasPrevious = isTaken;
             continue;
         }
@@ -129,6 +132,7 @@ export function formatWithPattern({
         while (index < characters.length && !slot.test(characters[index]!)) {
             index += 1;
         }
+
         if (index === characters.length) {
             if (result.length > 0) return result;
             break;
@@ -146,6 +150,37 @@ export function formatWithPattern({
     const isOwnTyped = lead.some(isDigitPlace) && match.hasAllDigits;
 
     return isOwnTyped ? joinLiterals(lead.slice(0, match.placeCount)) : "";
+}
+
+/** The places of a pattern, in order. */
+function readPattern(pattern: string): PatternPlaceType[] {
+    const places: PatternPlaceType[] = [];
+    let isEscaped = false;
+    for (const character of splitIntoUnits(pattern)) {
+        if (!isEscaped && character === "\\") {
+            isEscaped = true;
+            continue;
+        }
+
+        const slot = isEscaped ? undefined : slotExpressions.get(character);
+        places.push({ slot, literal: character });
+        isEscaped = false;
+    }
+
+    if (isEscaped) places.push({ slot: undefined, literal: "\\" });
+
+    return places;
+}
+
+/** How many of the characters are digits. */
+function countDigits(characters: readonly string[]): number {
+    return characters.filter((character) => digitExpression.test(character))
+        .length;
+}
+
+/** How many slots of the pattern can take a digit. */
+function countDigitSlots(places: readonly PatternPlaceType[]): number {
+    return places.filter((place) => place.slot?.test("0")).length;
 }
 
 /**
@@ -198,6 +233,7 @@ function hasWrittenLead(
     for (const [position, place] of lead.entries()) {
         if (isDigitPlace(place)) lastDigit = position;
     }
+
     if (lastDigit === lead.length - 1) return true;
 
     const first = lead[0]!;
@@ -206,42 +242,12 @@ function hasWrittenLead(
     return text.startsWith(joinLiterals(lead.slice(0, lastDigit + 2)));
 }
 
-/** Whether the place writes a digit of the pattern. */
-function isDigitPlace({ slot, literal }: PatternPlaceType): boolean {
-    return slot === undefined && digitExpression.test(literal);
-}
-
 /** The characters that literal places write. */
 function joinLiterals(places: readonly PatternPlaceType[]): string {
     return places.map((place) => place.literal).join("");
 }
 
-/** How many of the characters are digits. */
-function countDigits(characters: readonly string[]): number {
-    return characters.filter((character) => digitExpression.test(character))
-        .length;
-}
-
-/** How many slots of the pattern can take a digit. */
-function countDigitSlots(places: readonly PatternPlaceType[]): number {
-    return places.filter((place) => place.slot?.test("0")).length;
-}
-
-/** The places of a pattern, in order. */
-function readPattern(pattern: string): PatternPlaceType[] {
-    const places: PatternPlaceType[] = [];
-    let isEscaped = false;
-    for (const character of splitIntoUnits(pattern)) {
-        if (!isEscaped && character === "\\") {
-            isEscaped = true;
-            continue;
-        }
-
-        const slot = isEscaped ? undefined : slotExpressions.get(character);
-        places.push({ slot, literal: character });
-        isEscaped = false;
-    }
-    if (isEscaped) places.push({ slot: undefined, literal: "\\" });
-
-    return places;
+/** Whether the place writes a digit of the pattern. */
+function isDigitPlace({ slot, literal }: PatternPlaceType): boolean {
+    return slot === undefined && digitExpression.test(literal);
 }

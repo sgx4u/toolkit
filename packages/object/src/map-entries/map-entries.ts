@@ -23,6 +23,7 @@ export function mapEntries<Source extends object, Result>({
     return Object.fromEntries(
         Object.entries(object).flatMap(([key, value]) => {
             const entry = mapper(value, key);
+
             return entry === undefined ? [] : [entry];
         }),
     );

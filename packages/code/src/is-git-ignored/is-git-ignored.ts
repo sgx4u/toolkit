@@ -94,6 +94,7 @@ export function isGitIgnored({
             if (rule.isFolderOnly && index === names.length - 1 && !isFolder) {
                 continue;
             }
+
             verdicts[index] = !rule.isNegated;
         }
     }
@@ -118,9 +119,11 @@ function readRules(rules: string | readonly string[]): RuleType[] {
         const rule = parseRule(line.endsWith("\r") ? line.slice(0, -1) : line);
         if (rule !== undefined) parsed.push(rule);
     }
+
     if (parsedRules.size >= maximumCachedTexts) {
         parsedRules.delete(parsedRules.keys().next().value as string);
     }
+
     parsedRules.set(text, parsed);
 
     return parsed;
@@ -157,6 +160,7 @@ function listMatchedPrefixes(
                 next.add(state + 1);
             }
         }
+
         states = addSkippedGlobstars(next, segments);
         if (states.has(segments.length)) matched.push(index);
     }
@@ -361,6 +365,7 @@ function readClass(
         if (character === "]" && !isFirst) {
             return { token: { kind: "class", isNegated, items }, end: index };
         }
+
         const next = characters[index + 1];
         if (character === "[" && next === ":" && close < index + 2) {
             close = characters.indexOf("]", index + 2);
@@ -393,6 +398,7 @@ function readClass(
                 index += 1;
                 character = characters[index] ?? "";
             }
+
             items.push({ from: character, to: character });
             rangeStart = character;
             index += 1;

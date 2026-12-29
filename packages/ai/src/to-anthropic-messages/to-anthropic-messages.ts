@@ -15,7 +15,7 @@ import {
     readArgumentsObject,
     requireCallId,
 } from "../utils/message.util.js";
-import { type NodeType } from "../utils/node.util.js";
+import type { NodeType } from "../utils/node.util.js";
 import type {
     AnthropicBlockType,
     AnthropicMessageType,
@@ -81,6 +81,7 @@ export function toAnthropicMessages(
             );
         }
     }
+
     const text = toSystem(system);
 
     return text === undefined
@@ -122,50 +123,6 @@ function appendMessage(
     }
 }
 
-/** The blocks of a message, with its own fields on the last that takes them. */
-function toMessageBlocks(
-    message: PromptMessageType,
-    role: string,
-): AnthropicBlockType[] {
-    const blocks = getParts(message.content)
-        .filter(hasContent)
-        .map((part) => toBlock(part, role));
-    // A thinking block takes no `cache_control`.
-    let at = blocks.length - 1;
-    while (at > 0 && blocks[at]!.type.endsWith("thinking")) at -= 1;
-
-    return addMessageFields(blocks, message, "anthropic", at);
-}
-
-/** Whether a part can be a block: the API refuses a blank text block. */
-function hasContent(part: PromptPartType): boolean {
-    return part.type !== "text" || !isBlank(part.text);
-}
-
-/** Whether a text has nothing but whitespace. */
-function isBlank(text: string): boolean {
-    return text.trim() === "";
-}
-
-/** The `system` field: the one string, or every text as a block. */
-function toSystem(
-    messages: PromptSystemMessageType[],
-): string | AnthropicBlockType[] | undefined {
-    const [first] = messages;
-    if (
-        messages.length === 1 &&
-        typeof first!.content === "string" &&
-        !first!.providerFields
-    ) {
-        return isBlank(first!.content) ? undefined : first!.content;
-    }
-    const blocks = messages.flatMap((message) =>
-        toMessageBlocks(message, "system"),
-    );
-
-    return blocks.length === 0 ? undefined : blocks;
-}
-
 /** The `tool_result` block of a tool message. */
 function toToolResult(message: PromptToolMessageType): AnthropicBlockType {
     const block: NodeType = {
@@ -187,6 +144,51 @@ function toToolResult(message: PromptToolMessageType): AnthropicBlockType {
     }
 
     return addProviderFields(block, message, "anthropic") as AnthropicBlockType;
+}
+
+/** Whether a text has nothing but whitespace. */
+function isBlank(text: string): boolean {
+    return text.trim() === "";
+}
+
+/** The blocks of a message, with its own fields on the last that takes them. */
+function toMessageBlocks(
+    message: PromptMessageType,
+    role: string,
+): AnthropicBlockType[] {
+    const blocks = getParts(message.content)
+        .filter(hasContent)
+        .map((part) => toBlock(part, role));
+    // A thinking block takes no `cache_control`.
+    let at = blocks.length - 1;
+    while (at > 0 && blocks[at]!.type.endsWith("thinking")) at -= 1;
+
+    return addMessageFields(blocks, message, "anthropic", at);
+}
+
+/** Whether a part can be a block: the API refuses a blank text block. */
+function hasContent(part: PromptPartType): boolean {
+    return part.type !== "text" || !isBlank(part.text);
+}
+
+/** The `system` field: the one string, or every text as a block. */
+function toSystem(
+    messages: PromptSystemMessageType[],
+): string | AnthropicBlockType[] | undefined {
+    const [first] = messages;
+    if (
+        messages.length === 1 &&
+        typeof first!.content === "string" &&
+        !first!.providerFields
+    ) {
+        return isBlank(first!.content) ? undefined : first!.content;
+    }
+
+    const blocks = messages.flatMap((message) =>
+        toMessageBlocks(message, "system"),
+    );
+
+    return blocks.length === 0 ? undefined : blocks;
 }
 
 /** The content block of a part of a message with the given role. */

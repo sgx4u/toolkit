@@ -117,9 +117,11 @@ export function createCsvReader({
                 ) {
                     line += 1;
                 }
+
                 isAfterQuotedCarriageReturn = code === 13;
             }
         }
+
         field += part;
     }
 
@@ -147,6 +149,7 @@ export function createCsvReader({
                 return text.length;
             }
         }
+
         field += text.slice(start, index);
         if (index === text.length) return index;
 
@@ -158,6 +161,7 @@ export function createCsvReader({
 
             return index + delimiter.length;
         }
+
         isAfterCarriageReturn = code === 13;
         line += 1;
         finishRow();
@@ -187,6 +191,7 @@ export function createCsvReader({
                     index = end + 1;
                     continue;
                 }
+
                 const isQuote = text.charCodeAt(index) === 34;
                 if (state === "start" && isQuote) {
                     state = "quoted";
@@ -211,6 +216,7 @@ export function createCsvReader({
                         report("text-after-quote", line);
                     }
                 }
+
                 state = "plain";
                 index = readPlain(text, index);
             }

@@ -2,15 +2,15 @@ import { toAsciiUpperCase } from "../utils/ascii-case.util.js";
 import {
     phoneFormatByCountry,
     phoneFormatByNonGeographicCode,
-    type PhoneFormatRuleType,
 } from "../data/phone-number-format.data.js";
+import type { PhoneFormatRuleType } from "../data/phone-number-format.data.js";
 import { phoneLeadingByCountry } from "../data/phone-number-leading.data.js";
 import {
     phoneCallingCodes,
     phonePlanByCountry,
     phonePlanByNonGeographicCode,
-    type PhonePlanType,
 } from "../data/phone-number.data.js";
+import type { PhonePlanType } from "../data/phone-number.data.js";
 import { formatPhoneNumber } from "../format-phone-number/format-phone-number.js";
 import { readTypedDigits } from "../utils/phone-character.util.js";
 import {
@@ -215,6 +215,7 @@ function groupDialledMobile({
         if (sizes === undefined || !matchesStart(national, rule.leading)) {
             continue;
         }
+
         const format = addNationalPrefix({ format: rule.format, prefixRule });
 
         return fillGroups({ format, sizes, digits });
@@ -365,9 +366,11 @@ function fillGroups({
             result += character;
             continue;
         }
+
         result += digits.charAt(used);
         used += 1;
     }
+
     if (template.charAt(end) === ")") return `${result})`;
 
     // A bracket that is not closed yet is left out.

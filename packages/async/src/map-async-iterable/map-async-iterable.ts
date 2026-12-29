@@ -85,6 +85,7 @@ export async function* mapAsyncIterable<Item, Result>({
             // The error of the work matters more than one from closing.
             await closeIterator({ iterator, isReading }).catch(() => undefined);
         }
+
         throw error;
     } finally {
         if (!isFinished) {

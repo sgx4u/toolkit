@@ -73,6 +73,7 @@ export function createChannel<Value>({
                 close();
                 throw error;
             }
+
             const entry = { listener, heard };
             listeners.add(entry);
 
@@ -114,6 +115,7 @@ export function createChannel<Value>({
                 reportError({ error, onError, errors });
                 return;
             }
+
             for (const entry of outdated) {
                 const previousValue = entry.heard;
                 entry.heard = value;
@@ -184,6 +186,7 @@ export function runBatch<Result>(run: () => Result): Result {
     } catch (error) {
         errors.push(error);
     }
+
     depth -= 1;
     deliverPending(errors);
     throwCollected(errors);
@@ -209,8 +212,10 @@ function deliverPending(errors: unknown[]): void {
             pending.clear();
             break;
         }
+
         rounds.set(channel, round);
         channel.deliver(errors);
     }
+
     isDelivering = false;
 }

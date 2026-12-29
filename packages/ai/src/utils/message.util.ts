@@ -4,7 +4,8 @@ import type {
     PromptProviderType,
     PromptToolCallPartType,
 } from "../types/prompt-message.type.js";
-import { isNode, type NodeType } from "./node.util.js";
+import { isNode } from "./node.util.js";
+import type { NodeType } from "./node.util.js";
 
 /** The content of a message as a list of parts; an empty string gives none. */
 export function getParts(content: string | PromptPartType[]): PromptPartType[] {
@@ -60,6 +61,7 @@ export function addProviderFields(
         if (key === "role" && current !== undefined && current !== "system") {
             continue;
         }
+
         result[key] =
             isNode(current) && isNode(value) ? { ...value, ...current } : value;
     }

@@ -1,7 +1,5 @@
-import {
-    vatCountryRules,
-    type VatCountryRuleType,
-} from "../data/vat-countries.data.js";
+import { vatCountryRules } from "../data/vat-countries.data.js";
+import type { VatCountryRuleType } from "../data/vat-countries.data.js";
 import { toAsciiUpperCase } from "../utils/ascii-case.util.js";
 import { readTextArguments } from "../utils/arguments.util.js";
 import { matchesIdRules } from "../utils/id-rule.util.js";

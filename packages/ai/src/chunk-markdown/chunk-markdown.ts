@@ -1,5 +1,4 @@
 import {
-    type AtomType,
     findAtoms,
     keepTogetherRank,
     listAtoms,
@@ -7,12 +6,12 @@ import {
     packTextAtoms,
     paragraphRank,
 } from "../utils/atoms.util.js";
+import type { AtomType } from "../utils/atoms.util.js";
 import { readChunkOptions } from "../utils/chunk-options.util.js";
-import {
-    type MarkdownBlockType,
-    parseMarkdownBlocks,
-} from "../utils/markdown-blocks.util.js";
-import { createFits, type RangeType, trimRange } from "../utils/range.util.js";
+import { parseMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import type { MarkdownBlockType } from "../utils/markdown-blocks.util.js";
+import { createFits, trimRange } from "../utils/range.util.js";
+import type { RangeType } from "../utils/range.util.js";
 import type {
     ChunkMarkdownArgumentsType,
     MarkdownChunkType,
@@ -149,6 +148,7 @@ export function chunkMarkdown(
                     headingPath: [...headingPaths[index]!],
                 });
             }
+
             headingAtomCount = 0;
             continue;
         }
@@ -198,6 +198,7 @@ export function chunkMarkdown(
             headingAtomCount = 0;
         }
     }
+
     flushRun();
 
     return chunks;
@@ -218,6 +219,7 @@ export function chunkMarkdown(
             while ((blocks[blockIndex + 1]?.start ?? Infinity) <= start) {
                 blockIndex += 1;
             }
+
             chunks.push({
                 text,
                 start,
@@ -226,6 +228,7 @@ export function chunkMarkdown(
                 headingPath: [...headingPaths[blockIndex]!],
             });
         }
+
         run = [];
     }
 
@@ -280,6 +283,7 @@ function readWrapper(
     if (block.bodyStart === undefined || block.bodyEnd === undefined) {
         return undefined;
     }
+
     const body = { start: block.bodyStart, end: block.bodyEnd };
     if (markdown.slice(body.start, body.end).trim() === "") return undefined;
 

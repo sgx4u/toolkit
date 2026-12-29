@@ -88,11 +88,11 @@ describe("findConfusableColors", () => {
     it("matches a brute-force scan of a small palette", () => {
         const colors = ["#112233", "#122334", "#abcdef", "#000000", "#ffffff"];
         const threshold = 12;
-        const expected: Array<{
+        const expected: {
             firstIndex: number;
             secondIndex: number;
             vision: string;
-        }> = [];
+        }[] = [];
         for (const vision of [
             "normal",
             "protanopia",

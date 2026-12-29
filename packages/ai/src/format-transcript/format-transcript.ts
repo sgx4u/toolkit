@@ -52,6 +52,7 @@ export function formatTranscript({
             for (const { id, name } of getToolCalls(message)) {
                 callNames.set(getCallKey(id, name), name);
             }
+
             return writeBlock(message, callNames, includeReasoning);
         })
         .join("\n");
@@ -67,6 +68,7 @@ function writeBlock(
     if (message.role !== "tool") {
         return `<${message.role}>\n${body}\n</${message.role}>`;
     }
+
     const name =
         message.name ??
         callNames.get(getCallKey(message.toolCallId, message.name));
@@ -104,6 +106,7 @@ function writePart(part: PromptPartType, includeReasoning: boolean): string {
         const { type } = part.value;
         return `<provider_part${writeAttribute("type", typeof type === "string" ? type : undefined)} />`;
     }
+
     const name = part.type === "file" ? part.name : undefined;
 
     return `<${part.type}${writeAttribute("type", part.mediaType)}${writeAttribute("name", name)} />`;

@@ -1,4 +1,5 @@
-import { splitGraphemes, type StringUnitType } from "@sgx4u/string";
+import { splitGraphemes } from "@sgx4u/string";
+import type { StringUnitType } from "@sgx4u/string";
 import { readTextArguments } from "../utils/text-arguments.util.js";
 import { toCount } from "../utils/count.util.js";
 import { readMaskGrapheme } from "../utils/mask.util.js";

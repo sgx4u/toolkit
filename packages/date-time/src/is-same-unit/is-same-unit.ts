@@ -58,5 +58,6 @@ export function isSameUnit(
         timeZone: zone,
         weekStartsOn,
     });
+
     return firstStart === secondStart;
 }

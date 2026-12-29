@@ -1,12 +1,12 @@
 import { getUrlScheme } from "@sgx4u/html";
 import { linkAddressSource } from "../utils/address.util.js";
-import { type ExpansionBudgetType } from "../utils/expansion-budget.util.js";
+import type { ExpansionBudgetType } from "../utils/expansion-budget.util.js";
 import { readLinkReference } from "../utils/link-label.util.js";
 import {
     createLinkTargetState,
     readLinkTarget,
-    type LinkTargetStateType,
 } from "../utils/link-target.util.js";
+import type { LinkTargetStateType } from "../utils/link-target.util.js";
 import {
     decodeMarkdown,
     findLastCodeFences,
@@ -14,14 +14,11 @@ import {
     readCodeSpan,
     readEntity,
     readHtmlInline,
-    type SearchesType,
 } from "../utils/inline-tokens.util.js";
+import type { SearchesType } from "../utils/inline-tokens.util.js";
 import { isAsciiPunctuation } from "../utils/markdown-block.util.js";
-import {
-    canPair,
-    readRun,
-    type DelimiterRunType,
-} from "../utils/strip-inline-markdown.util.js";
+import { canPair, readRun } from "../utils/strip-inline-markdown.util.js";
+import type { DelimiterRunType } from "../utils/strip-inline-markdown.util.js";
 
 /** Images nested deeper than this in one another are text. */
 const maximumImageNesting = 32;
@@ -245,6 +242,7 @@ function readToken(state: InlineStateType, index: number): number {
         case "<":
             return readAngle(state, index);
     }
+
     if (character === "!" && text.charAt(index + 1) === "[") {
         openBracket(state, index, true);
 
@@ -258,6 +256,7 @@ function readToken(state: InlineStateType, index: number): number {
             return reference.next;
         }
     }
+
     const end = readBareLink(state, index);
     if (end !== undefined) return end;
     state.buffer += character;
@@ -307,6 +306,7 @@ function readEscape(state: InlineStateType, index: number): number {
 
         return index + 1;
     }
+
     state.buffer += next;
 
     return index + 2;
@@ -340,6 +340,7 @@ function readDelimiters(state: InlineStateType, index: number): number {
     };
     if (state.last === undefined) state.first = delimiter;
     else state.last.next = delimiter;
+
     state.last = delimiter;
 
     return run.end;
@@ -388,6 +389,7 @@ function closeBracket(state: InlineStateType, index: number): number {
 
         return index + 1;
     }
+
     flushText(state);
     pairDelimiters(state, bracket.delimiter);
     if (bracket.isImage) writeImage(state, bracket, target);
@@ -416,6 +418,7 @@ function readTarget(
             next,
         };
     }
+
     const found = readLinkReference(text, start, close, context.references);
     if (found === undefined) return undefined;
     const { definition: reference, next } = found;
@@ -459,6 +462,7 @@ function writeLink(
     for (let index = part + 1; index < state.parts.length; index += 1) {
         readAsText(state.parts[index]!);
     }
+
     addPart(state, "</a>", "");
     state.endedBelow = state.brackets.length;
 }
@@ -485,12 +489,14 @@ function readAngle(state: InlineStateType, index: number): number {
 
         return autolink.next;
     }
+
     const end = readHtmlInline(text, index, state.searches);
     if (end === undefined) {
         state.buffer += "<";
 
         return index + 1;
     }
+
     const html = text.slice(index, end);
     flushText(state);
     if (context.allowHtml) addPart(state, html, "");
@@ -555,6 +561,7 @@ function readBareLink(
 
         return index + address.length;
     }
+
     emailExpression.lastIndex = index;
     let email = emailExpression.exec(text)?.[0];
     // The `_` at the end closes the emphasis around the address.
@@ -589,6 +596,7 @@ function readBareAddress(
         if (character === "(") open += 1;
         if (character === ")") open -= 1;
     }
+
     let end = match.length;
     for (;;) {
         const last = match.charAt(end - 1);
@@ -607,6 +615,7 @@ function readBareAddress(
             end = isReference ? start - 1 : end - 1;
         } else break;
     }
+
     let slashes = 0;
     while (match.charAt(end - 1 - slashes) === "\\") slashes += 1;
     const next = text.charAt(index + end);
@@ -639,6 +648,7 @@ function pairDelimiters(
             closer = closer.next;
             continue;
         }
+
         const length = run.marker === "~" ? run.length : run.length % 3;
         const kind = `${run.marker}${String(run.canOpen)}${String(length)}`;
         const floor = Math.max(lowest, failed.get(kind) ?? -1);
@@ -650,22 +660,26 @@ function pairDelimiters(
         ) {
             opener = opener.previous;
         }
+
         if (opener === undefined || opener.run.part <= floor) {
             failed.set(kind, closer.previous?.run.part ?? -1);
             if (!run.canOpen) removeDelimiter(state, closer);
             closer = closer.next;
             continue;
         }
+
         wrapRuns(state.parts, opener.run, run);
         while (closer.previous !== opener) {
             removeDelimiter(state, closer.previous!);
         }
+
         if (opener.run.left === 0) removeDelimiter(state, opener);
         if (run.left === 0) {
             removeDelimiter(state, closer);
             closer = closer.next;
         }
     }
+
     state.last = bottom;
     if (bottom === undefined) state.first = undefined;
     else bottom.next = undefined;

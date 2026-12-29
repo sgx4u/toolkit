@@ -22,18 +22,14 @@ import {
     icsEventStatuses,
     isMailbox,
 } from "../utils/ics-format.util.js";
+import { readIcsComponents, unescapeIcsText } from "../utils/ics-text.util.js";
+import type { IcsComponentType, IcsLineType } from "../utils/ics-text.util.js";
 import {
-    type IcsComponentType,
-    type IcsLineType,
-    readIcsComponents,
-    unescapeIcsText,
-} from "../utils/ics-text.util.js";
-import {
-    type FileTimeZoneType,
     findSameTimeZone,
     readFileTimeZones,
     readIcsTimeZoneName,
 } from "../utils/ics-time-zone.util.js";
+import type { FileTimeZoneType } from "../utils/ics-time-zone.util.js";
 import { formatOffsetText } from "../utils/offset-text.util.js";
 import { excludeDays, parseRecurrenceText } from "../utils/recurrence.util.js";
 
@@ -89,8 +85,8 @@ type IcsDatesType = {
  * tag. Text without a `VCALENDAR`, or an unusable `timeZone`, gives
  * `undefined`. Nothing throws and no input is mutated.
  *
- * @decision A repeating event in a zone the file describes follows the clock changes of that zone and does not keep the offset of its start, because a meeting at 09:00 stays at 09:00 all year.
  * @returns The events, in file order, or `undefined` when the text is not a calendar.
+ * @decision A repeating event in a zone the file describes follows the clock changes of that zone and does not keep the offset of its start, because a meeting at 09:00 stays at 09:00 all year.
  * @example
  * parseIcsCalendar(
  *     "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:standup@example.com\r\nDTSTART:20261126T090000Z\r\nDTEND:20261126T093000Z\r\nSUMMARY:Stand-up\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
@@ -220,6 +216,62 @@ function readEvent({
     };
 }
 
+/** Reads the dates of `DTSTART`, `RDATE` and the like, or gives `undefined` when one cannot be read. */
+function readDates({
+    line: { value, parameters },
+    reading: { timeZone, fileZones },
+}: {
+    line: IcsLineType;
+    reading: IcsReadingType;
+}): IcsDatesType | undefined {
+    // A period, `start/end`, counts by its start.
+    const stamps = value.split(",").map((stamp) => stamp.trim().split("/")[0]!);
+    const allDay = stamps.every((stamp) => /^\d{8}$/.test(stamp));
+    const name = allDay ? undefined : parameters.get("TZID");
+    const zone = name === undefined ? undefined : readIcsTimeZoneName(name);
+    const fileZone =
+        name === undefined || zone !== undefined
+            ? undefined
+            : fileZones.get(name);
+    if (name !== undefined && zone === undefined && fileZone === undefined) {
+        return undefined;
+    }
+
+    const instants: number[] = [];
+    let fileOffset = 0;
+    for (const stamp of stamps) {
+        const instant = parseIcsStamp({
+            stamp,
+            timeZone: fileZone ? "UTC" : (zone ?? timeZone),
+        })?.getTime();
+        if (instant === undefined) return undefined;
+
+        if (fileZone && !/z$/i.test(stamp)) {
+            fileOffset = fileZone.offsetAt(instant);
+        }
+
+        instants.push(instant - fileOffset * 60_000);
+    }
+
+    // A stamp that ends in Z is in UTC, also when the line names a zone.
+    if (/z$/i.test(stamps[0] as string)) {
+        return { instants, allDay, timeZone: "UTC" };
+    }
+
+    return {
+        instants,
+        allDay,
+        timeZone: fileZone
+            ? formatOffsetText({
+                  offsetMinutes: Math.round(fileOffset),
+                  style: "extended",
+                  useZuluForZero: false,
+              })
+            : zone,
+        fileZone,
+    };
+}
+
 /**
  * Gives a series in a zone that the file describes the named zone with the
  * same clock changes, because a rule can follow only a zone with a name. With
@@ -242,6 +294,7 @@ function nameSeriesZone({
         cache = new Map();
         reading.namedZones.set(fileZone, cache);
     }
+
     const untilYear = /UNTIL=(\d{4})/i.exec(ruleText)?.[1];
 
     return {
@@ -302,61 +355,6 @@ function readLength({
     if (start.allDay && readDay(from) === readDay(to)) return {};
 
     return duration === undefined ? { end: new Date(to) } : { duration };
-}
-
-/** Reads the dates of `DTSTART`, `RDATE` and the like, or gives `undefined` when one cannot be read. */
-function readDates({
-    line: { value, parameters },
-    reading: { timeZone, fileZones },
-}: {
-    line: IcsLineType;
-    reading: IcsReadingType;
-}): IcsDatesType | undefined {
-    // A period, `start/end`, counts by its start.
-    const stamps = value.split(",").map((stamp) => stamp.trim().split("/")[0]!);
-    const allDay = stamps.every((stamp) => /^\d{8}$/.test(stamp));
-    const name = allDay ? undefined : parameters.get("TZID");
-    const zone = name === undefined ? undefined : readIcsTimeZoneName(name);
-    const fileZone =
-        name === undefined || zone !== undefined
-            ? undefined
-            : fileZones.get(name);
-    if (name !== undefined && zone === undefined && fileZone === undefined) {
-        return undefined;
-    }
-
-    const instants: number[] = [];
-    let fileOffset = 0;
-    for (const stamp of stamps) {
-        const instant = parseIcsStamp({
-            stamp,
-            timeZone: fileZone ? "UTC" : (zone ?? timeZone),
-        })?.getTime();
-        if (instant === undefined) return undefined;
-
-        if (fileZone && !/z$/i.test(stamp)) {
-            fileOffset = fileZone.offsetAt(instant);
-        }
-        instants.push(instant - fileOffset * 60_000);
-    }
-
-    // A stamp that ends in Z is in UTC, also when the line names a zone.
-    if (/z$/i.test(stamps[0] as string)) {
-        return { instants, allDay, timeZone: "UTC" };
-    }
-
-    return {
-        instants,
-        allDay,
-        timeZone: fileZone
-            ? formatOffsetText({
-                  offsetMinutes: Math.round(fileOffset),
-                  style: "extended",
-                  useZuluForZero: false,
-              })
-            : zone,
-        fileZone,
-    };
 }
 
 /**
@@ -430,6 +428,29 @@ function readRecurrence({
     return excludeDays({ rule: series, days: excludedDays });
 }
 
+/** Reads every date of the lines with a name. */
+function readDateLines({
+    name,
+    lines,
+    reading,
+}: {
+    name: string;
+    lines: readonly IcsLineType[];
+    reading: IcsReadingType;
+}): Date[] | undefined {
+    const dates: Date[] = [];
+    for (const line of lines) {
+        if (line.name !== name) continue;
+
+        const read = readDates({ line, reading });
+        if (read === undefined) return undefined;
+
+        for (const instant of read.instants) dates.push(new Date(instant));
+    }
+
+    return dates;
+}
+
 /**
  * Takes the dates out of the `EXDATE` lines.
  *
@@ -462,6 +483,7 @@ function splitExcludedDays(lines: readonly IcsLineType[]): {
             if (day === undefined) isReadable = false;
             else excludedDays.push(day.getTime());
         }
+
         if (timed.length > 0) {
             timedLines.push({ ...line, value: timed.join(",") });
         }
@@ -471,29 +493,6 @@ function splitExcludedDays(lines: readonly IcsLineType[]): {
         excludedDays: isReadable ? excludedDays : undefined,
         timedLines,
     };
-}
-
-/** Reads every date of the lines with a name. */
-function readDateLines({
-    name,
-    lines,
-    reading,
-}: {
-    name: string;
-    lines: readonly IcsLineType[];
-    reading: IcsReadingType;
-}): Date[] | undefined {
-    const dates: Date[] = [];
-    for (const line of lines) {
-        if (line.name !== name) continue;
-
-        const read = readDates({ line, reading });
-        if (read === undefined) return undefined;
-
-        for (const instant of read.instants) dates.push(new Date(instant));
-    }
-
-    return dates;
 }
 
 /** Reads an `ATTENDEE`, or gives `undefined` when its value is not an email address. */
@@ -512,6 +511,16 @@ function readAttendee(line: IcsLineType): IcsAttendeeType | undefined {
         ...(role === undefined ? {} : { role }),
         ...(status === undefined ? {} : { status }),
     };
+}
+
+/** Finds the key whose iCalendar word is `value`, in any case. */
+function findWord<Key extends string>(
+    words: Readonly<Record<Key, string>>,
+    value: string | undefined,
+): Key | undefined {
+    const word = value?.trim().toUpperCase();
+
+    return (Object.keys(words) as Key[]).find((key) => words[key] === word);
 }
 
 /** Reads a `mailto:` address and its name. */
@@ -559,14 +568,4 @@ function readReminder({
             ? {}
             : { description: unescapeIcsText(description.value) }),
     };
-}
-
-/** Finds the key whose iCalendar word is `value`, in any case. */
-function findWord<Key extends string>(
-    words: Readonly<Record<Key, string>>,
-    value: string | undefined,
-): Key | undefined {
-    const word = value?.trim().toUpperCase();
-
-    return (Object.keys(words) as Key[]).find((key) => words[key] === word);
 }

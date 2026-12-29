@@ -47,5 +47,6 @@ export function formatIsoDate(
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,
     });
+
     return formatCalendarText(parts);
 }

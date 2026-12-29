@@ -1,4 +1,5 @@
-import { formatXml, type XmlElementNodeType } from "@sgx4u/data-format";
+import { formatXml } from "@sgx4u/data-format";
+import type { XmlElementNodeType } from "@sgx4u/data-format";
 import {
     sitemapChangeFrequencies,
     sitemapUrlLengthLimit,
@@ -52,15 +53,18 @@ export function writeSitemapUrlEntry(
                 JSON.stringify(changeFrequency),
             );
         }
+
         children.push(createTextElement("changefreq", changeFrequency));
     }
     if (priority !== undefined) {
         if (!(priority >= 0 && priority <= 1)) {
             throwRange(source, ".priority", "from 0 to 1", String(priority));
         }
+
         const rounded = Math.round(priority * 100) / 100;
         children.push(createTextElement("priority", String(rounded)));
     }
+
     const links = writeAlternates(alternates, source);
     const pictures = writeImages(images, source);
 
@@ -203,6 +207,7 @@ function writeAlternates(
                 JSON.stringify(language),
             );
         }
+
         const href = readUrl(url, source, `${field}.url`);
 
         return createElement("xhtml:link", [], {
@@ -236,6 +241,18 @@ function writeImages(
     });
 }
 
+/** Throws the `RangeError` of one field. */
+function throwRange(
+    { functionName, argument }: SourceType,
+    field: string,
+    requirement: string,
+    received: string,
+): never {
+    throw new RangeError(
+        `${functionName}: ${argument}${field} must be ${requirement}, received ${received}`,
+    );
+}
+
 /** Writes an entry on one line and measures it. */
 function writeEntry(
     element: XmlElementNodeType,
@@ -250,16 +267,4 @@ function writeEntry(
         hasAlternates,
         hasImages,
     };
-}
-
-/** Throws the `RangeError` of one field. */
-function throwRange(
-    { functionName, argument }: SourceType,
-    field: string,
-    requirement: string,
-    received: string,
-): never {
-    throw new RangeError(
-        `${functionName}: ${argument}${field} must be ${requirement}, received ${received}`,
-    );
 }

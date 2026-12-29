@@ -1,9 +1,6 @@
 import { parseJsonPointer } from "../parse-json-pointer/parse-json-pointer.js";
-import {
-    findItem,
-    readDocument,
-    type ItemType,
-} from "../utils/json-document.util.js";
+import { findItem, readDocument } from "../utils/json-document.util.js";
+import type { ItemType } from "../utils/json-document.util.js";
 import type {
     FindJsonPointerPositionArgumentsType,
     JsonPointerPositionType,

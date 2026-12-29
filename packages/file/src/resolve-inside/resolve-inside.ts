@@ -39,6 +39,7 @@ export async function resolveInside({
     if (!(await stat(folder)).isDirectory()) {
         throw createSystemError("ENOTDIR", `not a directory, ${directory}`);
     }
+
     const target = nodePath.resolve(folder, path);
     if (!isSafeRelativePath(path) || target === folder) {
         return { success: false, reason: "unsafePath" };

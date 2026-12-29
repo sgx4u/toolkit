@@ -106,16 +106,19 @@ function classifySourceFile(options: {
             if (isNoteRequired(node, requiredKinds)) {
                 addMissing(report, node.id, entry?.summary);
             }
+
             addStale(report, node.id, entry, [
                 ["file", fileFacts.fileHash, "file changed"],
             ]);
             continue;
         }
+
         ids.add(node.id);
         const entry = notesFile?.nodes.get(node.id);
         if (isNoteRequired(node, requiredKinds)) {
             addMissing(report, node.id, entry?.summary);
         }
+
         addStale(report, node.id, entry, [
             ["facts", node.factsHash, "facts changed"],
             ["body", node.bodyHash, "body changed"],
@@ -147,9 +150,11 @@ function addStale(
     report: NotesReportType,
     id: string,
     entry: NoteEntryType | undefined,
-    checks: ReadonlyArray<
-        readonly [keyof NoteEntryType["reviewed"], string, NoteIssueReasonType]
-    >,
+    checks: readonly (readonly [
+        keyof NoteEntryType["reviewed"],
+        string,
+        NoteIssueReasonType,
+    ])[],
 ): void {
     for (const [key, current, reason] of checks) {
         const reviewed = entry?.reviewed[key];

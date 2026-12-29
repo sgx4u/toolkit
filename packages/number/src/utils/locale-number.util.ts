@@ -94,6 +94,7 @@ export function readLocalizedNumber(
         else if (character === decimal) written += ".";
         else return undefined;
     }
+
     if (written === "" || !groupedNumber.test(written)) return undefined;
 
     const value = Number(written.replaceAll(",", ""));

@@ -20,6 +20,7 @@ export function getSegmenter(
     if (segmenters.size >= maximumSegmenters) {
         segmenters.delete(segmenters.keys().next().value as string);
     }
+
     const segmenter = new Intl.Segmenter(tags, { granularity });
     segmenters.set(key, segmenter);
 

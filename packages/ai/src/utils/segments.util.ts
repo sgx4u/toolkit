@@ -1,10 +1,6 @@
 import type { ResolvedChunkOptionsType } from "./chunk-options.util.js";
-import {
-    listAtoms,
-    packTextAtoms,
-    paragraphRank,
-    type AtomType,
-} from "./atoms.util.js";
+import { listAtoms, packTextAtoms, paragraphRank } from "./atoms.util.js";
+import type { AtomType } from "./atoms.util.js";
 import { createFits, trimRange } from "./range.util.js";
 
 /** A chunk of texts that were joined, and which of them it holds. */
@@ -57,6 +53,7 @@ export function chunkTexts({
             indexByStart.set(atom.start, index);
             indexByEnd.set(atom.end, index);
         }
+
         start = end;
     }
 

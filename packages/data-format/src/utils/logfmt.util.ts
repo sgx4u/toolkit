@@ -28,6 +28,7 @@ export function formatLogfmtValue(value: string): string {
         .replaceAll("\n", "\\n")
         .replaceAll("\t", "\\t")
         .replaceAll("\r", "\\r");
+
     return `"${escaped}"`;
 }
 
@@ -52,9 +53,11 @@ export function readLogfmtQuoted(
             else if (escaped === "t") value += "\t";
             else if (escaped === "r") value += "\r";
             else value += escaped;
+
             index += 2;
             continue;
         }
+
         value += character;
         index += 1;
     }

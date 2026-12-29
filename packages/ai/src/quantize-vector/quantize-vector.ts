@@ -26,6 +26,7 @@ export function quantizeVector(vector: VectorType): QuantizedVectorType {
     for (let index = 0; index < vector.length; index += 1) {
         largest = Math.max(largest, Math.abs(vector[index]!));
     }
+
     assertFiniteResult("quantizeVector", largest);
 
     const values = new Int8Array(vector.length);

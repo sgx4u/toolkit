@@ -64,17 +64,6 @@ export function normalizeUrl(
     return `${normalizeRelativePath(kept, settings)}${suffix}`;
 }
 
-/**
- * Encodes the spaces and control characters that end a path before a query or
- * a fragment, which the platform would cut off a path read on its own.
- */
-function encodeEnd(path: string): string {
-    let end = path.length;
-    while (end > 0 && path.charCodeAt(end - 1) <= 0x20) end -= 1;
-
-    return `${path.slice(0, end)}${encodePercent(path.slice(end))}`;
-}
-
 /** Normalizes a URL with a scheme. */
 function normalizeAbsolute(
     text: string,
@@ -90,6 +79,7 @@ function normalizeAbsolute(
         const host = lowerHost(url.hostname);
         url.hostname = settings.removeWww ? removeWwwPrefix(host) : host;
     }
+
     url.username = normalizeEscapes(url.username);
     url.password = normalizeEscapes(url.password);
     url.pathname = writeSlash(normalizeEscapes(url.pathname), settings);
@@ -100,6 +90,17 @@ function normalizeAbsolute(
         : withMark("#", normalizeEscapes(url.hash.slice(1)));
 
     return url.href;
+}
+
+/**
+ * Encodes the spaces and control characters that end a path before a query or
+ * a fragment, which the platform would cut off a path read on its own.
+ */
+function encodeEnd(path: string): string {
+    let end = path.length;
+    while (end > 0 && path.charCodeAt(end - 1) <= 0x20) end -= 1;
+
+    return `${path.slice(0, end)}${encodePercent(path.slice(end))}`;
 }
 
 /** Lower-cases a host and keeps its escapes in upper case. */
@@ -117,20 +118,6 @@ function normalizeEscapes(text: string): string {
     });
 }
 
-/** Sorts the pairs of an encoded query by name. */
-function normalizeQuery(query: string): string {
-    return query
-        .split("&")
-        .filter((pair) => pair !== "")
-        .map((pair) => ({
-            name: decodeQueryText(pair.split("=", 1)[0]!),
-            pair: normalizeEscapes(pair),
-        }))
-        .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
-        .map(({ pair }) => pair)
-        .join("&");
-}
-
 /**
  * Removes, adds or keeps the slash at the end of a path, and writes `|` as a
  * browser does.
@@ -146,6 +133,20 @@ function writeSlash(
     if (trailingSlash === "keep") return path;
 
     return trimSlashes(path) || path.slice(0, 1);
+}
+
+/** Sorts the pairs of an encoded query by name. */
+function normalizeQuery(query: string): string {
+    return query
+        .split("&")
+        .filter((pair) => pair !== "")
+        .map((pair) => ({
+            name: decodeQueryText(pair.split("=", 1)[0]!),
+            pair: normalizeEscapes(pair),
+        }))
+        .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+        .map(({ pair }) => pair)
+        .join("&");
 }
 
 /** The query and the fragment of a reference without a scheme. */
@@ -239,6 +240,7 @@ function removeDotSegments(path: string): { up: number; segments: string[] } {
         else if (segments.length > 0) segments.pop();
         else up += 1;
     }
+
     if ((last === "." || last === "..") && segments.length > 0) {
         segments.push("");
     }

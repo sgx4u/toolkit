@@ -14,6 +14,7 @@ export function readFileDirectives(sourceFile: SourceFile): {
         if (!Node.isStringLiteral(expression)) {
             break;
         }
+
         const value = expression.getLiteralValue();
         if (value === "use client") {
             directives.client = true;
@@ -21,5 +22,6 @@ export function readFileDirectives(sourceFile: SourceFile): {
             directives.server = true;
         }
     }
+
     return directives;
 }

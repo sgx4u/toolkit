@@ -56,5 +56,6 @@ export function doesIntervalContain(
     const outerEnd = outerInterval.end.getTime();
     const innerStart = innerInterval.start.getTime();
     const innerEnd = innerInterval.end.getTime();
+
     return innerStart >= outerStart && innerEnd <= outerEnd;
 }

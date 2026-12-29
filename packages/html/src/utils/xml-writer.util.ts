@@ -1,6 +1,5 @@
 import { formatXml } from "@sgx4u/data-format";
 import type { XmlElementNodeType, XmlNodeType } from "@sgx4u/data-format";
-
 import { namespaces } from "../constants/namespaces.constant.js";
 import { disallowedXmlCharacters } from "../constants/xml-characters.constant.js";
 

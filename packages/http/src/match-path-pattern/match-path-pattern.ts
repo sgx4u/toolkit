@@ -72,6 +72,7 @@ function matchSegments(state: {
     if (segment.kind === "wildcard") {
         return [["*", parts.slice(partIndex).join("/")]];
     }
+
     const position = `${segmentIndex} ${partIndex}`;
     if (failed.has(position)) return undefined;
 
@@ -90,6 +91,7 @@ function matchSegments(state: {
         const rest = matchSegments(next);
         if (rest !== undefined) return rest;
     }
+
     failed.add(position);
 
     return undefined;

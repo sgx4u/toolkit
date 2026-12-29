@@ -142,6 +142,7 @@ export function createQrCode(
             `createQrCode: minimumVersion must be a whole number from 1 to 40, received ${minimumVersion}`,
         );
     }
+
     assertErrorCorrection("createQrCode", errorCorrection);
     // Ends early so that a huge text is not encoded first.
     if (text.length > maximumLength) return undefined;
@@ -192,6 +193,7 @@ function toSegment(text: string): SegmentType {
                 chunks.push([first, 6]);
                 continue;
             }
+
             const second = alphanumericCharacters.indexOf(text[start + 1]!);
             chunks.push([first * 45 + second, 11]);
         }
@@ -230,6 +232,7 @@ function toDataCodewords(
             if ((value >>> bit) & 1) {
                 data[position >>> 3]! |= 0x80 >>> (position & 7);
             }
+
             position += 1;
         }
     };
@@ -315,9 +318,11 @@ function drawModules(
             bestMask = mask;
             bestPenalty = penalty;
         }
+
         // Applying a mask twice takes it off again.
         applyMask(grid, mask);
     }
+
     drawFormatBits(grid, levelBits, bestMask);
     applyMask(grid, bestMask);
 
@@ -349,6 +354,7 @@ function createGenerator(degree: number): Uint8Array {
                 multiply(coefficients[index]!, root) ^
                 (coefficients[index + 1] ?? 0);
         }
+
         root = multiply(root, 2);
     }
 
@@ -432,6 +438,7 @@ function drawCodewords(grid: GridType, codewords: number[]): void {
                 index += 1;
             }
         }
+
         isUpward = !isUpward;
     }
 }
@@ -443,6 +450,7 @@ function drawFormatBits(grid: GridType, levelBits: number, mask: number): void {
     for (let step = 0; step < 10; step += 1) {
         remainder = (remainder << 1) ^ ((remainder >>> 9) * 0x537);
     }
+
     const bits = ((data << 10) | remainder) ^ 0x5412;
     const bitAt = (index: number): boolean => ((bits >>> index) & 1) === 1;
     const { size } = grid;
@@ -451,6 +459,7 @@ function drawFormatBits(grid: GridType, levelBits: number, mask: number): void {
         setFunction(grid, index, 8, bitAt(index));
         setFunction(grid, 8, index, bitAt(14 - index));
     }
+
     setFunction(grid, 7, 8, bitAt(6));
     setFunction(grid, 8, 8, bitAt(7));
     setFunction(grid, 8, 7, bitAt(8));
@@ -460,6 +469,7 @@ function drawFormatBits(grid: GridType, levelBits: number, mask: number): void {
     for (let index = 8; index < 15; index += 1) {
         setFunction(grid, size - 15 + index, 8, bitAt(index));
     }
+
     // This module is dark in every code.
     setFunction(grid, size - 8, 8, true);
 }
@@ -586,6 +596,7 @@ function drawVersionBits(grid: GridType, version: number): void {
     for (let step = 0; step < 12; step += 1) {
         remainder = (remainder << 1) ^ ((remainder >>> 11) * 0x1f25);
     }
+
     const bits = (version << 12) | remainder;
 
     for (let index = 0; index < 18; index += 1) {

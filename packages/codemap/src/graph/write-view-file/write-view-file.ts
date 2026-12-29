@@ -13,8 +13,10 @@ export async function writeViewFile(options: {
     if ((await readViewFile({ viewDirectory, name })) === text) {
         return "kept";
     }
+
     await mkdir(viewDirectory, { recursive: true });
     await writeFile(path.join(viewDirectory, name), text, "utf8");
+
     return "written";
 }
 
@@ -26,5 +28,6 @@ export async function readViewFile(options: {
     const text = await readTextIfExists(
         path.join(options.viewDirectory, options.name),
     );
+
     return text === undefined ? undefined : toLf(text);
 }

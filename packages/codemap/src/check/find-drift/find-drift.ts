@@ -14,9 +14,9 @@ import { toLf } from "../../utils/line-ending.util.js";
 export async function findDrift(options: {
     factsDirectory: string;
     facts: readonly FileFactsType[];
-}): Promise<Array<{ id: string; reason: DriftReasonType }>> {
+}): Promise<{ id: string; reason: DriftReasonType }[]> {
     const { factsDirectory, facts } = options;
-    const drift: Array<{ id: string; reason: DriftReasonType }> = [];
+    const drift: { id: string; reason: DriftReasonType }[] = [];
 
     for (const fileFacts of facts) {
         const text = await readTextIfExists(

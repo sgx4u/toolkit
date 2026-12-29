@@ -67,6 +67,7 @@ export function createProgressBar({
             const barWidth = Math.min(widestBar, room);
             if (barWidth < narrowestBar)
                 return fitText(`${text} ${end}`, width);
+
             const done = Math.floor(ratio * barWidth);
 
             return `${text} ${paint(output, "cyan", "█".repeat(done))}${"░".repeat(barWidth - done)} ${end}`;

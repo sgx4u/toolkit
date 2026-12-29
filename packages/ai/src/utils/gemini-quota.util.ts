@@ -9,11 +9,13 @@ export function isDailyQuota(details: unknown): boolean {
             "@type"?: unknown;
             violations?: unknown;
         };
+
         return (
             type === quotaFailure &&
             Array.isArray(violations) &&
             violations.some((violation) => {
                 const id = (violation as { quotaId?: unknown } | null)?.quotaId;
+
                 return typeof id === "string" && id.includes("PerDay");
             })
         );

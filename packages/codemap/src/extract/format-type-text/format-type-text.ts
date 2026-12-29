@@ -13,10 +13,12 @@ export function formatTypeText(text: string): string {
     if (readable.length <= MAXIMUM_TYPE_TEXT_LENGTH) {
         return readable;
     }
+
     const cut = readable.slice(
         0,
         MAXIMUM_TYPE_TEXT_LENGTH - TRUNCATION_MARKER.length,
     );
+
     // The cut can leave half of an emoji, which is dropped.
     return `${cut.replace(/[\uD800-\uDBFF]$/, "")}${TRUNCATION_MARKER}`;
 }

@@ -5,6 +5,7 @@ import type { HeaderBadgeType } from "./read-header-badges.type.js";
 export function readHeaderBadges(maskedText: string): HeaderBadgeType[] {
     const end = maskedText.indexOf("<h2");
     const header = end === -1 ? maskedText : maskedText.slice(0, end);
+
     return [
         ...header.matchAll(/img\.shields\.io\/badge\/([^?"\s]+)-[^-?"\s]+/gu),
     ].map((match) => ({

@@ -170,6 +170,23 @@ function writeFile(
     return `${text}--- ${oldName}${oldEnd}\n+++ ${newName}${newEnd}\n${hunks.map(writeHunk).join("")}`;
 }
 
+/** One hunk, including its `@@` header. */
+function writeHunk(hunk: UnifiedDiffHunkType): string {
+    const heading = hunk.heading === "" ? "" : ` ${hunk.heading}`;
+    const lines = hunk.lines.map((line) => {
+        const marker =
+            line.type === "context" ? " " : line.type === "add" ? "+" : "-";
+        const end =
+            line.noNewlineAtEndOfFile === true
+                ? "\n\\ No newline at end of file\n"
+                : "\n";
+
+        return marker + line.text + end;
+    });
+
+    return `@@ -${writeRange(hunk.oldStart, hunk.oldLines)} +${writeRange(hunk.newStart, hunk.newLines)} @@${heading}\n${lines.join("")}`;
+}
+
 /** `prefix` and `path`, quoted when needed, or `/dev/null` for no path. */
 function writeName(prefix: string, path: string | undefined): string {
     return path === undefined ? "/dev/null" : quoteGitPath(prefix + path);
@@ -186,6 +203,7 @@ function writeGitLines(file: UnifiedDiffFileType): string {
         if (file.oldMode !== undefined) text += `old mode ${file.oldMode}\n`;
         if (file.newMode !== undefined) text += `new mode ${file.newMode}\n`;
     }
+
     for (const [start, path] of [
         ["rename from", file.renameFrom],
         ["rename to", file.renameTo],
@@ -196,23 +214,6 @@ function writeGitLines(file: UnifiedDiffFileType): string {
     }
 
     return text;
-}
-
-/** One hunk, including its `@@` header. */
-function writeHunk(hunk: UnifiedDiffHunkType): string {
-    const heading = hunk.heading === "" ? "" : ` ${hunk.heading}`;
-    const lines = hunk.lines.map((line) => {
-        const marker =
-            line.type === "context" ? " " : line.type === "add" ? "+" : "-";
-        const end =
-            line.noNewlineAtEndOfFile === true
-                ? "\n\\ No newline at end of file\n"
-                : "\n";
-
-        return marker + line.text + end;
-    });
-
-    return `@@ -${writeRange(hunk.oldStart, hunk.oldLines)} +${writeRange(hunk.newStart, hunk.newLines)} @@${heading}\n${lines.join("")}`;
 }
 
 /** `start,count`, without `,1`. */

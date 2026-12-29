@@ -120,6 +120,7 @@ export async function runCommand(
     for (const { stream, capture } of session.streams) {
         stream.on("data", capture);
     }
+
     return session.finish() as Promise<
         CommandResultType | CommandResultType<Uint8Array>
     >;

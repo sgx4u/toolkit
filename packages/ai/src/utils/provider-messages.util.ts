@@ -71,6 +71,7 @@ export function canStartAtMessage(
     if (type.endsWith("_output") || type === "mcp_approval_response") {
         return false;
     }
+
     const previous = messages[index - 1];
     if (previous === undefined) return true;
     const previousType = readType(previous);
@@ -107,6 +108,7 @@ function findSplittingStarts(history: readonly object[]): Set<number> {
                 callIndexes.set(call_id, index);
             } else answer(callIndex, index);
         }
+
         for (const part of listIdParts(item)) {
             const { calls, answers } = readIds(part);
             for (const id of calls) {
@@ -193,15 +195,6 @@ function readIds(part: object): { calls: unknown[]; answers: unknown[] } {
     };
 }
 
-/** Tells whether an item is a message that the model wrote. */
-function isAssistantMessage(item: object | undefined): boolean {
-    return (
-        item !== undefined &&
-        readType(item) === "message" &&
-        (item as { role?: unknown }).role === "assistant"
-    );
-}
-
 /** Tells whether a block of a message's content is a tool result. */
 function isToolResultBlock(block: unknown): boolean {
     return (
@@ -215,6 +208,15 @@ function isToolResultBlock(block: unknown): boolean {
 function isFunctionResponsePart(part: unknown): boolean {
     return (
         typeof part === "object" && part !== null && "functionResponse" in part
+    );
+}
+
+/** Tells whether an item is a message that the model wrote. */
+function isAssistantMessage(item: object | undefined): boolean {
+    return (
+        item !== undefined &&
+        readType(item) === "message" &&
+        (item as { role?: unknown }).role === "assistant"
     );
 }
 

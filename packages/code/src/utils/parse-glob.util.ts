@@ -99,10 +99,12 @@ export function parseGlob(glob: string): ParsedGlobType {
         if (alternative === undefined) {
             return { isNegated, matchesEmpty: false, alternatives: undefined };
         }
+
         alternatives.push(alternative);
         matchesEmpty ||=
             alternative.length > 0 && alternative.every(isGlobstar);
     }
+
     // An empty brace option matches nothing, an empty pattern the empty path.
     matchesEmpty ||= expanded.length === 1 && alternatives[0]?.length === 0;
 
@@ -142,30 +144,6 @@ function parseAlternative(pattern: string): GlobNodeType[] | undefined {
     return state.isOverLimit ? undefined : guardWildcardSegments(nodes);
 }
 
-/** Puts `notDots` in front of each segment that holds a wildcard. */
-function guardWildcardSegments(nodes: GlobNodeType[]): GlobNodeType[] {
-    const guarded: GlobNodeType[] = [];
-    let segment: GlobNodeType[] = [];
-    const finish = (): void => {
-        if (segment.some((node) => node.kind !== "literal")) {
-            guarded.push({ kind: "notDots" });
-        }
-        for (const node of segment) guarded.push(node);
-        segment = [];
-    };
-    for (const node of nodes) {
-        if (node.kind === "slash" || isGlobstar(node)) {
-            finish();
-            guarded.push(node);
-        } else {
-            segment.push(node);
-        }
-    }
-    finish();
-
-    return guarded;
-}
-
 /** Parses the pieces from `start` up to `end`. */
 function parseSequence(
     state: ParseStateType,
@@ -186,10 +164,37 @@ function parseSequence(
             index = groupEnd + 1;
             continue;
         }
+
         index = parsePiece(state, index, nodes);
     }
 
     return nodes;
+}
+
+/** Puts `notDots` in front of each segment that holds a wildcard. */
+function guardWildcardSegments(nodes: GlobNodeType[]): GlobNodeType[] {
+    const guarded: GlobNodeType[] = [];
+    let segment: GlobNodeType[] = [];
+    const finish = (): void => {
+        if (segment.some((node) => node.kind !== "literal")) {
+            guarded.push({ kind: "notDots" });
+        }
+
+        for (const node of segment) guarded.push(node);
+        segment = [];
+    };
+    for (const node of nodes) {
+        if (node.kind === "slash" || isGlobstar(node)) {
+            finish();
+            guarded.push(node);
+        } else {
+            segment.push(node);
+        }
+    }
+
+    finish();
+
+    return guarded;
 }
 
 /** Parses the `|` options of one extended group. */
@@ -273,6 +278,7 @@ function parseStar(
     ) {
         end += 1;
     }
+
     const isWholeSegment =
         (index === 0 || pattern.charAt(index - 1) === "/") &&
         (end >= pattern.length || pattern.charAt(end) === "/");
@@ -303,6 +309,7 @@ function parseCharacterClass(
         ranges.push(["]", "]"]);
         index += 1;
     }
+
     const closer = end - 1;
     while (index < closer) {
         posixClassPattern.lastIndex = index;
@@ -312,6 +319,7 @@ function parseCharacterClass(
             index += posix[0].length;
             continue;
         }
+
         const first = readClassCharacter(pattern, index);
         index = first.next;
         if (pattern.charAt(index) === "-" && index + 1 < closer) {
@@ -320,6 +328,7 @@ function parseCharacterClass(
             if (first.value <= last.value) {
                 ranges.push([first.value, last.value]);
             }
+
             index = last.next;
         } else {
             ranges.push([first.value, first.value]);

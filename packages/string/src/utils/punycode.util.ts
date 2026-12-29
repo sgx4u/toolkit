@@ -50,6 +50,7 @@ export function readDomain(
         ascii.push(encodeDomainLabel(label));
         unicode.push(decoded);
     }
+
     if (!isValidEncodedDomain(ascii)) return undefined;
 
     return {

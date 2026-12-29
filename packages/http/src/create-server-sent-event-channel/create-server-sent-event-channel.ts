@@ -95,6 +95,7 @@ export function createServerSentEventChannel({
         if (lastEventId === undefined) {
             return { events: [], hasMissedEvents: false };
         }
+
         const kept = history.toArray();
         if (lastEventId === "") {
             return { events: kept, hasMissedEvents: droppedId !== undefined };
@@ -104,6 +105,7 @@ export function createServerSentEventChannel({
         if (droppedId !== undefined && isSameId(droppedId, lastEventId)) {
             return { events: kept, hasMissedEvents: false };
         }
+
         const index = kept.findIndex(({ id }) => isSameId(id, lastEventId));
         if (index === -1) return { events: kept, hasMissedEvents: true };
 
@@ -115,6 +117,7 @@ export function createServerSentEventChannel({
             if (isClosed) {
                 throw new Error(`${functionName}: the channel is closed`);
             }
+
             const id = event.id ?? `${prefix}-${count + 1}`;
             const stored = { ...event, id };
             // An event that cannot be written must fail here, not in each response.

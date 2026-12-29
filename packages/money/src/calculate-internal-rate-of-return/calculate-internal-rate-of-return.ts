@@ -76,6 +76,7 @@ function readFlows(cashFlows: readonly CashFlowType[]): TimedFlowType[] {
                 `calculateInternalRateOfReturn: date must be a valid date, received ${date}`,
             );
         }
+
         sums.set(day, (sums.get(day) ?? 0) + amount.amount);
     }
 

@@ -178,6 +178,7 @@ function jaroSimilarity({
     }
 
     const transpositionCount = transpositions / 2;
+
     return (
         (matches / first.length +
             matches / second.length +

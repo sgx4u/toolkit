@@ -62,6 +62,7 @@ function isMastercardRange(digits: string): boolean {
     if (firstTwo >= 51 && firstTwo <= 55) return true;
 
     const firstFour = Number(digits.slice(0, 4));
+
     return firstFour >= 2221 && firstFour <= 2720;
 }
 
@@ -76,5 +77,6 @@ function isDiscoverRange(digits: string): boolean {
     if (digits.startsWith("6011") || digits.startsWith("65")) return true;
 
     const firstThree = Number(digits.slice(0, 3));
+
     return firstThree >= 644 && firstThree <= 649;
 }

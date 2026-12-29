@@ -5,8 +5,8 @@ import { findGroups } from "./find-groups.js";
 
 function group(options: {
     files: string[];
-    packages?: Array<{ id: string; path: string }>;
-    namedLayers?: Array<{ name: string; nodes: string[] }>;
+    packages?: { id: string; path: string }[];
+    namedLayers?: { name: string; nodes: string[] }[];
 }): Record<string, string> {
     const { files, packages = [{ id: "pkg:app", path: "." }] } = options;
     const tree = buildTree({

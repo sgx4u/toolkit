@@ -23,6 +23,7 @@ export function orderModules(docs: readonly DocType[]): string[] {
 
         const place = (modulePath: string): number => {
             const index = list.indexOf(modulePath);
+
             return index === -1 ? list.length : index;
         };
 
@@ -40,6 +41,7 @@ export function orderModules(docs: readonly DocType[]): string[] {
 
     const walk = (parent: string): string[] =>
         childrenOf(parent).flatMap((child) => [child, ...walk(child)]);
+
     return walk("");
 }
 
@@ -60,6 +62,7 @@ export function listLinkedModules(
         docPath: doc.path,
         docsPath: doc.docsPath,
     });
+
     return targets
         .filter(
             (target) =>

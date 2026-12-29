@@ -109,7 +109,7 @@ const sizeLimitConfig = [
         name: "node root",
         path: "dist/node.js",
         ignore: ignored,
-        limit: "11.89 kB",
+        limit: "11.9 kB",
         brotli: true,
     },
 ];

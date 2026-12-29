@@ -4,19 +4,17 @@ import type {
     InlineLinkMarksType,
     InlineOutputType,
 } from "../utils/strip-inline-markdown.util.js";
-import {
-    createExpansionBudget,
-    type ExpansionBudgetType,
-} from "../utils/expansion-budget.util.js";
-import {
-    readLinkAddresses,
-    type LinkReferencesType,
-} from "../utils/link-label.util.js";
+import { createExpansionBudget } from "../utils/expansion-budget.util.js";
+import type { ExpansionBudgetType } from "../utils/expansion-budget.util.js";
+import { readLinkAddresses } from "../utils/link-label.util.js";
+import type { LinkReferencesType } from "../utils/link-label.util.js";
 import {
     nameAlerts,
     readMarkdownBlocks,
-    type MarkdownBlocksType,
-    type MarkdownBlockType,
+} from "../utils/markdown-blocks.util.js";
+import type {
+    MarkdownBlocksType,
+    MarkdownBlockType,
 } from "../utils/markdown-blocks.util.js";
 import { decodeMarkdown } from "../utils/inline-tokens.util.js";
 import { joinTextLines } from "../utils/markdown-source.util.js";
@@ -126,6 +124,7 @@ export function convertMarkdownForChat({
         if (lines.length > 0 && (isAfterBlank || isApart)) {
             lines.push(isSameQuote ? ">" : "");
         }
+
         lines.push(written);
         quote = block.quote;
         isAfterBlank = false;
@@ -204,6 +203,70 @@ function writeBlock(
         .join("\n");
 }
 
+/** Writes the list mark above a block that cannot stand after it. */
+function addMarkerLine(
+    block: MarkdownBlockType,
+    written: string,
+    format: ChatFormatType,
+): string {
+    if (!block.items.some(({ isFirst }) => isFirst)) return written;
+
+    return `${writeItems(block, format).trimEnd()}\n${written}`;
+}
+
+/** A block of code between three backticks. */
+function writeCodeBlock(
+    code: string,
+    info: string,
+    format: ChatFormatType,
+): string {
+    const language =
+        format === "telegram"
+            ? info.split(/\s/, 1)[0]!.replace(/[`\\]/g, "")
+            : "";
+
+    return `\`\`\`${language}\n${escapeCode(code, format)}\n\`\`\``;
+}
+
+/** A table as a code block with aligned columns. */
+function writeTable(
+    block: MarkdownBlockType & { kind: "table" },
+    {
+        references,
+        format,
+        padding,
+    }: {
+        references: LinkReferencesType<string>;
+        format: ChatFormatType;
+        padding: ExpansionBudgetType;
+    },
+): string {
+    const plain: InlineOutputType = {
+        text: (text) => text,
+        code: (content) => content,
+        html: (html) => {
+            if (isComment(html)) return "";
+
+            return breakExpression.test(html) ? "\n" : html;
+        },
+        style: () => undefined,
+        link: (address, label) => writeLink(address, label, "whatsapp"),
+    };
+    const [header, ...rows] = [block.header, ...block.rows].map((row) =>
+        row.map((cell) =>
+            stripInlineMarkdown(cell.text.replaceAll("\\|", "|"), references, {
+                output: plain,
+            }).trim(),
+        ),
+    );
+    // One wide cell over many rows would pad past the longest string.
+    const table = padding.take(measurePadded([header!, ...rows]))
+        ? formatTextTable({ header: header!, rows, align: block.align })
+        : [header!, ...rows].map((row) => row.join("  ").trimEnd()).join("\n");
+
+    return writeCodeBlock(table, "", format);
+}
+
 /** The text of a paragraph, a heading or an HTML block. */
 function writeContent(
     block: MarkdownBlockType & { kind: "paragraph" | "heading" | "html" },
@@ -240,6 +303,19 @@ function writeContent(
         .filter((line) => line !== "")
         .map((line) => `*${line}*`)
         .join("\n");
+}
+
+/** The HTML without its comments. A comment that nothing closes stays. */
+function removeComments(html: string): string {
+    let result = "";
+    let index = 0;
+    for (;;) {
+        const start = html.indexOf("<!--", index);
+        const end = start === -1 ? -1 : html.indexOf("-->", start + 2);
+        if (end === -1) return result + html.slice(index);
+        result += html.slice(index, start);
+        index = end + 3;
+    }
 }
 
 /** How inline Markdown is written for `format`. */
@@ -288,6 +364,7 @@ function writeLink(
                 empty: `${shown}](${target})`,
             };
         }
+
         const target = escapeText(url, format).replaceAll("|", "%7C");
 
         return { open: `<${target}|`, close: ">", empty: `${shown}>` };
@@ -300,45 +377,6 @@ function writeLink(
     return { open: "", close: isTextEnough ? "" : suffix, empty: shown };
 }
 
-/** A table as a code block with aligned columns. */
-function writeTable(
-    block: MarkdownBlockType & { kind: "table" },
-    {
-        references,
-        format,
-        padding,
-    }: {
-        references: LinkReferencesType<string>;
-        format: ChatFormatType;
-        padding: ExpansionBudgetType;
-    },
-): string {
-    const plain: InlineOutputType = {
-        text: (text) => text,
-        code: (content) => content,
-        html: (html) => {
-            if (isComment(html)) return "";
-
-            return breakExpression.test(html) ? "\n" : html;
-        },
-        style: () => undefined,
-        link: (address, label) => writeLink(address, label, "whatsapp"),
-    };
-    const [header, ...rows] = [block.header, ...block.rows].map((row) =>
-        row.map((cell) =>
-            stripInlineMarkdown(cell.text.replaceAll("\\|", "|"), references, {
-                output: plain,
-            }).trim(),
-        ),
-    );
-    // One wide cell over many rows would pad past the longest string.
-    const table = padding.take(measurePadded([header!, ...rows]))
-        ? formatTextTable({ header: header!, rows, align: block.align })
-        : [header!, ...rows].map((row) => row.join("  ").trimEnd()).join("\n");
-
-    return writeCodeBlock(table, "", format);
-}
-
 /** How long the rows, the header first, are at most once padded. */
 function measurePadded(rows: readonly (readonly string[])[]): number {
     const widths = rows[0]!.map(() => 0);
@@ -347,34 +385,10 @@ function measurePadded(rows: readonly (readonly string[])[]): number {
             widths[column] = Math.max(widths[column]!, getDisplayWidth(cell));
         });
     }
+
     const lineLength = widths.reduce((sum, width) => sum + width + 2, 0);
 
     return lineLength * (rows.length + 1);
-}
-
-/** A block of code between three backticks. */
-function writeCodeBlock(
-    code: string,
-    info: string,
-    format: ChatFormatType,
-): string {
-    const language =
-        format === "telegram"
-            ? info.split(/\s/, 1)[0]!.replace(/[`\\]/g, "")
-            : "";
-
-    return `\`\`\`${language}\n${escapeCode(code, format)}\n\`\`\``;
-}
-
-/** Writes the list mark above a block that cannot stand after it. */
-function addMarkerLine(
-    block: MarkdownBlockType,
-    written: string,
-    format: ChatFormatType,
-): string {
-    if (!block.items.some(({ isFirst }) => isFirst)) return written;
-
-    return `${writeItems(block, format).trimEnd()}\n${written}`;
 }
 
 /** The list marks of a block, or the indent that stands for them. */
@@ -415,17 +429,4 @@ function escapeSlack(text: string): string {
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
-}
-
-/** The HTML without its comments. A comment that nothing closes stays. */
-function removeComments(html: string): string {
-    let result = "";
-    let index = 0;
-    for (;;) {
-        const start = html.indexOf("<!--", index);
-        const end = start === -1 ? -1 : html.indexOf("-->", start + 2);
-        if (end === -1) return result + html.slice(index);
-        result += html.slice(index, start);
-        index = end + 3;
-    }
 }

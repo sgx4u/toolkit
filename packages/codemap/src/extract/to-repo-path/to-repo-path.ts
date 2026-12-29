@@ -18,5 +18,6 @@ export function toRepoPath(options: {
     ) {
         return undefined;
     }
+
     return relativePath === "" ? "." : relativePath.split(path.sep).join("/");
 }

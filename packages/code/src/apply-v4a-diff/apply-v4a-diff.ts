@@ -102,6 +102,7 @@ export function applyV4aDiff({
     if (invalidIndex !== undefined) {
         return { applied: false, hunkIndex: invalidIndex, reason: "invalid" };
     }
+
     const mark = text.startsWith("\uFEFF") ? "\uFEFF" : "";
     const body = text.slice(mark.length);
     const lines = splitLines(body);
@@ -114,6 +115,7 @@ export function applyV4aDiff({
         if (typeof place !== "number") {
             return { applied: false, hunkIndex, ...place };
         }
+
         for (const { start, deleteCount, inserted } of section.changes) {
             const at = place + start;
             while (copied < at) result.push(lines[copied++] as LineType);
@@ -122,10 +124,13 @@ export function applyV4aDiff({
                     index < deleteCount ? lines[at + index] : undefined;
                 result.push({ content, ending: replaced?.ending ?? "" });
             }
+
             copied = at + deleteCount;
         }
+
         cursor = place + section.context.length;
     }
+
     while (copied < lines.length) result.push(lines[copied++] as LineType);
 
     const isEnded =
@@ -160,6 +165,7 @@ function readSections(diff: string): {
             if (anchor.trim() !== "") anchors.push(anchor);
             headerCount += 1;
         }
+
         const context: string[] = [];
         const changes: ChangeType[] = [];
         let change: ChangeType | undefined;
@@ -191,10 +197,12 @@ function readSections(diff: string): {
                 change.deleteCount += 1;
             }
         }
+
         // A section has lines, and only the first may go without `@@`.
         if (index === first || (headerCount === 0 && sections.length > 0)) {
             return { sections, invalidIndex: sections.length };
         }
+
         const isAtEnd = lines[index] === "*** End of File";
         if (isAtEnd) index += 1;
         sections.push({ headerCount, anchors, context, changes, isAtEnd });
@@ -252,6 +260,7 @@ function findPlace(
             ? from
             : { reason: "ambiguous", matchCount: places };
     }
+
     const end = lineCount - context.length;
     if (end < from) return { reason: "not-found" };
     for (const [strength, normalize] of normalizers.entries()) {
@@ -261,6 +270,7 @@ function findPlace(
             if (findMatches(lines, wanted, end).length > 0) return end;
             continue;
         }
+
         const matches = findMatches(
             lines,
             wanted,
@@ -311,6 +321,7 @@ function followAnchors(
             anchor.isMissing = true;
             continue;
         }
+
         const lines = view(strength);
         const wanted = normalizers[strength]!(name);
         const match = lines.indexOf(wanted, start);

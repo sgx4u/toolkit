@@ -44,6 +44,7 @@ export function createLeftSidebar(options: {
                 } else {
                     hiddenGroups.add(group);
                 }
+
                 onFilter({ hiddenGroups, onlyAttention });
             }),
             createElement("p", { class: "quiet" }, describeLayer(layer)),
@@ -144,6 +145,7 @@ function describeResults(query: string, count: number): string {
     }
 
     const found = countOf(count, "match", "matches");
+
     return count > MAXIMUM_SHOWN_RESULTS
         ? `${found}, the best ${MAXIMUM_SHOWN_RESULTS} are shown.`
         : `${found}. Enter opens the first.`;
@@ -156,6 +158,7 @@ function renderAttentionSwitch(
     onChange: (isOn: boolean) => void,
 ): HTMLElement {
     const count = countAttention(nodes);
+
     return createCheckbox({
         isChecked: isOn && count > 0,
         isDisabled: count === 0,
@@ -184,6 +187,7 @@ function renderLegend(
             .map(([group, count]) => {
                 const swatch = createElement("span", { class: "swatch" });
                 swatch.style.background = colours.get(group) ?? "";
+
                 return createCheckbox({
                     isChecked: true,
                     content: [swatch, `${group} (${count})`],
@@ -195,11 +199,16 @@ function renderLegend(
     );
 }
 
+/** How many nodes have a note that is missing or stale. */
+function countAttention(nodes: readonly GraphNodeType[]): number {
+    return nodes.filter((node) => node.attention !== undefined).length;
+}
+
 /** Builds a checkbox inside its label. */
 function createCheckbox(options: {
     isChecked: boolean;
     isDisabled?: boolean;
-    content: ReadonlyArray<Node | string>;
+    content: readonly (Node | string)[];
     onChange: (isChecked: boolean) => void;
 }): HTMLElement {
     const box = createElement("input", { type: "checkbox" });
@@ -223,6 +232,7 @@ function createCheckbox(options: {
 /** The numbers of a layer, in one line. */
 function describeLayer({ nodes, edges }: GraphLayerType): string {
     const attention = countAttention(nodes);
+
     return [
         countOf(nodes.length, "node", "nodes"),
         countOf(edges.length, "edge", "edges"),
@@ -230,11 +240,6 @@ function describeLayer({ nodes, edges }: GraphLayerType): string {
             ? "nothing needs attention"
             : countOf(attention, "needs attention", "need attention"),
     ].join(" · ");
-}
-
-/** How many nodes have a note that is missing or stale. */
-function countAttention(nodes: readonly GraphNodeType[]): number {
-    return nodes.filter((node) => node.attention !== undefined).length;
 }
 
 /** A number with its noun in the singular or plural. */

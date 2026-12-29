@@ -25,6 +25,7 @@ export async function wait(
         } finally {
             clearTimeout(timer);
         }
+
         left -= step;
     } while (left > 0);
 }

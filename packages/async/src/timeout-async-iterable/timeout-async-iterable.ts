@@ -63,6 +63,7 @@ export async function* timeoutAsyncIterable<Item>({
                 isFinished = true;
                 return;
             }
+
             yield step.value;
         }
     } finally {

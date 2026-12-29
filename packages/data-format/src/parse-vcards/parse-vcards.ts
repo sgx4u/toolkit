@@ -100,6 +100,7 @@ function readProperty(
         if (line[colon] === '"') isQuoted = !isQuoted;
         colon += 1;
     }
+
     if (colon === line.length) return undefined;
 
     const [name = "", ...rest] = splitOutsideQuotes(line.slice(0, colon), ";");
@@ -143,6 +144,7 @@ function splitOutsideQuotes(text: string, separator: string): string[] {
             start = index + 1;
         }
     }
+
     parts.push(text.slice(start));
 
     return parts;
@@ -196,6 +198,7 @@ function addProperty(card: VcardType, property: PropertyType): void {
             for (const part of readParts(property, ",")) {
                 if (part !== "") categories.push(part);
             }
+
             break;
         }
         case "BDAY":
@@ -205,40 +208,6 @@ function addProperty(card: VcardType, property: PropertyType): void {
             setText(card, "photo", readPhoto(property));
             break;
     }
-}
-
-/** Sets a text field that has no value yet, unless the text is empty. */
-function setText(
-    card: VcardType,
-    field:
-        | "nickname"
-        | "organization"
-        | "department"
-        | "title"
-        | "note"
-        | "id"
-        | "birthday"
-        | "photo",
-    text: string,
-): void {
-    if (text !== "") card[field] ??= text;
-}
-
-/** The parts of a value between separators that are not escaped. */
-function readParts(property: PropertyType, separator: "," | ";"): string[] {
-    const parts: string[] = [];
-    let start = 0;
-    const { value } = property;
-    for (let index = 0; index < value.length; index += 1) {
-        if (value[index] === "\\") index += 1;
-        else if (value[index] === separator) {
-            parts.push(value.slice(start, index));
-            start = index + 1;
-        }
-    }
-    parts.push(value.slice(start));
-
-    return parts.map((part) => readText(property, part));
 }
 
 /** Decodes the escapes of a text, and then its quoted-printable bytes. */
@@ -263,6 +232,48 @@ function readText(
     return decoded.replaceAll(/\r\n?/g, "\n").trim();
 }
 
+/** Sets the parts of `N`: family, given, middle, prefix and suffix. */
+function setNameParts(card: VcardType, parts: readonly string[]): void {
+    const [family, given, middle, prefix, suffix] = parts;
+    const nameParts = pickFilled({ prefix, given, middle, family, suffix });
+    if (Object.keys(nameParts).length > 0) card.nameParts ??= nameParts;
+}
+
+/** The parts of a value between separators that are not escaped. */
+function readParts(property: PropertyType, separator: "," | ";"): string[] {
+    const parts: string[] = [];
+    let start = 0;
+    const { value } = property;
+    for (let index = 0; index < value.length; index += 1) {
+        if (value[index] === "\\") index += 1;
+        else if (value[index] === separator) {
+            parts.push(value.slice(start, index));
+            start = index + 1;
+        }
+    }
+
+    parts.push(value.slice(start));
+
+    return parts.map((part) => readText(property, part));
+}
+
+/** Sets a text field that has no value yet, unless the text is empty. */
+function setText(
+    card: VcardType,
+    field:
+        | "nickname"
+        | "organization"
+        | "department"
+        | "title"
+        | "note"
+        | "id"
+        | "birthday"
+        | "photo",
+    text: string,
+): void {
+    if (text !== "") card[field] ??= text;
+}
+
 /** Decodes `=C3=A9` in a charset, UTF-8 when it is missing or not known. */
 function decodeQuotedPrintable(text: string, charset = "utf-8"): string {
     let decoder: TextDecoder;
@@ -283,13 +294,6 @@ function decodeQuotedPrintable(text: string, charset = "utf-8"): string {
             ),
         ),
     );
-}
-
-/** Sets the parts of `N`: family, given, middle, prefix and suffix. */
-function setNameParts(card: VcardType, parts: readonly string[]): void {
-    const [family, given, middle, prefix, suffix] = parts;
-    const nameParts = pickFilled({ prefix, given, middle, family, suffix });
-    if (Object.keys(nameParts).length > 0) card.nameParts ??= nameParts;
 }
 
 /** The fields that hold some text. */
@@ -377,6 +381,7 @@ function readPhoto(property: PropertyType): string {
 
         return `data:${mediaType};base64,${value.replaceAll(/\s/g, "")}`;
     }
+
     const url = readText(property, value);
 
     return /^(?:https?|data):/i.test(url) ? url : "";
@@ -396,6 +401,7 @@ function completeName(card: VcardType): void {
             delete card.nameParts;
         }
     }
+
     card.name ||= card.organization ?? card.emails?.[0]?.value ?? "";
 
     // A list whose lines were all empty is no list.

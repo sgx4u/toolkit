@@ -41,6 +41,7 @@ export function getRotationMember<Member>(
     if (period === undefined) return undefined;
 
     const index = period.index % members.length;
+
     return {
         member: members[index] as Member,
         index,

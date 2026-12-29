@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-    formatMessage,
-    parseMessage,
-    type MessageValueType,
-} from "../index.js";
+import { formatMessage, parseMessage } from "../index.js";
+import type { MessageValueType } from "../index.js";
 
 /** Formats in a locale, with the narrow and no-break spaces made plain. */
 function format(

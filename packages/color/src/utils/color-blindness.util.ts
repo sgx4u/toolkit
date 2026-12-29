@@ -1,9 +1,9 @@
 import {
     deuteranomalyMatrices,
-    type MachadoMatrixType,
     protanomalyMatrices,
     tritanomalyMatrices,
 } from "../data/machado-cvd-matrices.data.js";
+import type { MachadoMatrixType } from "../data/machado-cvd-matrices.data.js";
 import type { ColorBlindnessType } from "../simulate-color-blindness/simulate-color-blindness.type.js";
 import type { RgbColorType } from "../types/color.type.js";
 import { clamp, encodeChannel, linearizeChannel } from "./srgb.util.js";

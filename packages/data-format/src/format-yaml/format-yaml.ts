@@ -88,6 +88,27 @@ function writeValue(
     return true;
 }
 
+/** Writes `null`, a boolean, a number or text; a text block has more lines. */
+function writeScalar(value: unknown, indent: string): string {
+    if (typeof value === "number") return writeNumber(value);
+    if (typeof value !== "string") return String(value);
+    if (!isExactBlock(value)) return writeText(value);
+
+    // A loop, because a pattern for the breaks at the end is quadratic.
+    let end = value.length;
+    while (value[end - 1] === "\n") end--;
+    const content = value.slice(0, end);
+    const breaks = value.length - content.length;
+    const mark = breaks === 0 ? "|-" : breaks === 1 ? "|" : "|+";
+    // An empty line carries no indentation.
+    const block = content
+        .split("\n")
+        .map((line) => (line === "" ? "" : (indent || "  ") + line))
+        .join("\n");
+
+    return `${mark}\n${block}${"\n".repeat(Math.max(0, breaks - 1))}`;
+}
+
 /** Adds the lines of one list item or one map entry. */
 function writeEntry(
     lines: string[],
@@ -114,27 +135,8 @@ function writeEntry(
     }
 
     lines.push(`${lead}${name}:`);
+
     return writeValue(lines, value, inner, inner, depth + 1);
-}
-
-/** Writes `null`, a boolean, a number or text; a text block has more lines. */
-function writeScalar(value: unknown, indent: string): string {
-    if (typeof value === "number") return writeNumber(value);
-    if (typeof value !== "string") return String(value);
-    if (!isExactBlock(value)) return writeText(value);
-
-    // A loop, because a pattern for the breaks at the end is quadratic.
-    let end = value.length;
-    while (value[end - 1] === "\n") end--;
-    const content = value.slice(0, end);
-    const breaks = value.length - content.length;
-    const mark = breaks === 0 ? "|-" : breaks === 1 ? "|" : "|+";
-    // An empty line carries no indentation.
-    const block = content
-        .split("\n")
-        .map((line) => (line === "" ? "" : (indent || "  ") + line))
-        .join("\n");
-    return `${mark}\n${block}${"\n".repeat(Math.max(0, breaks - 1))}`;
 }
 
 /** Writes a number in a form both YAML versions read as a number. */
@@ -144,9 +146,26 @@ function writeNumber(value: number): string {
 
     // YAML 1.1 needs a dot in a float, and a large whole number is one.
     const exponent = text.indexOf("e");
+
     return exponent === -1
         ? `${text}.0`
         : `${text.slice(0, exponent)}.0${text.slice(exponent)}`;
+}
+
+/** Reports whether a `|` block holds a text exactly, in every reader. */
+function isExactBlock(value: string): boolean {
+    if (!value.includes("\n")) return false;
+
+    const lines = value.split("\n");
+    const first = lines.find((line) => line !== "");
+
+    return (
+        first !== undefined &&
+        !first.startsWith(" ") &&
+        lines.every(
+            (line) => !line.endsWith(" ") && !unprintablePattern.test(line),
+        )
+    );
 }
 
 /** Writes text on one line, plain when that is safe and else quoted. */
@@ -162,20 +181,5 @@ function writeText(value: string): string {
         rawUnprintablePattern,
         (character) =>
             `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
-    );
-}
-
-/** Reports whether a `|` block holds a text exactly, in every reader. */
-function isExactBlock(value: string): boolean {
-    if (!value.includes("\n")) return false;
-
-    const lines = value.split("\n");
-    const first = lines.find((line) => line !== "");
-    return (
-        first !== undefined &&
-        !first.startsWith(" ") &&
-        lines.every(
-            (line) => !line.endsWith(" ") && !unprintablePattern.test(line),
-        )
     );
 }

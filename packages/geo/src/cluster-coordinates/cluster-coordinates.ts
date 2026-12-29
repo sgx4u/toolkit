@@ -39,6 +39,7 @@ export function clusterCoordinates<Item>({
             `${functionName}: cellSize must be a finite number of 1 or more, received ${String(cellSize)}`,
         );
     }
+
     const cells = new Map<
         string,
         { items: Item[]; coordinates: CoordinateType[] }

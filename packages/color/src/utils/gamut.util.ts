@@ -1,10 +1,6 @@
 import type { RgbChannelsType } from "../types/color.type.js";
-import {
-    type OklabValuesType,
-    oklabToLinearSrgb,
-    oklabToSrgb,
-    srgbToOklab,
-} from "./oklab.util.js";
+import { oklabToLinearSrgb, oklabToSrgb, srgbToOklab } from "./oklab.util.js";
+import type { OklabValuesType } from "./oklab.util.js";
 import { fromOklch, toOklch } from "./oklch.util.js";
 
 /**

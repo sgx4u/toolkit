@@ -41,6 +41,7 @@ export function matchesSearchQuery({
         const lines = listFieldTexts(value).map(joinWords);
         byName.set(key, [...(byName.get(key) ?? []), ...lines]);
     }
+
     const everywhere = [
         ...listFieldTexts(text).map(joinWords),
         ...[...byName.values()].flat(),

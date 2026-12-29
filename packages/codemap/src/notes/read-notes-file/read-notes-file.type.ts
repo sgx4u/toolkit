@@ -57,10 +57,10 @@ export type ProjectNotesType = {
     rules: readonly string[];
 
     /** What each package does, by package id; only the packages the note lists. */
-    packages: ReadonlyArray<{ id: string; summary: string }>;
+    packages: readonly { id: string; summary: string }[];
 
     /** The named colour groups of the map, and the node ids each one covers. */
-    layers: ReadonlyArray<{ name: string; nodes: readonly string[] }>;
+    layers: readonly { name: string; nodes: readonly string[] }[];
 };
 
 /** One notes file, as the tool reads it. */

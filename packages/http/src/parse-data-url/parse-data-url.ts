@@ -62,6 +62,7 @@ function decodeBytes(body: string): Uint8Array<ArrayBuffer> {
                 index += 2;
             }
         }
+
         bytes[length] = byte;
         length += 1;
     }

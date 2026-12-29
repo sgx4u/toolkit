@@ -46,10 +46,12 @@ export function parsePublicUrl({
     if (parsed.username !== "" || parsed.password !== "") {
         return { success: false, reason: "credentials" };
     }
+
     const port = Number(parsed.port || (protocol === "http:" ? 80 : 443));
     if (!allowedPorts.includes(port)) {
         return { success: false, reason: "port" };
     }
+
     const host = hostname.replace(/^\[|\]$/g, "");
     if (isIP(host) !== 0 && !isPublicAddress(host)) {
         return { success: false, reason: "private-address" };

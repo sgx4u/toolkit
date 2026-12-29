@@ -23,6 +23,7 @@ export function findClosestDate(
     findClosestDateArguments: FindClosestDateArgumentsType,
 ): Date | undefined {
     const { target, candidates, timeZone } = findClosestDateArguments;
+
     return closestDate({
         timeZone,
         target,

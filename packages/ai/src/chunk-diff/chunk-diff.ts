@@ -4,8 +4,8 @@ import {
     isUnchanged,
     listDiffLines,
     writeLines,
-    type DiffLineType,
 } from "../utils/diff-lines.util.js";
+import type { DiffLineType } from "../utils/diff-lines.util.js";
 import { findLastFit } from "../utils/last-fit.util.js";
 import type {
     ChunkDiffArgumentsType,
@@ -73,6 +73,7 @@ export function chunkDiff(
                     `chunkDiff: maxTokens must be at least the token count of the header of a file with one character of a line, received ${maxTokens}`,
                 );
             }
+
             // Every part but the last fills a chunk; the last one can share.
             for (const part of parts.slice(0, -1)) addChunk([part]);
             waiting[first] = parts.at(-1)!;
@@ -81,6 +82,7 @@ export function chunkDiff(
         if (end < waiting.length) {
             end = findCut({ lines: waiting, first, end, fits });
         }
+
         addChunk(waiting.slice(first, end));
         first = end;
     }
@@ -98,62 +100,6 @@ export function chunkDiff(
             end: lines.at(-1)!.end,
             tokenCount: countTokens(text),
         });
-    }
-}
-
-/**
- * Finds the best place to end a chunk that can hold the lines up to `end`:
- * before a file, or before a hunk in the second half, that fits in the next
- * chunk whole, and otherwise beside an unchanged line in the second half.
- */
-function findCut({
-    lines,
-    first,
-    end,
-    fits,
-}: {
-    lines: readonly DiffLineType[];
-    first: number;
-    end: number;
-    fits: (part: readonly DiffLineType[]) => boolean;
-}): number {
-    const { section, hunk } = lines[end]!;
-    const middle = first + (end - first) / 2;
-
-    const fileStart = findRunStart((line) => line.section === section);
-    if (fileStart > first && fitsWhole(fileStart, section.end)) {
-        return fileStart;
-    }
-    const hunkStart = findRunStart((line) => line.hunk === hunk);
-    if (hunk && hunkStart > middle && fitsWhole(hunkStart, hunk.end)) {
-        return hunkStart;
-    }
-
-    for (let cut = end; cut > middle; cut -= 1) {
-        if (isUnchanged(lines[cut - 1]!) || isUnchanged(lines[cut]!)) {
-            return cut;
-        }
-    }
-
-    return end;
-
-    /** The first line of the run up to `end` that belongs together. */
-    function findRunStart(belongs: (line: DiffLineType) => boolean): number {
-        let start = end;
-        while (start > first && belongs(lines[start - 1]!)) start -= 1;
-
-        return start;
-    }
-
-    /** Whether the lines from `start` to `stop` fit alone. */
-    function fitsWhole(start: number, stop: number): boolean {
-        // It stops at the first lines that do not fit, because a file can be
-        // much longer than a chunk.
-        const last = findLastFit(start, stop, (candidate) =>
-            fits(lines.slice(start, candidate)),
-        );
-
-        return last === stop;
     }
 }
 
@@ -186,6 +132,7 @@ function splitLine(
         const getPart = (to: number): DiffLineType => {
             const isLast = to === characters.length;
             const stop = characters[to - 1]!.end;
+
             return {
                 ...line,
                 text: `${sign}${content.slice(start, stop)}${isLast ? ending : lineEnd}`,
@@ -207,9 +154,67 @@ function splitLine(
                 }
             }
         }
+
         parts.push(getPart(end));
         from = end;
     }
 
     return parts.length === 0 ? undefined : parts;
+}
+
+/**
+ * Finds the best place to end a chunk that can hold the lines up to `end`:
+ * before a file, or before a hunk in the second half, that fits in the next
+ * chunk whole, and otherwise beside an unchanged line in the second half.
+ */
+function findCut({
+    lines,
+    first,
+    end,
+    fits,
+}: {
+    lines: readonly DiffLineType[];
+    first: number;
+    end: number;
+    fits: (part: readonly DiffLineType[]) => boolean;
+}): number {
+    const { section, hunk } = lines[end]!;
+    const middle = first + (end - first) / 2;
+
+    const fileStart = findRunStart((line) => line.section === section);
+    if (fileStart > first && fitsWhole(fileStart, section.end)) {
+        return fileStart;
+    }
+
+    const hunkStart = findRunStart((line) => line.hunk === hunk);
+    if (hunk && hunkStart > middle && fitsWhole(hunkStart, hunk.end)) {
+        return hunkStart;
+    }
+
+    for (let cut = end; cut > middle; cut -= 1) {
+        if (isUnchanged(lines[cut - 1]!) || isUnchanged(lines[cut]!)) {
+            return cut;
+        }
+    }
+
+    return end;
+
+    /** The first line of the run up to `end` that belongs together. */
+    function findRunStart(belongs: (line: DiffLineType) => boolean): number {
+        let start = end;
+        while (start > first && belongs(lines[start - 1]!)) start -= 1;
+
+        return start;
+    }
+
+    /** Whether the lines from `start` to `stop` fit alone. */
+    function fitsWhole(start: number, stop: number): boolean {
+        // It stops at the first lines that do not fit, because a file can be
+        // much longer than a chunk.
+        const last = findLastFit(start, stop, (candidate) =>
+            fits(lines.slice(start, candidate)),
+        );
+
+        return last === stop;
+    }
 }

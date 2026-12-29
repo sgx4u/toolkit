@@ -1,5 +1,4 @@
 import type { XmlElementNodeType } from "@sgx4u/data-format";
-
 import { namespaces } from "../constants/namespaces.constant.js";
 import {
     writeAddress,
@@ -183,11 +182,6 @@ function findNewest(entries: EntryType[]): Date | undefined {
     return newest;
 }
 
-/** Whether there is something of the author to write. */
-function hasAuthor({ name, email, url }: FeedAuthorType): boolean {
-    return Boolean(name || email || url);
-}
-
 /** The `author` elements. Atom requires a name in each. */
 function writeAuthors(
     authors: FeedAuthorType[] = [],
@@ -200,6 +194,7 @@ function writeAuthors(
             `${path}[${String(index)}].url`,
             author.url,
         );
+
         return [
             createElement("author", [
                 createElement("name", author.name || author.email || url || ""),
@@ -208,6 +203,23 @@ function writeAuthors(
             ]),
         ];
     });
+}
+
+/** Whether there is something of the author to write. */
+function hasAuthor({ name, email, url }: FeedAuthorType): boolean {
+    return Boolean(name || email || url);
+}
+
+/** The links of the feed. */
+function writeFeedLinks(feed: FeedType): NodesType {
+    return [
+        writeLink("alternate", "url", feed.url),
+        writeLink("self", "feedUrl", feed.feedUrl, "application/atom+xml"),
+        writeLink("next", "nextUrl", feed.nextUrl),
+        ...(feed.hubUrls ?? []).map((hub, index) =>
+            writeLink("hub", `hubUrls[${String(index)}]`, hub),
+        ),
+    ];
 }
 
 /** A `link`, or nothing without an address. */
@@ -222,18 +234,6 @@ function writeLink(
     return href === undefined
         ? undefined
         : createElement("link", [], { href, rel: relation, type });
-}
-
-/** The links of the feed. */
-function writeFeedLinks(feed: FeedType): NodesType {
-    return [
-        writeLink("alternate", "url", feed.url),
-        writeLink("self", "feedUrl", feed.feedUrl, "application/atom+xml"),
-        writeLink("next", "nextUrl", feed.nextUrl),
-        ...(feed.hubUrls ?? []).map((hub, index) =>
-            writeLink("hub", `hubUrls[${String(index)}]`, hub),
-        ),
-    ];
 }
 
 /** The links of an entry: its page, its comments and its files. */

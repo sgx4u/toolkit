@@ -56,6 +56,7 @@ function sampleCsv(text: string, delimiter: string): string[][] {
         reader.write(text.slice(index, index + sampleStep));
         index += sampleStep;
     }
+
     if (rows.length < sampleRows) reader.end();
 
     return rows.slice(0, sampleRows);
@@ -75,6 +76,7 @@ function scoreRows(rows: readonly string[][]): {
             counts.set(row.length, (counts.get(row.length) ?? 0) + 1);
         }
     }
+
     let share = 0;
     let fields = 0;
     for (const [length, count] of counts) {

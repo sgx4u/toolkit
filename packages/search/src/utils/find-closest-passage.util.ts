@@ -56,6 +56,7 @@ export function findClosestPassage({
             start = index;
         }
     }
+
     if (distance === pattern.length) return undefined;
 
     const onlyStart = new Uint8Array(pattern.length * 2 + 1);
@@ -126,6 +127,7 @@ function listPlaces(pattern: string): Map<number, Int32Array> {
             bits = new Int32Array(Math.ceil(pattern.length / 32));
             places.set(unit, bits);
         }
+
         bits[index >> 5]! |= 1 << (index & 31);
     }
 
@@ -146,11 +148,13 @@ function startPassage(column: ColumnType, rows: number): void {
         const bit = 1 << (row & 31);
         if (less[word]! & bit) above -= 2;
         else if (!(more[word]! & bit)) above -= 1;
+
         less[word]! &= ~bit;
         // The first row that was below its number steps by 0 to its value.
         if (above < 0) more[word]! &= ~bit;
         else more[word]! |= bit;
     }
+
     if (above > 0) column.bottom = rows;
 }
 
@@ -176,6 +180,7 @@ function advance(column: ColumnType, equal: Int32Array, rows: number): void {
         less[word] = up & vertical;
         carry = next;
     }
+
     column.top += 1;
     column.bottom += carry;
 }

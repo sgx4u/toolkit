@@ -80,6 +80,7 @@ export function createExpiringValue<Value>({
             if (old && old === held && now() < old.expiresAt) {
                 report(onError, { error });
             }
+
             throw error;
         }
     }

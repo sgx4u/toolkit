@@ -1,9 +1,8 @@
-import {
-    locateMarkdownLinks,
-    type LocatedMarkdownLinkType,
-} from "../utils/markdown-links.util.js";
+import { locateMarkdownLinks } from "../utils/markdown-links.util.js";
+import type { LocatedMarkdownLinkType } from "../utils/markdown-links.util.js";
 import { encodeUnpairedParentheses } from "../utils/address.util.js";
-import { applyEdits, type EditType } from "../utils/markdown-source.util.js";
+import { applyEdits } from "../utils/markdown-source.util.js";
+import type { EditType } from "../utils/markdown-source.util.js";
 import { readAutolink } from "../utils/inline-tokens.util.js";
 import type { ReplaceMarkdownLinksArgumentsType } from "./replace-markdown-links.type.js";
 
@@ -81,6 +80,7 @@ function writeEdit(
     if (readAutolink(written, 0)?.url === url && !written.includes("|")) {
         return { start, end, text: written };
     }
+
     const bracketed = url.replaceAll(/[|`]/g, encodeURIComponent);
     // An email address that no autolink can show keeps its old text instead.
     if (address === undefined && autolinkAddressExpression.test(bracketed)) {
@@ -95,6 +95,7 @@ function writeEdit(
     if (/(?<!\\)(?:\\\\)*!$/.test(before)) {
         return { start: start - 1, end, text: `\\!${inline}` };
     }
+
     // After a `]` the label would be read as that of a reference link, and
     // after a `]:` the whole link could be the address of a definition.
     const gap = /\](?::[ \t]*)?$/.test(before) ? "<!---->" : "";
@@ -112,6 +113,7 @@ function writeAddress(url: string, isAngled: boolean): string {
     if (isAngled || safe === "") {
         return `<${safe.replaceAll(/[<>|`\r\n]/g, encodeURIComponent)}>`;
     }
+
     const bare = safe.replaceAll(/[\p{Cc} <>|`]/gu, encodeURIComponent);
 
     return encodeUnpairedParentheses(bare);

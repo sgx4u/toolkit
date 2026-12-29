@@ -72,6 +72,7 @@ export function formatXml({
             `formatXml: indent must be a whole number from 0 to 16, received ${String(indent)}`,
         );
     }
+
     const xml = writeElement(element, {
         depth: 1,
         indent,
@@ -92,6 +93,7 @@ function writeElement(
             `formatXml: element must be at most ${String(maximumDepth)} elements deep, received a deeper one`,
         );
     }
+
     checkName(name, "element name");
     const start = `<${name}${writeAttributes(attributes)}`;
     const nodes = children.filter(
@@ -113,6 +115,7 @@ function writeElement(
     for (const node of nodes) {
         content += lineStart + writeNode(node, place, hasMarkup);
     }
+
     const lineEnd = isBlock ? `\n${" ".repeat(indent * (depth - 1))}` : "";
 
     return `${start}>${content}${lineEnd}</${name}>`;

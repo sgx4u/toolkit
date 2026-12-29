@@ -1,5 +1,9 @@
 import type { BusinessCalendarType } from "../types/business.type.js";
-import type { SpanType, ParsedRangeType } from "./civil-day.util.js";
+import type {
+    SpanType,
+    ParsedRangeType,
+    DayClockType,
+} from "./civil-day.util.js";
 import type { OpenTimelineType } from "./open-timeline.util.js";
 import type { WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
@@ -8,7 +12,6 @@ import {
     createDayClock,
     maximumDayNumber,
     rangeSpanOnDay,
-    type DayClockType,
 } from "./civil-day.util.js";
 import { millisecondOfDay, weekdayOfDay } from "./gregorian.util.js";
 import { readConfiguredHolidays } from "./holiday.util.js";
@@ -408,8 +411,10 @@ function businessTimeline({
             }
 
             const nextDayOpen = isBusinessDay({ calendar, day: day + 1 });
+
             return ranges.flatMap((range) => {
                 const span = rangeSpanOnDay({ clock, day, range, nextDayOpen });
+
                 return span === undefined ? [] : [span];
             });
         },

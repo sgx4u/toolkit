@@ -27,6 +27,7 @@ export async function readRepositoryUrl(
         typeof repository === "object" && repository !== null
             ? (repository as { url?: unknown }).url
             : repository;
+
     return typeof url === "string" ? toWebAddress(url) : undefined;
 }
 
@@ -38,5 +39,6 @@ function toWebAddress(url: string): string | undefined {
         /^(?:git\+)?(?:(?:https?|ssh|git):\/\/(?:[^@/]+@)?|git@)([^/:]+)[/:](.+?)(?:\.git)?\/?$/u.exec(
             address,
         ) ?? [];
+
     return host === undefined ? undefined : `https://${host}/${name}`;
 }

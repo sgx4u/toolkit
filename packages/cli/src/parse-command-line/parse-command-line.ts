@@ -227,6 +227,7 @@ function writeResult(
             sources.set(name, source);
         }
     }
+
     const positionals = new Map<string, unknown>();
     if (reading.problem === undefined) {
         for (const [name, positional] of reading.positionals) {
@@ -239,6 +240,7 @@ function writeResult(
                     `missing ${writeValueLabel(name, positional)}`,
                 );
             }
+
             positionals.set(
                 name,
                 value ?? (positional.multiple === true ? [] : undefined),
@@ -270,12 +272,14 @@ function enterCommand(
             reading.shorts.set(option.short, { name, option });
         }
     }
+
     reading.commands = new Map();
     for (const [name, child] of Object.entries(command.commands ?? {})) {
         for (const word of [name, ...(child.aliases ?? [])]) {
             reading.commands.set(word, { name, command: child });
         }
     }
+
     reading.positionals = Object.entries(command.positionals ?? {});
 }
 
@@ -323,6 +327,7 @@ function readLongOption(reading: ReadingType, word: string): void {
         readRequest(reading, name, value);
         return;
     }
+
     const negated = name.startsWith("no-") ? name.slice(3) : "";
     if (reading.options.get(negated)?.type === "boolean") {
         if (value === undefined) {
@@ -330,8 +335,10 @@ function readLongOption(reading: ReadingType, word: string): void {
         } else {
             addUnexpectedValue(reading, name);
         }
+
         return;
     }
+
     addUnknownOption(reading, `--${name}`, name);
 }
 
@@ -361,6 +368,7 @@ function readShortOptions(reading: ReadingType, word: string): void {
             reading.isVersionRequested = wasVersionRequested;
             return;
         }
+
         const takesValue =
             named?.option.type === "string" || named?.option.type === "number";
         if (takesValue) {
@@ -443,6 +451,7 @@ function resolveOption(
                 `the environment variable ${variable}, read for --${name}, must be ${problem}`,
             );
         }
+
         return { value, source: "environment" };
     }
 
@@ -509,6 +518,7 @@ function storeValue(
         values.set(name, converted.value);
         return;
     }
+
     const list = values.get(name) as unknown[] | undefined;
     if (list === undefined) {
         values.set(name, [converted.value]);
@@ -533,6 +543,7 @@ function readOption(
             const count = (optionValues.get(name) as number | undefined) ?? 0;
             optionValues.set(name, count + 1);
         }
+
         return;
     }
 
@@ -556,6 +567,7 @@ function readOption(
             );
             return;
         }
+
         text = next;
         reading.index += 1;
     }
@@ -568,6 +580,7 @@ function readOption(
         );
         return;
     }
+
     storeValue(reading, optionValues, name, option, `--${name}`, text);
 }
 
@@ -609,6 +622,7 @@ function addUnknownOption(
     for (const [known, option] of reading.options) {
         if (option.type === "boolean") names.push(`no-${known}`);
     }
+
     if (isVersionOffered(reading)) names.push("version");
     const suggestion = suggest(name, names);
     addProblem(
@@ -650,6 +664,7 @@ function convertValue(
             ? { value, problem: "a yes or no word" }
             : { value };
     }
+
     const { choices } = spec as { choices?: readonly string[] };
     if (choices === undefined || choices.includes(text)) return { value: text };
 

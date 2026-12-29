@@ -25,10 +25,10 @@ const sizeLimitConfig = [
         name: "matchesCondition",
         path: "dist/index.js",
         import: "{ matchesCondition }",
-        limit: "1.26 kB",
+        limit: "1.27 kB",
         brotli: true,
     },
-    { name: "root", path: "dist/index.js", limit: "6.67 kB", brotli: true },
+    { name: "root", path: "dist/index.js", limit: "6.66 kB", brotli: true },
 ];
 
 export default sizeLimitConfig;

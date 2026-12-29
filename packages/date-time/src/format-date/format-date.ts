@@ -68,6 +68,7 @@ export function formatDate(
     if (resolved === undefined) return undefined;
 
     const instant = resolved.getTime();
+
     return formatWithPattern({
         parts: readDateParts({ epochMilliseconds: instant, timeZone: zone }),
         pieces,

@@ -3,12 +3,8 @@ import {
     isoWeekdayNumber,
     readUtcParts,
 } from "./gregorian.util.js";
-import {
-    escapeIcsText,
-    type IcsComponentType,
-    type IcsLineType,
-    unescapeIcsText,
-} from "./ics-text.util.js";
+import { escapeIcsText, unescapeIcsText } from "./ics-text.util.js";
+import type { IcsComponentType, IcsLineType } from "./ics-text.util.js";
 import { formatIcsStamp, parseIcsStamp } from "./ics-date.util.js";
 import { formatOffsetText, parseOffsetText } from "./offset-text.util.js";
 import {
@@ -205,6 +201,7 @@ function findYearlyRule({
         if (parts.day + 7 > daysInGregorianMonth(parts)) {
             fits.unshift(`-1${token} ${time}`);
         }
+
         const kept =
             length === 0 ? fits : shared.filter((fit) => fits.includes(fit));
         if (kept.length === 0) break;
@@ -212,6 +209,7 @@ function findYearlyRule({
         shared = kept;
         length += 1;
     }
+
     if (length < yearsAhead) return none;
 
     const [weekday, month] = (shared[0] as string).split(" ");
@@ -416,6 +414,7 @@ export function findSameTimeZone({
     for (let year = startYear; year <= endYear; year += 1) {
         changes.push(...fileZone.changesIn(year));
     }
+
     const zone =
         changes.length === 0
             ? undefined

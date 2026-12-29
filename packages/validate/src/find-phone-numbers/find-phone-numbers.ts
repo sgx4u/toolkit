@@ -1,8 +1,6 @@
 import { readPhoneCharacter } from "../utils/phone-character.util.js";
-import {
-    readPhoneNumber,
-    type ReadPhoneNumberType,
-} from "../utils/phone-number.util.js";
+import { readPhoneNumber } from "../utils/phone-number.util.js";
+import type { ReadPhoneNumberType } from "../utils/phone-number.util.js";
 import type {
     FindPhoneNumbersArgumentsType,
     PhoneNumberMatchType,
@@ -151,6 +149,7 @@ function simplifyText(text: string): { plain: string; held: Uint8Array } {
     for (let index = 0; index < text.length; index += 1) {
         characters[index] = simplifyCharacter(text, index);
     }
+
     const split = characters
         .join("")
         .replace(timePattern, (found) => "\n".repeat(found.length))
@@ -200,6 +199,7 @@ function readMatch({
     if (gluedBeforePattern.test(before.replace(invisiblePattern, ""))) {
         return undefined;
     }
+
     const after = text.slice(end, end + 10);
     if (gluedAfterPattern.test(after.replace(invisiblePattern, ""))) {
         return undefined;
@@ -257,6 +257,7 @@ function findInParts({
         if (isInsidePlus && !ownStartPattern.test(stretch.slice(from))) {
             continue;
         }
+
         const isStart = first === leading || (slashAt !== -1 && slashAt < from);
 
         let last = first - 1;
@@ -268,6 +269,7 @@ function findInParts({
             digits += digitCounts[last + 1]!;
             if (digits > mostDigits) break;
         }
+
         for (const final of listLastParts(stretch, parts, first, last)) {
             // A part without digits adds nothing to the end of a number.
             if (digitCounts[final] === 0) continue;
@@ -296,6 +298,7 @@ function findInParts({
                 });
                 if (match !== undefined) break;
             }
+
             if (match === undefined) continue;
 
             matches.push(match);
@@ -364,6 +367,7 @@ function trimCandidate(
         const next = candidate.slice(length).search(/[\d+(]/);
         start = next === -1 ? -1 : length + next;
     }
+
     let end = candidate.length;
     while (end > 0 && !/\d/.test(candidate.charAt(end - 1))) end -= 1;
     if (start === -1 || start >= end) return undefined;
@@ -374,6 +378,7 @@ function trimCandidate(
         if (character === "(") extra += 1;
         else if (character === ")") extra -= 1;
     }
+
     for (; extra > 0; extra -= 1) {
         if (candidate.charAt(start) !== "(") break;
         start += 1;

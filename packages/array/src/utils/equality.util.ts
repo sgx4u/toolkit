@@ -41,6 +41,7 @@ export function createMembership<Item>(
     }
 
     const members: Item[] = [];
+
     return {
         has: (item) =>
             members.some((member) =>

@@ -39,6 +39,7 @@ export function getNearestOnSegment(
             return { point, angle: getVectorAngle(target, point) };
         }
     }
+
     const startAngle = getVectorAngle(target, start);
     const endAngle = getVectorAngle(target, end);
 
@@ -69,6 +70,11 @@ function getNormal(start: VectorType, end: VectorType): VectorType | undefined {
         : undefined;
 }
 
+/** The dot product of two vectors. */
+function dot(first: VectorType, second: VectorType): number {
+    return first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
+}
+
 /**
  * The length of a vector. With `Math.hypot`, `simplifyPath` takes about half as
  * long again on a recorded track.
@@ -84,9 +90,4 @@ function cross(first: VectorType, second: VectorType): VectorType {
         first[2] * second[0] - first[0] * second[2],
         first[0] * second[1] - first[1] * second[0],
     ];
-}
-
-/** The dot product of two vectors. */
-function dot(first: VectorType, second: VectorType): number {
-    return first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
 }

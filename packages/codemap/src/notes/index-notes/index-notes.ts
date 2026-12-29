@@ -15,6 +15,7 @@ export function indexNotes(
             if (notesFile.fileEntry !== undefined) {
                 byId.set(notesFile.file, notesFile.fileEntry);
             }
+
             for (const [id, entry] of notesFile.nodes) {
                 byId.set(id, entry);
             }
@@ -27,5 +28,6 @@ export function indexNotes(
             }
         }
     }
+
     return byId;
 }

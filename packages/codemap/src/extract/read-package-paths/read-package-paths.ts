@@ -44,6 +44,7 @@ export function readPackagePaths(config: CodemapConfigType): PackagePathsType {
         if (manifest === undefined) {
             continue;
         }
+
         packageNames.push(manifest.name);
         const folders = readFolders(sourcePackage);
         for (const [subpath, targets] of listExports(manifest)) {
@@ -63,6 +64,7 @@ export function readPackagePaths(config: CodemapConfigType): PackagePathsType {
             }
         }
     }
+
     return { packageNames, paths };
 }
 
@@ -88,6 +90,7 @@ function readFolders(sourcePackage: ResolvedPackageType): FoldersType {
         { ...ts.sys, readDirectory: () => [] },
         path.dirname(tsconfig),
     ).options;
+
     return { rootDir, outDir };
 }
 
@@ -110,6 +113,7 @@ function listExports(manifest: ManifestType): [string, string[]][] {
     if (!isSubpathMap) {
         return [[".", listTargets(exports)]];
     }
+
     return Object.entries(exports as Record<string, unknown>)
         .map(([subpath, value]): [string, string[]] => [
             subpath,
@@ -123,6 +127,7 @@ function listTargets(value: unknown): string[] {
     if (typeof value === "string") {
         return [value];
     }
+
     return typeof value === "object" && value !== null
         ? Object.values(value).flatMap(listTargets)
         : [];
@@ -154,6 +159,7 @@ function listCandidates(options: {
         ),
     ];
     const root = directory.split(path.sep).join("/");
+
     return [...new Set(files.map((file) => path.posix.join(root, file)))];
 }
 

@@ -49,6 +49,7 @@ export function extractCodeBlocks(
         if (filter.length > 0 && parsed.language.toLowerCase() !== filter) {
             continue;
         }
+
         const code = block.segments
             .map(({ row, text }) => text + /[\r\n]*$/.exec(lines[row]!)![0])
             .join("")

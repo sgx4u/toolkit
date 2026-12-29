@@ -71,6 +71,7 @@ export function extractProjectFacts(
             packageNames,
             found: unmapped,
         });
+
         return owned.map((entry) => {
             try {
                 return extractFileFacts({
@@ -92,6 +93,7 @@ export function extractProjectFacts(
     for (const message of formatUnmappedImports(unmapped)) {
         warn?.(message);
     }
+
     return facts;
 }
 
@@ -128,6 +130,7 @@ function surveyPackages(
             nestDtoIds.add(id);
         }
     }
+
     return { owners, nestDtoIds };
 }
 
@@ -145,6 +148,7 @@ function openPackage(options: {
         packagePaths: paths,
         isListingOnly,
     });
+
     return {
         project,
         entries: listSourceFiles({ config, sourcePackage, project }),

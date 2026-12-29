@@ -34,6 +34,7 @@ export function parseLogfmt(line: string): Record<string, string | true> {
         while (index < text.length && isLogfmtSpace(text.charAt(index))) {
             index += 1;
         }
+
         if (index >= text.length) break;
 
         const keyStart = index;
@@ -44,6 +45,7 @@ export function parseLogfmt(line: string): Record<string, string | true> {
         ) {
             index += 1;
         }
+
         const key = text.slice(keyStart, index);
         if (key.length === 0) {
             index += 1;
@@ -67,6 +69,7 @@ export function parseLogfmt(line: string): Record<string, string | true> {
         while (index < text.length && !isLogfmtSpace(text.charAt(index))) {
             index += 1;
         }
+
         values[key] = text.slice(valueStart, index);
     }
 

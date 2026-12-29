@@ -126,6 +126,7 @@ export function bucketDatesByUnit<Item>(
         timeZone: zone,
         weekStartsOn,
     });
+
     return buckets as DateBucketType[] | ItemDateBucketType<Item>[];
 }
 

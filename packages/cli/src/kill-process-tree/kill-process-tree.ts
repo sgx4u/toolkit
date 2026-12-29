@@ -56,5 +56,6 @@ export async function killProcessTree({
         requirement: `from 0 to ${maximumDelay}`,
         value: gracePeriod,
     });
+
     return stopProcessTree({ processId, gracePeriod });
 }

@@ -150,6 +150,7 @@ function readRun({
         for (let unit = 0; unit < decoded.length; unit += 1) {
             addUnit(walk, decoded.charAt(unit), place, isPreformatted);
         }
+
         index = next;
     }
 }
@@ -216,6 +217,7 @@ function endSegment(walk: WalkType, isPreformatted: boolean): void {
             isPreformatted,
         });
     }
+
     walk.units = [];
     walk.characters = [];
     walk.endsWithGap = false;

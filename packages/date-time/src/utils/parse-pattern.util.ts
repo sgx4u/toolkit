@@ -13,11 +13,8 @@ import {
     monthTokenNamer,
     readPattern,
 } from "./format-pattern.util.js";
-import {
-    isRealGregorianDay,
-    isoWeekdayNumber,
-    type GregorianPartsType,
-} from "./gregorian.util.js";
+import { isRealGregorianDay, isoWeekdayNumber } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 import { isUsableLocale } from "./locale.util.js";
 import { startOfExistingCivilDay } from "./wall-time.util.js";
 import { readDateParts, resolveTimeZone } from "./time-zone.util.js";
@@ -412,6 +409,11 @@ function readToken({
     return reads;
 }
 
+/** Whether `character` is `0` through `9`. */
+function isDigit(character: string): boolean {
+    return character >= "0" && character <= "9";
+}
+
 /** The field a numeric token sets. */
 function numberFields({
     token,
@@ -447,14 +449,10 @@ function numberFields({
     }
 }
 
-/** Whether `character` is `0` through `9`. */
-function isDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
-}
-
 /** @returns A function that builds the labels of a token once. */
 function labelCache(locale: LocaleType): (token: string) => NameLabelType[] {
     const cache = new Map<string, NameLabelType[]>();
+
     return (token) => {
         let labels = cache.get(token);
         if (labels === undefined) {
@@ -559,20 +557,6 @@ function nameLabels({
     return [];
 }
 
-/** A cached Gregorian formatter in UTC. */
-function nameFormatter({
-    locale,
-    options,
-}: {
-    locale: LocaleType;
-    options: Intl.DateTimeFormatOptions;
-}): Intl.DateTimeFormat | undefined {
-    return cachedDateTimeFormat({
-        locale,
-        options: { ...options, calendar: "gregory", timeZone: "UTC" },
-    });
-}
-
 /** One label for each number from 1 through `count`. */
 function numberedLabels({
     count,
@@ -587,6 +571,20 @@ function numberedLabels({
         text: textAt(index + 1),
         fields: fieldsAt(index + 1),
     }));
+}
+
+/** A cached Gregorian formatter in UTC. */
+function nameFormatter({
+    locale,
+    options,
+}: {
+    locale: LocaleType;
+    options: Intl.DateTimeFormatOptions;
+}): Intl.DateTimeFormat | undefined {
+    return cachedDateTimeFormat({
+        locale,
+        options: { ...options, calendar: "gregory", timeZone: "UTC" },
+    });
 }
 
 /** The text of one part of a formatted instant. */

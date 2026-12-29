@@ -11,6 +11,7 @@ export function checkModuleLists(docs: readonly DocType[]): DocsFindingType[] {
     const modulePaths = docs
         .filter(({ kind }) => kind === "module")
         .map(({ modulePath }) => modulePath);
+
     return docs.flatMap((doc) => {
         if (doc.kind !== "brain" && doc.kind !== "module") {
             return [];

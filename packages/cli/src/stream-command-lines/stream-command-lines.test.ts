@@ -1,10 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import {
-    CommandError,
-    streamCommandLines,
-    type CommandLineType,
-} from "../index.js";
+import { CommandError, streamCommandLines } from "../index.js";
+import type { CommandLineType } from "../index.js";
 
 const node = process.execPath;
 

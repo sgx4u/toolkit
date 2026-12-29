@@ -42,7 +42,9 @@ export async function detectPackages(
             for (let copy = 2; ids.has(id); copy += 1) {
                 id = `pkg:${name}-${copy}`;
             }
+
             ids.add(id);
+
             return { id, name, path: candidate.path };
         }),
         skipped: found
@@ -88,12 +90,14 @@ async function findFolders(
                 if (isWorkspace(child)) {
                     folders.push(child);
                 }
+
                 await walk(child);
             }
         }
     };
 
     await walk("");
+
     return folders.sort(compareCodeUnits);
 }
 
@@ -110,6 +114,7 @@ async function readCandidate(
 
     const { name } = packageJson;
     const tsconfig = await readText(path.join(directory, "tsconfig.json"));
+
     return {
         path: folder,
         name:
@@ -136,6 +141,7 @@ async function readRecord(
     if (text === undefined) {
         return undefined;
     }
+
     try {
         return toRecord(parseText(removeBom(text)));
     } catch (error) {

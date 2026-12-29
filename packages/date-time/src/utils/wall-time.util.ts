@@ -1,8 +1,6 @@
 import type { CalendarDateType } from "../types/time.type.js";
-import {
-    utcEpochMilliseconds,
-    type GregorianPartsType,
-} from "./gregorian.util.js";
+import { utcEpochMilliseconds } from "./gregorian.util.js";
+import type { GregorianPartsType } from "./gregorian.util.js";
 import { findWallTimeInstants, readDateParts } from "./time-zone.util.js";
 
 /**

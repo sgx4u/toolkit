@@ -47,11 +47,6 @@ export function splitGlob(pattern: string): SplitGlobType {
     };
 }
 
-/** Escapes a `!` that did not start the whole pattern, so it stays plain text. */
-function keepLiteral(glob: string): string {
-    return glob.replace(/^!(?!\()/, "\\!");
-}
-
 /** The index of the first character that is not plain text, or `-1`. */
 function findWildcard(text: string): number {
     const group = findBraceGroup(text);
@@ -80,4 +75,9 @@ function findWildcard(text: string): number {
 /** Plain text without the `\` in front of an escaped character. */
 function removeEscapes(text: string): string {
     return text.replace(/\\(.)/gsu, "$1");
+}
+
+/** Escapes a `!` that did not start the whole pattern, so it stays plain text. */
+function keepLiteral(glob: string): string {
+    return glob.replace(/^!(?!\()/, "\\!");
 }

@@ -70,6 +70,7 @@ export function splitUnit<From extends SplittableUnitType>({
             amount = Math.floor(divideDecimals([rest], [size])!);
             rest = addDecimals(rest, -multiplyDecimals(amount, size)!)!;
         }
+
         // `|| 0` keeps a zero part from being -0.
         parts.push({ unit, value: (value < 0 ? -amount : amount) || 0 });
     }

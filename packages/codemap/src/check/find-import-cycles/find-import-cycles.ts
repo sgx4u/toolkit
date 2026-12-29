@@ -43,6 +43,7 @@ export function findImportCycles(
                 group.length > route.length - 1
                     ? ` (${group.length} files import each other)`
                     : "";
+
             return {
                 id: first,
                 reason: `import cycle: ${route.join(" -> ")}${others}`,
@@ -66,6 +67,7 @@ function findWayBack(
                     route.push(at);
                     at = cameFrom.get(at) as string;
                 }
+
                 return [start, ...route.reverse()];
             }
             if (group.has(next) && !cameFrom.has(next)) {
@@ -74,5 +76,6 @@ function findWayBack(
             }
         }
     }
+
     return [start];
 }

@@ -45,19 +45,9 @@ export function transliterateText(
     );
 }
 
-/**
- * Whether the capital at `index` stands in a word written in capitals, so
- * that all letters of its Latin spelling are capitals: the next character is
- * a capital, or the previous one is and no letter follows.
- */
-function isInCapitals(characters: readonly string[], index: number): boolean {
-    const capital = /^\p{Lu}/u;
-    if (!capital.test(characters[index]!)) return false;
-
-    const next = characters[index + 1] ?? "";
-    if (capital.test(next)) return true;
-
-    return !/^\p{L}/u.test(next) && capital.test(characters[index - 1] ?? "");
+/** Whether `locale` asks for German orthography. */
+function usesGerman(locale: string[] | undefined): boolean {
+    return (locale ?? []).some((tag) => new Intl.Locale(tag).language === "de");
 }
 
 /**
@@ -114,11 +104,6 @@ function findInherentVowels(characters: readonly string[]): boolean[] {
     return vowels;
 }
 
-/** Whether `locale` asks for German orthography. */
-function usesGerman(locale: string[] | undefined): boolean {
-    return (locale ?? []).some((tag) => new Intl.Locale(tag).language === "de");
-}
-
 /**
  * Maps one character.
  *
@@ -140,4 +125,19 @@ function mapCharacter(character: string, german: boolean): string {
     }
 
     return mapped;
+}
+
+/**
+ * Whether the capital at `index` stands in a word written in capitals, so
+ * that all letters of its Latin spelling are capitals: the next character is
+ * a capital, or the previous one is and no letter follows.
+ */
+function isInCapitals(characters: readonly string[], index: number): boolean {
+    const capital = /^\p{Lu}/u;
+    if (!capital.test(characters[index]!)) return false;
+
+    const next = characters[index + 1] ?? "";
+    if (capital.test(next)) return true;
+
+    return !/^\p{L}/u.test(next) && capital.test(characters[index - 1] ?? "");
 }

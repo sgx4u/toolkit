@@ -1,8 +1,6 @@
 import type { PromptResultType } from "../types/prompt.type.js";
-import {
-    runPrompt,
-    type PromptViewType,
-} from "../utils/prompt-session.util.js";
+import { runPrompt } from "../utils/prompt-session.util.js";
+import type { PromptViewType } from "../utils/prompt-session.util.js";
 import { fitText } from "../utils/terminal.util.js";
 import type { PromptConfirmArgumentsType } from "./prompt-confirm.type.js";
 

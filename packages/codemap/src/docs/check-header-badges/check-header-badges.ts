@@ -10,6 +10,7 @@ export function checkHeaderBadges(doc: DocType): DocsFindingType[] {
     if (doc.kind !== "task" || doc.frontmatter.kind === "problem") {
         return [];
     }
+
     const { status } = doc.frontmatter.values;
 
     const badges = readHeaderBadges(doc.maskedText);
@@ -49,6 +50,7 @@ export function checkHeaderBadges(doc: DocType): DocsFindingType[] {
                 },
             ];
         }
+
         return badge.text === expected
             ? []
             : [

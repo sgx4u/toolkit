@@ -1,6 +1,5 @@
 import { parseJson } from "@sgx4u/json";
 import { parseXml } from "@sgx4u/data-format";
-
 import { readAtomFeed } from "./atom-reader.util.js";
 import { repairXml } from "./feed-repair.util.js";
 import { readJsonFeed } from "./json-reader.util.js";
@@ -111,6 +110,7 @@ function readXml(source: string, url: string | undefined): ParseFeedResultType {
     if (document.root.name === "feed") {
         return { success: true, format: "atom", feed: readAtomFeed(document) };
     }
+
     const format = document.root.name === "rss" ? "rss" : "rss1";
     const feed = readRssFeed(document);
 

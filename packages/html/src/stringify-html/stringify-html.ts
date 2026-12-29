@@ -96,6 +96,7 @@ function writeRawText(name: string, children: readonly HtmlNodeType[]): string {
     for (const child of children) {
         if (child.type === "text") text += child.text;
     }
+
     if (name === "plaintext") return text;
 
     return text.replaceAll(

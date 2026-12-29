@@ -105,6 +105,7 @@ export function extractCallEdges(options: {
             // Only a call that is written counts, not a base class left implicit.
             unresolvedCalls += isSubclass(use) ? 0 : 1;
         }
+
         // The base constructor is run by the class, not by what holds it.
         const own = isSubclass(use) ? callers.get(use) : undefined;
         addCall(own ?? caller?.id ?? filePath, target);
@@ -127,82 +128,6 @@ export function extractCallEdges(options: {
     return { edges, unresolvedCalls };
 }
 
-/**
- * The functions of the project that a constant stands for: the one it is
- * another name of, or those passed to the call that makes it, as in
- * `memo(raw)` or `withAuth(cache(load))`. A constant that cannot be called,
- * such as `items.map(toId)`, stands for none.
- */
-function listWrappedFunctions(node: Node): Node[] {
-    if (!Node.isVariableDeclaration(node) || !isCallable(node)) {
-        return [];
-    }
-    return listNamedValues(node.getInitializer())
-        .map((name) => findValueDeclaration(name))
-        .filter(
-            (declaration): declaration is Node =>
-                Node.isFunctionDeclaration(declaration) ||
-                (Node.isVariableDeclaration(declaration) &&
-                    isCallable(declaration)),
-        );
-}
-
-/** Whether a value can be called; one of an unknown type may be. */
-function isCallable(node: Node): boolean {
-    const type = node.getType();
-    return type.isAny() || type.getCallSignatures().length > 0;
-}
-
-/** The names an expression is made of: itself, or the arguments of its calls. */
-function listNamedValues(expression: Node | undefined): Node[] {
-    const value = skipTypeWrappers(expression);
-    if (Node.isCallExpression(value)) {
-        return value
-            .getArguments()
-            .flatMap((argument) => listNamedValues(argument));
-    }
-    return Node.isIdentifier(value) || Node.isPropertyAccessExpression(value)
-        ? [value]
-        : [];
-}
-
-/** An expression without brackets, `!`, `as` or `satisfies` around it. */
-function skipTypeWrappers(expression: Node | undefined): Node | undefined {
-    return Node.isParenthesizedExpression(expression) ||
-        Node.isNonNullExpression(expression) ||
-        Node.isAsExpression(expression) ||
-        Node.isSatisfiesExpression(expression) ||
-        Node.isTypeAssertion(expression)
-        ? skipTypeWrappers(expression.getExpression())
-        : expression;
-}
-
-/**
- * The constant a call names, as `typed()` or `handlers.typed()` through a
- * namespace import. The type checker's signature points at the constant's type,
- * or at a function written or wrapped inside it, so it cannot be used.
- */
-function findCalledConstant(
-    call: CallExpression | TaggedTemplateExpression,
-): Node | undefined {
-    const callee = skipTypeWrappers(
-        Node.isTaggedTemplateExpression(call)
-            ? call.getTag()
-            : call.getExpression(),
-    );
-    if (
-        !Node.isIdentifier(callee) &&
-        !Node.isPropertyAccessExpression(callee)
-    ) {
-        return undefined;
-    }
-    const declaration = findValueDeclaration(callee);
-    return Node.isVariableDeclaration(declaration) &&
-        isMappedDeclaration(declaration)
-        ? declaration
-        : undefined;
-}
-
 /** Whether a node uses a declaration in a way that counts as a call. */
 function isUse(node: Node): node is UseType {
     return (
@@ -217,30 +142,6 @@ function isUse(node: Node): node is UseType {
     );
 }
 
-/** Whether a node is a class that runs its base class's constructor. */
-function isSubclass(node: Node): node is SubclassType {
-    return (
-        (Node.isClassDeclaration(node) || Node.isClassExpression(node)) &&
-        node.getExtends() !== undefined &&
-        node.getConstructors().length === 0
-    );
-}
-
-/** Whether a node opens a JSX tag that is not an HTML or SVG element. */
-function isComponentTag(node: Node): node is ComponentTagType {
-    if (
-        !Node.isJsxOpeningElement(node) &&
-        !Node.isJsxSelfClosingElement(node)
-    ) {
-        return false;
-    }
-    const name = node.getTagNameNode();
-    return (
-        Node.isPropertyAccessExpression(name) ||
-        (Node.isIdentifier(name) && !/^[a-z]|-/u.test(name.getText()))
-    );
-}
-
 /** The closest declaration on the map around a call. */
 function findCaller(
     call: Node,
@@ -252,6 +153,7 @@ function findCaller(
             return { node: ancestor, id };
         }
     }
+
     return undefined;
 }
 
@@ -279,7 +181,87 @@ function resolveUseTarget(
             constructed: use.getExtends()?.getExpression(),
         });
     }
+
     return resolveNameTarget({ ...rest, name: use.getTagNameNode() });
+}
+
+/** Whether a node is a class that runs its base class's constructor. */
+function isSubclass(node: Node): node is SubclassType {
+    return (
+        (Node.isClassDeclaration(node) || Node.isClassExpression(node)) &&
+        node.getExtends() !== undefined &&
+        node.getConstructors().length === 0
+    );
+}
+
+/**
+ * The functions of the project that a constant stands for: the one it is
+ * another name of, or those passed to the call that makes it, as in
+ * `memo(raw)` or `withAuth(cache(load))`. A constant that cannot be called,
+ * such as `items.map(toId)`, stands for none.
+ */
+function listWrappedFunctions(node: Node): Node[] {
+    if (!Node.isVariableDeclaration(node) || !isCallable(node)) {
+        return [];
+    }
+
+    return listNamedValues(node.getInitializer())
+        .map((name) => findValueDeclaration(name))
+        .filter(
+            (declaration): declaration is Node =>
+                Node.isFunctionDeclaration(declaration) ||
+                (Node.isVariableDeclaration(declaration) &&
+                    isCallable(declaration)),
+        );
+}
+
+/** Whether a value can be called; one of an unknown type may be. */
+function isCallable(node: Node): boolean {
+    const type = node.getType();
+
+    return type.isAny() || type.getCallSignatures().length > 0;
+}
+
+/** The names an expression is made of: itself, or the arguments of its calls. */
+function listNamedValues(expression: Node | undefined): Node[] {
+    const value = skipTypeWrappers(expression);
+    if (Node.isCallExpression(value)) {
+        return value
+            .getArguments()
+            .flatMap((argument) => listNamedValues(argument));
+    }
+
+    return Node.isIdentifier(value) || Node.isPropertyAccessExpression(value)
+        ? [value]
+        : [];
+}
+
+/** An expression without brackets, `!`, `as` or `satisfies` around it. */
+function skipTypeWrappers(expression: Node | undefined): Node | undefined {
+    return Node.isParenthesizedExpression(expression) ||
+        Node.isNonNullExpression(expression) ||
+        Node.isAsExpression(expression) ||
+        Node.isSatisfiesExpression(expression) ||
+        Node.isTypeAssertion(expression)
+        ? skipTypeWrappers(expression.getExpression())
+        : expression;
+}
+
+/** Whether a node opens a JSX tag that is not an HTML or SVG element. */
+function isComponentTag(node: Node): node is ComponentTagType {
+    if (
+        !Node.isJsxOpeningElement(node) &&
+        !Node.isJsxSelfClosingElement(node)
+    ) {
+        return false;
+    }
+
+    const name = node.getTagNameNode();
+
+    return (
+        Node.isPropertyAccessExpression(name) ||
+        (Node.isIdentifier(name) && !/^[a-z]|-/u.test(name.getText()))
+    );
 }
 
 /** Resolves a call, `new` or tagged template to what it runs. */
@@ -300,6 +282,7 @@ function resolveCallTarget(
             sourcePaths,
         });
     }
+
     const constant = findCalledConstant(call);
     if (constant !== undefined) {
         return resolveDeclarationTarget({
@@ -309,6 +292,7 @@ function resolveCallTarget(
             sourcePaths,
         });
     }
+
     const signature = call
         .getProject()
         .getTypeChecker()
@@ -326,12 +310,76 @@ function resolveCallTarget(
     });
 }
 
+/** The class whose constructor holds a `super()` call, a class expression included. */
+function findEnclosingClass(
+    call: CallExpression,
+): ClassDeclaration | ClassExpression | undefined {
+    return call.getFirstAncestor(
+        (ancestor): ancestor is ClassDeclaration | ClassExpression =>
+            Node.isClassDeclaration(ancestor) ||
+            Node.isClassExpression(ancestor),
+    );
+}
+
+/**
+ * The constant a call names, as `typed()` or `handlers.typed()` through a
+ * namespace import. The type checker's signature points at the constant's type,
+ * or at a function written or wrapped inside it, so it cannot be used.
+ */
+function findCalledConstant(
+    call: CallExpression | TaggedTemplateExpression,
+): Node | undefined {
+    const callee = skipTypeWrappers(
+        Node.isTaggedTemplateExpression(call)
+            ? call.getTag()
+            : call.getExpression(),
+    );
+    if (
+        !Node.isIdentifier(callee) &&
+        !Node.isPropertyAccessExpression(callee)
+    ) {
+        return undefined;
+    }
+
+    const declaration = findValueDeclaration(callee);
+
+    return Node.isVariableDeclaration(declaration) &&
+        isMappedDeclaration(declaration)
+        ? declaration
+        : undefined;
+}
+
+/**
+ * Resolves a property access to the getter or setter it runs. Any other
+ * property, a method that is called included, is not a use here.
+ */
+function resolveAccessorTarget(
+    options: ResolveContextType & { access: PropertyAccessExpression },
+): CallTargetType {
+    const { access, ...rest } = options;
+    const declaration = access
+        .getNameNode()
+        .getSymbol()
+        ?.getDeclarations()
+        .find(
+            (candidate) =>
+                Node.isGetAccessorDeclaration(candidate) ||
+                Node.isSetAccessorDeclaration(candidate),
+        );
+
+    // An accessor of an object literal has no node, and is no call to count.
+    return declaration === undefined || !isMappedDeclaration(declaration)
+        ? { kind: "off-map" }
+        : resolveDeclarationTarget({ ...rest, declaration });
+}
+
 /** Resolves the name in `<Card />` or `@logged` to what it is declared as. */
 function resolveNameTarget(
     options: ResolveContextType & { name: Node },
 ): CallTargetType {
     const { name, ...rest } = options;
     const declaration = findValueDeclaration(name);
+
     return declaration === undefined
         ? { kind: "unresolved" }
         : resolveDeclarationTarget({ ...rest, declaration });
@@ -366,36 +414,15 @@ function findValueDeclaration(
     ) {
         return declaration;
     }
+
     const wrapped = readWrappedArgument(expression);
     if (Node.isIdentifier(wrapped)) {
         return findValueDeclaration(wrapped, seen);
     }
+
     // A component written inside the wrapper is the default export's node. Any
     // other default export has none to point at.
     return unwrapComponent(expression) === undefined ? undefined : declaration;
-}
-
-/**
- * Resolves a property access to the getter or setter it runs. Any other
- * property, a method that is called included, is not a use here.
- */
-function resolveAccessorTarget(
-    options: ResolveContextType & { access: PropertyAccessExpression },
-): CallTargetType {
-    const { access, ...rest } = options;
-    const declaration = access
-        .getNameNode()
-        .getSymbol()
-        ?.getDeclarations()
-        .find(
-            (candidate) =>
-                Node.isGetAccessorDeclaration(candidate) ||
-                Node.isSetAccessorDeclaration(candidate),
-        );
-    // An accessor of an object literal has no node, and is no call to count.
-    return declaration === undefined || !isMappedDeclaration(declaration)
-        ? { kind: "off-map" }
-        : resolveDeclarationTarget({ ...rest, declaration });
 }
 
 /** Says where a declaration is: on the map, off it, or inside the caller. */
@@ -478,17 +505,6 @@ function resolveConstructorTarget(
     return { kind: "unresolved" };
 }
 
-/** The class whose constructor holds a `super()` call, a class expression included. */
-function findEnclosingClass(
-    call: CallExpression,
-): ClassDeclaration | ClassExpression | undefined {
-    return call.getFirstAncestor(
-        (ancestor): ancestor is ClassDeclaration | ClassExpression =>
-            Node.isClassDeclaration(ancestor) ||
-            Node.isClassExpression(ancestor),
-    );
-}
-
 /**
  * A function or arrow assigned to a `const` or exported as default is mapped as
  * that `const` or export.
@@ -506,6 +522,7 @@ function toDeclarationNode(declaration: Node): Node {
             return parent;
         }
     }
+
     return declaration;
 }
 

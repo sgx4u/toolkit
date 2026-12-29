@@ -16,7 +16,7 @@ export const GROUP_COLOURS: readonly string[] = [
 
 /** Gives every group of the map a colour, the same one in every layer. */
 export function assignGroupColours(
-    layers: ReadonlyArray<readonly string[]>,
+    layers: readonly (readonly string[])[],
 ): Map<string, string> {
     const neighbours = new Map<string, Set<string>>();
     for (const layer of layers) {

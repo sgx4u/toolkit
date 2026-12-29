@@ -1,9 +1,6 @@
 import { assertCount } from "../utils/assert-number.util.js";
-import {
-    addToNameTree,
-    buildNameObject,
-    type NameTreeType,
-} from "../utils/name-tree.util.js";
+import { addToNameTree, buildNameObject } from "../utils/name-tree.util.js";
+import type { NameTreeType } from "../utils/name-tree.util.js";
 import { decodeQueryText } from "../utils/percent.util.js";
 import type {
     ParseQueryStringArgumentsType,
@@ -115,6 +112,7 @@ function readValue(
     if (parseBooleans && (text === "true" || text === "false")) {
         return text === "true";
     }
+
     const number = Number(text);
     if (parseNumbers && Number.isFinite(number) && String(number) === text) {
         return number;

@@ -35,6 +35,7 @@ export function sortDates(
         : { dates: input };
 
     const direction = order === "ascending" ? 1 : -1;
+
     return readDateList({
         values: dates,
         timeZone,

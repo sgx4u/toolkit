@@ -91,6 +91,7 @@ export const configSchema: z.ZodType<
                             message: `must be unique, "${id}" is already used`,
                         });
                     }
+
                     seen.add(id);
                 });
             })
@@ -167,5 +168,6 @@ export const configSchema: z.ZodType<
 /** The JSON Schema of `codemap.config.json`, as the text committed in `schema/config.json`. */
 export function configJsonSchemaText(): string {
     const jsonSchema = z.toJSONSchema(configSchema, { io: "input" });
+
     return `${JSON.stringify(jsonSchema, null, 4)}\n`;
 }

@@ -26,6 +26,7 @@ export function readJsonObjects(block: string): JsonObjectType[] {
             for (let index = value.length - 1; index >= 0; index -= 1) {
                 stack.push({ value: value[index], context });
             }
+
             continue;
         }
 
@@ -39,6 +40,7 @@ export function readJsonObjects(block: string): JsonObjectType[] {
                 own === undefined ? object : { "@context": own, ...object },
             );
         }
+
         stack.push({ value: graph, context: own });
     }
 

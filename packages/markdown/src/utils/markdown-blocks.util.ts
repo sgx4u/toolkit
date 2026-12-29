@@ -8,14 +8,11 @@ import {
 import {
     createLinkTargetState,
     readLinkDefinition,
-    type LinkDefinitionType,
 } from "./link-target.util.js";
+import type { LinkDefinitionType } from "./link-target.util.js";
 import { tagExpression } from "./inline-tokens.util.js";
-import {
-    findLineOffsets,
-    findPosition,
-    type PositionType,
-} from "./markdown-source.util.js";
+import { findLineOffsets, findPosition } from "./markdown-source.util.js";
+import type { PositionType } from "./markdown-source.util.js";
 import type { TextTableAlignType } from "@sgx4u/string";
 
 /** Quotes and lists nested deeper than this are read as plain text. */
@@ -267,12 +264,14 @@ export function readMarkdownBlocks(markdown: string): MarkdownBlocksType {
     for (let row = start; row < lines.length; row += 1) {
         readLine(reader, row, lines[row]!);
     }
+
     const { leaf } = reader;
     if (leaf?.kind === "fence") {
         const { marker, start, block } = leaf;
         const { segments } = block;
         reader.found.openFence = { marker, ...start, segments };
     }
+
     closeLeaf(reader);
 
     return reader.found;
@@ -346,6 +345,7 @@ function matchContainers(
             position += container.width;
             container.hasContent = true;
         }
+
         matched += 1;
     }
 
@@ -397,6 +397,7 @@ function continueLeaf(reader: ReaderType, line: LineType): boolean {
             return true;
         }
     }
+
     closeLeaf(reader);
 
     return false;
@@ -425,6 +426,7 @@ function startBlock(reader: ReaderType, line: LineType): boolean {
             if (text.charAt(line.position) === " ") line.position += 1;
             continue;
         }
+
         const atx = atxExpression.exec(rest)?.[1];
         if (atx !== undefined) {
             closeContainers(reader, line.matched);
@@ -437,6 +439,7 @@ function startBlock(reader: ReaderType, line: LineType): boolean {
 
             return true;
         }
+
         const fence = fenceExpression.exec(rest)?.[1];
         if (fence !== undefined) {
             closeContainers(reader, line.matched);
@@ -457,6 +460,7 @@ function startBlock(reader: ReaderType, line: LineType): boolean {
 
             return true;
         }
+
         const end = findHtmlEnd(rest, isParagraph);
         if (end !== undefined) {
             closeContainers(reader, line.matched);
@@ -473,6 +477,7 @@ function startBlock(reader: ReaderType, line: LineType): boolean {
             if (setextExpression.test(rest) && closeAsHeading(reader, rest)) {
                 return true;
             }
+
             const header = leaf.block.segments.at(-1);
             // As on GitHub, a line such as `- |` starts a list instead.
             if (
@@ -494,6 +499,137 @@ function startBlock(reader: ReaderType, line: LineType): boolean {
         }
         if (!canNest || !openItem(reader, line, isInterrupting)) return false;
     }
+}
+
+/** Opens the quote that the line starts. */
+function openQuote(reader: ReaderType, line: LineType): void {
+    openContainer(reader, line);
+    const node = { kind: "quote" as const, children: [] };
+    addNode(reader, node);
+    pushContainer(reader, line, { kind: "quote", quote: line.row + 1, node });
+}
+
+/**
+ * The text of a `#` heading whose marks end at `column`, without the `#`
+ * marks that close it.
+ */
+function readHeadingText(
+    row: number,
+    column: number,
+    rest: string,
+): MarkdownSegmentType {
+    const content = rest.slice(rest.indexOf(" ") + 1 || rest.length);
+    let end = content.length;
+    // Only a space or a tab stands around the closing marks, and no other
+    // white space such as U+00A0.
+    while (/[ \t]/.test(content.charAt(end - 1))) end -= 1;
+    while (content.charAt(end - 1) === "#") end -= 1;
+    const isClosed = end === 0 || /[ \t]/.test(content.charAt(end - 1));
+
+    return {
+        row,
+        column: column + 1 + content.length - content.trimStart().length,
+        text: (isClosed ? content.slice(0, end) : content).trim(),
+    };
+}
+
+/**
+ * The test for the line that ends the HTML block that `text` starts, or
+ * `undefined` when it starts none. A tag of any other name cannot end a
+ * paragraph.
+ */
+function findHtmlEnd(
+    text: string,
+    isParagraphOpen: boolean,
+): HtmlBlockEndType | undefined {
+    if (!text.startsWith("<")) return undefined;
+    const marker = htmlMarkers.find(([start]) => start.test(text));
+    if (marker !== undefined) return marker[1];
+
+    const isBlock =
+        htmlBlockExpression.test(text) || (!isParagraphOpen && isTagLine(text));
+
+    return isBlock ? (line) => line.trim() === "" : undefined;
+}
+
+/**
+ * Turns the open paragraph into the heading that `underline` makes of it.
+ * A paragraph of link definitions only has nothing to turn.
+ */
+function closeAsHeading(reader: ReaderType, underline: string): boolean {
+    const { leaf } = reader;
+    if (leaf?.kind !== "paragraph") return false;
+    takeDefinitions(reader, leaf.block);
+    if (leaf.block.segments.length === 0) return false;
+    Object.assign(leaf.block, {
+        kind: "heading",
+        level: underline.startsWith("=") ? 1 : 2,
+    });
+    reader.leaf = undefined;
+
+    return true;
+}
+
+/** Whether a header row and the line under it start a table. */
+function isTableStart(header: string, delimiter: string): boolean {
+    if (!/^[|:-][-|: \t]*$/.test(delimiter)) return false;
+    const blank = { row: 0, column: 0 };
+    const cells = splitTableRow({ ...blank, text: delimiter });
+
+    return (
+        cells.every((cell) => delimiterCellExpression.test(cell.text)) &&
+        cells.length === splitTableRow({ ...blank, text: header }).length
+    );
+}
+
+/** Opens a table whose header is the last line of the open paragraph. */
+function openTable(
+    reader: ReaderType,
+    header: MarkdownSegmentType,
+    delimiter: string,
+): void {
+    const paragraph = reader.leaf!.block as MarkdownBlockType & {
+        kind: "paragraph";
+    };
+    paragraph.segments.pop();
+    if (paragraph.segments.length === 0) {
+        reader.isAfterBlank = paragraph.isAfterBlank;
+    }
+
+    closeLeaf(reader);
+    const { items } = paragraph;
+    markStart(reader, header.row);
+    const markedAlign = splitTableRow({
+        row: 0,
+        column: 0,
+        text: delimiter,
+    }).map(({ text }) => readAlign(text));
+    const block = addBlock(reader, {
+        kind: "table",
+        header: splitTableRow(header),
+        rows: [],
+        align: markedAlign.map((align) => align ?? "left"),
+        markedAlign,
+    });
+    // A paragraph that was only the header gives the table its place.
+    if (paragraph.segments.length === 0) block.items = items;
+    reader.leaf = { kind: "table", block };
+}
+
+/** Adds a node where the reader is at, and notes a list that turns loose. */
+function addNode(reader: ReaderType, node: MarkdownNodeType): void {
+    const parent = reader.containers.at(-1);
+    const children = readChildren(reader);
+    if (
+        parent?.kind === "item" &&
+        children.length > 0 &&
+        isAfterEmptyLine(reader)
+    ) {
+        parent.list.isLoose = true;
+    }
+
+    children.push(node);
+    reader.blankReach = undefined;
 }
 
 /** Opens the list item that the line starts, and returns whether it did. */
@@ -518,6 +654,7 @@ function openItem(
     ) {
         return false;
     }
+
     const content = isEmpty || gap > 4 ? 1 : gap;
     openContainer(reader, line, marker.slice(-1));
     const list = addList(reader, marker.slice(-1), number);
@@ -535,14 +672,6 @@ function openItem(
     line.position = Math.min(after + content, text.length);
 
     return true;
-}
-
-/** Opens the quote that the line starts. */
-function openQuote(reader: ReaderType, line: LineType): void {
-    openContainer(reader, line);
-    const node = { kind: "quote" as const, children: [] };
-    addNode(reader, node);
-    pushContainer(reader, line, { kind: "quote", quote: line.row + 1, node });
 }
 
 /**
@@ -585,6 +714,7 @@ function addList(
 
         return last;
     }
+
     const list: MarkdownListNodeType = {
         kind: "list",
         mark,
@@ -597,24 +727,23 @@ function addList(
     return list;
 }
 
-/** Adds a node where the reader is at, and notes a list that turns loose. */
-function addNode(reader: ReaderType, node: MarkdownNodeType): void {
-    const parent = reader.containers.at(-1);
-    const children = readChildren(reader);
-    if (
-        parent?.kind === "item" &&
-        children.length > 0 &&
-        isAfterEmptyLine(reader)
-    ) {
-        parent.list.isLoose = true;
-    }
-    children.push(node);
-    reader.blankReach = undefined;
-}
-
 /** The nodes of the innermost quote or item, or of the document. */
 function readChildren(reader: ReaderType): MarkdownNodeType[] {
     return reader.containers.at(-1)?.node.children ?? reader.found.tree;
+}
+
+/** The number of spaces from `from`. */
+function countSpaces(text: string, from: number): number {
+    let end = from;
+    while (text.charAt(end) === " ") end += 1;
+
+    return end - from;
+}
+
+/** Closes the open block, and the quotes and items after the first `count`. */
+function closeContainers(reader: ReaderType, count: number): void {
+    closeLeaf(reader);
+    reader.containers.length = count;
 }
 
 /** Notes an empty line, and the innermost quote it is in. */
@@ -623,6 +752,7 @@ function noteBlank(reader: ReaderType): void {
     while (reach > 0 && reader.containers[reach - 1]!.kind !== "quote") {
         reach -= 1;
     }
+
     reader.blankReach = reach;
 }
 
@@ -642,12 +772,6 @@ function markStart(reader: ReaderType, row: number, listMark = ""): void {
     const isSameList = listMark !== "" && listMark === reader.listMark;
     if (!isSameList && starts.at(-1) !== row) starts.push(row);
     reader.listMark = listMark;
-}
-
-/** Closes the open block, and the quotes and items after the first `count`. */
-function closeContainers(reader: ReaderType, count: number): void {
-    closeLeaf(reader);
-    reader.containers.length = count;
 }
 
 /** Ends the open block: a paragraph gives up its link definitions. */
@@ -684,6 +808,7 @@ function takeDefinitions(
         });
         index = next;
     }
+
     const taken = offsets.indexOf(index);
     segments.splice(0, taken === -1 ? segments.length : taken);
 }
@@ -735,60 +860,10 @@ function readSource(
         width += source.charAt(index) === "\t" ? 4 - (width % 4) : 1;
         index += 1;
     }
+
     const spaces = " ".repeat(Math.max(0, width - column));
 
     return { row, column, text: spaces + source.slice(index) };
-}
-
-/** The number of spaces from `from`. */
-function countSpaces(text: string, from: number): number {
-    let end = from;
-    while (text.charAt(end) === " ") end += 1;
-
-    return end - from;
-}
-
-/**
- * The text of a `#` heading whose marks end at `column`, without the `#`
- * marks that close it.
- */
-function readHeadingText(
-    row: number,
-    column: number,
-    rest: string,
-): MarkdownSegmentType {
-    const content = rest.slice(rest.indexOf(" ") + 1 || rest.length);
-    let end = content.length;
-    // Only a space or a tab stands around the closing marks, and no other
-    // white space such as U+00A0.
-    while (/[ \t]/.test(content.charAt(end - 1))) end -= 1;
-    while (content.charAt(end - 1) === "#") end -= 1;
-    const isClosed = end === 0 || /[ \t]/.test(content.charAt(end - 1));
-
-    return {
-        row,
-        column: column + 1 + content.length - content.trimStart().length,
-        text: (isClosed ? content.slice(0, end) : content).trim(),
-    };
-}
-
-/**
- * The test for the line that ends the HTML block that `text` starts, or
- * `undefined` when it starts none. A tag of any other name cannot end a
- * paragraph.
- */
-function findHtmlEnd(
-    text: string,
-    isParagraphOpen: boolean,
-): HtmlBlockEndType | undefined {
-    if (!text.startsWith("<")) return undefined;
-    const marker = htmlMarkers.find(([start]) => start.test(text));
-    if (marker !== undefined) return marker[1];
-
-    const isBlock =
-        htmlBlockExpression.test(text) || (!isParagraphOpen && isTagLine(text));
-
-    return isBlock ? (line) => line.trim() === "" : undefined;
 }
 
 /** Whether a line is one whole tag and nothing else. */
@@ -801,67 +876,18 @@ function isTagLine(text: string): boolean {
     );
 }
 
-/**
- * Turns the open paragraph into the heading that `underline` makes of it.
- * A paragraph of link definitions only has nothing to turn.
- */
-function closeAsHeading(reader: ReaderType, underline: string): boolean {
-    const { leaf } = reader;
-    if (leaf?.kind !== "paragraph") return false;
-    takeDefinitions(reader, leaf.block);
-    if (leaf.block.segments.length === 0) return false;
-    Object.assign(leaf.block, {
-        kind: "heading",
-        level: underline.startsWith("=") ? 1 : 2,
-    });
-    reader.leaf = undefined;
-
-    return true;
-}
-
-/** Whether a header row and the line under it start a table. */
-function isTableStart(header: string, delimiter: string): boolean {
-    if (!/^[|:-][-|: \t]*$/.test(delimiter)) return false;
-    const blank = { row: 0, column: 0 };
-    const cells = splitTableRow({ ...blank, text: delimiter });
-
+/** Whether a line cannot be a row of the table above it. */
+function isTableEnd(rest: string, spaces: number): boolean {
     return (
-        cells.every((cell) => delimiterCellExpression.test(cell.text)) &&
-        cells.length === splitTableRow({ ...blank, text: header }).length
+        rest === "" ||
+        spaces >= 4 ||
+        rest.startsWith(">") ||
+        atxExpression.test(rest) ||
+        fenceExpression.test(rest) ||
+        itemExpression.test(rest) ||
+        ruleExpression.test(rest) ||
+        findHtmlEnd(rest, true) !== undefined
     );
-}
-
-/** Opens a table whose header is the last line of the open paragraph. */
-function openTable(
-    reader: ReaderType,
-    header: MarkdownSegmentType,
-    delimiter: string,
-): void {
-    const paragraph = reader.leaf!.block as MarkdownBlockType & {
-        kind: "paragraph";
-    };
-    paragraph.segments.pop();
-    if (paragraph.segments.length === 0) {
-        reader.isAfterBlank = paragraph.isAfterBlank;
-    }
-    closeLeaf(reader);
-    const { items } = paragraph;
-    markStart(reader, header.row);
-    const markedAlign = splitTableRow({
-        row: 0,
-        column: 0,
-        text: delimiter,
-    }).map(({ text }) => readAlign(text));
-    const block = addBlock(reader, {
-        kind: "table",
-        header: splitTableRow(header),
-        rows: [],
-        align: markedAlign.map((align) => align ?? "left"),
-        markedAlign,
-    });
-    // A paragraph that was only the header gives the table its place.
-    if (paragraph.segments.length === 0) block.items = items;
-    reader.leaf = { kind: "table", block };
 }
 
 /** The cells of a table row, as written, each with its column. */
@@ -892,20 +918,6 @@ function readAlign(cell: string): TextTableAlignType | undefined {
     return cell.startsWith(":") ? "center" : "right";
 }
 
-/** Whether a line cannot be a row of the table above it. */
-function isTableEnd(rest: string, spaces: number): boolean {
-    return (
-        rest === "" ||
-        spaces >= 4 ||
-        rest.startsWith(">") ||
-        atxExpression.test(rest) ||
-        fenceExpression.test(rest) ||
-        itemExpression.test(rest) ||
-        ruleExpression.test(rest) ||
-        findHtmlEnd(rest, true) !== undefined
-    );
-}
-
 /** The first line of a GitHub alert. */
 const alertExpression = /^\[!(note|tip|important|warning|caution)\]$/i;
 
@@ -926,6 +938,7 @@ export function nameAlerts(
         ) {
             return block;
         }
+
         const [first, ...rest] = block.segments;
         const word = alertExpression.exec(first?.text.trimEnd() ?? "")?.[1];
         if (word === undefined) return block;

@@ -86,8 +86,10 @@ function buildSearchAutomaton(searches: readonly string[]): SearchNodeType {
                 next = createSearchNode();
                 node.next.set(character, next);
             }
+
             node = next;
         }
+
         node.match = search.length;
     }
 
@@ -98,6 +100,7 @@ function buildSearchAutomaton(searches: readonly string[]): SearchNodeType {
             while (fail !== undefined && !fail.next.has(character)) {
                 fail = fail.fail;
             }
+
             child.fail = fail?.next.get(character) ?? root;
             child.shorter =
                 child.fail.match === undefined
@@ -134,6 +137,7 @@ function findLongestMatches(
         while (node.fail !== undefined && !node.next.has(character)) {
             node = node.fail;
         }
+
         node = node.next.get(character) ?? root;
         longestAt[index] = node.match === undefined ? node.shorter : node;
     }

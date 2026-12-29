@@ -1,9 +1,6 @@
 import { escapeRegExp } from "@sgx4u/string";
-import {
-    assertTagNames,
-    createTagScanner,
-    type TagEventType,
-} from "../utils/tag-scanner.util.js";
+import { assertTagNames, createTagScanner } from "../utils/tag-scanner.util.js";
+import type { TagEventType } from "../utils/tag-scanner.util.js";
 import type { StripReasoningBlocksArgumentsType } from "./strip-reasoning-blocks.type.js";
 
 /** The mark that opens a list item or a quote, with the space after it. */
@@ -144,6 +141,7 @@ function findCodeBlocks(text: string): CodeRangeType[] {
                 rest = rest.slice(match[0].length);
                 match = containerPattern.exec(rest);
             }
+
             const mark = fencePattern.exec(rest)?.[1];
             const isBlank = rest.trim() === "";
             const isHeading = headingPattern.test(rest);
@@ -162,9 +160,11 @@ function findCodeBlocks(text: string): CodeRangeType[] {
                 if (mark !== undefined) {
                     fence = { mark, depth: containers.length, block };
                 }
+
                 isParagraph = !(mark || isIndented || isBlank || isHeading);
             }
         }
+
         start = end + 1;
     }
 
@@ -188,6 +188,7 @@ function matchContainers(
             if (rest.length - rest.trimStart().length < width) break;
             rest = rest.slice(width);
         }
+
         depth += 1;
     }
 

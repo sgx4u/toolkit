@@ -24,11 +24,6 @@ export function escapeSegment(name: string): string {
     return name.replaceAll("~", "~0").replaceAll("/", "~1");
 }
 
-/** Reads the `~1` and `~0` escapes of a JSON Pointer segment. */
-function unescapeSegment(segment: string): string {
-    return segment.replaceAll("~1", "/").replaceAll("~0", "~");
-}
-
 /** Reads percent escapes; text with a broken one stays as it is. */
 function decodePercent(segment: string): string {
     try {
@@ -36,4 +31,9 @@ function decodePercent(segment: string): string {
     } catch {
         return segment;
     }
+}
+
+/** Reads the `~1` and `~0` escapes of a JSON Pointer segment. */
+function unescapeSegment(segment: string): string {
+    return segment.replaceAll("~1", "/").replaceAll("~0", "~");
 }

@@ -52,6 +52,7 @@ export function skippedDaysOf(timeZone: string): readonly number[] {
     if (skippedDaysByZone.size >= maximumZoneCacheSize) {
         skippedDaysByZone.clear();
     }
+
     skippedDaysByZone.set(timeZone, days);
 
     return days;

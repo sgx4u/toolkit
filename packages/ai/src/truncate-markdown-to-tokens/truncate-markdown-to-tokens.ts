@@ -1,10 +1,8 @@
 import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import { assertMaxTokens } from "../utils/chunk-options.util.js";
 import { findLastFit } from "../utils/last-fit.util.js";
-import {
-    parseMarkdownBlocks,
-    type MarkdownBlockType,
-} from "../utils/markdown-blocks.util.js";
+import { parseMarkdownBlocks } from "../utils/markdown-blocks.util.js";
+import type { MarkdownBlockType } from "../utils/markdown-blocks.util.js";
 import type {
     TruncateMarkdownToTokensArgumentsType,
     TruncateMarkdownToTokensResultType,
@@ -115,6 +113,7 @@ export function truncateMarkdownToTokens({
         while (keptCount > 0 && blocks[keptCount - 1]!.kind === "heading") {
             keptCount -= 1;
         }
+
         keptEnd = blocks[keptCount - 1]?.end ?? 0;
     }
 
@@ -223,10 +222,12 @@ function isSoftBreak(text: string, start: number, end: number): boolean {
     while (lineStart > 0 && !"\r\n".includes(text[lineStart - 1]!)) {
         lineStart -= 1;
     }
+
     let lineEnd = end;
     while (lineEnd < text.length && !"\r\n".includes(text[lineEnd]!)) {
         lineEnd += 1;
     }
+
     const line = text.slice(lineStart, start);
     const next = text.slice(end, lineEnd);
 

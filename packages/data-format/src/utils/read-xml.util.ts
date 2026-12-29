@@ -136,6 +136,7 @@ function readRoot(source: string, start: number): ReadType<XmlElementNodeType> {
                     index,
                 );
             }
+
             const { element, isEmpty } = tag.value;
             if (frame !== undefined) addElement(frame, element);
             if (!isEmpty) {
@@ -152,8 +153,10 @@ function readRoot(source: string, start: number): ReadType<XmlElementNodeType> {
             } else if (frame === undefined) {
                 return { value: element, end: tag.end };
             }
+
             end = tag.end;
         }
+
         index = end;
     }
 }
@@ -182,6 +185,7 @@ function failAfterRoot(source: string, index: number): never {
         if (readXmlName(source, index + 1) !== undefined) {
             fail("Only one root element is allowed", index);
         }
+
         const name = source.startsWith("</", index)
             ? readXmlName(source, index + 2)
             : undefined;
@@ -229,6 +233,7 @@ function skipDoctype(source: string, start: number): number {
         } else if (!isInSubset && character === "<") {
             fail("Unexpected '<' in the DOCTYPE", index);
         }
+
         index = end;
     }
 
@@ -302,6 +307,7 @@ function skipProcessingInstruction(source: string, start: number): number {
             start,
         );
     }
+
     const afterTarget = start + 2 + target.length;
     if (source.startsWith("?>", afterTarget)) return afterTarget + 2;
     if (skipSpaces(source, afterTarget) === afterTarget) {
@@ -326,6 +332,7 @@ function readEndTag(source: string, start: number, frame: FrameType): number {
             start,
         );
     }
+
     const end = skipSpaces(source, start + 2 + name.length);
     if (source[end] !== ">") fail(`Expected '>' to end </${name}`, end);
 
@@ -381,6 +388,7 @@ function readStartTag(
         if (Object.hasOwn(attributes, attributeName)) {
             fail(`The attribute ${attributeName} is repeated`, next);
         }
+
         setOwnKey(attributes, attributeName, value);
         index = attribute.end;
     }
@@ -432,6 +440,7 @@ function decodeReferences(text: string, start: number): string {
         if (character === undefined) {
             fail(`${reference} is not a character XML can hold`, start + index);
         }
+
         output += text.slice(copied, index) + character;
         copied = index + reference.length;
     }
@@ -478,6 +487,7 @@ function readAttribute(
     if (quote !== '"' && quote !== "'") {
         fail(`The value of the attribute ${name} must be in quotes`, open);
     }
+
     const close = source.indexOf(quote, open + 1);
     if (close === -1) {
         fail(`The value of the attribute ${name} is not closed`, open);

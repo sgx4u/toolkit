@@ -3,8 +3,8 @@ import {
     dropOldUsage,
     fitsLimit,
     getTimeUntilFree,
-    type UsageType,
 } from "../utils/usage.util.js";
+import type { UsageType } from "../utils/usage.util.js";
 import type {
     CreateRateLimiterArgumentsType,
     RateLimiterType,
@@ -66,6 +66,7 @@ export function createRateLimiter({
             current = new Map();
             startedAt = now;
         }
+
         current.set(key, usage);
     }
 

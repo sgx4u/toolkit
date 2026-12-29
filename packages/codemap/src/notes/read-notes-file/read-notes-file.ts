@@ -148,6 +148,7 @@ export function readNotesFile(options: {
     }
 
     const { file, nodes } = parsed.data;
+
     return {
         kind: "file",
         file: target.file,
@@ -178,6 +179,17 @@ function emptyPlainNulls(document: Document): void {
     });
 }
 
+/** The error for YAML that is not a notes file. */
+function notesShapeError(
+    notesFilePath: string,
+    error: z.ZodError,
+): CodemapNotesError {
+    return new CodemapNotesError(
+        `${notesFilePath} is not a notes file:\n${z.prettifyError({ issues: openUnions(error.issues) })}`,
+        notesFilePath,
+    );
+}
+
 /** Turns a note as written into one with every field filled. */
 function toEntry(written: z.infer<typeof entrySchema>): NoteEntryType {
     const entry = written === "" ? {} : written;
@@ -202,17 +214,6 @@ function toEntry(written: z.infer<typeof entrySchema>): NoteEntryType {
 /** A list as written, where an absent or empty value is no items. */
 function toList<Item>(written: readonly Item[] | "" | undefined): Item[] {
     return written === undefined || written === "" ? [] : [...written];
-}
-
-/** The error for YAML that is not a notes file. */
-function notesShapeError(
-    notesFilePath: string,
-    error: z.ZodError,
-): CodemapNotesError {
-    return new CodemapNotesError(
-        `${notesFilePath} is not a notes file:\n${z.prettifyError({ issues: openUnions(error.issues) })}`,
-        notesFilePath,
-    );
 }
 
 /** Replaces "Invalid input" of a field that may be empty with what is wrong inside it. */

@@ -12,6 +12,7 @@ import { startOfExistingCivilDay } from "./wall-time.util.js";
 /** How many ISO weeks a year contains. */
 export function isoWeeksInYear(year: number): 52 | 53 {
     const december28 = isoWeekOfDate({ year, month: 12, day: 28 });
+
     return december28.week === 53 ? 53 : 52;
 }
 
@@ -31,6 +32,7 @@ export function weekOfMonth({
 }): number {
     const firstWeekday = isoWeekdayNumber({ year, month, day: 1 });
     const leadingDays = (firstWeekday - weekStartsOn + 7) % 7;
+
     return Math.floor((day + leadingDays - 1) / 7) + 1;
 }
 

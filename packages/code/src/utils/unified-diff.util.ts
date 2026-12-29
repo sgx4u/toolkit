@@ -76,6 +76,7 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
             if ((current.renameTo ?? current.copyTo) === undefined) {
                 current.newPath = readDiffPath(nextLine.slice(4), prefixes[1]);
             }
+
             index += 2;
             continue;
         }
@@ -121,6 +122,7 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
             if (!hunk.isComplete) {
                 current.brokenHunkIndex ??= current.hunks.length;
             }
+
             current.hunks.push(hunk.hunk);
             lostLinesLeft -= hunk.lostCount;
             index = hunk.next;
@@ -141,6 +143,7 @@ export function readUnifiedDiff(text: string): UnifiedDiffFileType[] {
         if (isChangedLine(lines, index) && current.isBinary !== true) {
             current.brokenHunkIndex ??= Math.max(0, current.hunks.length - 1);
         }
+
         index += 1;
     }
 
@@ -169,6 +172,11 @@ function splitDiffLines(text: string): string[] {
     );
 }
 
+/** Whether `line` starts a file of a git diff. */
+function isGitHeader(line: string): boolean {
+    return gitHeaderPattern.test(line);
+}
+
 /** Adds a file with no paths and no hunks to `files`, and gives it. */
 function addFile(files: UnifiedDiffFileType[]): UnifiedDiffFileType {
     const file: UnifiedDiffFileType = {
@@ -179,11 +187,6 @@ function addFile(files: UnifiedDiffFileType[]): UnifiedDiffFileType {
     files.push(file);
 
     return file;
-}
-
-/** Whether `line` starts a file of a git diff. */
-function isGitHeader(line: string): boolean {
-    return gitHeaderPattern.test(line);
 }
 
 /**
@@ -201,6 +204,7 @@ function readGitHeader(
 
         return standardPrefixes;
     }
+
     const paths = splitGitPaths(rest);
     if (paths === undefined) return standardPrefixes;
     const oldPath = unquoteGitPath(paths[0]);
@@ -221,6 +225,7 @@ function splitGitPaths(rest: string): [string, string] | undefined {
 
         return [first, rest.slice(first.length + 1)];
     }
+
     const quote = rest.indexOf(' "');
     if (quote >= 0 && rest.endsWith('"')) {
         return [rest.slice(0, quote), rest.slice(quote + 1)];
@@ -285,6 +290,76 @@ function findPathPrefixes(oldPath: string, newPath: string): PathPrefixesType {
         : standardPrefixes;
 }
 
+/** Reads a `---` or `+++` path. */
+function readDiffPath(raw: string, prefix: string): string | undefined {
+    const tab = raw.indexOf("\t");
+    const trimmed = (tab < 0 ? raw : raw.slice(0, tab)).trimEnd();
+    const path = unquoteGitPath(trimmed);
+    if (path === "/dev/null") return undefined;
+
+    return stripPrefix(path, prefix);
+}
+
+/** The file of a `Binary files <old> and <new> differ` line of `diff`. */
+function readBinaryFile(line: string): UnifiedDiffFileType | undefined {
+    const start = "Binary files ";
+    const end = " differ";
+    if (!line.startsWith(start) || !line.endsWith(end)) return undefined;
+    const names = line.slice(start.length, -end.length).split(" and ");
+    if (names.length < 2) return undefined;
+    // A name may hold ` and `, and then both paths hold it as often.
+    const middle = Math.floor(names.length / 2);
+
+    return {
+        oldPath: readDiffPath(names.slice(0, middle).join(" and "), "a/"),
+        newPath: readDiffPath(names.slice(middle).join(" and "), "b/"),
+        hunks: [],
+        isBinary: true,
+    };
+}
+
+/** Whether the `-- ` that `git format-patch` writes last is at `index`. */
+function isMailSignature(lines: readonly string[], index: number): boolean {
+    return lines[index] === "-- " && !isHunkLine(lines[index + 1] ?? "");
+}
+
+/** Whether `line` starts a commit of `git log` or a mail of a patch series. */
+function isLogHeader(line: string): boolean {
+    return /^(?:From|commit) [0-9a-f]{40}/u.test(line);
+}
+
+/** Reads a git metadata line. Returns whether the line was consumed. */
+function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
+    if (/^(?:Binary files |GIT binary patch)/u.test(line)) {
+        file.isBinary = true;
+
+        return true;
+    }
+
+    const match =
+        /^(index|(?:dis)?similarity index|(?:new file|deleted file|old|new) mode|(?:rename|copy) (?:from|to)) (.*)$/su.exec(
+            line,
+        );
+    if (match === null) return false;
+    const [, field, value = ""] = match;
+    if (field === "new file mode") {
+        file.isNewFile = true;
+        file.oldPath = undefined;
+        file.newMode = value;
+    } else if (field === "deleted file mode") {
+        file.isDeletedFile = true;
+        file.newPath = undefined;
+        file.oldMode = value;
+    } else if (field === "old mode") file.oldMode = value;
+    else if (field === "new mode") file.newMode = value;
+    else if (field === "rename from") file.renameFrom = unquoteGitPath(value);
+    else if (field === "rename to") file.renameTo = unquoteGitPath(value);
+    else if (field === "copy from") file.copyFrom = unquoteGitPath(value);
+    else if (field === "copy to") file.copyTo = unquoteGitPath(value);
+
+    return true;
+}
+
 /**
  * Takes the paths of a rename or copy from its own lines, which state them
  * exactly. A path that starts with a prefix shows that the prefix is a folder
@@ -308,68 +383,9 @@ function keepRealPaths(
     return [oldPrefix, newPrefix];
 }
 
-/** The file of a `Binary files <old> and <new> differ` line of `diff`. */
-function readBinaryFile(line: string): UnifiedDiffFileType | undefined {
-    const start = "Binary files ";
-    const end = " differ";
-    if (!line.startsWith(start) || !line.endsWith(end)) return undefined;
-    const names = line.slice(start.length, -end.length).split(" and ");
-    if (names.length < 2) return undefined;
-    // A name may hold ` and `, and then both paths hold it as often.
-    const middle = Math.floor(names.length / 2);
-
-    return {
-        oldPath: readDiffPath(names.slice(0, middle).join(" and "), "a/"),
-        newPath: readDiffPath(names.slice(middle).join(" and "), "b/"),
-        hunks: [],
-        isBinary: true,
-    };
-}
-
-/** Reads a `---` or `+++` path. */
-function readDiffPath(raw: string, prefix: string): string | undefined {
-    const tab = raw.indexOf("\t");
-    const trimmed = (tab < 0 ? raw : raw.slice(0, tab)).trimEnd();
-    const path = unquoteGitPath(trimmed);
-    if (path === "/dev/null") return undefined;
-
-    return stripPrefix(path, prefix);
-}
-
 /** Removes `prefix` when present. */
 function stripPrefix(path: string, prefix: string): string {
     return path.startsWith(prefix) ? path.slice(prefix.length) : path;
-}
-
-/** Reads a git metadata line. Returns whether the line was consumed. */
-function readGitMeta(file: UnifiedDiffFileType, line: string): boolean {
-    if (/^(?:Binary files |GIT binary patch)/u.test(line)) {
-        file.isBinary = true;
-
-        return true;
-    }
-    const match =
-        /^(index|(?:dis)?similarity index|(?:new file|deleted file|old|new) mode|(?:rename|copy) (?:from|to)) (.*)$/su.exec(
-            line,
-        );
-    if (match === null) return false;
-    const [, field, value = ""] = match;
-    if (field === "new file mode") {
-        file.isNewFile = true;
-        file.oldPath = undefined;
-        file.newMode = value;
-    } else if (field === "deleted file mode") {
-        file.isDeletedFile = true;
-        file.newPath = undefined;
-        file.oldMode = value;
-    } else if (field === "old mode") file.oldMode = value;
-    else if (field === "new mode") file.newMode = value;
-    else if (field === "rename from") file.renameFrom = unquoteGitPath(value);
-    else if (field === "rename to") file.renameTo = unquoteGitPath(value);
-    else if (field === "copy from") file.copyFrom = unquoteGitPath(value);
-    else if (field === "copy to") file.copyTo = unquoteGitPath(value);
-
-    return true;
 }
 
 /**
@@ -453,6 +469,7 @@ function readHunk(
             hunk.lines.push({ type: "context", text: "" });
         }
     }
+
     const isComplete =
         isShortOfEmptyLines || (oldMissing <= 0 && newMissing <= 0);
 
@@ -473,16 +490,6 @@ function isFileHeader(lines: readonly string[], index: number): boolean {
         lines[index + 1]?.startsWith("+++ ") === true &&
         !isHunkLine(lines[index + 2] ?? "")
     );
-}
-
-/** Whether the `-- ` that `git format-patch` writes last is at `index`. */
-function isMailSignature(lines: readonly string[], index: number): boolean {
-    return lines[index] === "-- " && !isHunkLine(lines[index + 1] ?? "");
-}
-
-/** Whether `line` starts a commit of `git log` or a mail of a patch series. */
-function isLogHeader(line: string): boolean {
-    return /^(?:From|commit) [0-9a-f]{40}/u.test(line);
 }
 
 /** Whether only empty lines come before the end of a file's hunks. */

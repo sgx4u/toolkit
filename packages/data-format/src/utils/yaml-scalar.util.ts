@@ -9,8 +9,8 @@ import {
     skipLine,
     skipSpaces,
     takeBreak,
-    type YamlCursorType,
 } from "./yaml-cursor.util.js";
+import type { YamlCursorType } from "./yaml-cursor.util.js";
 
 /** The escapes of double quoted text that stand for one character. */
 const escapes: Record<string, string> = {
@@ -97,6 +97,7 @@ function readPlainLine(cursor: YamlCursorType, isFlow: boolean): string {
     cursor.position = end;
     const line = text.slice(start, end);
     checkPrintable(cursor, line);
+
     return line;
 }
 
@@ -146,6 +147,7 @@ function takeContinuation(
     if (isMore) return breaks;
 
     Object.assign(cursor, { position, lineStart, line });
+
     return 0;
 }
 
@@ -215,6 +217,7 @@ export function readQuoted(
 function trimEnd(text: string, start: number, end: number): string {
     let last = end;
     while (last > start && isSpace(text[last - 1])) last--;
+
     return text.slice(start, last);
 }
 
@@ -289,6 +292,7 @@ function readEscape(
     }
 
     cursor.position += length;
+
     return String.fromCodePoint(code);
 }
 

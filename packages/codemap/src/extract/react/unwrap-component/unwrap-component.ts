@@ -23,6 +23,7 @@ export function unwrapComponent(
     }
 
     const wrapped = readWrappedArgument(initializer);
+
     return Node.isIdentifier(wrapped)
         ? findNamedFunction(wrapped, seen)
         : wrapped === undefined
@@ -35,12 +36,14 @@ export function readWrappedArgument(node: Node | undefined): Node | undefined {
     if (!Node.isCallExpression(node)) {
         return undefined;
     }
+
     const callee = node.getExpression();
     const name = Node.isIdentifier(callee)
         ? callee.getText()
         : Node.isPropertyAccessExpression(callee)
           ? callee.getName()
           : undefined;
+
     return name !== undefined && COMPONENT_WRAPPERS.has(name)
         ? node.getArguments()[0]
         : undefined;
@@ -58,6 +61,7 @@ function findNamedFunction(
         if (seen.has(declaration)) {
             continue;
         }
+
         seen.add(declaration);
         if (Node.isFunctionDeclaration(declaration)) {
             return declaration;
@@ -66,5 +70,6 @@ function findNamedFunction(
             return unwrapComponent(declaration.getInitializer(), seen);
         }
     }
+
     return undefined;
 }

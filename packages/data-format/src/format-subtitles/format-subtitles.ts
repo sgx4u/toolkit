@@ -41,6 +41,7 @@ export function formatSubtitles({
                 : writeWebVttCue(cue, text),
         );
     }
+
     const body = blocks.length === 0 ? "" : `${blocks.join("\n\n")}\n`;
     if (format === "srt") return body;
 
@@ -88,15 +89,15 @@ function writeWebVttCue(cue: SubtitleCueType, text: string): string {
     ].join("\n");
 }
 
+/** A value on one line. */
+function writeLine(value: string | undefined): string {
+    return (value ?? "").replaceAll(/[\r\n]+/g, " ").trim();
+}
+
 /** Escapes the characters that start a tag or a reference. */
 function escapeMarkup(text: string): string {
     return text
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
-}
-
-/** A value on one line. */
-function writeLine(value: string | undefined): string {
-    return (value ?? "").replaceAll(/[\r\n]+/g, " ").trim();
 }

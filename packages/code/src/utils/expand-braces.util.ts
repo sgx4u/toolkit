@@ -61,6 +61,7 @@ function expandText(
             finished.push(written);
             continue;
         }
+
         const total = finished.length + pending.length + group.options.length;
         if (total > maximumBraceAlternatives) return undefined;
         for (let index = group.options.length - 1; index >= 0; index -= 1) {
@@ -95,6 +96,7 @@ function writeGroupOptions(
             const classEnd = classEnds[index] as number;
             if (classEnd >= 0) index = classEnd;
             else index += text.charAt(index) === "\\" ? 2 : 1;
+
             continue;
         }
         if (text.slice(index + 2, end).includes("{")) {
@@ -115,9 +117,11 @@ function writeGroupOptions(
                 for (const option of expanded) options.push(option);
                 if (options.length > maximumBraceAlternatives) return undefined;
             }
+
             written += `${text.slice(copied, index + 2)}${options.join("|")}`;
             copied = end;
         }
+
         index = end + 1;
     }
 
@@ -144,11 +148,13 @@ export function findBraceGroup(
             index += 2;
             continue;
         }
+
         const classEnd = classEnds[index] as number;
         if (classEnd >= 0) {
             index = classEnd;
             continue;
         }
+
         const groupEnd = readGroupEnd(pattern, groupEnds, index);
         if (groupEnd >= 0) {
             index = groupEnd + 1;
@@ -166,6 +172,7 @@ export function findBraceGroup(
             if (parent !== undefined) {
                 parent.depth = Math.max(parent.depth, depth);
             }
+
             const isExpandable =
                 group.commas.length > 0 ||
                 numberRangePattern.test(pattern.slice(group.start + 1, index));
@@ -180,8 +187,10 @@ export function findBraceGroup(
                 };
             }
         }
+
         index += 1;
     }
+
     if (first === undefined) return undefined;
 
     return {
@@ -206,6 +215,7 @@ function readOptions(
         options.push(pattern.slice(optionStart, comma));
         optionStart = comma + 1;
     }
+
     options.push(pattern.slice(optionStart, group.end - 1));
 
     return options;

@@ -5,7 +5,8 @@ import type {
 } from "../types/recurrence.type.js";
 import type { DatePartsType, WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { createDayClock, type DayClockType } from "./civil-day.util.js";
+import { createDayClock } from "./civil-day.util.js";
+import type { DayClockType } from "./civil-day.util.js";
 import { dateFromInstant } from "./date-input.util.js";
 import { isDateValue } from "./date-value.util.js";
 import {
@@ -235,6 +236,7 @@ export function parseRecurrenceText({
         ) {
             return undefined;
         }
+
         names.add(name);
     }
 
@@ -272,6 +274,65 @@ export function parseRecurrenceText({
               days: excludedDays,
           })
         : undefined;
+}
+
+/** @returns The letters a line starts with, in upper case. */
+function lineName(line: string): string {
+    return /^[A-Za-z]*/.exec(line)?.[0].toUpperCase() ?? "";
+}
+
+/**
+ * Reads a `DTSTART`, `RDATE`, or `EXDATE` line.
+ *
+ * @returns The dates and the line's zone, or `undefined` when the line is
+ * not supported. `PERIOD` values and unknown parameters are not supported.
+ */
+function parseDateLine({
+    line,
+    timeZone,
+}: {
+    line: string;
+    timeZone: string | undefined;
+}): { dates: Date[]; timeZone?: string } | undefined {
+    const colon = line.indexOf(":");
+    if (colon <= 0) return undefined;
+    const head = line.slice(0, colon);
+    const value = line.slice(colon + 1);
+    if (value.length === 0 || value.includes(":")) return undefined;
+    const [name = "", ...parameters] = head.split(";");
+    if (!/^[A-Za-z]+$/.test(name)) return undefined;
+
+    let zone: string | undefined;
+    const parameterNames = new Set<string>();
+    for (const parameter of parameters) {
+        const [, key = "", parameterValue = ""] =
+            /^([A-Za-z]+)=([^:;,=]+)$/.exec(parameter) ?? [];
+        const parameterName = key.toUpperCase();
+        if (parameterNames.has(parameterName)) return undefined;
+
+        parameterNames.add(parameterName);
+        if (parameterName === "TZID" && isAcceptedTimeZone(parameterValue)) {
+            zone = parameterValue;
+        } else if (
+            parameterName !== "VALUE" ||
+            !/^DATE(?:-TIME)?$/i.test(parameterValue)
+        ) {
+            return undefined;
+        }
+    }
+
+    const dates: Date[] = [];
+    for (const stamp of value.split(",")) {
+        const date = parseStamp({
+            stamp,
+            timeZone: zone ?? timeZone ?? "UTC",
+        });
+        if (date === undefined) return undefined;
+
+        dates.push(date);
+    }
+
+    return zone === undefined ? { dates } : { dates, timeZone: zone };
 }
 
 /** Whether a stamp names a day and no time. */
@@ -582,65 +643,6 @@ export function adjacentOccurrence({
     return extra === undefined ? undefined : new Date(extra);
 }
 
-/** @returns The letters a line starts with, in upper case. */
-function lineName(line: string): string {
-    return /^[A-Za-z]*/.exec(line)?.[0].toUpperCase() ?? "";
-}
-
-/**
- * Reads a `DTSTART`, `RDATE`, or `EXDATE` line.
- *
- * @returns The dates and the line's zone, or `undefined` when the line is
- * not supported. `PERIOD` values and unknown parameters are not supported.
- */
-function parseDateLine({
-    line,
-    timeZone,
-}: {
-    line: string;
-    timeZone: string | undefined;
-}): { dates: Date[]; timeZone?: string } | undefined {
-    const colon = line.indexOf(":");
-    if (colon <= 0) return undefined;
-    const head = line.slice(0, colon);
-    const value = line.slice(colon + 1);
-    if (value.length === 0 || value.includes(":")) return undefined;
-    const [name = "", ...parameters] = head.split(";");
-    if (!/^[A-Za-z]+$/.test(name)) return undefined;
-
-    let zone: string | undefined;
-    const parameterNames = new Set<string>();
-    for (const parameter of parameters) {
-        const [, key = "", parameterValue = ""] =
-            /^([A-Za-z]+)=([^:;,=]+)$/.exec(parameter) ?? [];
-        const parameterName = key.toUpperCase();
-        if (parameterNames.has(parameterName)) return undefined;
-
-        parameterNames.add(parameterName);
-        if (parameterName === "TZID" && isAcceptedTimeZone(parameterValue)) {
-            zone = parameterValue;
-        } else if (
-            parameterName !== "VALUE" ||
-            !/^DATE(?:-TIME)?$/i.test(parameterValue)
-        ) {
-            return undefined;
-        }
-    }
-
-    const dates: Date[] = [];
-    for (const stamp of value.split(",")) {
-        const date = parseStamp({
-            stamp,
-            timeZone: zone ?? timeZone ?? "UTC",
-        });
-        if (date === undefined) return undefined;
-
-        dates.push(date);
-    }
-
-    return zone === undefined ? { dates } : { dates, timeZone: zone };
-}
-
 /**
  * Reads one `RRULE` part into `rule`.
  *
@@ -708,6 +710,7 @@ function applyPart({
     }
 
     rule[key] = raw.split(",").map(Number);
+
     return true;
 }
 
@@ -729,6 +732,7 @@ function pushList({
 /** `MO`, or `2MO` for a weekday with an occurrence. */
 function formatWeekday(weekday: RecurrenceWeekdayType): string {
     const token = weekdayTokens[weekday.weekday - 1] as string;
+
     return weekday.occurrence === undefined
         ? token
         : `${weekday.occurrence}${token}`;
@@ -828,6 +832,11 @@ function isRecurrenceRule(rule: RecurrenceRuleType): boolean {
     );
 }
 
+/** Whether `value` is a `Date` with a time in range. */
+function isRealDate(value: Date): boolean {
+    return isDateValue(value) && dateFromInstant(value.getTime()) !== undefined;
+}
+
 /** Whether `value` is an integer from `minimum` through `maximum`. */
 function isInteger(
     value: number,
@@ -835,11 +844,6 @@ function isInteger(
     maximum = Number.MAX_SAFE_INTEGER,
 ): boolean {
     return Number.isSafeInteger(value) && value >= minimum && value <= maximum;
-}
-
-/** Whether `value` is a `Date` with a time in range. */
-function isRealDate(value: Date): boolean {
-    return isDateValue(value) && dateFromInstant(value.getTime()) !== undefined;
 }
 
 /** What a search reads of a rule, worked out once. */
@@ -936,32 +940,6 @@ function occurrencesInWindow({
         .sort(ascending)
         .filter((instant, index) => instant !== found[index - 1])
         .slice(0, maximum);
-}
-
-/**
- * The greatest number of occurrences one period can hold, which tells when a
- * set position can never select anything.
- */
-function mostPerPeriod({ rule }: RuleContextType): number {
-    const minutes = rule.byMinute?.length ?? 1;
-    const seconds = rule.bySecond?.length ?? 1;
-    const timesPerDay = (rule.byHour?.length ?? 1) * minutes * seconds;
-    switch (rule.frequency) {
-        case "yearly":
-            return 366 * timesPerDay;
-        case "monthly":
-            return 31 * timesPerDay;
-        case "weekly":
-            return (rule.byWeekday?.length ?? 1) * timesPerDay;
-        case "daily":
-            return timesPerDay;
-        case "hourly":
-            return minutes * seconds;
-        case "minutely":
-            return seconds;
-        case "secondly":
-            return 1;
-    }
 }
 
 /** The occurrences of a rule that keeps the wall clock, period by period. */
@@ -1136,9 +1114,64 @@ function calendarOccurrences({
     return found;
 }
 
+/**
+ * The greatest number of occurrences one period can hold, which tells when a
+ * set position can never select anything.
+ */
+function mostPerPeriod({ rule }: RuleContextType): number {
+    const minutes = rule.byMinute?.length ?? 1;
+    const seconds = rule.bySecond?.length ?? 1;
+    const timesPerDay = (rule.byHour?.length ?? 1) * minutes * seconds;
+    switch (rule.frequency) {
+        case "yearly":
+            return 366 * timesPerDay;
+        case "monthly":
+            return 31 * timesPerDay;
+        case "weekly":
+            return (rule.byWeekday?.length ?? 1) * timesPerDay;
+        case "daily":
+            return timesPerDay;
+        case "hourly":
+            return minutes * seconds;
+        case "minutely":
+            return seconds;
+        case "secondly":
+            return 1;
+    }
+}
+
 /** Sorts numbers from low to high. */
 function ascending(first: number, second: number): number {
     return first - second;
+}
+
+/** Pushes an instant that is inside the window and not excluded. */
+function keepInstant({
+    context,
+    found,
+    instant,
+    from,
+    upper,
+    keepLast,
+}: {
+    context: RuleContextType;
+    found: number[];
+    instant: number;
+    from: number;
+    upper: number;
+    keepLast: boolean;
+}): void {
+    if (
+        instant >= from &&
+        instant < upper &&
+        dateFromInstant(instant) !== undefined &&
+        !context.excluded.has(instant)
+    ) {
+        if (!keepLast) found.push(instant);
+        else {
+            found[0] = Math.max(found[0] ?? Number.NEGATIVE_INFINITY, instant);
+        }
+    }
 }
 
 /**
@@ -1245,6 +1278,74 @@ function modulo(value: number, divisor: number): number {
 }
 
 /**
+ * The days of a period that the rule keeps, oldest first.
+ *
+ * The days named by `BYWEEKNO`, `BYYEARDAY`, or the months of a yearly rule
+ * are the first set. `BYMONTH`, `BYMONTHDAY`, `BYDAY`, and `BYYEARDAY` then
+ * keep only the days they name. A day that a month does not have is never
+ * in the set, so a rule for the 31st skips the months without one.
+ */
+function daysOfPeriod({
+    context,
+    index,
+}: {
+    context: RuleContextType;
+    index: number;
+}): number[] {
+    const { rule, anchor } = context;
+    const first = firstDayOfPeriod({ context, index });
+    let days: number[];
+    if (rule.frequency === "yearly") {
+        const { year } = gregorianDateFromDayNumber(first);
+        if (rule.byWeekNumber !== undefined) {
+            days = weekNumberDays({ context, year });
+        } else if (rule.byYearDay !== undefined) {
+            days = resolveSigned({
+                values: rule.byYearDay,
+                length: yearLength(year),
+            }).map((yearDay) => first + yearDay - 1);
+        } else {
+            const months =
+                rule.byMonth ??
+                (rule.byMonthDay !== undefined || rule.byWeekday !== undefined
+                    ? Array.from({ length: 12 }, (_, month) => month + 1)
+                    : [anchor.month]);
+            days = months.flatMap((month) => daysOfMonth({ year, month }));
+        }
+    } else if (rule.frequency === "monthly") {
+        const { year, month } = gregorianDateFromDayNumber(first);
+        days = daysOfMonth({ year, month });
+    } else if (rule.frequency === "weekly") {
+        days = Array.from({ length: 7 }, (_, offset) => first + offset);
+    } else {
+        days = [first];
+    }
+
+    return [...new Set(days)]
+        .filter((dayNumber) => dayFits({ context, dayNumber }))
+        .sort(ascending);
+}
+
+/**
+ * Adds steps to what the call has read for a set position.
+ *
+ * When the call has read more than {@link maximumSetPositionSteps} steps,
+ * the context is marked so the search returns `undefined`.
+ */
+function readSetPositionSteps({
+    context,
+    steps,
+}: {
+    context: RuleContextType;
+    steps: number;
+}): void {
+    context.setPositionSteps += steps;
+    if (context.setPositionSteps > maximumSetPositionSteps) {
+        context.setPositionExceeded = true;
+    }
+}
+
+/**
  * The occurrences of one local day of a rule that keeps the wall clock, oldest
  * first. A wall time a zone skips has none, and a repeated one has its earlier
  * instant.
@@ -1297,27 +1398,6 @@ function dayInstants(context: RuleContextType): (day: number) => number[] {
 }
 
 /**
- * @returns The first day from `dayNumber` through `lastDay` that the date
- * limits of the rule keep, or `undefined`. It reads no zone, so a rule that
- * can never match is ruled out cheaply.
- */
-function nextFittingDay({
-    context,
-    dayNumber,
-    lastDay,
-}: {
-    context: RuleContextType;
-    dayNumber: number;
-    lastDay: number;
-}): number | undefined {
-    for (let day = dayNumber; day <= lastDay; day += 1) {
-        if (dayFits({ context, dayNumber: day })) return day;
-    }
-
-    return undefined;
-}
-
-/**
  * The occurrences of a rule that steps in elapsed time: hourly, minutely, or
  * secondly. A repeated hour has both its instants. A rule with no parts is
  * counted in closed form. Any other is walked one local day at a time, and a
@@ -1361,177 +1441,26 @@ function elapsedOccurrences({
     return hasParts ? walkDays(window) : pureGrid(window);
 }
 
-/** Pushes an instant that is inside the window and not excluded. */
-function keepInstant({
-    context,
-    found,
-    instant,
-    from,
-    upper,
-    keepLast,
-}: {
-    context: RuleContextType;
-    found: number[];
-    instant: number;
-    from: number;
-    upper: number;
-    keepLast: boolean;
-}): void {
-    if (
-        instant >= from &&
-        instant < upper &&
-        dateFromInstant(instant) !== undefined &&
-        !context.excluded.has(instant)
-    ) {
-        if (!keepLast) found.push(instant);
-        else {
-            found[0] = Math.max(found[0] ?? Number.NEGATIVE_INFINITY, instant);
-        }
-    }
-}
-
-/** @returns The first step at or after an instant, never before the start. */
-function gridIndex({
-    context,
-    instant,
-}: {
-    context: RuleContextType;
-    instant: number;
-}): number {
-    return Math.max(
-        0,
-        Math.ceil((instant - context.start) / (context.step as number)),
-    );
-}
-
-/** Every step from the start is an occurrence. The window is reached by arithmetic. */
-function pureGrid({
-    context,
-    from,
-    upper,
-    maximum,
-    keepLast,
-}: {
-    context: RuleContextType;
-    from: number;
-    upper: number;
-    maximum: number;
-    keepLast: boolean;
-}): number[] {
-    const found: number[] = [];
-    const end = Math.min(
-        context.rule.count ?? Number.POSITIVE_INFINITY,
-        gridIndex({ context, instant: upper }),
-    );
-    const first = gridIndex({ context, instant: from });
-    const at = (index: number): number =>
-        context.start + index * (context.step as number);
-    if (keepLast) {
-        // The newest point that is kept is the last one, so look from the end.
-        for (
-            let index = end - 1;
-            index >= first && found.length === 0;
-            index -= 1
-        ) {
-            keepInstant({
-                context,
-                found,
-                instant: at(index),
-                from,
-                upper,
-                keepLast,
-            });
-        }
-
-        return found;
-    }
-
-    for (let index = first; index < end && found.length < maximum; index += 1) {
-        keepInstant({
-            context,
-            found,
-            instant: at(index),
-            from,
-            upper,
-            keepLast,
-        });
-    }
-
-    return found;
-}
-
 /**
- * The stretches of the local day, in milliseconds since midnight, in which a
- * step passes the hour, minute, and second limits of the frequency.
+ * Whether any step of an elapsed rule can fall on a time of day its hour,
+ * minute, and second limits allow. The steps cover every time of day that
+ * agrees with the start modulo the gcd of the step and a day, in each offset
+ * the zone uses. When none of them is allowed the rule never matches, however
+ * far the search goes.
  */
-function timeWindows(
-    rule: RecurrenceRuleType,
-): { start: number; length: number }[] {
-    const depth =
-        rule.frequency === "hourly" ? 1 : rule.frequency === "minutely" ? 2 : 3;
-    const lists = [
-        rule.byHour,
-        depth > 1 ? rule.byMinute : undefined,
-        depth > 2 ? rule.bySecond : undefined,
-    ];
-    const last = lists.reduce<number>(
-        (deepest, list, level) => (list === undefined ? deepest : level + 1),
-        0,
-    );
-    if (last === 0) return [{ start: 0, length: MILLISECONDS_PER_DAY }];
+function canReachTimeOfDay(context: RuleContextType): boolean {
+    const { rule, start, step } = context;
+    const offsets = zoneOffsets({ timeZone: context.timeZone, start });
 
-    const units = [3_600_000, 60_000, 1_000];
-    let starts = [0];
-    for (let level = 0; level < last; level += 1) {
-        const values = lists[level] ?? rangeOf(0, level === 0 ? 23 : 59);
-        starts = starts.flatMap((base) =>
-            values.map((value) => base + value * (units[level] as number)),
+    const gap = greatestCommonDivisor(step as number, MILLISECONDS_PER_DAY);
+
+    return offsets.some((offset) => {
+        const residue = modulo(start + offset, MILLISECONDS_PER_DAY);
+
+        return timeWindows(rule).some(
+            ({ start: begin, length }) => modulo(residue - begin, gap) < length,
         );
-    }
-
-    return starts
-        .sort(ascending)
-        .map((start) => ({ start, length: units[last - 1] as number }));
-}
-
-/**
- * Splits a stretch of time into parts in which the zone offset is constant.
- */
-function constantOffsets({
-    from,
-    to,
-    clock,
-}: {
-    from: number;
-    to: number;
-    clock: DayClockType;
-}): { from: number; to: number; offset: number }[] {
-    const offsetAt = (instant: number): number => {
-        const at = Math.min(
-            Math.max(instant, -maximumEpochMilliseconds),
-            maximumEpochMilliseconds,
-        );
-        const { day, millisecondOfDay } = clock.localOf({
-            epochMilliseconds: at,
-        });
-
-        return day * MILLISECONDS_PER_DAY + millisecondOfDay - at;
-    };
-    const offset = offsetAt(from);
-    if (
-        to - from <= 1 ||
-        (offset === offsetAt(to - 1) &&
-            offset === offsetAt(Math.floor((from + to) / 2)))
-    ) {
-        return [{ from, to, offset }];
-    }
-
-    const middle = Math.floor((from + to) / 2);
-
-    return [
-        ...constantOffsets({ from, to: middle, clock }),
-        ...constantOffsets({ from: middle, to, clock }),
-    ];
+    });
 }
 
 /**
@@ -1797,34 +1726,114 @@ function walkDays({
 }
 
 /**
- * The most steps a rule with a set position reads in one call before the
- * search gives up. Every step of a period is built to pick the positions, and
- * a count cannot skip a period, so the steps add up across periods and
- * windows.
+ * Splits a stretch of time into parts in which the zone offset is constant.
  */
-const maximumSetPositionSteps = 1_000_000;
-
-/**
- * Adds steps to what the call has read for a set position.
- *
- * When the call has read more than {@link maximumSetPositionSteps} steps,
- * the context is marked so the search returns `undefined`.
- */
-function readSetPositionSteps({
-    context,
-    steps,
+function constantOffsets({
+    from,
+    to,
+    clock,
 }: {
-    context: RuleContextType;
-    steps: number;
-}): void {
-    context.setPositionSteps += steps;
-    if (context.setPositionSteps > maximumSetPositionSteps) {
-        context.setPositionExceeded = true;
+    from: number;
+    to: number;
+    clock: DayClockType;
+}): { from: number; to: number; offset: number }[] {
+    const offsetAt = (instant: number): number => {
+        const at = Math.min(
+            Math.max(instant, -maximumEpochMilliseconds),
+            maximumEpochMilliseconds,
+        );
+        const { day, millisecondOfDay } = clock.localOf({
+            epochMilliseconds: at,
+        });
+
+        return day * MILLISECONDS_PER_DAY + millisecondOfDay - at;
+    };
+    const offset = offsetAt(from);
+    if (
+        to - from <= 1 ||
+        (offset === offsetAt(to - 1) &&
+            offset === offsetAt(Math.floor((from + to) / 2)))
+    ) {
+        return [{ from, to, offset }];
     }
+
+    const middle = Math.floor((from + to) / 2);
+
+    return [
+        ...constantOffsets({ from, to: middle, clock }),
+        ...constantOffsets({ from: middle, to, clock }),
+    ];
 }
 
-/** Offsets sampled from a year on, by zone name and year. */
-const sampledOffsets = /* @__PURE__ */ new Map<string, readonly number[]>();
+/** @returns The first step at or after an instant, never before the start. */
+function gridIndex({
+    context,
+    instant,
+}: {
+    context: RuleContextType;
+    instant: number;
+}): number {
+    return Math.max(
+        0,
+        Math.ceil((instant - context.start) / (context.step as number)),
+    );
+}
+
+/** Every step from the start is an occurrence. The window is reached by arithmetic. */
+function pureGrid({
+    context,
+    from,
+    upper,
+    maximum,
+    keepLast,
+}: {
+    context: RuleContextType;
+    from: number;
+    upper: number;
+    maximum: number;
+    keepLast: boolean;
+}): number[] {
+    const found: number[] = [];
+    const end = Math.min(
+        context.rule.count ?? Number.POSITIVE_INFINITY,
+        gridIndex({ context, instant: upper }),
+    );
+    const first = gridIndex({ context, instant: from });
+    const at = (index: number): number =>
+        context.start + index * (context.step as number);
+    if (keepLast) {
+        // The newest point that is kept is the last one, so look from the end.
+        for (
+            let index = end - 1;
+            index >= first && found.length === 0;
+            index -= 1
+        ) {
+            keepInstant({
+                context,
+                found,
+                instant: at(index),
+                from,
+                upper,
+                keepLast,
+            });
+        }
+
+        return found;
+    }
+
+    for (let index = first; index < end && found.length < maximum; index += 1) {
+        keepInstant({
+            context,
+            found,
+            instant: at(index),
+            from,
+            upper,
+            keepLast,
+        });
+    }
+
+    return found;
+}
 
 /**
  * Every offset the zone uses from the start on. The zone database has no two
@@ -1881,26 +1890,70 @@ function greatestCommonDivisor(first: number, second: number): number {
 }
 
 /**
- * Whether any step of an elapsed rule can fall on a time of day its hour,
- * minute, and second limits allow. The steps cover every time of day that
- * agrees with the start modulo the gcd of the step and a day, in each offset
- * the zone uses. When none of them is allowed the rule never matches, however
- * far the search goes.
+ * The stretches of the local day, in milliseconds since midnight, in which a
+ * step passes the hour, minute, and second limits of the frequency.
  */
-function canReachTimeOfDay(context: RuleContextType): boolean {
-    const { rule, start, step } = context;
-    const offsets = zoneOffsets({ timeZone: context.timeZone, start });
+function timeWindows(
+    rule: RecurrenceRuleType,
+): { start: number; length: number }[] {
+    const depth =
+        rule.frequency === "hourly" ? 1 : rule.frequency === "minutely" ? 2 : 3;
+    const lists = [
+        rule.byHour,
+        depth > 1 ? rule.byMinute : undefined,
+        depth > 2 ? rule.bySecond : undefined,
+    ];
+    const last = lists.reduce<number>(
+        (deepest, list, level) => (list === undefined ? deepest : level + 1),
+        0,
+    );
+    if (last === 0) return [{ start: 0, length: MILLISECONDS_PER_DAY }];
 
-    const gap = greatestCommonDivisor(step as number, MILLISECONDS_PER_DAY);
-
-    return offsets.some((offset) => {
-        const residue = modulo(start + offset, MILLISECONDS_PER_DAY);
-
-        return timeWindows(rule).some(
-            ({ start: begin, length }) => modulo(residue - begin, gap) < length,
+    const units = [3_600_000, 60_000, 1_000];
+    let starts = [0];
+    for (let level = 0; level < last; level += 1) {
+        const values = lists[level] ?? rangeOf(0, level === 0 ? 23 : 59);
+        starts = starts.flatMap((base) =>
+            values.map((value) => base + value * (units[level] as number)),
         );
-    });
+    }
+
+    return starts
+        .sort(ascending)
+        .map((start) => ({ start, length: units[last - 1] as number }));
 }
+
+/**
+ * @returns The first day from `dayNumber` through `lastDay` that the date
+ * limits of the rule keep, or `undefined`. It reads no zone, so a rule that
+ * can never match is ruled out cheaply.
+ */
+function nextFittingDay({
+    context,
+    dayNumber,
+    lastDay,
+}: {
+    context: RuleContextType;
+    dayNumber: number;
+    lastDay: number;
+}): number | undefined {
+    for (let day = dayNumber; day <= lastDay; day += 1) {
+        if (dayFits({ context, dayNumber: day })) return day;
+    }
+
+    return undefined;
+}
+
+/**
+ * The most steps a rule with a set position reads in one call before the
+ * search gives up. Every step of a period is built to pick the positions, and
+ * a count cannot skip a period, so the steps add up across periods and
+ * windows.
+ */
+const maximumSetPositionSteps = 1_000_000;
+
+/** Offsets sampled from a year on, by zone name and year. */
+const sampledOffsets = /* @__PURE__ */ new Map<string, readonly number[]>();
 
 /** The candidates at the given positions, where `-1` is the last one. */
 function applySetPosition({
@@ -1921,91 +1974,6 @@ function applySetPosition({
     }
 
     return [...selected].sort(ascending);
-}
-
-/**
- * The days of a period that the rule keeps, oldest first.
- *
- * The days named by `BYWEEKNO`, `BYYEARDAY`, or the months of a yearly rule
- * are the first set. `BYMONTH`, `BYMONTHDAY`, `BYDAY`, and `BYYEARDAY` then
- * keep only the days they name. A day that a month does not have is never
- * in the set, so a rule for the 31st skips the months without one.
- */
-function daysOfPeriod({
-    context,
-    index,
-}: {
-    context: RuleContextType;
-    index: number;
-}): number[] {
-    const { rule, anchor } = context;
-    const first = firstDayOfPeriod({ context, index });
-    let days: number[];
-    if (rule.frequency === "yearly") {
-        const { year } = gregorianDateFromDayNumber(first);
-        if (rule.byWeekNumber !== undefined) {
-            days = weekNumberDays({ context, year });
-        } else if (rule.byYearDay !== undefined) {
-            days = resolveSigned({
-                values: rule.byYearDay,
-                length: yearLength(year),
-            }).map((yearDay) => first + yearDay - 1);
-        } else {
-            const months =
-                rule.byMonth ??
-                (rule.byMonthDay !== undefined || rule.byWeekday !== undefined
-                    ? Array.from({ length: 12 }, (_, month) => month + 1)
-                    : [anchor.month]);
-            days = months.flatMap((month) => daysOfMonth({ year, month }));
-        }
-    } else if (rule.frequency === "monthly") {
-        const { year, month } = gregorianDateFromDayNumber(first);
-        days = daysOfMonth({ year, month });
-    } else if (rule.frequency === "weekly") {
-        days = Array.from({ length: 7 }, (_, offset) => first + offset);
-    } else {
-        days = [first];
-    }
-
-    return [...new Set(days)]
-        .filter((dayNumber) => dayFits({ context, dayNumber }))
-        .sort(ascending);
-}
-
-/** The day numbers of a month. */
-function daysOfMonth({
-    year,
-    month,
-}: {
-    year: number;
-    month: number;
-}): number[] {
-    const first = gregorianDayNumber({ year, month, day: 1 });
-
-    return Array.from(
-        { length: daysInGregorianMonth({ year, month }) },
-        (_, offset) => first + offset,
-    );
-}
-
-/** How many days a year has. */
-function yearLength(year: number): number {
-    return isGregorianLeapYear(year) ? 366 : 365;
-}
-
-/**
- * @returns The positive positions that exist, with those that do not left out.
- */
-function resolveSigned({
-    values,
-    length,
-}: {
-    values: readonly number[];
-    length: number;
-}): number[] {
-    return values
-        .map((value) => (value > 0 ? value : length + value + 1))
-        .filter((value) => value >= 1 && value <= length);
 }
 
 /**
@@ -2055,6 +2023,42 @@ function weekNumberDays({
     }
 
     return days;
+}
+
+/**
+ * @returns The positive positions that exist, with those that do not left out.
+ */
+function resolveSigned({
+    values,
+    length,
+}: {
+    values: readonly number[];
+    length: number;
+}): number[] {
+    return values
+        .map((value) => (value > 0 ? value : length + value + 1))
+        .filter((value) => value >= 1 && value <= length);
+}
+
+/** How many days a year has. */
+function yearLength(year: number): number {
+    return isGregorianLeapYear(year) ? 366 : 365;
+}
+
+/** The day numbers of a month. */
+function daysOfMonth({
+    year,
+    month,
+}: {
+    year: number;
+    month: number;
+}): number[] {
+    const first = gregorianDayNumber({ year, month, day: 1 });
+
+    return Array.from(
+        { length: daysInGregorianMonth({ year, month }) },
+        (_, offset) => first + offset,
+    );
 }
 
 /**

@@ -1,6 +1,5 @@
 import { stripHtml } from "../strip-html/strip-html.js";
 import type { XmlElementNodeType } from "@sgx4u/data-format";
-
 import { readAtomAuthors } from "./atom-reader.util.js";
 import {
     compact,
@@ -93,21 +92,6 @@ export function readRssFeed(document: FeedDocumentType): FeedType | undefined {
     };
 }
 
-/** The title, or `dc:title` without one. */
-function readTitle(element: XmlElementNodeType): string {
-    return decodeTitle(
-        readText(element, "title") || readText(element, "dc:title"),
-    );
-}
-
-/** The HTML of the description, or of `dc:description` without one. */
-function readDescription(element: XmlElementNodeType): string {
-    return (
-        readMarkup(findChild(element, "description")) ||
-        readMarkup(findChild(element, "dc:description"))
-    );
-}
-
 /** The address of the first `atom:link` with this relation. */
 function readLink(
     document: FeedDocumentType,
@@ -121,6 +105,14 @@ function readLink(
     return link && readAddress(document, link, link.attributes["href"]);
 }
 
+/** The HTML of the description, or of `dc:description` without one. */
+function readDescription(element: XmlElementNodeType): string {
+    return (
+        readMarkup(findChild(element, "description")) ||
+        readMarkup(findChild(element, "dc:description"))
+    );
+}
+
 /** The picture of the channel. RSS 1.0 keeps `image` beside the channel. */
 function readChannelImage(
     document: FeedDocumentType,
@@ -132,6 +124,7 @@ function readChannelImage(
     const [image] = present(
         [channel, document.root].map((parent) => {
             const element = findChild(parent, "image");
+
             return (
                 element &&
                 readAddress(document, element, readText(element, "url"))
@@ -216,12 +209,20 @@ function readPodcast(
                     funding,
                     funding.attributes["url"],
                 );
+
                 return url === undefined
                     ? undefined
                     : { url, text: readMarkup(funding) };
             }),
         ),
     });
+}
+
+/** The title, or `dc:title` without one. */
+function readTitle(element: XmlElementNodeType): string {
+    return decodeTitle(
+        readText(element, "title") || readText(element, "dc:title"),
+    );
 }
 
 /** One category for each subcategory, or one without. */
@@ -349,6 +350,7 @@ function readEpisode(
             findChildren(item, "podcast:transcript").map((transcript) => {
                 const { url, type: mimeType, language } = transcript.attributes;
                 const address = readAddress(document, transcript, url);
+
                 return address === undefined || !mimeType
                     ? undefined
                     : {

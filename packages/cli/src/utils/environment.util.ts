@@ -48,6 +48,7 @@ export function mergeEnvironment({
             else merged.set(key, [name, value]);
         }
     }
+
     return Object.fromEntries(merged.values());
 }
 
@@ -60,6 +61,7 @@ export function readVariable(
     const found = Object.keys(environment).find(
         (key) => key.toUpperCase() === name,
     );
+
     return found === undefined ? undefined : environment[found];
 }
 

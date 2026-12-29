@@ -32,6 +32,7 @@ export function encodeBase64Bytes({
         digits[position + 3] = alphabet[packed & 63]!;
         position += 4;
     }
+
     const encoded = joinAscii(digits);
 
     return urlSafe ? encoded : encoded.padEnd(Math.ceil(length / 3) * 4, "=");

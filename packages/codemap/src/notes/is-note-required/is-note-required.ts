@@ -11,6 +11,7 @@ export function isNoteRequired(
     if (node.kind === "file") {
         return false;
     }
+
     return node.exported
         ? kinds.includes("exported")
         : node.kind === "function" && kinds.includes("internal-function");

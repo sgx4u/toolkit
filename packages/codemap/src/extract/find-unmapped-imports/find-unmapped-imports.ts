@@ -82,11 +82,13 @@ export function formatUnmappedImports(found: UnmappedImportsType): string[] {
             const [first, ...others] = importers.get(specifier) as Set<string>;
             const more =
                 others.length === 0 ? "" : ` and ${others.length} more`;
+
             return `the import "${specifier}" does not reach a mapped file, so no use through it is listed (imported by ${first}${more})`;
         });
     if (unresolvedAliases.size === 0) {
         return warnings;
     }
+
     const sorted = [...unresolvedAliases].sort(compareCodeUnits);
     const named = sorted
         .slice(0, NAMED_ALIAS_COUNT)
@@ -100,20 +102,11 @@ export function formatUnmappedImports(found: UnmappedImportsType): string[] {
         sorted.length === 1
             ? "1 import matches"
             : `${sorted.length} imports match`;
+
     return [
         ...warnings,
         `${count} a tsconfig path alias but no file, so no use through an alias like this is listed: ${named}${more}`,
     ];
-}
-
-/** Whether a specifier fits a `paths` pattern, which holds at most one `*`. */
-function matchesAlias(specifier: string, pattern: string): boolean {
-    const [prefix = "", suffix] = pattern.split("*");
-    return suffix === undefined
-        ? specifier === pattern
-        : specifier.length >= prefix.length + suffix.length &&
-              specifier.startsWith(prefix) &&
-              specifier.endsWith(suffix);
 }
 
 /** Whether an import resolves to a file on the map. */
@@ -124,9 +117,21 @@ function reachesMap(options: {
 }): boolean {
     const { root, literal, sourcePaths } = options;
     const target = literal.getSymbol()?.getDeclarations()[0];
+
     return (
         Node.isSourceFile(target) &&
         toMappedFilePath({ root, sourceFile: target, sourcePaths }) !==
             undefined
     );
+}
+
+/** Whether a specifier fits a `paths` pattern, which holds at most one `*`. */
+function matchesAlias(specifier: string, pattern: string): boolean {
+    const [prefix = "", suffix] = pattern.split("*");
+
+    return suffix === undefined
+        ? specifier === pattern
+        : specifier.length >= prefix.length + suffix.length &&
+              specifier.startsWith(prefix) &&
+              specifier.endsWith(suffix);
 }

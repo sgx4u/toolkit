@@ -39,6 +39,7 @@ export function reportError({
         errors.push(error);
         return;
     }
+
     try {
         onError(error);
     } catch (handlerError) {

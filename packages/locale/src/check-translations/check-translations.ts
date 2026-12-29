@@ -125,6 +125,7 @@ export function checkTranslations({
 function readCatalog(catalog: MessageCatalogType): Map<string, string> {
     const messages = new Map<string, string>();
     walk(catalog, "", 0);
+
     return messages;
 
     /** Adds the messages under one level. */
@@ -165,6 +166,7 @@ function readUses(message: string): ReadType {
         selectKeys: new Map(),
     };
     collect(read.nodes, uses);
+
     return { uses };
 }
 
@@ -209,7 +211,24 @@ function setOf(map: Map<string, Set<string>>, name: string): Set<string> {
         set = new Set();
         map.set(name, set);
     }
+
     return set;
+}
+
+/** Makes the function that adds the issues of one key, each once. */
+function reporter(
+    issues: CheckTranslationsIssueType[],
+    locale: string,
+    key: string,
+): ReportType {
+    const reported = new Set<string>();
+
+    return (type, detail) => {
+        const identity = `${type}\n${detail}`;
+        if (reported.has(identity)) return;
+        reported.add(identity);
+        issues.push({ type, locale, key, detail });
+    };
 }
 
 /** Reports what is wrong with a message on its own. */
@@ -314,20 +333,4 @@ function compareUses(
             }
         }
     }
-}
-
-/** Makes the function that adds the issues of one key, each once. */
-function reporter(
-    issues: CheckTranslationsIssueType[],
-    locale: string,
-    key: string,
-): ReportType {
-    const reported = new Set<string>();
-
-    return (type, detail) => {
-        const identity = `${type}\n${detail}`;
-        if (reported.has(identity)) return;
-        reported.add(identity);
-        issues.push({ type, locale, key, detail });
-    };
 }

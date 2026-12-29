@@ -19,6 +19,7 @@ export function readDependencies(options: {
 }): DependencyFactType[] {
     const { root, constructor, sourcePaths } = options;
     const parameters = constructor.getParameters();
+
     return readParameters(parameters).map((parameter, index) => {
         const dependency: DependencyFactType = {
             name: parameter.name,
@@ -44,6 +45,7 @@ export function readDependencies(options: {
         if (from !== undefined) {
             dependency.from = from;
         }
+
         return dependency;
     });
 }

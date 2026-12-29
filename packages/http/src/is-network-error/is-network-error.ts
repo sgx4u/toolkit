@@ -96,6 +96,20 @@ export function isNetworkError(error: unknown): boolean {
     return matches(networkMessages, message);
 }
 
+/** Whether a value, or an error gathered in it, has a network error code. */
+function hasNetworkCode(value: unknown): boolean {
+    if (typeof value !== "object" || value === null) return false;
+    const { code, errors } = value as { code?: unknown; errors?: unknown };
+    if (typeof code === "string" && networkCodes.has(code)) return true;
+
+    return (
+        Array.isArray(errors) &&
+        errors.some((inner) =>
+            networkCodes.has((inner as { code?: string } | null)?.code ?? ""),
+        )
+    );
+}
+
 /** Whether a `cause` is Deno's detail of a failed connection. */
 function isDenoDetail(cause: unknown): boolean {
     const message = (cause as Partial<Error> | null)?.message;
@@ -109,18 +123,4 @@ function matches(patterns: RegExp[], message: string): boolean {
     if (message.includes("invalid peer certificate")) return false;
 
     return patterns.some((pattern) => pattern.test(message));
-}
-
-/** Whether a value, or an error gathered in it, has a network error code. */
-function hasNetworkCode(value: unknown): boolean {
-    if (typeof value !== "object" || value === null) return false;
-    const { code, errors } = value as { code?: unknown; errors?: unknown };
-    if (typeof code === "string" && networkCodes.has(code)) return true;
-
-    return (
-        Array.isArray(errors) &&
-        errors.some((inner) =>
-            networkCodes.has((inner as { code?: string } | null)?.code ?? ""),
-        )
-    );
 }

@@ -90,6 +90,7 @@ export function getRateLimitReset({
 /** Reads a plain non-negative number. */
 function readNumber(text: string | undefined): number | undefined {
     const trimmed = text?.trim() ?? "";
+
     return /^\d+(?:\.\d+)?$/.test(trimmed) ? Number(trimmed) : undefined;
 }
 
@@ -107,6 +108,7 @@ function hasQuotaLeft(
     resetName: string,
 ): boolean {
     const remaining = readNumber(read(resetName.replace("reset", "remaining")));
+
     return remaining !== undefined && remaining > 0;
 }
 
@@ -121,6 +123,7 @@ function readDuration(text: string | undefined): number | undefined {
         /(\d{1,12}(?:\.\d{1,12})?)(ms|h|m|s)/g,
         (_part, amount: string, unit: string) => {
             total += Number(amount) * unitMilliseconds[unit]!;
+
             return "";
         },
     );
@@ -156,6 +159,7 @@ function readReset(
 /** Reads a number of seconds as milliseconds. */
 function readSeconds(text: string | undefined): number | undefined {
     const seconds = readNumber(text);
+
     return seconds === undefined ? undefined : seconds * 1000;
 }
 
@@ -167,6 +171,7 @@ function readCombinedHeader(
     const values = new Map(
         text?.split(/[,;]/).map((part) => {
             const [key = "", value] = part.split("=");
+
             return [key.trim().toLowerCase(), readNumber(value)];
         }),
     );
@@ -185,6 +190,7 @@ function readQuotaHeader(text: string | undefined): number | undefined {
         const parameters = new Map(
             policy.split(";").map((part) => {
                 const [key = "", value] = part.split("=");
+
                 return [key.trim().toLowerCase(), readNumber(value)];
             }),
         );

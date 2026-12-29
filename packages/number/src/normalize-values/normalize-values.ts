@@ -42,15 +42,6 @@ export function normalizeValues<Item>(
         : scaleByMinMax(numbers);
 }
 
-/** Maps the smallest value to 0 and the largest to 1. Equal values give 0. */
-function scaleByMinMax(numbers: readonly number[]): number[] {
-    const { smallest, largest } = findExtent(numbers);
-    const span = largest - smallest;
-    if (span === 0) return numbers.map(() => 0);
-
-    return numbers.map((number) => (number - smallest) / span);
-}
-
 /** Population z-scores. A zero deviation gives every result as 0. */
 function scaleByZScore(numbers: readonly number[]): number[] {
     const mean = getMean(numbers)!;
@@ -58,4 +49,13 @@ function scaleByZScore(numbers: readonly number[]): number[] {
     if (deviation === 0) return numbers.map(() => 0);
 
     return numbers.map((number) => (number - mean) / deviation);
+}
+
+/** Maps the smallest value to 0 and the largest to 1. Equal values give 0. */
+function scaleByMinMax(numbers: readonly number[]): number[] {
+    const { smallest, largest } = findExtent(numbers);
+    const span = largest - smallest;
+    if (span === 0) return numbers.map(() => 0);
+
+    return numbers.map((number) => (number - smallest) / span);
 }

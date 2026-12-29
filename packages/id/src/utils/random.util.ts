@@ -49,6 +49,7 @@ export function pickCharacters({
             picked += character;
             count += 1;
         }
+
         if (count === before) {
             throw new RangeError(
                 `${functionName}: random must be a function that returns random bytes, received bytes that pick no character`,

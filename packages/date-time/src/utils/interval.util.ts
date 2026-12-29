@@ -58,6 +58,7 @@ export function subtractIntervalList({
         if (cutStart > cursor) {
             pieces.push({ start: new Date(cursor), end: new Date(cutStart) });
         }
+
         cursor = Math.max(cursor, cutEnd);
     }
 
@@ -186,6 +187,7 @@ export function createStepper({
     const date = readUtcParts(local.day * MILLISECONDS_PER_DAY);
     const months = (step.years ?? 0) * 12 + (step.months ?? 0);
     const days = (step.weeks ?? 0) * 7 + (step.days ?? 0);
+
     return (count) => {
         // Step 0 is the start itself, also when it is the later pass of a
         // repeated hour, which the wall time alone would read as the earlier.

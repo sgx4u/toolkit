@@ -73,10 +73,12 @@ export function extractKeyPhrases(
             known.count += 1;
             continue;
         }
+
         let score = 0;
         for (const word of keys) {
             score += degrees.get(word)! / frequencies.get(word)!;
         }
+
         found.set(key, { phrase, score, count: 1 });
     }
 
@@ -86,16 +88,6 @@ export function extractKeyPhrases(
     }))
         .sort(compareScores)
         .slice(0, Math.max(0, limit));
-}
-
-/**
- * Orders a larger score first. Sums of fractions that are equal can differ in
- * their last digit, so scores that close are a tie.
- */
-function compareScores(left: KeyPhraseType, right: KeyPhraseType): number {
-    const difference = right.score - left.score;
-
-    return Math.abs(difference) < 1e-9 ? 0 : difference;
 }
 
 /** Splits the text into phrases, in order. */
@@ -125,6 +117,7 @@ function listPhrases(
         if (!isWord) {
             if (/^[^\S\r\n\u2028\u2029]+$/u.test(value)) joint = " ";
             else endPhrase();
+
             continue;
         }
 
@@ -138,16 +131,27 @@ function listPhrases(
         keys.push(language === "en" ? singularForm(lower) : lower);
         joint = "";
     }
+
     endPhrase();
 
     return phrases;
 }
 
+/**
+ * Orders a larger score first. Sums of fractions that are equal can differ in
+ * their last digit, so scores that close are a tie.
+ */
+function compareScores(left: KeyPhraseType, right: KeyPhraseType): number {
+    const difference = right.score - left.score;
+
+    return Math.abs(difference) < 1e-9 ? 0 : difference;
+}
+
 /** The segments of the text, with each hyphenated word joined into one. */
 function listUnits(
     segments: Iterable<Intl.SegmentData>,
-): Array<{ value: string; isWord: boolean }> {
-    const units: Array<{ value: string; isWord: boolean }> = [];
+): { value: string; isWord: boolean }[] {
+    const units: { value: string; isWord: boolean }[] = [];
     for (const { segment, isWordLike } of segments) {
         const isWord = isWordLike === true;
         const hyphen = units.at(-1);

@@ -194,6 +194,7 @@ function readMimeType(bytes: Uint8Array): string | undefined {
     if (hasText(bytes, 257, "ustar\0") || hasText(bytes, 257, "ustar  ")) {
         return "application/x-tar";
     }
+
     const signature = signatures.find(([text]) => hasText(bytes, 0, text));
     if (signature !== undefined) return signature[1];
     if (hasText(bytes, 0, "PK")) return readZipType(bytes);
@@ -294,6 +295,7 @@ function readTaggedAudioType(bytes: Uint8Array): string | undefined {
         if (bytes[offset]! > 0x7f) return undefined;
         size = size * 128 + bytes[offset]!;
     }
+
     const footer = (bytes[5]! & 0x10) === 0 ? 0 : 10;
     const start = 10 + size + footer;
     if (hasText(bytes, start, "fLaC")) return "audio/flac";
@@ -379,6 +381,7 @@ function readOfficeType(marks: ReadonlySet<string>): string | undefined {
         if (marks.has("xl/workbook.bin")) {
             return "application/vnd.ms-excel.sheet.binary.macroenabled.12";
         }
+
         return marks.has("xl/vbaProject.bin")
             ? "application/vnd.ms-excel.sheet.macroenabled.12"
             : `${prefix}spreadsheetml.sheet`;
@@ -441,6 +444,7 @@ function readTopNames(bytes: Uint8Array, sectorSize: number): Set<string> {
     const perSector = sectorSize / 128;
     const findEntry = (id: number): number | undefined => {
         const sector = sectors[Math.floor(id / perSector)];
+
         return sector === undefined
             ? undefined
             : (sector + 1) * sectorSize + (id % perSector) * 128;

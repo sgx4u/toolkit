@@ -90,6 +90,7 @@ export async function runPool<Item, Result>({
                     fail(reason);
                 }
             }
+
             if (!stopped && isAnswerKnown?.()) {
                 stopped = true;
                 // A copy, so an outcome that settles later is not in it.
@@ -130,6 +131,7 @@ export function valuesOf<Result>({
         if (outcome.status === "fulfilled") values.push(outcome.value);
         else reasons.push(outcome.reason);
     }
+
     if (reasons.length > 0) {
         throw new AggregateError(
             reasons,

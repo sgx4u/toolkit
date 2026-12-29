@@ -36,6 +36,7 @@ export async function readGraphIds(configPath: string): Promise<GraphIdsType> {
     if (files.length === 0) {
         return { ids: new Set(), packagePaths };
     }
+
     const notes = await readNotes(notesDirectory);
 
     return {
@@ -59,6 +60,7 @@ async function readFactsFiles(
     factsDirectory: string,
 ): Promise<FileFactsType[]> {
     const paths = await listFactsFiles(factsDirectory);
+
     return Promise.all(
         paths.map(
             async (relativePath) =>
@@ -75,7 +77,7 @@ async function readFactsFiles(
 /** The ids of a file, its declarations and its routes. */
 function listFileIds(
     { file, nodes }: FileFactsType,
-    packages: ReadonlyArray<{ id: string; path: string }>,
+    packages: readonly { id: string; path: string }[],
 ): string[] {
     return [
         file,

@@ -116,6 +116,7 @@ export function createDayClock({
                 changes.push({ at: upper, offset });
                 low = upper;
             }
+
             changesByCell.set(cell, changes);
         }
 
@@ -145,6 +146,7 @@ export function createDayClock({
                     stretches.push({ from: change.at, offset: change.offset });
                 }
             }
+
             stretchesByBlock.set(block, stretches);
         }
 

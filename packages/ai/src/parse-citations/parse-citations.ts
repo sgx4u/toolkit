@@ -35,6 +35,7 @@ export function parseCitations<DocumentType extends PromptDocumentType>({
         const numbers = match[1]!.split(",").map(Number);
         const named = numbers.flatMap((number) => {
             const document = documents[number - 1];
+
             return document === undefined ? [] : [document];
         });
         citations.push({ start, end, numbers, documents: named });
@@ -73,6 +74,7 @@ function maskFences(text: string): string {
             } else if (marker?.startsWith(fence) && info!.trim() === "") {
                 fence = undefined;
             }
+
             return " ".repeat(line.length);
         })
         .join("\n");

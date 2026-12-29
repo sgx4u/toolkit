@@ -115,6 +115,7 @@ export function getMeanCoordinate(
         sum[1] += y;
         sum[2] += z;
     }
+
     if (Math.hypot(...sum) <= coordinates.length * 1e-12) return undefined;
 
     return toCoordinate(sum);

@@ -57,6 +57,7 @@ function locate(point: CoordinateType, ring: CoordinateType[]): PlaceType {
             ? "edge"
             : "outside";
     }
+
     // The corners that close a ring round a pole bound nothing.
     const edges = pole === undefined ? corners : corners.slice(0, -2);
     let lowest = Infinity;
@@ -65,6 +66,7 @@ function locate(point: CoordinateType, ring: CoordinateType[]): PlaceType {
         lowest = Math.min(lowest, x);
         highest = Math.max(highest, x);
     }
+
     const y = point.latitude;
     // The corners run on past ±180, so the point is tried a turn either way.
     const firstTurn = Math.ceil(
@@ -84,10 +86,13 @@ function locate(point: CoordinateType, ring: CoordinateType[]): PlaceType {
             if (isCrossed({ x, y }, { start, end, pole })) {
                 isInside = !isInside;
             }
+
             start = end;
         }
+
         if (pole === undefined && isInside) return "inside";
     }
+
     // On the way to the pole, an even count of edges leaves the place inside.
     return pole === undefined || isInside ? "outside" : "inside";
 }
