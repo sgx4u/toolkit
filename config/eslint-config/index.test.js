@@ -141,3 +141,53 @@ test("nodeFiles of a universal package may use Node, its other files may not", a
         2,
     );
 });
+
+test("the return that ends a function of several statements needs a blank line before it", async () => {
+    const compact =
+        "export function add(a: number): number {\n    const b = a + 1;\n    // Why.\n    return b;\n}\n";
+    const allowed =
+        "export function add(a: number): number {\n    if (a > 1) {\n        a += 1;\n        return a;\n    }\n\n    // Why.\n    return a;\n}\n";
+    const ruleId = "layout/blank-lines";
+
+    const [message, ...others] = await lintPackage("universal", compact);
+    assert.equal(message?.ruleId, ruleId);
+    assert.deepEqual(others, []);
+    const { range, text } = message.fix ?? { range: [0, 0], text: "" };
+    const fixed = compact.slice(0, range[0]) + text + compact.slice(range[1]);
+    assert.ok(fixed.includes("a + 1;\n\n    // Why.\n    return b;"));
+
+    assert.deepEqual(await lintPackage("universal", allowed), []);
+    assert.deepEqual(
+        await lintPackage("universal", compact, "src/probe.test.ts"),
+        [],
+    );
+});
+
+test("a type goes in its own import, and an array type is written with []", async () => {
+    const messages = await lintPackage(
+        "universal",
+        'import { read, type ReadType } from "./read-file.js";\nexport const all: Array<ReadType> = read();\n',
+    );
+
+    assert.deepEqual(
+        messages.map(({ ruleId }) => ruleId),
+        ["layout/separate-type-import", "@typescript-eslint/array-type"],
+    );
+});
+
+test("a block of several lines needs a blank line after it, except before its own kind", async () => {
+    const source = (/** @type {string} */ gap) =>
+        `export function count(a: number): void {\n    if (a > 1) {\n        a += 1;\n    }\n    if (a > 2) {\n        a += 1;\n    } // Why.\n${gap}    console.log(a);\n}\n`;
+
+    const messages = await lintPackage("universal", source(""));
+    assert.deepEqual(
+        messages.map(({ ruleId, line }) => [ruleId, line]),
+        [["layout/blank-lines", 8]],
+    );
+    const at = messages[0]?.fix?.range[0] ?? 0;
+    assert.equal(
+        `${source("").slice(0, at)}\n${source("").slice(at)}`,
+        source("\n"),
+    );
+    assert.deepEqual(await lintPackage("universal", source("\n")), []);
+});

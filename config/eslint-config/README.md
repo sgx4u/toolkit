@@ -1,6 +1,8 @@
 # @sgx4u/eslint-config
 
-ESLint flat config for `@sgx4u` packages: typescript-eslint recommended, Prettier compatibility, the Turborepo undeclared-env check, and `type` aliases instead of `interface`. Unused variables and arguments that start with `_` are allowed. This preset is a private workspace dev dependency.
+ESLint flat config for `@sgx4u` packages: typescript-eslint recommended, Prettier compatibility, the Turborepo undeclared-env check, and `type` aliases instead of `interface`. Unused variables and arguments that start with `_` are allowed.
+
+It also checks three layout rules: an array type is written `Type[]`, a type is imported with its own `import type`, and in `src`, outside tests, a blank line comes before the `return` that ends a function of several statements and after an `if`, a loop, a `try` or a `switch` of several lines. This preset is a private workspace dev dependency.
 
 ## Usage
 
