@@ -1,8 +1,10 @@
-/** The themes of the package: three light ones, then five dark ones. */
+/** The themes of the package: five light ones, then five dark ones. */
 export type CodeThemeNameType =
     | "light"
     | "paper"
     | "rose"
+    | "frost"
+    | "sage"
     | "dark"
     | "midnight"
     | "forest"
@@ -18,6 +20,8 @@ export type LoadCodeThemeArgumentsType = {
      * - `"light"`: crimson, violet and blue on white
      * - `"paper"`: ink on warm paper
      * - `"rose"`: pinks and violet on soft rose
+     * - `"frost"`: navy, green and plum on icy blue
+     * - `"sage"`: deep greens, plum and amber on soft green
      *
      * Dark:
      * - `"dark"`: violet, blue and green on charcoal

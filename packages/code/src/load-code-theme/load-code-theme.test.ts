@@ -6,10 +6,12 @@ const names: CodeThemeNameType[] = [
     "contrast",
     "dark",
     "forest",
+    "frost",
     "light",
     "midnight",
     "paper",
     "rose",
+    "sage",
     "sunset",
 ];
 const kinds =

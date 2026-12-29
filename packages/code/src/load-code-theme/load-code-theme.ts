@@ -14,11 +14,13 @@ const themeLoaders: Record<CodeThemeNameType, () => Promise<CodeThemeType>> = {
     dark: async () => (await import("../data/dark-theme.data.js")).darkTheme,
     forest: async () =>
         (await import("../data/forest-theme.data.js")).forestTheme,
+    frost: async () => (await import("../data/frost-theme.data.js")).frostTheme,
     light: async () => (await import("../data/light-theme.data.js")).lightTheme,
     midnight: async () =>
         (await import("../data/midnight-theme.data.js")).midnightTheme,
     paper: async () => (await import("../data/paper-theme.data.js")).paperTheme,
     rose: async () => (await import("../data/rose-theme.data.js")).roseTheme,
+    sage: async () => (await import("../data/sage-theme.data.js")).sageTheme,
     sunset: async () =>
         (await import("../data/sunset-theme.data.js")).sunsetTheme,
 };
@@ -32,8 +34,8 @@ const themeLoaders: Record<CodeThemeNameType, () => Promise<CodeThemeType>> = {
  * `code-block`, sets that element's colours, padding and scrolling, and
  * leaves the font to the page.
  *
- * Light themes are `light`, `paper` and `rose`. Dark themes are `dark`,
- * `midnight`, `forest`, `sunset` and `contrast`. Every colour has a contrast
+ * Light themes are `light`, `paper`, `rose`, `frost` and `sage`. Dark themes
+ * are `dark`, `midnight`, `forest`, `sunset` and `contrast`. Every colour has a contrast
  * of at least 4.5 on its background, and of at least 7 in `contrast`. For a
  * theme that follows the reader's setting, load two and wrap the second in
  * `@media (prefers-color-scheme: dark) { … }`.
