@@ -115,7 +115,7 @@ Libraries live in `packages/<name>`, each with its own README. A library covers 
 ### Command line and code tools
 
 - [`@sgx4u/cli`](./packages/cli/README.md) — Everything for a command line program: typed options and commands with help text, prompts and spinners, running other commands, and POSIX shell text.
-- [`@sgx4u/code`](./packages/code/README.md) — Helpers for tools that work on source code: text diffs and patches, commit messages and ignore rules, globs, and versions.
+- [`@sgx4u/code`](./packages/code/README.md) — Helpers for tools that work on source code: text diffs and patches, code highlighting, commit messages and ignore rules, globs, and versions.
 - [`@sgx4u/codemap`](./packages/codemap/README.md) — Turns a TypeScript repository into a drill-down code map, checks its agent-written notes and its docs in CI, and draws it as one HTML file.
 
 <br />
