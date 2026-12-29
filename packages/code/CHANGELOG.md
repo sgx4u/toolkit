@@ -1,5 +1,11 @@
 # @sgx4u/code
 
+## 1.2.0
+
+### Minor Changes
+
+- 63efe24: Add `highlightCode`, which colours code in 25 languages as HTML, `tokenizeCode`, which gives the same pieces as data for each line, and `loadCodeTheme`, which loads the CSS of one of 10 themes on demand.
+
 ## 1.1.1
 
 ### Patch Changes
