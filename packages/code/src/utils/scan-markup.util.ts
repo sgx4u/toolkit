@@ -24,7 +24,8 @@ const tagStartPattern = /<\/?(?=[a-zA-Z_])/y;
 const tagNamePattern = /[^\s/>]+/y;
 const tagSpacePattern = /[\s/]+/y;
 const attributePattern = /[^\s=>/<"']+/y;
-const equalsPattern = /\s*=\s*/y;
+const spacePattern = /\s+/y;
+const equalsPattern = /=\s*/y;
 const bareValuePattern = /[^\s>"'<]+/y;
 
 /** Scans PHP: a page with `<?php … ?>` parts, or code without any tag. */
@@ -100,6 +101,7 @@ function scanTag(cursor: CodeCursorType, hasPhp: boolean): void {
 /** Scans the `=` and the value after the name of an attribute. */
 function scanAttributeValue(cursor: CodeCursorType, hasPhp: boolean): void {
     const { code } = cursor;
+    pushMatch(cursor, "plain", spacePattern);
     if (!pushMatch(cursor, "plain", equalsPattern)) return;
     const quote = code.charAt(cursor.index);
     if (quote !== '"' && quote !== "'") {
@@ -126,7 +128,7 @@ function scanRawContent(
     attributes: string,
 ): void {
     if (name !== "script" && name !== "style") return;
-    const closing = name === "script" ? /<\/script/gi : /<\/style/gi;
+    const closing = new RegExp(`</${name}`, "gi");
     closing.lastIndex = cursor.index;
     const end = closing.exec(cursor.code)?.index ?? cursor.code.length;
     pushEmbedded(cursor, end, (inner) => {

@@ -13,6 +13,7 @@ import {
     pushHereDocument,
     pushMatch,
     pushSpan,
+    skipSpaces,
     type CodeCursorType,
 } from "./code-cursor.util.js";
 
@@ -58,11 +59,10 @@ const wordPattern = /[\p{L}_$][\p{L}\p{N}\p{M}_$]*/uy;
 const numberPattern =
     /(?:0[xXbBoO][\da-fA-F_']+|(?:\d(?:[\d_]|'(?=\d))*(?:\.(?![.\p{L}_]))?|(?<!\.)(?=\.\d))(?:(?<!\.)\.\d)?[\d_]*(?:[eE][+-]?\d+)?)[\p{L}\d_]*/uy;
 const spacePattern = /\s+/y;
-const spacesPattern = /[ \t]*/y;
 const variablePattern = /\$(?:\{[^}\n]*\}?|[\p{L}_]\w*|\d+)/uy;
 const annotationPattern = /@[\p{L}_][\w.]*/uy;
 const directivePattern = /#[ \t]*[a-zA-Z]+/y;
-const includePattern = /<[^>\n]*>/y;
+const includePattern = /<[^<>\n]*>/y;
 const lifetimePattern = /'[\p{L}_]\w*(?!')/uy;
 const rustCharacterPattern = /'(?:\\[^\n][^'\n]{0,10}|[^'\\\n])'/uy;
 const hereDocumentPattern = /<<<[ \t]*(["']?)[a-zA-Z_]\w*\1/y;
@@ -70,7 +70,7 @@ const hereDocumentPattern = /<<<[ \t]*(["']?)[a-zA-Z_]\w*\1/y;
 const genericPattern =
     /<(?:const\s+)?[\w$]+\s*(?:[,=]|extends\b)|<([A-Z][\w$]*)>\s*\((?![^]{0,500}?<\/\1\s*>)/y;
 const regexPattern =
-    /\/(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^[/\\\n])+\/[a-z]*/y;
+    /^\/(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^[/\\\n])+\/[a-z]*/;
 const blockCommentPattern = /\/\*[^]*?(?:\*\/|$)/y;
 const tagNamePattern = /[^\s=>/{}"'<]+/y;
 const typeArgumentsPattern = /<[^<>\n]*>/y;
@@ -274,7 +274,7 @@ function scanComment({ cursor, frames, rules, stop }: ProgramType): boolean {
         if (!rules.nestedComments) {
             return pushMatch(cursor, "comment", blockCommentPattern);
         }
-        pushSpan(cursor, "comment", findNestedCommentEnd(code, index));
+        pushSpan(cursor, "comment", findNestedEnd(code, index, /\/\*|\*\//g));
 
         return true;
     }
@@ -296,13 +296,15 @@ function scanComment({ cursor, frames, rules, stop }: ProgramType): boolean {
     return true;
 }
 
-/** The end of a comment that may hold others. */
-function findNestedCommentEnd(code: string, start: number): number {
-    const marks = /\/\*|\*\//g;
+/**
+ * The end of the comment or the `[` that opens at or after `start` and may hold
+ * others. `marks` finds what opens and closes one.
+ */
+function findNestedEnd(code: string, start: number, marks: RegExp): number {
     marks.lastIndex = start;
     let depth = 0;
     for (let mark = marks.exec(code); mark; mark = marks.exec(code)) {
-        depth += mark[0] === "/*" ? 1 : -1;
+        depth += mark[0] === "/*" || mark[0] === "[" ? 1 : -1;
         if (depth === 0) return marks.lastIndex;
     }
 
@@ -314,7 +316,7 @@ function scanHash(program: ProgramType, isLineStart: boolean): boolean {
     const { cursor, rules } = program;
     const { code, index } = cursor;
     if (rules.hashAttributes && /^#!?\[/.test(code.slice(index, index + 3))) {
-        pushSpan(cursor, "annotation", findBracketEnd(code, index));
+        pushSpan(cursor, "annotation", findNestedEnd(code, index, /[[\]]/g));
         setPrevious(program, "]", false);
 
         return true;
@@ -324,7 +326,7 @@ function scanHash(program: ProgramType, isLineStart: boolean): boolean {
         if (directive === undefined) return false;
         pushSpan(cursor, "annotation", index + directive.length);
         if (directive.endsWith("include")) {
-            pushMatch(cursor, "plain", spacesPattern);
+            pushSpan(cursor, "plain", skipSpaces(code, cursor.index));
             pushMatch(cursor, "string", includePattern);
         }
 
@@ -332,21 +334,6 @@ function scanHash(program: ProgramType, isLineStart: boolean): boolean {
     }
 
     return false;
-}
-
-/** The end of the brackets that open at or after `start`. */
-function findBracketEnd(code: string, start: number): number {
-    let depth = 0;
-    for (let index = start; index < code.length; index += 1) {
-        const character = code.charAt(index);
-        if (character === "[") depth += 1;
-        if (character === "]") {
-            depth -= 1;
-            if (depth === 0) return index + 1;
-        }
-    }
-
-    return code.length;
 }
 
 /** Enters a string. Says whether one starts here. */
@@ -394,14 +381,6 @@ function isFollowedByColon(code: string, index: number): boolean {
     return code.charAt(colon) === ":" && code.charAt(colon + 1) !== ":";
 }
 
-/** The index of the next character that is not a space or a tab. */
-function skipSpaces(code: string, index: number): number {
-    spacesPattern.lastIndex = index;
-    spacesPattern.test(code);
-
-    return spacesPattern.lastIndex;
-}
-
 /** Reads a string up to its end or to code inside it. */
 function scanString(
     program: ProgramType,
@@ -446,9 +425,7 @@ function scanString(
                 index += 1;
             } else {
                 pushSpan(cursor, "string", index);
-                pushSpan(cursor, "plain", index + rule.interpolation.length);
-                frames.push({ kind: "code", base: program.brackets.length });
-                setPrevious(program, "{", false);
+                enterCode(program, index + rule.interpolation.length);
 
                 return;
             }
@@ -462,23 +439,31 @@ function scanString(
     setPrevious(program, '"', true);
 }
 
+/** Passes the mark up to `end` that opens code inside a string or JSX. */
+function enterCode(program: ProgramType, end: number): void {
+    pushSpan(program.cursor, "plain", end);
+    program.frames.push({ kind: "code", base: program.brackets.length });
+    setPrevious(program, "{", false);
+}
+
 /** Scans what `$`, `@` and `'` start in the languages that use them. */
 function scanSigil(program: ProgramType, character: string): boolean {
     const { cursor, rules, afterValue } = program;
-    if (rules.variables && character === "$") {
-        if (!pushMatch(cursor, "variable", variablePattern)) return false;
-    } else if (rules.annotations && character === "@" && !afterValue) {
-        if (!pushMatch(cursor, "annotation", annotationPattern)) return false;
-    } else if (!rules.rust || character !== "'") return false;
-    else if (
-        !pushMatch(cursor, "string", rustCharacterPattern) &&
-        !pushMatch(cursor, "type", lifetimePattern)
-    ) {
-        return false;
-    }
-    setPrevious(program, character, character !== "@");
+    const isFound =
+        (character === "$" &&
+            !!rules.variables &&
+            pushMatch(cursor, "variable", variablePattern)) ||
+        (character === "@" &&
+            !!rules.annotations &&
+            !afterValue &&
+            pushMatch(cursor, "annotation", annotationPattern)) ||
+        (character === "'" &&
+            !!rules.rust &&
+            (pushMatch(cursor, "string", rustCharacterPattern) ||
+                pushMatch(cursor, "type", lifetimePattern)));
+    if (isFound) setPrevious(program, character, character !== "@");
 
-    return true;
+    return isFound;
 }
 
 /** Scans a word: a keyword, a type, a function or a plain name. */
@@ -651,13 +636,16 @@ function scanRegex(program: ProgramType): boolean {
     const { code, index } = cursor;
     if (program.afterValue || index < program.noRegexBefore) return false;
 
-    if (pushMatch(cursor, "regex", regexPattern)) {
+    const lineEnd = findLineEnd(code, index);
+    const text = matchAt(code.slice(index, lineEnd), 0, regexPattern);
+    if (text !== undefined) {
+        pushSpan(cursor, "regex", index + text.length);
         setPrevious(program, "/", true);
 
         return true;
     }
     // One failed search is enough for the line, so a line of `/` stays quick.
-    program.noRegexBefore = findLineEnd(code, index);
+    program.noRegexBefore = lineEnd;
 
     return false;
 }
@@ -681,9 +669,7 @@ function scanTag(
         return;
     }
     if (character === "{") {
-        pushSpan(cursor, "plain", index + 1);
-        frames.push({ kind: "code", base: program.brackets.length });
-        setPrevious(program, "{", false);
+        enterCode(program, index + 1);
 
         return;
     }
@@ -705,9 +691,7 @@ function scanChildren(program: ProgramType): void {
     const { code, index } = cursor;
     if (pushMatch(cursor, "plain", childrenPattern)) return;
     if (code.charAt(index) === "{") {
-        pushSpan(cursor, "plain", index + 1);
-        frames.push({ kind: "code", base: program.brackets.length });
-        setPrevious(program, "{", false);
+        enterCode(program, index + 1);
 
         return;
     }

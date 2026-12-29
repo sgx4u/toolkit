@@ -85,7 +85,10 @@ export function pushFirstMatch(
     return patterns.some(([type, pattern]) => pushMatch(cursor, type, pattern));
 }
 
-/** What the sticky `pattern` matches at `index`, or `undefined`. */
+/**
+ * What the sticky `pattern` matches at `index`, or `undefined`. A pattern that
+ * can read far and then fail starts with `^` instead, and gets a slice.
+ */
 export function matchAt(
     code: string,
     index: number,
@@ -94,6 +97,16 @@ export function matchAt(
     pattern.lastIndex = index;
 
     return pattern.exec(code)?.[0];
+}
+
+const spacesPattern = /[ \t]*/y;
+
+/** The index of the next character that is not a space or a tab. */
+export function skipSpaces(code: string, index: number): number {
+    spacesPattern.lastIndex = index;
+    spacesPattern.test(code);
+
+    return spacesPattern.lastIndex;
 }
 
 /** The index of `text` from `index` on, or the end of the code. */

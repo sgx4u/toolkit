@@ -12,7 +12,7 @@ import {
 const spacePattern = /[^\S\n]+|\\\r?\n/y;
 const variablePattern = /\$(?:\{[^}\n]*\}?|[\p{L}_]\w*|[\d@*#?$!-])/uy;
 const wordPattern = /(?:[^\s'"`$|&;()<>\\]|\\[^\n])+/y;
-const assignmentPattern = /[\p{L}_]\w*(?:\[[^\]\s]*\])?(?=\+?=)/uy;
+const assignmentPattern = /^[\p{L}_]\w*(?:\[[^\]\s]*\])?(?=\+?=)/u;
 const hereDocumentPattern = /<<-?[ \t]*(?:(["'])[\w-]+\1|\\?[\w-]+)/y;
 const hereStringPattern = /<<</y;
 const escapedStringPattern = /\$'(?:\\[^]|[^'\\])*'?/y;
@@ -111,7 +111,9 @@ function scanWord(cursor: CodeCursorType, isCommand: boolean): boolean {
 
         return true;
     }
-    if (pushMatch(cursor, "variable", assignmentPattern)) {
+    const name = matchAt(code.slice(index, index + 200), 0, assignmentPattern);
+    if (name !== undefined) {
+        pushSpan(cursor, "variable", index + name.length);
         pushSpan(cursor, "operator", indexOrEnd(code, "=", cursor.index) + 1);
         pushMatch(cursor, "plain", wordPattern);
 

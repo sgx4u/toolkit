@@ -5,6 +5,7 @@ import {
     pushFirstMatch,
     pushMatch,
     pushSpan,
+    skipSpaces,
     type CodeCursorType,
     type CodePatternType,
 } from "./code-cursor.util.js";
@@ -21,9 +22,9 @@ const patterns: CodePatternType[] = [
 const blockPattern =
     /[|>][+-]?\d?[+-]?(?=[ \t]*(?:#[^\n]*)?(?:\r?\n|$))[^\r\n]*/y;
 /** What stands before the key of a line, with the `-` of a list item. */
-const keyIndentPattern = /[ \t]*(?:-[ \t]+)*(?=[^\s|>-])|[ \t]*/y;
+const keyIndentPattern = /^[ \t]*(?:-[ \t]+)*(?=[^\s|>-])|^[ \t]*/;
 const quotedPattern = /"(?:\\[^]|[^"\\])*"?|'(?:''|[^'])*'?/y;
-const keyEndPattern = /[ \t]*:(?=\s|$)/y;
+const keyEndPattern = /^[ \t]*:(?:\s|$)/;
 const constantPattern = /^(?:true|false|null|yes|no|on|off|~)$/i;
 const numberPattern =
     /^[+-]?(?:0x[\da-f]+|\d[\d_]*(?:\.\d*)?(?:e[+-]?\d+)?)$|^\d{4}-\d\d-\d\d/i;
@@ -56,26 +57,23 @@ export function scanYaml(cursor: CodeCursorType): void {
 /** Scans the lines of a `|` or `>` text: those deeper than its key. */
 function scanBlockText(cursor: CodeCursorType, lineStart: number): void {
     const { code } = cursor;
-    const parent = matchAt(code, lineStart, keyIndentPattern)?.length ?? 0;
+    const parent = keyIndentPattern.exec(
+        code.slice(lineStart, cursor.index),
+    )![0].length;
     const first = code.indexOf("\n", cursor.index) + 1;
     let last = 0;
     for (let start = first; start > 0; start = code.indexOf("\n", start) + 1) {
-        const indent = countIndent(code, start);
+        const textStart = skipSpaces(code, start);
         const end = findLineEnd(code, start);
         // A blank line belongs to the text only when more of it follows.
-        if (start + indent >= end) continue;
-        if (indent <= parent) break;
+        if (textStart >= end) continue;
+        if (textStart - start <= parent) break;
         last = end;
     }
     if (last > 0) {
         pushSpan(cursor, "plain", first);
         pushSpan(cursor, "string", last);
     }
-}
-
-/** How many spaces and tabs the line that starts at `start` begins with. */
-function countIndent(code: string, start: number): number {
-    return matchAt(code, start, /[ \t]*/y)?.length ?? 0;
 }
 
 /** Scans a key or a value. */
@@ -88,7 +86,9 @@ function scanValue(cursor: CodeCursorType, isInFlow: boolean): void {
             : index + quoted.length;
     const text = code.slice(index, end);
     if (!text) pushCharacter(cursor);
-    else if (matchAt(code, end, keyEndPattern) !== undefined) {
+    else if (
+        matchAt(code.slice(end, end + 200), 0, keyEndPattern) !== undefined
+    ) {
         pushSpan(cursor, "property", end);
     } else if (constantPattern.test(text)) pushSpan(cursor, "constant", end);
     else pushSpan(cursor, numberPattern.test(text) ? "number" : "string", end);
