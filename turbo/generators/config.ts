@@ -8,7 +8,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { PlopTypes } from "@turbo/gen";
 
@@ -40,9 +40,9 @@ function assertPackageName(value: string): true | string {
     if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(value)) {
         return "Use lowercase kebab-case, starting with a letter.";
     }
-    // @sgx4u/toolkit is the root workspace package.
-    if (value === "toolkit") {
-        return "toolkit is the name of the root workspace package.";
+    // @sgx4u/workspace is the root workspace package.
+    if (value === "workspace") {
+        return "workspace is the name of the root workspace package.";
     }
 
     return true;
@@ -101,6 +101,34 @@ function prepareAnswers(answers: PackageAnswers): string {
     );
 
     return "Package name is available";
+}
+
+/**
+ * Adds a new library to the dependencies of `@sgx4u/toolkit`, which installs
+ * every library. A config preset is not published, so it is left out.
+ *
+ * @returns The message Plop prints for this step.
+ */
+function addToToolkit(answers: PackageAnswers): string {
+    if (answers.packageKind === "config") {
+        return "A config package is not part of @sgx4u/toolkit";
+    }
+    const manifestPath = path.join(
+        process.cwd(),
+        "packages/toolkit/package.json",
+    );
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+        dependencies: Record<string, string>;
+    };
+    manifest.dependencies = Object.fromEntries(
+        Object.entries({
+            ...manifest.dependencies,
+            [`@sgx4u/${answers.packageName}`]: "workspace:^",
+        }).sort(([first], [second]) => (first < second ? -1 : 1)),
+    );
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`);
+
+    return "Added the library to @sgx4u/toolkit; list it in its README";
 }
 
 /**
@@ -198,6 +226,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                         ? "Config packages are private tooling and have no size budget."
                         : false,
             },
+            (answers) => addToToolkit(answers as PackageAnswers),
             (answers) => formatMarkdown(answers as PackageAnswers),
         ],
     });

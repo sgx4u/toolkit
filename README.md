@@ -56,13 +56,13 @@ Libraries live in `packages/<name>`. A published library declares `"node": ">=22
 
 Inside this repo, a runtime dependency on another toolkit package uses `workspace:^`. Dev dependencies use `workspace:*`. Third-party versions live in the pnpm catalog in `pnpm-workspace.yaml`. Add a catalog entry when a package needs that dependency.
 
-The root workspace package is `@sgx4u/toolkit`. It is private and has no `version`, so it is never published.
+[`@sgx4u/toolkit`](./packages/toolkit/README.md) has no code. It depends on every library, so one install brings all of them, and `pnpm lint:repo` fails when a library is missing from it. The root workspace package is `@sgx4u/workspace`. It is private and has no `version`, so it is never published.
 
 <br />
 
 <h2 id="packages">📦 Packages</h2>
 
-Libraries live in `packages/<name>`, each with its own README. A library covers one area a developer looks for, such as `http` for everything that talks over HTTP.
+Libraries live in `packages/<name>`, each with its own README. A library covers one area a developer looks for, such as `http` for everything that talks over HTTP. [`@sgx4u/toolkit`](./packages/toolkit/README.md) installs all of them at once.
 
 ### Values and data
 
@@ -158,6 +158,14 @@ pnpm add @sgx4u/<name>       # pnpm
 npm install @sgx4u/<name>    # npm
 yarn add @sgx4u/<name>       # yarn
 ```
+
+Or install every library with one command:
+
+```sh
+npm install @sgx4u/toolkit
+```
+
+You still import each library by its own name. With pnpm, this needs [one setting](./packages/toolkit/README.md#installation) first.
 
 Node 22.12 or newer. `import` loads the ESM build. `require()` loads the CommonJS build.
 

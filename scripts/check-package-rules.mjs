@@ -14,18 +14,24 @@
  * - functions-row: each function the entry exports has a row (or a heading)
  *   in the package's `FUNCTIONS.md`, which `scripts/function-index.mjs`
  *   writes.
+ * - toolkit: `@sgx4u/toolkit` has no code. Its dependencies are exactly the
+ *   published libraries, as `workspace:^`, and its README lists each one.
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listPublishablePackages } from "./check-pack.mjs";
+
+// The package that installs every library and has no code.
+const toolkitName = "@sgx4u/toolkit";
 
 const exportLinePattern =
     /export\s+(type\s+)?\{([^}]*)\}\s*from\s*"([^"]+)"\s*;?/g;
 
 /**
  * @typedef {object} Finding
- * @property {"layout" | "barrel" | "jsdoc" | "functions-row"} rule
+ * @property {"layout" | "barrel" | "jsdoc" | "functions-row" | "toolkit"} rule
  * @property {string} file Path from the repository root, with `/`.
  * @property {string} message
  */
@@ -56,6 +62,9 @@ function checkPackage(root, packageDirectory) {
     const manifest = JSON.parse(
         readFileSync(path.join(packageDirectory, "package.json"), "utf8"),
     );
+    if (manifest.name === toolkitName) {
+        return checkToolkit(root, packageDirectory, manifest);
+    }
     const sourceDirectory = path.join(packageDirectory, "src");
     if (!existsSync(sourceDirectory)) {
         return [
@@ -98,6 +107,59 @@ function checkPackage(root, packageDirectory) {
     ].map((finding) => ({
         ...finding,
         file: path.relative(root, finding.file).split(path.sep).join("/"),
+    }));
+}
+
+/**
+ * Checks that `@sgx4u/toolkit` installs and lists every published library.
+ *
+ * @param {string} root Repository root.
+ * @param {string} packageDirectory
+ * @param {{ dependencies?: Record<string, string> }} manifest
+ * @returns {Finding[]}
+ */
+function checkToolkit(root, packageDirectory, manifest) {
+    const dependencies = manifest.dependencies ?? {};
+    /** @type {string[]} */
+    const libraries = listPublishablePackages(root)
+        .filter((directory) => directory !== packageDirectory)
+        .map(
+            (directory) =>
+                JSON.parse(
+                    readFileSync(path.join(directory, "package.json"), "utf8"),
+                ).name,
+        );
+    const folder = path
+        .relative(root, packageDirectory)
+        .split(path.sep)
+        .join("/");
+    const readmePath = path.join(packageDirectory, "README.md");
+    const readme = existsSync(readmePath)
+        ? readFileSync(readmePath, "utf8")
+        : "";
+
+    return [
+        ...libraries
+            .filter((name) => dependencies[name] !== "workspace:^")
+            .map((name) => ({
+                file: `${folder}/package.json`,
+                message: `dependencies needs "${name}": "workspace:^"`,
+            })),
+        ...Object.keys(dependencies)
+            .filter((name) => !libraries.includes(name))
+            .map((name) => ({
+                file: `${folder}/package.json`,
+                message: `${name} is not a published library`,
+            })),
+        ...libraries
+            .filter((name) => !readme.includes(`- [\`${name}\`](`))
+            .map((name) => ({
+                file: `${folder}/README.md`,
+                message: `${name} is not in the list of libraries`,
+            })),
+    ].map((finding) => ({
+        rule: /** @type {const} */ ("toolkit"),
+        ...finding,
     }));
 }
 

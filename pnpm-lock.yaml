@@ -1818,6 +1818,112 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/toolkit:
+    dependencies:
+      '@sgx4u/ai':
+        specifier: workspace:^
+        version: link:../ai
+      '@sgx4u/array':
+        specifier: workspace:^
+        version: link:../array
+      '@sgx4u/async':
+        specifier: workspace:^
+        version: link:../async
+      '@sgx4u/aws':
+        specifier: workspace:^
+        version: link:../aws
+      '@sgx4u/boolean':
+        specifier: workspace:^
+        version: link:../boolean
+      '@sgx4u/browser':
+        specifier: workspace:^
+        version: link:../browser
+      '@sgx4u/cli':
+        specifier: workspace:^
+        version: link:../cli
+      '@sgx4u/code':
+        specifier: workspace:^
+        version: link:../code
+      '@sgx4u/codemap':
+        specifier: workspace:^
+        version: link:../codemap
+      '@sgx4u/color':
+        specifier: workspace:^
+        version: link:../color
+      '@sgx4u/data-format':
+        specifier: workspace:^
+        version: link:../data-format
+      '@sgx4u/date-time':
+        specifier: workspace:^
+        version: link:../date-time
+      '@sgx4u/error':
+        specifier: workspace:^
+        version: link:../error
+      '@sgx4u/file':
+        specifier: workspace:^
+        version: link:../file
+      '@sgx4u/geo':
+        specifier: workspace:^
+        version: link:../geo
+      '@sgx4u/html':
+        specifier: workspace:^
+        version: link:../html
+      '@sgx4u/http':
+        specifier: workspace:^
+        version: link:../http
+      '@sgx4u/id':
+        specifier: workspace:^
+        version: link:../id
+      '@sgx4u/json':
+        specifier: workspace:^
+        version: link:../json
+      '@sgx4u/language':
+        specifier: workspace:^
+        version: link:../language
+      '@sgx4u/locale':
+        specifier: workspace:^
+        version: link:../locale
+      '@sgx4u/logger':
+        specifier: workspace:^
+        version: link:../logger
+      '@sgx4u/markdown':
+        specifier: workspace:^
+        version: link:../markdown
+      '@sgx4u/money':
+        specifier: workspace:^
+        version: link:../money
+      '@sgx4u/number':
+        specifier: workspace:^
+        version: link:../number
+      '@sgx4u/object':
+        specifier: workspace:^
+        version: link:../object
+      '@sgx4u/qr-code':
+        specifier: workspace:^
+        version: link:../qr-code
+      '@sgx4u/search':
+        specifier: workspace:^
+        version: link:../search
+      '@sgx4u/security':
+        specifier: workspace:^
+        version: link:../security
+      '@sgx4u/state':
+        specifier: workspace:^
+        version: link:../state
+      '@sgx4u/string':
+        specifier: workspace:^
+        version: link:../string
+      '@sgx4u/types':
+        specifier: workspace:^
+        version: link:../types
+      '@sgx4u/validate':
+        specifier: workspace:^
+        version: link:../validate
+    devDependencies:
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+
   packages/types:
     devDependencies:
       '@arethetypeswrong/cli':

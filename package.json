@@ -1,5 +1,5 @@
 {
-    "name": "@sgx4u/toolkit",
+    "name": "@sgx4u/workspace",
     "private": true,
     "type": "module",
     "description": "Shared TypeScript libraries published from the @sgx4u toolkit.",
