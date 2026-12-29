@@ -1,4 +1,5 @@
-import { defineConfig, type UserConfig } from "tsdown";
+import { defineConfig } from "tsdown";
+import type { UserConfig } from "tsdown";
 
 /**
  * Returns a tsdown config for a library that publishes ESM and CommonJS.
