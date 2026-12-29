@@ -97,7 +97,7 @@ const html = highlightCode({ code: "const a = 1;", language: "ts" });
 // '<span class="code-keyword">const</span> a <span class="code-operator">=</span> <span class="code-number">1</span>;'
 
 const css = await loadCodeTheme("midnight");
-// ".code-block{background:#0f172a;color:#dbe4f5;…"
+// ".code-block{background:#0d1323;color:#d7deef;…"
 
 const page = `<style>${css}</style><pre class="code-block"><code>${html}</code></pre>`;
 
@@ -122,7 +122,7 @@ const both = `${light}\n@media (prefers-color-scheme: dark) {\n${dark}\n}`;
 
 - **Languages.** JavaScript, TypeScript, JSX, TSX, JSON, HTML, CSS, Python, Bash, SQL, YAML, Java, C, C++, C#, Go, Rust, PHP and `diff`, by name or by a short form such as `ts`, `py` or `sh`, in any case. HTML also reads XML and colours the scripts and styles in it. Any other name gives plain text.
 - **Classes.** `code-comment`, `code-string`, `code-regex`, `code-number`, `code-constant`, `code-keyword`, `code-function`, `code-type`, `code-property`, `code-variable`, `code-operator`, `code-tag`, `code-attribute`, `code-annotation`, `code-meta`, `code-inserted` and `code-deleted`. Plain text and punctuation have no `<span>`. To write a theme of your own, style these.
-- **Themes.** `light`, `paper` and `rose` are light. `dark`, `midnight`, `forest`, `sunset` and `contrast` are dark. Every colour has a contrast of at least 4.5 on its background, and of at least 7 in `contrast`.
+- **Themes.** `light`, `paper` and `rose` are light. `dark`, `midnight`, `forest`, `sunset` and `contrast` are dark. Every colour has a contrast of at least 4.5 on its background, and of at least 7 in `contrast`. Strings, regular expressions, numbers, keywords, operators, functions, types, properties, variables and tags each have a colour of their own.
 - **A theme loads when you ask for it.** Each one is a file of its own behind an `import()`, so a bundler that splits code sends a page only the themes it loads.
 - **The HTML is safe to insert.** All of the code is escaped, and nothing else from the caller is written.
 - **Unfinished code works.** A reply that is still being written is coloured as far as it goes.

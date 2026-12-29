@@ -37,7 +37,7 @@ const themeLoaders: Record<CodeThemeNameType, () => Promise<CodeThemeType>> = {
  *
  * @throws Rejects when the file of the theme cannot be loaded.
  * @example
- * await loadCodeTheme("midnight") // ".code-block{background:#0f172a;…"
+ * await loadCodeTheme("midnight") // ".code-block{background:#0d1323;…"
  * @see {@link highlightCode} Writes the HTML this CSS colours.
  */
 export async function loadCodeTheme(name: CodeThemeNameType): Promise<string> {

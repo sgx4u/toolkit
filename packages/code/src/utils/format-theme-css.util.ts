@@ -3,16 +3,18 @@ export type CodeThemeType = {
     background: string;
     text: string;
     comment: string;
-    /** Strings and regular expressions. */
     string: string;
+    regex: string;
     /** Numbers and constants. */
     number: string;
     keyword: string;
+    operator: string;
     function: string;
     /** Types and annotations. */
     type: string;
-    /** Properties, variables and attributes. */
+    /** Properties and attributes. */
     property: string;
+    variable: string;
     tag: string;
     inserted: string;
     deleted: string;
@@ -22,12 +24,15 @@ export type CodeThemeType = {
 export function formatThemeCss(theme: CodeThemeType): string {
     const rules: [kinds: string, colour: string][] = [
         ["comment meta", theme.comment],
-        ["string regex", theme.string],
+        ["string", theme.string],
+        ["regex", theme.regex],
         ["number constant", theme.number],
         ["keyword", theme.keyword],
+        ["operator", theme.operator],
         ["function", theme.function],
         ["type annotation", theme.type],
-        ["property variable attribute", theme.property],
+        ["property attribute", theme.property],
+        ["variable", theme.variable],
         ["tag", theme.tag],
         ["inserted", theme.inserted],
         ["deleted", theme.deleted],

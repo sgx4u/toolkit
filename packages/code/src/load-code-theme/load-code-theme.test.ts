@@ -13,7 +13,7 @@ const names: CodeThemeNameType[] = [
     "sunset",
 ];
 const kinds =
-    "comment string regex number constant keyword function type property variable tag attribute annotation meta inserted deleted".split(
+    "comment string regex number constant keyword operator function type property variable tag attribute annotation meta inserted deleted".split(
         " ",
     );
 
@@ -33,13 +33,28 @@ describe.each(names)("the theme %s", (name) => {
         const css = await loadCodeTheme(name);
         const [background = "", ...colours] = css.match(/#[\da-f]{6}/g) ?? [];
 
-        expect(colours).toHaveLength(11);
+        expect(colours).toHaveLength(14);
         for (const colour of colours) {
             expect(
                 getContrast(background, colour),
                 `${colour} on ${background}`,
             ).toBeGreaterThanOrEqual(name === "contrast" ? 7 : 4.5);
         }
+    });
+
+    it("gives what stands side by side a colour of its own", async () => {
+        const css = await loadCodeTheme(name);
+        const colours = kinds
+            .filter((kind) => !["constant", "attribute"].includes(kind))
+            .filter((kind) => !["annotation", "meta"].includes(kind))
+            .map(
+                (kind) =>
+                    new RegExp(`\\.code-${kind}\\b[^{}]*\\{color:(#\\w+)`).exec(
+                        css,
+                    )?.[1],
+            );
+
+        expect(new Set(colours).size).toBe(colours.length);
     });
 });
 

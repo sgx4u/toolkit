@@ -1,17 +1,20 @@
 import type { CodeThemeType } from "../utils/format-theme-css.util.js";
 
-/** Dark text on white. */
+/** Crimson, violet and blue on white. */
 export const lightTheme: CodeThemeType = {
     background: "#ffffff",
-    text: "#24292f",
-    comment: "#656d76",
-    string: "#0b5c3b",
-    number: "#8a4600",
-    keyword: "#b3123f",
-    function: "#6a3fc4",
-    type: "#0a5f9e",
-    property: "#0550ae",
-    tag: "#1a6b2f",
-    inserted: "#1a6b2f",
-    deleted: "#b3123f",
+    text: "#272c33",
+    comment: "#646d78",
+    string: "#146d34",
+    regex: "#a42c71",
+    number: "#9b4e1a",
+    keyword: "#ba0135",
+    operator: "#455d76",
+    function: "#7137b6",
+    type: "#06717a",
+    property: "#1554b8",
+    variable: "#725f02",
+    tag: "#ab3415",
+    inserted: "#0f6a31",
+    deleted: "#b71824",
 };
