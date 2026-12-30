@@ -20,8 +20,8 @@ export type CodeThemeType = {
     deleted: string;
 };
 
-/** Writes a theme as CSS that applies inside `.code-block`. */
-export function formatThemeCss(theme: CodeThemeType): string {
+/** Writes a theme and its font as CSS that applies inside `.code-block`. */
+export function formatThemeCss(theme: CodeThemeType, font: string): string {
     const rules: [kinds: string, colour: string][] = [
         ["comment meta", theme.comment],
         ["string", theme.string],
@@ -40,6 +40,8 @@ export function formatThemeCss(theme: CodeThemeType): string {
 
     return [
         `.code-block{background:${theme.background};color:${theme.text};padding:1em;overflow-x:auto;border-radius:.5em;line-height:1.5;tab-size:4}`,
+        // Browsers give `code` a font of its own, so it is named as well.
+        `.code-block,.code-block code{font-family:${formatFontFamily(font)},monospace}`,
         ...rules.map(
             ([kinds, colour]) =>
                 `${kinds
@@ -49,4 +51,9 @@ export function formatThemeCss(theme: CodeThemeType): string {
         ),
         ".code-block .code-comment{font-style:italic}",
     ].join("\n");
+}
+
+/** Quotes a font name with a space, since a word such as the 1 of `M PLUS 1 Code` is not valid without quotes. A CSS list stays as it is. */
+function formatFontFamily(font: string): string {
+    return font.includes(" ") && !/["',(]/.test(font) ? `"${font}"` : font;
 }

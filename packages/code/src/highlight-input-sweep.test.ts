@@ -13,7 +13,7 @@ import * as highlightPackage from "./topics/highlight.topic.js";
 /** One ordinary argument for each export, keyed by its name. */
 const ordinaryArguments: Record<string, unknown> = {
     highlightCode: { code: "let a = 1;", language: "ts" },
-    loadCodeTheme: { theme: "dark" },
+    loadCodeTheme: { theme: "dark", font: "Menlo" },
     tokenizeCode: { code: "let a = 1;", language: "ts" },
 };
 

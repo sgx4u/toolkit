@@ -108,6 +108,12 @@ tokenizeCode({ code: "let a;\n// b", language: "js" });
 // ]
 ```
 
+The code is shown in Fira Code. To use another font, name it:
+
+```ts
+await loadCodeTheme({ theme: "midnight", font: "JetBrains Mono" });
+```
+
 A theme for each setting of the reader:
 
 ```ts
@@ -124,6 +130,8 @@ const both = `${light}\n@media (prefers-color-scheme: dark) {\n${dark}\n}`;
 - **Classes.** `code-comment`, `code-string`, `code-regex`, `code-number`, `code-constant`, `code-keyword`, `code-function`, `code-type`, `code-property`, `code-variable`, `code-operator`, `code-tag`, `code-attribute`, `code-annotation`, `code-meta`, `code-inserted` and `code-deleted`. Plain text and punctuation have no `<span>`. To write a theme of your own, style these.
 - **Themes.** The `theme` field takes one of 10 names, which an editor lists. `light`, `paper`, `rose`, `frost` and `sage` are light. `dark`, `midnight`, `forest`, `sunset` and `contrast` are dark. Every colour has a contrast of at least 4.5 on its background, and of at least 7 in `contrast`. Strings, regular expressions, numbers, keywords, operators, functions, types, properties, variables and tags each have a colour of their own.
 - **A theme loads when you ask for it.** Each one is a file of its own behind an `import()`, so a bundler that splits code sends a page only the themes it loads.
+- **The font is Fira Code, from Google Fonts.** The reader's browser loads it from `fonts.gstatic.com` when the page shows code, about 23 kB for English text. It draws pairs such as `=>` and `!==` as one sign; the text stays the same, also when copied. `font-variant-ligatures: none` on `.code-block` turns that off. A content security policy has to allow that address in `font-src`.
+- **The `font` field replaces it.** Give a name or a CSS list of fonts, and nothing is loaded from Google. Your page loads the font you name. `"Fira Code"` uses a copy you host, and `"monospace"` the reader's own font. The field is written into the CSS as it is, so do not pass text from a reader.
 - **The HTML is safe to insert.** All of the code is escaped, and nothing else from the caller is written.
 - **Unfinished code works.** A reply that is still being written is coloured as far as it goes.
 - **Colours follow the shape of the text.** The code is scanned once and not parsed in full, so a rare construct can get another colour. The text itself is always complete.
