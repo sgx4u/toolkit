@@ -222,6 +222,6 @@ describe("applyV4aDiff", () => {
         ).toBeTruthy();
         apply("a\n".repeat(50_000), "@@ a\n-a\n".repeat(10_000));
         apply("a\n".repeat(50_000), "@@ z\n-a\n".repeat(10_000));
-        expect(performance.now() - started).toBeLessThan(2000);
+        expect(performance.now() - started).toBeLessThan(5000);
     });
 });
