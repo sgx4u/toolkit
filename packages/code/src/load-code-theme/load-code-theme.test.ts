@@ -60,6 +60,38 @@ describe.each(names)("the theme %s", (name) => {
     });
 });
 
+describe("the font", () => {
+    it("is Fira Code from Google Fonts unless one is named", async () => {
+        const css = await loadCodeTheme({ theme: "dark" });
+
+        expect(css).toContain(
+            '.code-block,.code-block code{font-family:"Fira Code",monospace}',
+        );
+        expect(css).toContain(
+            '@font-face{font-family:"Fira Code";font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/firacode/',
+        );
+        expect(css).not.toContain("@import");
+    });
+
+    it.each([
+        ["JetBrains Mono", '"JetBrains Mono"'],
+        ["M PLUS 1 Code", '"M PLUS 1 Code"'],
+        ["Fira Code", '"Fira Code"'],
+        ["Menlo", "Menlo"],
+        ["monospace", "monospace"],
+        ["var(--font-code)", "var(--font-code)"],
+        ["'Cascadia Code', Menlo", "'Cascadia Code', Menlo"],
+        ["Cascadia Code, Menlo", "Cascadia Code, Menlo"],
+    ])("is %s when named, and nothing is loaded", async (font, written) => {
+        const css = await loadCodeTheme({ theme: "dark", font });
+
+        expect(css).toContain(
+            `.code-block,.code-block code{font-family:${written},monospace}`,
+        );
+        expect(css).not.toMatch(/@font-face|url\(/);
+    });
+});
+
 /** The WCAG contrast of two colours written as `#rrggbb`. */
 function getContrast(first: string, second: string): number {
     const [low = 0, high = 0] = [

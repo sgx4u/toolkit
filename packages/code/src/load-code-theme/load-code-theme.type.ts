@@ -31,4 +31,12 @@ export type LoadCodeThemeArgumentsType = {
      * - `"contrast"`: bright colours on black, for the strongest contrast
      */
     theme: CodeThemeNameType;
+    /**
+     * The font to show the code in, such as `"JetBrains Mono"`, or a CSS list
+     * of fonts, such as `"var(--font-code), Menlo"`. Your page loads it. It
+     * is written into the CSS as it is, so do not pass text from a reader.
+     *
+     * Without it the font is Fira Code, which the CSS loads from Google Fonts.
+     */
+    font?: string;
 };
